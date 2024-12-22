@@ -17,7 +17,7 @@ export default function ShareButton() {
     };
 
     return (
-        <Pressable 
+        <Pressable
             className="bg-white w-16 h-16 rounded-md flex items-center justify-center"
             onPress={handlePress}
         >
