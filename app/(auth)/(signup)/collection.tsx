@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 import PageTitle from "@/components/text/PageTitle";
 import ErrorMsg from "@/components/text/ErrorMsg";
 import { router } from "expo-router";
-import { useSessionToken } from "@/context/authContext";
+import { useSession } from "@/context/authContext";
 import { createCollection } from "@/scripts/handleCollection";
 
 export default function Collection() {
@@ -13,7 +13,7 @@ export default function Collection() {
     const [collectionName, setCollectionName] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const scrollViewRef = useRef<ScrollView>(null);
-    const { user, sessionToken, getUserCollection } = useSessionToken();
+    const { user, sessionToken, getUserCollection } = useSession();
 
     return (
         <KeyboardAvoidingView 
