@@ -1,7 +1,6 @@
 export const SUPABASE_CONFIG = {
-	url: 'https://plcrcefkuefozxjtnmls.supabase.co',
-	anonKey:
-		'REMOVED',
+	url: process.env.EXPO_PUBLIC_SUPABASE_URL,
+	anonKey: process.env.EXPO_SUPABASE_ANON_KEY,
 
 	options: {
 		auth: {
