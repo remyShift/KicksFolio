@@ -1,11 +1,11 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 
 import SwipeableFlatList from 'rn-gesture-swipeable-flatlist';
 
-import { useSneakerFilterStore } from '@/store/useSneakerFilterStore';
+import { useLocalSneakerData } from '@/hooks/useLocalSneakerData';
 import { Sneaker } from '@/types/sneaker';
 
-import ListControls from './ListControls';
+import LocalListControls from './LocalListControls';
 import SneakerListItem from './SneakerListItem';
 import SwipeActions from './SwipeActions';
 
@@ -22,11 +22,7 @@ export default function SneakersListView({
 	scrollEnabled = true,
 	showOwnerInfo = false,
 }: SneakersListViewProps) {
-	const { filteredAndSortedSneakers, setSneakers } = useSneakerFilterStore();
-
-	useEffect(() => {
-		setSneakers(sneakers);
-	}, [sneakers, setSneakers]);
+	const { filteredAndSortedSneakers } = useLocalSneakerData(sneakers);
 
 	const renderSneakerItem = useCallback(
 		({ item }: { item: Sneaker }) => (
@@ -39,14 +35,14 @@ export default function SneakersListView({
 		[onSneakerPress, showOwnerInfo]
 	);
 
-	const renderRightActions = useCallback(
-		(item: Sneaker) => {
-			return <SwipeActions sneaker={item} onPress={onSneakerPress} />;
-		},
-		[onSneakerPress]
-	);
+	const renderRightActions = useCallback((item: Sneaker) => {
+		return <SwipeActions sneaker={item} />;
+	}, []);
 
-	const renderListHeader = useCallback(() => <ListControls />, []);
+	const renderListHeader = useCallback(
+		() => <LocalListControls sneakers={sneakers} />,
+		[sneakers]
+	);
 
 	return (
 		<SwipeableFlatList
