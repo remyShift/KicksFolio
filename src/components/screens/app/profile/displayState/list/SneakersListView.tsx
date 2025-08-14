@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import SwipeableFlatList from 'rn-gesture-swipeable-flatlist';
 
-import { useLocalSneakerData } from '@/hooks/useLocalSneakerData';
+import { useSneakerFiltering } from '@/hooks/useSneakerFiltering';
 import { Sneaker } from '@/types/sneaker';
 
 import ListControls from './ListControls';
@@ -11,35 +11,67 @@ import SwipeActions from './SwipeActions';
 
 interface SneakersListViewProps {
 	sneakers: Sneaker[];
-	onSneakerPress: (sneaker: Sneaker) => void;
 	scrollEnabled?: boolean;
 	showOwnerInfo?: boolean;
 }
 
 export default function SneakersListView({
 	sneakers,
-	onSneakerPress,
 	scrollEnabled = true,
 	showOwnerInfo = false,
 }: SneakersListViewProps) {
-	const { filteredAndSortedSneakers } = useLocalSneakerData(sneakers);
+	const {
+		filteredAndSortedSneakers,
+		uniqueValues,
+		sortBy,
+		sortOrder,
+		showFilters,
+		filters,
+		toggleSort,
+		toggleFilters,
+		updateFilter,
+		clearFilters,
+	} = useSneakerFiltering({ sneakers });
 
 	const renderSneakerItem = useCallback(
 		({ item }: { item: Sneaker }) => (
-			<SneakerListItem
-				sneaker={item}
-				onPress={onSneakerPress}
-				showOwnerInfo={showOwnerInfo}
-			/>
+			<SneakerListItem sneaker={item} showOwnerInfo={showOwnerInfo} />
 		),
-		[onSneakerPress, showOwnerInfo]
+		[showOwnerInfo]
 	);
 
 	const renderRightActions = useCallback((item: Sneaker) => {
 		return <SwipeActions sneaker={item} />;
 	}, []);
 
-	const renderListHeader = useCallback(() => <ListControls />, []);
+	const renderListHeader = useCallback(
+		() => (
+			<ListControls
+				sneakers={sneakers}
+				uniqueValues={uniqueValues}
+				sortBy={sortBy}
+				sortOrder={sortOrder}
+				showFilters={showFilters}
+				filters={filters}
+				onToggleSort={toggleSort}
+				onToggleFilters={toggleFilters}
+				onUpdateFilter={updateFilter}
+				onClearFilters={clearFilters}
+			/>
+		),
+		[
+			sneakers,
+			uniqueValues,
+			sortBy,
+			sortOrder,
+			showFilters,
+			filters,
+			toggleSort,
+			toggleFilters,
+			updateFilter,
+			clearFilters,
+		]
+	);
 
 	return (
 		<SwipeableFlatList
