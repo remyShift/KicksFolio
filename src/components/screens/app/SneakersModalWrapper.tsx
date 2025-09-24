@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { InteractionManager } from 'react-native';
 import { Dimensions, Modal, Pressable, View } from 'react-native';
 import {
 	Gesture,
@@ -56,12 +55,10 @@ export default function SneakersModalWrapper() {
 
 		setLocalVisible(false);
 
-		InteractionManager.runAfterInteractions(() => {
-			setTimeout(() => {
-				setIsVisible(false);
-				isClosingRef.current = false;
-			}, 500);
-		});
+		setTimeout(() => {
+			setIsVisible(false);
+			isClosingRef.current = false;
+		}, 300);
 	}, [setIsVisible]);
 
 	const handleCloseModal = useCallback(() => {
@@ -80,31 +77,29 @@ export default function SneakersModalWrapper() {
 		);
 	}, [translateY, closeModalActions, localVisible]);
 
-	const panGesture = useMemo(() => {
-		return Gesture.Pan()
-			.onUpdate((event) => {
-				translateY.value = Math.max(0, event.translationY);
-			})
-			.onEnd((event) => {
-				const shouldClose =
-					event.translationY > MODAL_HEIGHT * 0.25 ||
-					event.velocityY > 800;
+	const panGesture = Gesture.Pan()
+		.onUpdate((event) => {
+			translateY.value = Math.max(0, event.translationY);
+		})
+		.onEnd((event) => {
+			const shouldClose =
+				event.translationY > MODAL_HEIGHT * 0.25 ||
+				event.velocityY > 800;
 
-				if (shouldClose) {
-					translateY.value = withTiming(
-						MODAL_HEIGHT,
-						ANIMATION_CONFIG.close,
-						(finished) => {
-							if (finished) {
-								runOnJS(closeModalActions)();
-							}
+			if (shouldClose) {
+				translateY.value = withTiming(
+					MODAL_HEIGHT,
+					ANIMATION_CONFIG.close,
+					(finished) => {
+						if (finished) {
+							runOnJS(closeModalActions)();
 						}
-					);
-				} else {
-					translateY.value = withSpring(0, ANIMATION_CONFIG.spring);
-				}
-			});
-	}, [translateY, closeModalActions]);
+					}
+				);
+			} else {
+				translateY.value = withSpring(0, ANIMATION_CONFIG.spring);
+			}
+		});
 
 	const modalStyle = useAnimatedStyle(() => {
 		return {
