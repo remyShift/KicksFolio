@@ -9,6 +9,7 @@ import { HttpError } from '../../http/errors';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { readItems, toPublicItem } from '../collection/items';
+import type { Notifier } from '../notifications/notifier';
 import { findCollector, readFollowed, searchCollectors } from './collectors';
 import { follows } from './schema';
 
@@ -24,8 +25,9 @@ const noSuchCollector = () => new HttpError('not_found', 'No such collector.');
 export function socialRoutes(dependencies: {
 	database: Database;
 	files: Files;
+	notifier: Notifier;
 }): Route[] {
-	const { database, files } = dependencies;
+	const { database, files, notifier } = dependencies;
 
 	return [
 		{
@@ -121,6 +123,7 @@ export function socialRoutes(dependencies: {
 					}
 					throw error;
 				}
+				await notifier.followed(account.id, collectorId);
 				res.status(204).end();
 			},
 		},

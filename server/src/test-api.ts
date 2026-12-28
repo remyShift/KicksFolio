@@ -8,6 +8,7 @@ import { removeFilesOf } from './files/remove-files-of';
 import type { Route } from './http/route';
 import { createAuth } from './modules/account/auth';
 import { type KicksDb, noKicksDb } from './modules/catalog/kicksdb';
+import type { SendPush } from './modules/notifications/expo-push';
 import { type OpenIssue, openNoIssue } from './modules/support/github-issues';
 import { createRoutes } from './routes';
 
@@ -54,11 +55,19 @@ export async function startApi(
 		files = createTestFiles(),
 		kicksDb = noKicksDb,
 		openIssue = openNoIssue,
-		routes = createRoutes({ database, files, kicksDb, openIssue }),
+		sendPush = async () => [],
+		routes = createRoutes({
+			database,
+			files,
+			kicksDb,
+			openIssue,
+			sendPush,
+		}),
 	}: {
 		files?: Files;
 		kicksDb?: KicksDb;
 		openIssue?: OpenIssue;
+		sendPush?: SendPush;
 		routes?: Route[];
 	} = {}
 ) {
