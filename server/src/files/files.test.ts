@@ -4,9 +4,12 @@ import { createBlobFiles } from './files';
 
 afterEach(() => {
 	vi.unstubAllGlobals();
+	vi.unstubAllEnvs();
 });
 
-const TOKEN = 'vercel_blob_rw_store123_secret';
+/** What Vercel gives to the server while it runs, without its signature. */
+const claims = { exp: Math.floor(Date.now() / 1000) + 3600 };
+const TOKEN = `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`;
 const URL_OF_STORE = 'https://store123.public.blob.vercel-storage.com';
 
 function setup() {
@@ -14,7 +17,8 @@ function setup() {
 		Response.json({ url: `${URL_OF_STORE}/photos/1.jpg` })
 	);
 	vi.stubGlobal('fetch', fetch);
-	return { files: createBlobFiles(URL_OF_STORE, TOKEN), fetch };
+	vi.stubEnv('VERCEL_OIDC_TOKEN', TOKEN);
+	return { files: createBlobFiles(URL_OF_STORE, 'store_store123'), fetch };
 }
 
 describe('Vercel Blob files', () => {
@@ -34,6 +38,7 @@ describe('Vercel Blob files', () => {
 		expect(init.method).toBe('PUT');
 		expect(new URL(url).searchParams.get('pathname')).toBe('photos/1.jpg');
 		expect(headers.get('authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(headers.get('x-vercel-blob-store-id')).toBe('store123');
 		expect(headers.get('x-vercel-blob-access')).toBe('public');
 		// It would no longer be where the database says.
 		expect(headers.get('x-add-random-suffix')).not.toBe('1');

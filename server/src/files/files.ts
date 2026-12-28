@@ -25,15 +25,15 @@ function addressIn(url: string) {
 	return (filePath: string) => `${url}/${encodeURI(filePath)}`;
 }
 
-/** The type of a file comes from its extension. */
-export function createBlobFiles(url: string, token: string): Files {
+/** The type of a file comes from its extension. Vercel identifies the server by itself: there is no key. */
+export function createBlobFiles(url: string, storeId: string): Files {
 	return {
 		urlOf: addressIn(url),
 		async save(filePath, content) {
-			await put(filePath, content, { access: 'public', token });
+			await put(filePath, content, { access: 'public', storeId });
 		},
 		async remove(paths) {
-			if (paths.length > 0) await del(paths, { token });
+			if (paths.length > 0) await del(paths, { storeId });
 		},
 	};
 }
