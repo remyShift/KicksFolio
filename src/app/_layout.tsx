@@ -22,7 +22,10 @@ import { toastConfig } from '@/ui/toast-config';
 import '../styles/global.css';
 
 if (!__DEV__) {
-	vexo(process.env.EXPO_PUBLIC_VEXO_API_KEY as string);
+	vexo(process.env.EXPO_PUBLIC_VEXO_API_KEY as string, {
+		// It records the screen as it is, prices and emails included.
+		sessionReplay: false,
+	});
 }
 
 const FONTS = {
