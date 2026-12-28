@@ -79,7 +79,7 @@ export function ItemForm({
 	const unit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const [step, setStep] = useState(firstStep);
 	const [margin, setMargin] = useState(FIELD_MARGIN);
-	const { scrollRef, showField } = useVisibleField();
+	const { showField, scrollToTop, scrollProps } = useVisibleField();
 
 	const form = useForm<ItemValues, unknown, ItemDraft>({
 		resolver: zodResolver(itemSchema(unit, subject)),
@@ -101,7 +101,7 @@ export function ItemForm({
 			: (messages[0] ?? root?.message);
 
 	// The message is above the fields, out of sight from the last ones.
-	const showError = () => scrollRef.current?.scrollTo({ y: 0 });
+	const showError = () => scrollToTop();
 
 	const save = async (draft: ItemDraft) => {
 		try {
@@ -176,7 +176,7 @@ export function ItemForm({
 	return (
 		<View className="flex-1">
 			<KeyboardAwareScrollView
-				ref={scrollRef}
+				{...scrollProps}
 				className="flex-1"
 				// Only a small phone has something to scroll.
 				alwaysBounceVertical={false}
