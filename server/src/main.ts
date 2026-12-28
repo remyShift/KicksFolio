@@ -1,10 +1,17 @@
+import { readConfig } from './config';
 import { createApp } from './create-app';
-import { routes } from './routes';
+import { openDatabase } from './database/database';
+import { createAuth } from './modules/account/auth';
+import { createRoutes } from './routes';
 
-const app = createApp({
-	routes,
-	// Nobody can sign in yet, so every `account` route answers 401.
-	readAccount: async () => null,
+const config = readConfig(process.env);
+const database = openDatabase(config.DATABASE_URL);
+const auth = createAuth({
+	database,
+	url: config.BETTER_AUTH_URL,
+	secret: config.BETTER_AUTH_SECRET,
 });
 
-app.listen(Number(process.env.PORT ?? 3000));
+createApp({ auth, database, routes: createRoutes(database) }).listen(
+	config.PORT
+);

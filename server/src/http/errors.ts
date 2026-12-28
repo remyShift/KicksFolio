@@ -4,7 +4,9 @@ const STATUS_BY_CODE = {
 	invalid_request: 400,
 	unauthenticated: 401,
 	not_found: 404,
+	username_taken: 409,
 	payload_too_large: 413,
+	too_many_requests: 429,
 	internal: 500,
 } as const;
 
