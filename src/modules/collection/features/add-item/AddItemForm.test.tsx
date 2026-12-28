@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, TextInput } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 
 import * as Permissions from 'expo-image-picker';
@@ -45,6 +45,13 @@ async function setup(found: FoundReference | null = FOUND) {
 const press = (testID: string) => fireEvent.press(screen.getByTestId(testID));
 const fill = (testID: string, text: string) =>
 	fillAndBlurInput(screen.getByTestId(testID), text);
+/** Presses "Next" on the keyboard, and gives the field that takes over. */
+const next = async (testID: string) => {
+	const { focus } = TextInput.prototype as unknown as { focus: jest.Mock };
+	focus.mockClear();
+	await fireEvent(screen.getByTestId(testID), 'submitEditing');
+	return focus.mock.contexts.map(({ props }) => props.testID);
+};
 const error = () => screen.queryByTestId('error-message')?.props.children;
 
 describe('AddItemForm', () => {
@@ -121,6 +128,25 @@ describe('AddItemForm', () => {
 			'REEBOK'
 		);
 		expect(screen.queryByText('ASICS')).toBeNull();
+	});
+
+	it('goes through every field with the keyboard', async () => {
+		await setup();
+		await press('next-to-details-button');
+
+		expect(await next('model-input')).toEqual(['size-input']);
+		expect(await next('size-input')).toEqual(['condition-input']);
+		expect(await next('condition-input')).toEqual(['price-input']);
+		expect(await next('price-input')).toEqual(['description-input']);
+	});
+
+	it('skips the condition of a deadstock pair, which is locked', async () => {
+		await setup();
+		await press('next-to-details-button');
+
+		await press('isDeadstock-checkbox');
+
+		expect(await next('size-input')).toEqual(['price-input']);
 	});
 
 	it('checks that the field shows once the keyboard has stopped', async () => {

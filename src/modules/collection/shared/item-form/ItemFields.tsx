@@ -67,6 +67,7 @@ export function ItemFields({
 		isForWomen,
 	});
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
+	const conditionRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const pricePaidRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const descriptionRef = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -147,7 +148,9 @@ export function ItemFields({
 							{...textField('size')}
 							placeholder={unit === 'EU' ? '43' : '9.5'}
 							ref={sizeRef}
-							nextInputRef={pricePaidRef}
+							nextInputRef={
+								isDeadstock ? pricePaidRef : conditionRef
+							}
 							keyboardType="numeric"
 							testID="size"
 						/>
@@ -160,6 +163,8 @@ export function ItemFields({
 						<TextField
 							{...textField('condition')}
 							placeholder="9"
+							ref={conditionRef}
+							nextInputRef={pricePaidRef}
 							keyboardType="numeric"
 							editable={!isDeadstock}
 							testID="condition"
