@@ -99,25 +99,26 @@ describe('wishing a reference without a picture', () => {
 		expect(kicksDb.byName).not.toHaveBeenCalled();
 	});
 
-	it.each([RUNNER.model, `${RUNNER.model} (Women's)`])(
-		'knows the model for women when it is called "%s"',
-		async (model) => {
-			kicksDb.byName.mockResolvedValue([
-				RUNNER,
-				{
-					...RUNNER,
-					model: `${RUNNER.model} (Women's)`,
-					gender: 'women',
-				},
-			]);
+	it.each([
+		RUNNER.model,
+		`${RUNNER.model} (Women's)`,
+		`${RUNNER.model} (Women’s)`,
+	])('knows the model for women when it is called "%s"', async (model) => {
+		kicksDb.byName.mockResolvedValue([
+			RUNNER,
+			{
+				...RUNNER,
+				model: `${RUNNER.model} (Women's)`,
+				gender: 'women',
+			},
+		]);
 
-			expect(
-				await wished(await given({ model, gender: 'women' }))
-			).toMatchObject({
-				imageUrl: PICTURE,
-			});
-		}
-	);
+		expect(
+			await wished(await given({ model, gender: 'women' }))
+		).toMatchObject({
+			imageUrl: PICTURE,
+		});
+	});
 
 	it.each<[string, FoundReference[]]>([
 		['nothing', []],

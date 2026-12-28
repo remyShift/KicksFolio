@@ -89,7 +89,8 @@ async function findOnKicksDb(
 }
 
 /** "Dunk Low Panda (Women's)" is the model "Dunk Low Panda". */
-const withoutGender = (model: string) => model.replace(/\s*\(women'?s\)$/i, '');
+const withoutGender = (model: string) =>
+	model.replace(/\s*\(women['‘’]?s\)$/i, '');
 
 async function complete(
 	database: Database,

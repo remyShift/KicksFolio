@@ -21,7 +21,11 @@ export function findBrand(name: string): Brand | null {
 	return BRANDS.find((brand) => brand.name.toLowerCase() === wanted) ?? null;
 }
 
-/** "Nike Air Max 90" is the model "Air Max 90" of Nike. */
+/** "Nike Air Max 90" is the model "Air Max 90" of Nike, and "adidas Samba OG" is "Samba OG" of Adidas. */
 export function modelFromTitle(title: string, brand: Brand | null): string {
-	return (brand ? title.replace(brand.name, '') : title).trim();
+	return (
+		brand
+			? title.replace(new RegExp(`\\b${brand.name}\\b`, 'i'), '')
+			: title
+	).trim();
 }
