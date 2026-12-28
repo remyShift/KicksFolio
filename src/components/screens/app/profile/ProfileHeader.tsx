@@ -6,13 +6,13 @@ import ShareButton from '@/components/ui/buttons/ShareButton';
 import ToggleDisplayState from '@/components/ui/buttons/ToggleDisplayState';
 import Title from '@/components/ui/text/Title';
 import { useSession } from '@/contexts/authContext';
-import { SearchUser, User } from '@/types/user';
+import { ProfileUser } from '@/types/user';
 
 import BackToSearchButton from '../search/BackToSearchButton';
 import ProfileInfo from './ProfileInfo';
 
 interface ProfileHeaderProps {
-	user: User | SearchUser;
+	user: ProfileUser;
 	sneakersCount: number;
 	totalValue: number;
 	showBackButton: boolean;

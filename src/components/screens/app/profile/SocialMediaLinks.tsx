@@ -2,10 +2,10 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
 
-import { SearchUser, User } from '@/types/user';
+import { ProfileUser } from '@/types/user';
 
 interface SocialMediaLinksProps {
-	user: User | SearchUser;
+	user: ProfileUser;
 	isOwnProfile?: boolean;
 }
 

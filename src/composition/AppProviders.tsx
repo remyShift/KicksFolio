@@ -15,6 +15,8 @@ import { createSupabaseSearch } from '@/modules/catalog/infra/supabase-search';
 import { CollectionProvider } from '@/modules/collection';
 import { createSupabaseItems } from '@/modules/collection/infra/supabase-items';
 import { createSupabaseWishes } from '@/modules/collection/infra/supabase-wishes';
+import { SharingProvider } from '@/modules/sharing';
+import { createSupabaseSharedCollections } from '@/modules/sharing/infra/supabase-shared-collections';
 import { readPicture } from '@/platform/read-picture';
 import { QUERY_CACHE_KEY } from '@/services/StorageService';
 
@@ -46,6 +48,7 @@ const persistOptions = {
 const search = createSupabaseSearch(supabase);
 const items = createSupabaseItems(supabase, readPicture);
 const wishes = createSupabaseWishes(supabase);
+const sharedCollections = createSupabaseSharedCollections(supabase);
 
 /** Forgets everything when the account signs out. */
 function useForgetOnSignOut(accountId: string | null) {
@@ -76,7 +79,14 @@ export function AppProviders({ children }: { children: ReactNode }) {
 				wishes={wishes}
 				onItemAdded={announceItem}
 			>
-				<CatalogProvider search={search}>{children}</CatalogProvider>
+				<SharingProvider
+					accountId={accountId}
+					sharedCollections={sharedCollections}
+				>
+					<CatalogProvider search={search}>
+						{children}
+					</CatalogProvider>
+				</SharingProvider>
 			</CollectionProvider>
 		</PersistQueryClientProvider>
 	);

@@ -138,19 +138,47 @@ describe('SneakersModal', () => {
 	it('should close the modal once the sneaker is deleted', async () => {
 		const alert = jest.spyOn(Alert, 'alert').mockImplementation();
 		const setIsVisible = jest.fn();
-		await setup({
-			modalStep: 'edit',
-			currentSneaker: mockSneaker,
-			setIsVisible,
-		});
+		const mine = toItem({ ...mockSneaker, user_id: ACCOUNT_ID });
+		await setup(
+			{
+				modalStep: 'edit',
+				currentSneaker: toLegacySneaker(mine),
+				setIsVisible,
+			},
+			createMemoryItems([mine])
+		);
 
-		await fireEvent.press(screen.getByTestId('delete-button'));
+		await fireEvent.press(await screen.findByTestId('delete-button'));
 		expect(setIsVisible).not.toHaveBeenCalled();
 
 		const [, confirm] = alert.mock.calls[0][2] ?? [];
 		await act(async () => confirm.onPress?.());
 
 		expect(setIsVisible).toHaveBeenCalledWith(false);
+	});
+
+	it('should keep the price paid when a shared link opened the sneaker without it', async () => {
+		const mine = {
+			...toItem({ ...mockSneaker, user_id: ACCOUNT_ID }),
+			pricePaid: 210,
+		};
+		const items = createMemoryItems([mine]);
+		const setModalStep = jest.fn();
+		await setup(
+			{
+				modalStep: 'edit',
+				currentSneaker: toLegacySneaker({ ...mine, pricePaid: null }),
+				setModalStep,
+			},
+			items
+		);
+
+		await fireEvent.press(await screen.findByTestId('edit-button'));
+
+		await waitFor(() => expect(setModalStep).toHaveBeenCalledWith('view'));
+		expect(await items.ownedBy(ACCOUNT_ID)).toMatchObject([
+			{ pricePaid: 210 },
+		]);
 	});
 
 	it('should show the sneaker once it is edited', async () => {
@@ -167,7 +195,10 @@ describe('SneakersModal', () => {
 			createMemoryItems([mine])
 		);
 
-		await fillAndBlurInput(screen.getByTestId('condition-input'), '3');
+		await fillAndBlurInput(
+			await screen.findByTestId('condition-input'),
+			'3'
+		);
 		await fireEvent.press(screen.getByTestId('edit-button'));
 
 		await waitFor(() => expect(setModalStep).toHaveBeenCalledWith('view'));

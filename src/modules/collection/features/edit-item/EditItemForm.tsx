@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ActivityIndicator } from 'react-native';
 
 import DeleteButton from '@/components/ui/buttons/DeleteButton';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
@@ -6,23 +7,33 @@ import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { isAnotherModel } from '../../domain/changed-item';
 import type { Item } from '../../domain/item';
 import { ItemForm } from '../../shared/item-form/ItemForm';
+import { useItems } from '../../shared/use-items';
 import { currentValues } from './current-values';
 import { useEditItem } from './useEditItem';
 
 type EditItemFormProps = {
-	item: Item;
+	itemId: string;
 	onEdited: (item: Item) => void;
 	onRemove: () => void;
 	onBack: () => void;
 };
 
+/**
+ * Starts from the collection of the owner: the screen before may show the item
+ * without all it holds, like a shared link, and the form saves everything.
+ */
+export function EditItemForm({ itemId, ...props }: EditItemFormProps) {
+	const { data: items } = useItems();
+	const item = items?.find(({ id }) => id === itemId);
+
+	if (!item) return <ActivityIndicator className="flex-1" />;
+	return <LoadedForm item={item} {...props} />;
+}
+
+type LoadedFormProps = Omit<EditItemFormProps, 'itemId'> & { item: Item };
+
 /** The photos are one step away. */
-export function EditItemForm({
-	item,
-	onEdited,
-	onRemove,
-	onBack,
-}: EditItemFormProps) {
+function LoadedForm({ item, onEdited, onRemove, onBack }: LoadedFormProps) {
 	const { t } = useTranslation();
 	const { currentUnit } = useSizeUnitStore();
 	const editItem = useEditItem(item);
