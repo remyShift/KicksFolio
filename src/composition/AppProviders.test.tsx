@@ -10,6 +10,7 @@ import { mockSneakers } from '@/__tests__/screens/app/appSetup';
 import type { createFakeSupabase } from '@/__tests__/support/fake-supabase';
 import { useSession } from '@/contexts/authContext';
 import { toItem, useItems } from '@/modules/collection';
+import { SharedCollectionView } from '@/modules/sharing';
 import { QUERY_CACHE_KEY } from '@/services/StorageService';
 
 import { AppProviders } from './AppProviders';
@@ -102,6 +103,38 @@ describe('AppProviders', () => {
 		await waitFor(async () => expect(await stored()).toContain('Air Max'), {
 			timeout: 3000,
 		});
+	});
+
+	it('keeps a shared collection off the phone, even while it is open', async () => {
+		replies.push(ONE_AIR_MAX, {
+			body: [
+				{
+					user_data: { id: 'ada', username: 'ada_kicks' },
+					sneakers_data: [],
+				},
+			],
+		});
+		signIn('me');
+		await render(
+			<AppProviders>
+				<Models />
+				<SharedCollectionView
+					token="token"
+					onLeave={() => {}}
+					renderCollection={({ owner }) => (
+						<Text>{owner.username}</Text>
+					)}
+				/>
+			</AppProviders>
+		);
+		expect(await screen.findByText('ada_kicks')).toBeOnTheScreen();
+
+		// The next copy is written with the collection in memory.
+		await AsyncStorage.removeItem(QUERY_CACHE_KEY);
+		await waitFor(async () => expect(await stored()).toContain('Air Max'), {
+			timeout: 3000,
+		});
+		expect(await stored()).not.toContain('ada_kicks');
 	});
 
 	it('forgets everything when the account signs out', async () => {

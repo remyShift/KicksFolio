@@ -45,13 +45,14 @@ async function setup(item: Item = ITEM) {
 	const onBack = jest.fn();
 	await renderInCollection(
 		<EditItemForm
-			item={item}
+			itemId={item.id}
 			onEdited={onEdited}
 			onRemove={onRemove}
 			onBack={onBack}
 		/>,
 		{ items }
 	);
+	await screen.findByTestId('model-input');
 	return { items, save, onEdited, onRemove, onBack, twin };
 }
 

@@ -9,7 +9,6 @@ import {
 	AddItemForm,
 	EditItemForm,
 	type Item,
-	toItem,
 	toLegacySneaker,
 	useRemoveItem,
 } from '@/modules/collection';
@@ -75,7 +74,7 @@ export const SneakersModal = () => {
 
 				{modalStep === 'edit' && currentSneaker && (
 					<EditItemForm
-						item={toItem(currentSneaker)}
+						itemId={currentSneaker.id}
 						onEdited={showItem}
 						onRemove={() => removeItem(currentSneaker.id, close)}
 						onBack={() => setModalStep('view')}

@@ -1,30 +1,27 @@
 {
-  "title": "Partager la Collection",
-  "description": "Partagez votre collection de {{count}} sneakers avec des filtres",
-  "filters": {
-    "title": "Appliquer des Filtres",
-    "clear": "Effacer les Filtres"
-  },
-  "create": "Créer le Lien de Partage",
-  "copy": "Copier le Lien",
-  "success": {
-    "title": "Lien Créé !",
-    "created": "Lien de partage créé avec succès",
-    "description": "Votre collection peut maintenant être vue par toute personne ayant ce lien",
-    "copied": "Lien copié dans le presse-papiers !"
-  },
-  "error": {
-    "title": "Erreur",
-    "createFailed": "Échec de la création du lien de partage",
-    "copyFailed": "Échec de la copie dans le presse-papiers"
-  },
-  "shared": {
-    "loading": "Chargement de la collection partagée...",
-    "error": {
-      "notFound": "Collection partagée introuvable ou expirée"
-    }
-  },
-  "connectToAccess": "Connectez-vous pour accéder à toutes les fonctionnalités",
-  "connectNow": "Se connecter maintenant",
-  "connectToAccessDescription": "Créez un compte pour sauvegarder vos préférences et accéder à toutes les fonctionnalités"
+	"message": {
+		"title": "La collection de sneakers de @{{username}} sur KicksFolio",
+		"invitation": "Regarde la collection de sneakers de @{{username}} sur KicksFolio ! 🔥",
+		"complete": "Collection complète ({{total}})",
+		"filtered": "Collection filtrée ({{total}})"
+	},
+	"confirm": {
+		"title": "Partager avec ces filtres ?",
+		"description": "Tes filtres gardent {{total}} de tes sneakers. Le lien ne montrera que celles-là.",
+		"share": "Partager"
+	},
+	"error": {
+		"title": "Ta collection n'a pas été partagée",
+		"description": "Réessaie."
+	},
+	"shared": {
+		"loading": "Chargement de la collection partagée...",
+		"error": {
+			"notFound": "Collection partagée introuvable ou expirée",
+			"loadFailed": "Impossible de charger cette collection"
+		}
+	},
+	"connectToAccess": "Connectez-vous pour accéder à toutes les fonctionnalités",
+	"connectNow": "Se connecter maintenant",
+	"connectToAccessDescription": "Créez un compte pour sauvegarder vos préférences et accéder à toutes les fonctionnalités"
 }

@@ -13,7 +13,7 @@ src/
 │   ├── infra/               Adapters: backend and in-memory
 │   ├── shared/              Cached data of the context, and what at least three slices use
 │   └── index.ts             The only door into the context
-├── composition/             Chooses the adapters and gives them to the contexts
+├── composition/             Chooses the adapters, gives them to the contexts, and joins two contexts on a screen
 ├── kernel/                  ShoeSize, nothing else
 ├── ui/                      Components that know no context
 ├── platform/                Device and local storage

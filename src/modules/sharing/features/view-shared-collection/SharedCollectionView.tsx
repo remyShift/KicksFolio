@@ -1,0 +1,76 @@
+import { type ReactNode, useState } from 'react';
+
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Text, View } from 'react-native';
+
+import { useQuery } from '@tanstack/react-query';
+
+import MainButton from '@/components/ui/buttons/MainButton';
+
+import type { SharedCollection } from '../../domain/shared-collection';
+import { useSharingDependencies } from '../../shared/SharingProvider';
+
+type SharedCollectionViewProps = {
+	token: string;
+	/** Leaves a link that cannot be opened. */
+	onLeave: () => void;
+	renderCollection: (
+		collection: SharedCollection,
+		refresh: { refreshing: boolean; onRefresh: () => Promise<void> }
+	) => ReactNode;
+};
+
+/** Opens a link, then lets the screen show what it holds. */
+export function SharedCollectionView({
+	token,
+	onLeave,
+	renderCollection,
+}: SharedCollectionViewProps) {
+	const { t } = useTranslation();
+	const { sharedCollections } = useSharingDependencies();
+	const [refreshing, setRefreshing] = useState(false);
+	const { data, isPending, refetch } = useQuery({
+		queryKey: ['shared-collection', token],
+		queryFn: () => sharedCollections.open(token),
+		// Someone else's collection does not stay on the phone.
+		gcTime: 0,
+	});
+
+	const onRefresh = async () => {
+		setRefreshing(true);
+		await refetch();
+		setRefreshing(false);
+	};
+
+	if (isPending) {
+		return (
+			<View className="flex-1 bg-background pt-32 items-center justify-center">
+				<ActivityIndicator size="large" color="black" />
+				<Text className="font-open-sans text-gray-500 mt-4">
+					{t('share.shared.loading')}
+				</Text>
+			</View>
+		);
+	}
+
+	if (!data) {
+		return (
+			<View className="flex-1 gap-4 bg-background pt-32 items-center justify-center">
+				<Text className="font-open-sans text-gray-500 text-center">
+					{t(
+						data === null
+							? 'share.shared.error.notFound'
+							: 'share.shared.error.loadFailed'
+					)}
+				</Text>
+				<MainButton
+					content={t('ui.buttons.back')}
+					backgroundColor="bg-primary"
+					onPressAction={onLeave}
+				/>
+			</View>
+		);
+	}
+
+	return renderCollection(data, { refreshing, onRefresh });
+}

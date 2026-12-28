@@ -3,12 +3,12 @@ import { Text, View } from 'react-native';
 
 import FollowButton from '@/components/ui/buttons/FollowButton';
 import { useCurrencyStore } from '@/store/useCurrencyStore';
-import { SearchUser, User } from '@/types/user';
+import { ProfileUser } from '@/types/user';
 
 interface ProfileStatsProps {
 	sneakersCount: number;
 	totalValue: number;
-	user: User | SearchUser;
+	user: ProfileUser;
 	isOwnProfile: boolean;
 	handleFollowToggle?: () => Promise<void>;
 	isFollowLoading: boolean;
@@ -28,15 +28,7 @@ export default function ProfileStats(props: ProfileStatsProps) {
 	const { t } = useTranslation();
 	const { convertAndFormatdPrice } = useCurrencyStore();
 
-	if (!user) {
-		return null;
-	}
-
-	const isFollowing = isOwnProfile
-		? false
-		: 'is_following' in user
-			? user.is_following
-			: false;
+	const isFollowing = !isOwnProfile && (user.is_following ?? false);
 	const buttonColor = isFollowing ? 'bg-gray-300' : 'bg-primary';
 
 	return (
@@ -54,23 +46,27 @@ export default function ProfileStats(props: ProfileStatsProps) {
 					</Text>
 				</View>
 
-				<View className="p-3 rounded-lg">
-					<Text className="font-open-sans-bold text-xl text-gray-900">
-						{user.followers_count}
-					</Text>
-					<Text className="font-open-sans text-base">
-						{t('social.followers')}
-					</Text>
-				</View>
+				{user.followers_count !== undefined && (
+					<View className="p-3 rounded-lg">
+						<Text className="font-open-sans-bold text-xl text-gray-900">
+							{user.followers_count}
+						</Text>
+						<Text className="font-open-sans text-base">
+							{t('social.followers')}
+						</Text>
+					</View>
+				)}
 
-				<View className="p-3 rounded-lg">
-					<Text className="font-open-sans-bold text-xl text-gray-900">
-						{user.following_count}
-					</Text>
-					<Text className="font-open-sans text-base">
-						{t('social.following')}
-					</Text>
-				</View>
+				{user.following_count !== undefined && (
+					<View className="p-3 rounded-lg">
+						<Text className="font-open-sans-bold text-xl text-gray-900">
+							{user.following_count}
+						</Text>
+						<Text className="font-open-sans text-base">
+							{t('social.following')}
+						</Text>
+					</View>
+				)}
 			</View>
 
 			<View className="p-3 rounded-lg">

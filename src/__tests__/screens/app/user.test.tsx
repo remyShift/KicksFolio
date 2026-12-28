@@ -13,6 +13,8 @@ import {
 	ACCOUNT_ID,
 	renderInCollection,
 } from '@/modules/collection/shared/render-in-collection';
+import { SharingProvider } from '@/modules/sharing';
+import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-shared-collections';
 import { useModalStore } from '@/store/useModalStore';
 
 import { mockUseAuth } from '../../setup/auth';
@@ -32,7 +34,15 @@ const MINE = mockSneakers.map((sneaker) =>
 async function setup(items: Item[] = []) {
 	const repository = createMemoryItems(items);
 	const ownedBy = jest.spyOn(repository, 'ownedBy');
-	await renderInCollection(<UserPage />, { items: repository });
+	await renderInCollection(
+		<SharingProvider
+			accountId={ACCOUNT_ID}
+			sharedCollections={createMemorySharedCollections()}
+		>
+			<UserPage />
+		</SharingProvider>,
+		{ items: repository }
+	);
 	return { ownedBy };
 }
 

@@ -1,17 +1,15 @@
-import { useMemo } from 'react';
-
 import { Text, View } from 'react-native';
 
 import { useSession } from '@/contexts/authContext';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { SearchUser, User } from '@/types/user';
+import { ProfileUser } from '@/types/user';
 
 import ProfileAvatar from './ProfileAvatar';
 import ProfileStats from './ProfileStats';
 import SocialMediaLinks from './SocialMediaLinks';
 
 export interface ProfileInfoProps {
-	user: User | SearchUser;
+	user: ProfileUser;
 	isAnonymousUser?: boolean;
 	sneakersCount: number;
 	totalValue: number;
@@ -21,28 +19,14 @@ export default function ProfileInfo(props: ProfileInfoProps) {
 	const { user, isAnonymousUser = false, sneakersCount, totalValue } = props;
 	const { user: currentUser } = useSession();
 
+	const isOwnProfile = currentUser?.id === user.id;
+	// The counts and the follow button of someone else, for who has an account.
 	const { userProfile, handleFollowToggle, isFollowLoading } = useUserProfile(
-		user.id
+		isOwnProfile || isAnonymousUser ? undefined : user.id
 	);
-
-	const isOwnProfile = useMemo(
-		() => currentUser?.id === user.id,
-		[currentUser?.id, user.id]
-	);
-
-	const displayUser = useMemo(
-		() => (isOwnProfile ? user : userProfile?.userSearch),
-		[isOwnProfile, user, userProfile?.userSearch]
-	);
-
-	const shouldRender = useMemo(() => {
-		if (!user) return false;
-		if (!isOwnProfile && !userProfile) return false;
-		if (!displayUser) return false;
-		return true;
-	}, [user, isOwnProfile, userProfile, displayUser]);
-
-	if (!shouldRender || !displayUser) return null;
+	const displayUser: ProfileUser = isOwnProfile
+		? user
+		: (userProfile?.userSearch ?? user);
 
 	return (
 		<View
@@ -70,7 +54,9 @@ export default function ProfileInfo(props: ProfileInfoProps) {
 				totalValue={totalValue}
 				user={displayUser}
 				isOwnProfile={isOwnProfile}
-				handleFollowToggle={handleFollowToggle}
+				handleFollowToggle={
+					userProfile ? handleFollowToggle : undefined
+				}
 				isFollowLoading={isFollowLoading}
 				isAnonymousUser={isAnonymousUser}
 			/>

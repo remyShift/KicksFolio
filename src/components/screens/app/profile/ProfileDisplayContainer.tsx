@@ -1,26 +1,21 @@
-import { Alert, Share } from 'react-native';
-
 import { useModalContext } from '@/components/ui/modals/SneakersModal/hooks/useModalContext';
 import { useSession } from '@/contexts/authContext';
-import { useShareCollection } from '@/hooks/useShareCollection';
 import {
 	Item,
-	ItemFilters,
 	ItemsView,
 	toLegacySneaker,
 	totalValue,
 	useRemoveItem,
 } from '@/modules/collection';
+import { useShareCollection } from '@/modules/sharing';
 import { useModalStore } from '@/store/useModalStore';
-import { FilterState } from '@/types/filter';
-import { SneakerStatus } from '@/types/sneaker';
-import { SearchUser, User } from '@/types/user';
+import { ProfileUser } from '@/types/user';
 
-import { AnonymousUserMessage } from '../../share-collection/AnonymousUserMessage';
+import { AnonymousUserMessage } from './AnonymousUserMessage';
 import ProfileHeader from './ProfileHeader';
 
 interface ProfileDisplayContainerProps {
-	user: User | SearchUser;
+	user: ProfileUser;
 	/** Undefined until they are loaded. */
 	items: Item[] | undefined;
 	hasFailed?: boolean;
@@ -31,22 +26,6 @@ interface ProfileDisplayContainerProps {
 	showSettingsButton?: boolean;
 	showAnonymousMessage?: boolean;
 	isSharedCollection?: boolean;
-}
-
-const STATUS_IDS = {
-	rocking: SneakerStatus.ROCKING,
-	selling: SneakerStatus.SELLING,
-	stocking: SneakerStatus.STOCKING,
-};
-
-/** The format stored with a share link. */
-function toFilterState(filters: ItemFilters): FilterState {
-	return {
-		brands: filters.brand ? [filters.brand] : [],
-		sizes: filters.size ? [String(filters.size)] : [],
-		conditions: filters.condition ? [String(filters.condition)] : [],
-		statuses: filters.status ? [STATUS_IDS[filters.status]] : [],
-	};
 }
 
 export default function ProfileDisplayContainer({
@@ -62,41 +41,11 @@ export default function ProfileDisplayContainer({
 	isSharedCollection = false,
 }: ProfileDisplayContainerProps) {
 	const { user: currentUser } = useSession();
-	const { createShareLink } = useShareCollection(user.id);
+	const shareCollection = useShareCollection();
 	const { openSneakerModal } = useModalContext();
 	const removeItem = useRemoveItem();
 
 	const isOwner = user.id === currentUser?.id;
-
-	const share = async (filters: ItemFilters, count: number) => {
-		const hasFilters = Object.values(filters).some(
-			(filter) => filter !== undefined
-		);
-
-		const shareLink = async () => {
-			try {
-				const { url } = await createShareLink(toFilterState(filters));
-
-				await Share.share({
-					message: `Check out @${user.username}'s sneaker collection on KicksFolio! 🔥\n\n${hasFilters ? 'Filtered' : 'Complete'} collection (${count} sneakers)\n\n${url}`,
-					title: `@${user.username}'s Sneaker Collection - KicksFolio`,
-				});
-			} catch (error) {
-				console.error('Error sharing collection:', error);
-			}
-		};
-
-		if (!hasFilters) return shareLink();
-
-		Alert.alert(
-			'Filters Active',
-			`You have filters applied to your collection. Only ${count} sneakers matching your filters will be shared.\n\nDo you want to continue?`,
-			[
-				{ text: 'Cancel', style: 'cancel' },
-				{ text: 'Share', onPress: shareLink },
-			]
-		);
-	};
 
 	const addSneaker = () => {
 		const { resetModalData, setModalStep, setIsVisible } =
@@ -117,7 +66,13 @@ export default function ProfileDisplayContainer({
 						sneakersCount={items?.length ?? 0}
 						totalValue={totalValue(items ?? [])}
 						showBackButton={showBackButton}
-						onSharePress={() => share(filters, count)}
+						onSharePress={() =>
+							shareCollection({
+								choices: filters,
+								count,
+								username: user.username,
+							})
+						}
 						isAnonymousUser={isAnonymousUser}
 						showSettingsButton={showSettingsButton}
 						isSharedCollection={isSharedCollection}
