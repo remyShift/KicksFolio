@@ -2,16 +2,10 @@ import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/contexts/authContext';
 import useToast from '@/hooks/ui/useToast';
-import {
-	toLegacySneaker,
-	useAddItem,
-	useRemoveItem,
-} from '@/modules/collection';
+import { useRemoveItem } from '@/modules/collection';
 import { useModalStore } from '@/store/useModalStore';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { SneakerFormData } from '@/validation/sneaker';
 
-import { toItemDraft } from './toItemDraft';
 import { useSneakerAPI } from './useSneakerAPI';
 import { useSneakerNeighbours } from './useSneakerNeighbours';
 
@@ -24,9 +18,6 @@ export const useModalFooterActions = () => {
 		modalStep,
 		setModalStep,
 		setErrorMsg,
-		estimatedValue,
-		gender,
-		sku,
 		validateForm,
 		resetModalData,
 		setCurrentSneaker,
@@ -41,9 +32,7 @@ export const useModalFooterActions = () => {
 	const isAnonymous = !user || user.is_anonymous === true;
 
 	const { handleFormUpdate } = useSneakerAPI();
-	const addItem = useAddItem();
 	const removeItem = useRemoveItem();
-	const { currentUnit } = useSizeUnitStore();
 
 	const handleEditAction = () => {
 		if (isAnonymous) {
@@ -68,15 +57,7 @@ export const useModalFooterActions = () => {
 	};
 
 	const handleNextAction = () => {
-		if (
-			isAnonymous &&
-			[
-				'addFormImages',
-				'addFormDetails',
-				'editFormImages',
-				'editForm',
-			].includes(modalStep)
-		) {
+		if (isAnonymous && ['editFormImages', 'editForm'].includes(modalStep)) {
 			showErrorToast(
 				'Action non autorisée',
 				'Connectez-vous pour ajouter ou modifier des sneakers'
@@ -85,46 +66,6 @@ export const useModalFooterActions = () => {
 		}
 
 		switch (modalStep) {
-			case 'addFormImages':
-				const { sneakerToAdd } = useModalStore.getState();
-				if (!sneakerToAdd?.images || sneakerToAdd.images.length === 0) {
-					setErrorMsg(
-						t('collection.modal.form.errors.images.required')
-					);
-					return;
-				}
-				setErrorMsg('');
-				setModalStep('addFormDetails');
-				break;
-			case 'addFormDetails':
-				if (isLoading) return;
-
-				if (validateForm) {
-					setIsLoading(true);
-					validateForm()
-						.then(async ({ isValid, errorMsg, data }) => {
-							if (!isValid || !data) {
-								setErrorMsg(errorMsg);
-								return;
-							}
-							const item = await addItem(
-								toItemDraft(data, currentUnit, {
-									estimatedValue,
-									gender,
-									sku,
-								})
-							);
-							setCurrentSneaker(toLegacySneaker(item));
-							setModalStep('view');
-						})
-						.catch((error) => {
-							setErrorMsg(
-								`${t('collection.modal.form.errors.sneaker.error')}: ${error.message}`
-							);
-						})
-						.finally(() => setIsLoading(false));
-				}
-				break;
 			case 'editFormImages':
 				const { sneakerToAdd: currentSneakerToAdd } =
 					useModalStore.getState();
@@ -197,14 +138,6 @@ export const useModalFooterActions = () => {
 
 	const handleBackAction = () => {
 		switch (modalStep) {
-			case 'addFormImages':
-				resetModalData();
-				setModalStep('index');
-				break;
-			case 'addFormDetails':
-				setErrorMsg('');
-				setModalStep('addFormImages');
-				break;
 			case 'editFormImages':
 				setErrorMsg('');
 				setModalStep('editForm');

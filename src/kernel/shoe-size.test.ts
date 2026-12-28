@@ -2,6 +2,7 @@ import {
 	convertSize,
 	formatSize,
 	guessSizeUnit,
+	isSize,
 	toBothUnits,
 } from './shoe-size';
 
@@ -41,6 +42,17 @@ describe('convertSize', () => {
 		expect(() => convertSize(size, unit, other, gender)).toThrow(
 			`Taille ${size} ${unit}`
 		);
+	});
+});
+
+describe('isSize', () => {
+	it.each([
+		[42, 'EU', 'men', true],
+		[37, 'EU', 'men', false],
+		[3, 'US', 'men', true],
+		[3, 'US', 'women', false],
+	] as const)('%d %s for %s: %s', (size, unit, gender, expected) => {
+		expect(isSize(size, unit, gender)).toBe(expected);
 	});
 });
 

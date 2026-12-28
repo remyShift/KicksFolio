@@ -1,20 +1,9 @@
 import { create } from 'zustand';
 
 import { ModalStep } from '@/components/ui/modals/SneakersModal/types';
+import { FoundReference } from '@/modules/catalog';
 import { Sneaker } from '@/types/sneaker';
 import { SneakerFormData } from '@/validation/sneaker';
-
-export interface FetchedSneaker {
-	model: string;
-	brand: string;
-	description: string;
-	image: {
-		uri: string;
-	};
-	estimated_value: number;
-	gender?: string;
-	sku: string;
-}
 
 interface ModalStore {
 	modalStep: ModalStep;
@@ -22,11 +11,8 @@ interface ModalStore {
 	currentSneaker: Sneaker | null;
 	contextSneakers: Sneaker[] | null;
 	sneakerToAdd: SneakerFormData | null;
-	fetchedSneaker: FetchedSneaker | null;
+	foundReference: FoundReference | null;
 	errorMsg: string;
-	estimatedValue: number | null;
-	gender: string | null;
-	sku: string | null;
 	isLoading: boolean;
 	validateForm:
 		| (() => Promise<{
@@ -42,11 +28,8 @@ interface ModalStore {
 	setCurrentSneaker: (sneaker: Sneaker | null) => void;
 	setContextSneakers: (sneakers: Sneaker[] | null) => void;
 	setSneakerToAdd: (sneaker: SneakerFormData | null) => void;
-	setFetchedSneaker: (sneaker: FetchedSneaker | null) => void;
+	setFoundReference: (reference: FoundReference | null) => void;
 	setErrorMsg: (error: string) => void;
-	setEstimatedValue: (value: number | null) => void;
-	setGender: (gender: string | null) => void;
-	setSku: (sku: string | null) => void;
 	setIsLoading: (isLoading: boolean) => void;
 	setValidateForm: (
 		fn:
@@ -67,11 +50,8 @@ export const useModalStore = create<ModalStore>((set, get) => ({
 	currentSneaker: null,
 	contextSneakers: null,
 	sneakerToAdd: null,
-	fetchedSneaker: null,
+	foundReference: null,
 	errorMsg: '',
-	estimatedValue: null,
-	gender: null,
-	sku: null,
 	isLoading: false,
 	validateForm: null,
 	clearFormErrors: null,
@@ -92,13 +72,10 @@ export const useModalStore = create<ModalStore>((set, get) => ({
 		set({ contextSneakers: sneakers });
 	},
 	setSneakerToAdd: (sneaker) => set({ sneakerToAdd: sneaker }),
-	setFetchedSneaker: (sneaker) => set({ fetchedSneaker: sneaker }),
+	setFoundReference: (reference) => set({ foundReference: reference }),
 	setErrorMsg: (error) => {
 		set({ errorMsg: error });
 	},
-	setEstimatedValue: (value) => set({ estimatedValue: value }),
-	setGender: (gender) => set({ gender }),
-	setSku: (sku) => set({ sku }),
 	setIsLoading: (isLoading) => set({ isLoading }),
 	setValidateForm: (fn) => set({ validateForm: fn }),
 	setClearFormErrors: (fn) => set({ clearFormErrors: fn }),
@@ -109,11 +86,8 @@ export const useModalStore = create<ModalStore>((set, get) => ({
 			contextSneakers: null,
 			modalStep: 'index',
 			sneakerToAdd: null,
-			fetchedSneaker: null,
+			foundReference: null,
 			errorMsg: '',
-			estimatedValue: null,
-			gender: null,
-			sku: null,
 			isLoading: false,
 		}));
 	},

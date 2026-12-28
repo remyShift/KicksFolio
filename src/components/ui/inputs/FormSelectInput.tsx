@@ -18,7 +18,7 @@ interface Option {
 
 interface FormSelectInputProps<T extends FieldValues> {
 	name: Path<T>;
-	control: Control<T>;
+	control: Control<T, any, any>;
 	label?: string;
 	placeholder?: string;
 	options: Option[];

@@ -8,7 +8,7 @@ import { useInputSubmit } from '@/hooks/form/useInputSubmit';
 interface FormTextInputProps<T extends FieldValues> {
 	ref?: ForwardedRef<TextInputInstance>;
 	name: Path<T>;
-	control: Control<T>;
+	control: Control<T, any, any>;
 	label?: string;
 	placeholder?: string;
 	onFocus?: () => void;

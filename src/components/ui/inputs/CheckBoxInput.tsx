@@ -7,6 +7,7 @@ interface CheckBoxInputProps {
 	checked?: boolean;
 	onToggle?: (checked: boolean) => void;
 	disabled?: boolean;
+	testID?: string;
 }
 
 export default function CheckBoxInput({
@@ -14,6 +15,7 @@ export default function CheckBoxInput({
 	checked = false,
 	onToggle,
 	disabled = false,
+	testID,
 }: CheckBoxInputProps) {
 	const [isChecked, setIsChecked] = useState(checked);
 
@@ -41,6 +43,7 @@ export default function CheckBoxInput({
 			<Pressable
 				onPress={handleCheck}
 				disabled={disabled}
+				testID={testID}
 				className="flex-row items-center gap-3"
 			>
 				<View
