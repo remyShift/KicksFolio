@@ -134,7 +134,7 @@ To report inappropriate content or abusive behavior:
 ### Your Content
 - You retain all rights to your photos and descriptions
 - By posting content, you grant us a license to use it to provide our services
-- You can delete your content at any time
+- You can delete your items and photos at any time. A description you write for a sneaker that the catalogue does not have joins the catalogue, and stays there
 
 ### Our Property
 - KicksFolio, its code, design, and features are protected by copyright
@@ -183,6 +183,7 @@ Your account may be suspended or deleted for:
 ### Voluntary Termination
 - You can delete your account at any time through settings
 - Complete deletion of your personal data
+- The model and the description of a sneaker you were the first to add stay in the shared catalogue, without your name
 - Bug reports stay public, and the usage statistics are not deleted with the account: write to contact@kicksfolio.com to have them removed
 
 ## 12. Protection of Minors
