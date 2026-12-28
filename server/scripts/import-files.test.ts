@@ -74,8 +74,8 @@ it('sends the pictures that the database names, with their real type', async () 
 it('does not send again what is already online', async () => {
 	await givenProduct('reference/a.jpg');
 	await givenProduct('reference/b.jpg');
-	await givenFile('reference/a.jpg', JPEG);
 	await givenFile('reference/b.jpg', JPEG);
+	// Like a photo added in the new app, it is not in the backup.
 	await files.save('reference/a.jpg', JPEG);
 
 	expect(await importFiles(target, files, folder)).toEqual({
