@@ -73,5 +73,25 @@ export function createSupabaseItems(supabase: SupabaseClient): ItemRepository {
 			if (error) throw error;
 			return data.map(toItem);
 		},
+
+		async remove(accountId, itemId) {
+			const { error } = await supabase
+				.from('collections')
+				.delete()
+				.eq('id', itemId)
+				.eq('user_id', accountId);
+
+			if (error) throw error;
+
+			// The item is gone: failing here would tell the owner otherwise.
+			const photos = supabase.storage.from('sneakers');
+			const folder = `${accountId}/${itemId}`;
+			const { data: files } = await photos.list(folder);
+			if (files && files.length > 0) {
+				await photos.remove(
+					files.map(({ name }) => `${folder}/${name}`)
+				);
+			}
+		},
 	};
 }

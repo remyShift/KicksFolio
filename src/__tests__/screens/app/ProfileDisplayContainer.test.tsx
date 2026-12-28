@@ -6,7 +6,11 @@ import ProfileDisplayContainer from '@/components/screens/app/profile/ProfileDis
 import { supabase } from '@/config/supabase/supabase';
 import { useSession } from '@/contexts/authContext';
 import { toItem } from '@/modules/collection';
-import { renderInCollection } from '@/modules/collection/shared/render-in-collection';
+import { createMemoryItems } from '@/modules/collection/infra/memory-items';
+import {
+	ACCOUNT_ID,
+	renderInCollection,
+} from '@/modules/collection/shared/render-in-collection';
 import {
 	useViewDisplayStateStore,
 	ViewDisplayState,
@@ -22,8 +26,6 @@ jest.unmock('@/store/useViewDisplayStateStore');
 const table = () =>
 	supabase.from('any table') as unknown as jest.Mocked<{
 		insert: jest.Mock;
-		delete: jest.Mock;
-		eq: jest.Mock;
 		single: jest.Mock;
 	}>;
 
@@ -39,14 +41,18 @@ async function setup(user = ME) {
 		user: ME,
 		refreshUserData: jest.fn(),
 	});
+	const items = createMemoryItems([]);
+	const remove = jest.spyOn(items, 'remove');
 	await renderInCollection(
 		<ProfileDisplayContainer
 			user={user}
 			items={ITEMS}
 			refreshing={false}
 			onRefresh={jest.fn()}
-		/>
+		/>,
+		{ items }
 	);
+	return { remove };
 }
 
 describe('ProfileDisplayContainer', () => {
@@ -111,14 +117,13 @@ describe('ProfileDisplayContainer', () => {
 	});
 
 	it('deletes one of my sneakers once confirmed', async () => {
-		await setup();
+		const { remove } = await setup();
 
 		await fireEvent.press(screen.getAllByText('Delete')[0]);
-		expect(table().delete).not.toHaveBeenCalled();
+		expect(remove).not.toHaveBeenCalled();
 		await pressAlertButton(1);
 
-		expect(table().delete).toHaveBeenCalled();
-		expect(table().eq).toHaveBeenCalledWith('id', 'rocking');
+		expect(remove).toHaveBeenCalledWith(ACCOUNT_ID, 'rocking');
 	});
 
 	it("does not let me share or delete someone else's sneakers", async () => {

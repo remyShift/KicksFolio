@@ -414,15 +414,6 @@ class SneakerProxy implements SneakerHandlerInterface {
 		return mapDbCollectionToSneaker(data as DbCollectionWithSneaker);
 	}
 
-	async delete(collectionId: string) {
-		const { error } = await supabase
-			.from('collections')
-			.delete()
-			.eq('id', collectionId);
-
-		if (error) throw error;
-	}
-
 	async getReferenceImage(collectionId: string): Promise<string | null> {
 		const { data: existingCollection, error } = await supabase
 			.from('collections')

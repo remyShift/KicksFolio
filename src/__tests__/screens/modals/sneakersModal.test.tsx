@@ -1,5 +1,7 @@
 import { act } from 'react';
 
+import { Alert } from 'react-native';
+
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { SneakersModal } from '@/components/ui/modals/SneakersModal';
@@ -395,6 +397,24 @@ describe('SneakersModal', () => {
 
 		it('should have update button', () => {
 			expect(screen.getByTestId('edit-button')).toBeOnTheScreen();
+		});
+
+		it('should close the modal once the sneaker is deleted', async () => {
+			const alert = jest.spyOn(Alert, 'alert').mockImplementation();
+			const setIsVisible = jest.fn();
+			await setup({
+				modalStep: 'editForm',
+				currentSneaker: mockSneaker,
+				setIsVisible,
+			});
+
+			await fireEvent.press(screen.getAllByTestId('delete-button')[0]);
+			expect(setIsVisible).not.toHaveBeenCalled();
+
+			const [, confirm] = alert.mock.calls[0][2] ?? [];
+			await act(async () => confirm.onPress?.());
+
+			expect(setIsVisible).toHaveBeenCalledWith(false);
 		});
 
 		it('should have delete button', () => {

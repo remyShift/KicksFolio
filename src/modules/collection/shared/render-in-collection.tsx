@@ -11,6 +11,7 @@ export const ACCOUNT_ID = 'me';
 
 const NO_ITEMS: ItemRepository = {
 	ownedBy: async () => [],
+	remove: async () => {},
 };
 
 const NO_WISHES: WishRepository = {

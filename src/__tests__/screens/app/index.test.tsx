@@ -26,7 +26,10 @@ const itemsOf = (count: number): Item[] =>
 		})
 	);
 
-const stillLoading = { ownedBy: () => new Promise<never>(() => {}) };
+const stillLoading = {
+	...createMemoryItems([]),
+	ownedBy: () => new Promise<never>(() => {}),
+};
 
 async function setup(items: Item[]) {
 	await renderInCollection(<Index />, { items: createMemoryItems(items) });
