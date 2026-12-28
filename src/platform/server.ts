@@ -2,7 +2,14 @@ type Settings = {
 	url: string;
 	/** The cookie of the current session, or null when nobody is signed in. */
 	readCookie: () => string | null;
+	/** Called with the cookie of each session that the server opens. */
+	saveCookie?: (cookie: string) => void;
+	/** The language chosen in the app, for the emails. */
+	readLanguage?: () => string;
 };
+
+/** Better Auth only answers the app when it knows the app is asking. */
+const APP_ORIGIN = 'kicksfolio://';
 
 export type Server = ReturnType<typeof createServer>;
 
@@ -17,10 +24,22 @@ export class ServerError extends Error {
 	}
 }
 
+/**
+ * The cookie of the session in what the server sends, or null. Its name starts
+ * with `__Secure-` over https.
+ */
+export const readSessionCookie = (cookies: string | null) =>
+	/(?:__Secure-)?better-auth\.session_token=[^;,\s]+/.exec(
+		cookies ?? ''
+	)?.[0] ?? null;
+
 async function readError(response: Response) {
 	try {
-		const { error } = await response.json();
-		return new ServerError(error.code, error.message);
+		const answer = await response.json();
+		// Our routes put it in `error`, those of Better Auth do not.
+		const { code, message } = answer.error ?? answer;
+		if (!code) throw new Error('No code');
+		return new ServerError(code, message);
 	} catch {
 		// Not from our code: the host is down, or a proxy answered.
 		return new ServerError('unknown', `Status ${response.status}`);
@@ -28,7 +47,12 @@ async function readError(response: Response) {
 }
 
 /** Calls our own server, in the name of the current session. */
-export function createServer({ url, readCookie }: Settings) {
+export function createServer({
+	url,
+	readCookie,
+	saveCookie,
+	readLanguage,
+}: Settings) {
 	return {
 		/** Resolves to undefined when the answer has no content. */
 		async call<Answer = void>(
@@ -38,10 +62,13 @@ export function createServer({ url, readCookie }: Settings) {
 			body?: unknown
 		): Promise<Answer> {
 			const cookie = readCookie();
+			const language = readLanguage?.();
 			const response = await fetch(`${url}${path}`, {
 				method,
 				headers: {
+					'expo-origin': APP_ORIGIN,
 					...(cookie && { cookie }),
+					...(language && { 'accept-language': language }),
 					...(body !== undefined && {
 						'content-type':
 							body instanceof ArrayBuffer
@@ -54,6 +81,10 @@ export function createServer({ url, readCookie }: Settings) {
 				credentials: 'omit',
 			});
 			if (!response.ok) throw await readError(response);
+			const opened = readSessionCookie(
+				response.headers.get('set-cookie')
+			);
+			if (opened) saveCookie?.(opened);
 			return response.status === 204
 				? (undefined as Answer)
 				: response.json();
