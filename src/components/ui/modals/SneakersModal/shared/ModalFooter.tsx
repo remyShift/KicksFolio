@@ -27,6 +27,9 @@ export const ModalFooter = () => {
 
 	const isAnonymous = !user || user.is_anonymous;
 
+	// The searches bring their own buttons.
+	if (modalStep === 'sku' || modalStep === 'barcode') return null;
+
 	return (
 		<View className="justify-end items-start w-full pb-6">
 			{!isAnonymous && modalStep === 'addFormImages' && (

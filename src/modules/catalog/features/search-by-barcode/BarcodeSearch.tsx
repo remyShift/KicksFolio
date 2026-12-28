@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
@@ -73,15 +73,14 @@ function NoCamera({ isRefused }: { isRefused: boolean }) {
 function Scanner({ onFound }: Pick<BarcodeSearchProps, 'onFound'>) {
 	const { t } = useTranslation();
 	const { byBarcode } = useReferenceSearch();
-	const { mutate, data, isPending, variables } = useSearch(
-		byBarcode,
-		onFound
-	);
+	const { mutate, data, isPending } = useSearch(byBarcode, onFound);
+	const lastBarcode = useRef<string>(null);
 	const isUnknown = data === null;
 
 	const search = (barcode: string) => {
 		// The camera reads the same barcode many times a second.
-		if (isPending || (isUnknown && barcode === variables)) return;
+		if (isPending || barcode === lastBarcode.current) return;
+		lastBarcode.current = barcode;
 		mutate(barcode);
 	};
 

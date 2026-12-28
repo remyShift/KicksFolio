@@ -102,17 +102,17 @@ export function createSupabaseSearch(
 
 	return {
 		async bySku(sku) {
-			const { data: row, error } = await supabase
+			const { data: rows, error } = await supabase
 				.from('sneakers')
 				.select(
 					'model, sku, gender, description, image, brands (id, name)'
 				)
 				.eq('sku', sku)
-				.maybeSingle()
-				.overrideTypes<SneakerRow, { merge: false }>();
+				.limit(1)
+				.overrideTypes<SneakerRow[], { merge: false }>();
 
 			if (error) throw error;
-			if (row) return fromRow(row);
+			if (rows[0]) return fromRow(rows[0]);
 
 			const result = await lookUp('sku-lookup', { sku });
 			if (!result) return null;

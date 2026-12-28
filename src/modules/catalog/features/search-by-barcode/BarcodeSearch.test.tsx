@@ -57,6 +57,19 @@ describe('BarcodeSearch', () => {
 		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
 	});
 
+	it('does not repeat a search that failed', async () => {
+		const { byBarcode, onFound, scan } = await setup();
+		byBarcode.mockRejectedValueOnce(new Error('offline'));
+
+		await scan('999');
+		await screen.findByTestId('camera');
+		await scan('999');
+		expect(byBarcode).toHaveBeenCalledTimes(1);
+
+		await scan(BARCODE);
+		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
+	});
+
 	it('explains what to do without the camera', async () => {
 		await setup({ granted: false });
 

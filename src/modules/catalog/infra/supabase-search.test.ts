@@ -27,19 +27,17 @@ function setup(...replies: Parameters<typeof createFakeSupabase>) {
 }
 
 describe('Supabase search by SKU', () => {
+	const row = {
+		model: 'Test Runner 1',
+		sku: 'TEST01-001',
+		gender: 'men',
+		description: 'Made up',
+		image: { id: '1', uri: 'https://images.test/runner.jpg' },
+		brands: { id: 1, name: 'Nike' },
+	};
+
 	it('answers from our catalogue first', async () => {
-		const { search, requests } = setup({
-			body: [
-				{
-					model: 'Test Runner 1',
-					sku: 'TEST01-001',
-					gender: 'men',
-					description: 'Made up',
-					image: { id: '1', uri: 'https://images.test/runner.jpg' },
-					brands: { id: 1, name: 'Nike' },
-				},
-			],
-		});
+		const { search, requests } = setup({ body: [row] });
 
 		expect(await search.bySku('TEST01-001')).toEqual({
 			...RUNNER,
@@ -47,6 +45,14 @@ describe('Supabase search by SKU', () => {
 		});
 		expect(requests).toHaveLength(1);
 		expect(requests[0].url.searchParams.get('sku')).toBe('eq.TEST01-001');
+	});
+
+	it('answers when the catalogue holds the SKU twice', async () => {
+		const { search } = setup({ body: [row, row] });
+
+		expect(await search.bySku('TEST01-001')).toMatchObject({
+			model: 'Test Runner 1',
+		});
 	});
 
 	it('looks elsewhere, then saves what it found', async () => {
