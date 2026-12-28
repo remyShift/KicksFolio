@@ -14,6 +14,9 @@ const variables = z
 		KICKSDB_API_KEY: z.string().optional(),
 		/** Opens the bug reports as issues. It must only have access to the issues of the repository. */
 		GITHUB_ISSUES_TOKEN: z.string().optional(),
+		/** Sends the emails, from an address of a domain verified at Resend. */
+		RESEND_API_KEY: z.string().optional(),
+		EMAIL_FROM: z.string().optional(),
 		/** Keeps the pictures in Vercel Blob. */
 		BLOB_READ_WRITE_TOKEN: z.string().optional(),
 		/** Or in a folder, to work locally: this server then serves it under /files. */
@@ -24,6 +27,11 @@ const variables = z
 		({ BLOB_READ_WRITE_TOKEN, FILES_FOLDER }) =>
 			Boolean(BLOB_READ_WRITE_TOKEN) !== Boolean(FILES_FOLDER),
 		'Set either BLOB_READ_WRITE_TOKEN or FILES_FOLDER.'
+	)
+	.refine(
+		({ RESEND_API_KEY, EMAIL_FROM }) =>
+			Boolean(RESEND_API_KEY) === Boolean(EMAIL_FROM),
+		'Set both RESEND_API_KEY and EMAIL_FROM, or neither.'
 	);
 
 /** Throws when a variable is missing, so that the server does not start without it. */

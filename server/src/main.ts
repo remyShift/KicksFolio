@@ -1,6 +1,7 @@
 import { readConfig } from './config';
 import { createApp } from './create-app';
 import { openDatabase } from './database/database';
+import { printEmail, sendNoEmail, sendWithResend } from './email/send-email';
 import { createBlobFiles, createFolderFiles } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
 import { createAuth } from './modules/account/auth';
@@ -22,11 +23,20 @@ const kicksDb = config.KICKSDB_API_KEY
 const openIssue = config.GITHUB_ISSUES_TOKEN
 	? openIssuesWith(config.GITHUB_ISSUES_TOKEN)
 	: openNoIssue;
+const { RESEND_API_KEY, EMAIL_FROM, BETTER_AUTH_URL } = config;
+const isLocal = new URL(BETTER_AUTH_URL).hostname === 'localhost';
+const sendEmail =
+	RESEND_API_KEY && EMAIL_FROM
+		? sendWithResend({ apiKey: RESEND_API_KEY, from: EMAIL_FROM })
+		: isLocal
+			? printEmail
+			: sendNoEmail;
 const auth = createAuth({
 	database,
-	url: config.BETTER_AUTH_URL,
+	url: BETTER_AUTH_URL,
 	secret: config.BETTER_AUTH_SECRET,
 	beforeDelete: (accountId) => removeFilesOf({ database, files }, accountId),
+	sendEmail,
 });
 
 createApp({

@@ -3,6 +3,11 @@ import { betterAuth } from 'better-auth/minimal';
 import { fromNodeHeaders } from 'better-auth/node';
 
 import type { Database } from '../../database/database';
+import {
+	confirmAddressEmail,
+	resetPasswordEmail,
+} from '../../email/account-emails';
+import type { SendEmail } from '../../email/send-email';
 import { CLIENT_IP_HEADER } from '../../http/rate-limit';
 import type { ReadAccount } from '../../http/route';
 import { accounts, rateLimits, sessions, users, verifications } from './schema';
@@ -13,9 +18,16 @@ type Settings = {
 	secret: string;
 	/** What the database cannot delete with the account. Throwing stops the deletion. */
 	beforeDelete: (accountId: string) => Promise<void>;
+	sendEmail: SendEmail;
 };
 
-export function createAuth({ database, url, secret, beforeDelete }: Settings) {
+export function createAuth({
+	database,
+	url,
+	secret,
+	beforeDelete,
+	sendEmail,
+}: Settings) {
 	return betterAuth({
 		baseURL: url,
 		secret,
@@ -31,7 +43,25 @@ export function createAuth({ database, url, secret, beforeDelete }: Settings) {
 				rateLimit: rateLimits,
 			},
 		}),
-		emailAndPassword: { enabled: true },
+		emailAndPassword: {
+			enabled: true,
+			sendResetPassword: ({ user, url: link }, request) =>
+				sendEmail({
+					to: user.email,
+					...resetPasswordEmail(link, request),
+				}),
+			// Whoever knew the old password is signed out.
+			revokeSessionsOnPasswordReset: true,
+		},
+		// Nothing waits for it, but Google and Apple only join an account whose address is confirmed.
+		emailVerification: {
+			sendOnSignUp: true,
+			sendVerificationEmail: ({ user, url: link }, request) =>
+				sendEmail({
+					to: user.email,
+					...confirmAddressEmail(link, request),
+				}),
+		},
 		// Asks for the password, or for a session of less than a day.
 		user: {
 			deleteUser: {
@@ -45,6 +75,8 @@ export function createAuth({ database, url, secret, beforeDelete }: Settings) {
 			storage: 'database',
 		},
 		advanced: {
+			// Said out loud, because Better Auth skips this check in tests.
+			disableOriginCheck: false,
 			database: { generateId: 'uuid' },
 			ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
 		},

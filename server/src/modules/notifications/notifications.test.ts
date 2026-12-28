@@ -157,6 +157,18 @@ describe('a notification', () => {
 		expect(pushed).toHaveLength(1);
 	});
 
+	it('does not come from someone who already follows', async () => {
+		const [ada, bob] = [await signUp('ada'), await signUp('bob')];
+		await bob.follow(ada);
+		await database
+			.update(notifications)
+			.set({ createdAt: sql`now() - interval '2 days'` });
+
+		await bob.follow(ada);
+
+		expect(pushed).toHaveLength(1);
+	});
+
 	it('tells the followers of a new item, once in 15 minutes', async () => {
 		const [ada, bob, cleo] = [
 			await signUp('ada'),
