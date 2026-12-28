@@ -23,18 +23,6 @@ export type User = {
 	};
 };
 
-export interface SearchUser {
-	id: string;
-	username: string;
-	profile_picture: string | null;
-	is_following: boolean;
-	followers_count: number;
-	following_count: number;
-	instagram_username?: string;
-	social_media_visibility?: boolean;
-	sneakers: Sneaker[];
-}
-
 /** What the top of a profile needs. The counts are missing when they are not known. */
 export type ProfileUser = {
 	id: string;
@@ -45,12 +33,6 @@ export type ProfileUser = {
 	instagram_username?: string;
 	social_media_visibility?: boolean;
 };
-
-export interface SearchUsersResponse {
-	users: SearchUser[];
-	hasMore: boolean;
-	totalCount: number;
-}
 
 export interface UserInfo {
 	id: string;
