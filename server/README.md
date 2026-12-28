@@ -48,18 +48,18 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 `src/files/files.ts` keeps them in Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, or in `FILES_FOLDER` to work locally. `FILES_URL` is their public address. The database only holds their path.
 
-An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later, at the next photo of its owner. A file is removed after its row: if that fails, it stays in the storage and the error is logged.
+An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later, at the next photo of its owner. `PUT /v1/me/picture` replaces the picture of the profile. A file is removed after its row: if that fails, it stays in the storage and the error is logged.
 
 ## Import from Supabase
 
 `npm run db:import` copies the catalogue and the collection of one account, in one transaction, and checks the number of rows. It runs on a migrated database whose catalogue is empty, once the new account exists.
 
-| Variable              | Value                                                |
-| --------------------- | ---------------------------------------------------- |
-| `SOURCE_DATABASE_URL` | A restored copy of the Supabase database, only read  |
-| `DATABASE_URL`        | The new database                                     |
-| `SOURCE_EMAIL`        | The email of the account in Supabase                 |
-| `TARGET_EMAIL`        | The email of the new account                         |
+| Variable              | Value                                               |
+| --------------------- | --------------------------------------------------- |
+| `SOURCE_DATABASE_URL` | A restored copy of the Supabase database, only read |
+| `DATABASE_URL`        | The new database                                    |
+| `SOURCE_EMAIL`        | The email of the account in Supabase                |
+| `TARGET_EMAIL`        | The email of the new account                        |
 
 It does not copy the files: a stored path is `<bucket>/<name>` in the old storage.
 

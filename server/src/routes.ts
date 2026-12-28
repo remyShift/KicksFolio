@@ -24,7 +24,7 @@ export function createRoutes(dependencies: {
 }): Route[] {
 	return [
 		health,
-		...accountRoutes(dependencies.database),
+		...accountRoutes(dependencies),
 		...catalogRoutes(dependencies),
 		...collectionRoutes(dependencies),
 	];

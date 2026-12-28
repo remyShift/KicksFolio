@@ -11,6 +11,15 @@ export type Files = {
 	remove(paths: string[]): Promise<void>;
 };
 
+/** Once nothing names them. A failure only leaves files behind, so the caller does not hear of it. */
+export async function forgetFiles(files: Files, paths: string[]) {
+	try {
+		await files.remove(paths);
+	} catch (error) {
+		console.error(error);
+	}
+}
+
 /** `url` has no slash at the end. */
 function addressIn(url: string) {
 	return (filePath: string) => `${url}/${encodeURI(filePath)}`;

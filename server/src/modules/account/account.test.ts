@@ -2,10 +2,18 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
-import { cookieOf, PASSWORD, startApi } from '../../test-api';
+import {
+	cookieOf,
+	createTestFiles,
+	FILES_URL,
+	JPEG,
+	PASSWORD,
+	startApi,
+} from '../../test-api';
 import { accounts, profiles, sessions, users } from './schema';
 
 let database: Database;
+let files: ReturnType<typeof createTestFiles>;
 let api: Awaited<ReturnType<typeof startApi>>;
 
 beforeAll(async () => {
@@ -14,7 +22,8 @@ beforeAll(async () => {
 
 beforeEach(async () => {
 	await database.delete(users);
-	api = await startApi(database);
+	files = createTestFiles();
+	api = await startApi(database, { files });
 });
 
 const PROFILE = {
@@ -178,6 +187,68 @@ describe('my profile', () => {
 				message: `Missing or invalid: ${field}.`,
 			},
 		});
+	});
+});
+
+describe('my picture', () => {
+	const send = (cookie: string, body: Buffer = JPEG) =>
+		api.call('/v1/me/picture', { method: 'PUT', cookie, body });
+	const paths = () => [...files.saved.keys()];
+	const readPicture = async (cookie: string) =>
+		(await readMe(cookie)).profile.pictureUrl;
+
+	it('replaces the previous one, and stays when the profile changes', async () => {
+		const cookie = await api.signUp('ada@example.com');
+		await saveProfile(cookie);
+		expect(await readPicture(cookie)).toBeNull();
+
+		await send(cookie);
+		const { pictureUrl } = await (await send(cookie)).json();
+		const saved = await saveProfile(cookie, { username: 'ada_91' });
+
+		expect(await saved.json()).toMatchObject({ pictureUrl });
+		expect(await readPicture(cookie)).toBe(pictureUrl);
+		expect(paths().map((path) => `${FILES_URL}/${path}`)).toEqual([
+			pictureUrl,
+		]);
+	});
+
+	it('can be removed, twice', async () => {
+		const cookie = await api.signUp('ada@example.com');
+		await saveProfile(cookie);
+		await send(cookie);
+		const remove = async () =>
+			(await api.call('/v1/me/picture', { method: 'DELETE', cookie }))
+				.status;
+
+		expect([await remove(), await remove()]).toEqual([204, 204]);
+
+		expect(await readPicture(cookie)).toBeNull();
+		expect(paths()).toEqual([]);
+	});
+
+	it('is refused before the profile exists, or when it is not a picture', async () => {
+		const cookie = await api.signUp('ada@example.com');
+		expect((await send(cookie)).status).toBe(404);
+
+		await saveProfile(cookie);
+		expect((await send(cookie, Buffer.from('text'))).status).toBe(400);
+
+		expect(paths()).toEqual([]);
+	});
+
+	it('goes with the account', async () => {
+		const cookie = await api.signUp('ada@example.com');
+		await saveProfile(cookie);
+		await send(cookie);
+
+		await api.call('/api/auth/delete-user', {
+			method: 'POST',
+			cookie,
+			body: { password: PASSWORD },
+		});
+
+		expect(paths()).toEqual([]);
 	});
 });
 

@@ -1,28 +1,12 @@
 import { and, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
-import express, { type Request, type Response } from 'express';
+import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
-import { promisify } from 'node:util';
 
 import type { Database, Transaction } from '../../database/database';
-import type { Files } from '../../files/files';
+import { type Files, forgetFiles } from '../../files/files';
+import { receivePicture } from '../../files/picture';
 import { HttpError } from '../../http/errors';
 import { itemPhotos } from './schema';
-
-/** The app sends pictures of 1200 pixels at most, well under this. Vercel refuses more than 4.5 MB. */
-const readBody = promisify(
-	express.raw({ type: 'application/octet-stream', limit: '2mb' })
-);
-
-/** From the first bytes: the caller could say anything. */
-function extensionOf(picture: Buffer) {
-	const starts = (bytes: string, at = 0) =>
-		picture.toString('latin1', at, at + bytes.length) === bytes;
-
-	if (starts('\xff\xd8\xff')) return 'jpg';
-	if (starts('\x89PNG\r\n\x1a\n')) return 'png';
-	if (starts('RIFF') && starts('WEBP', 8)) return 'webp';
-	return null;
-}
 
 /** Keeps a picture that no item has yet. */
 export async function receivePhoto(
@@ -31,14 +15,7 @@ export async function receivePhoto(
 	req: Request,
 	res: Response
 ) {
-	await readBody(req, res);
-	const extension = Buffer.isBuffer(req.body) && extensionOf(req.body);
-	if (!extension) {
-		throw new HttpError(
-			'invalid_request',
-			'Send a JPEG, PNG or WebP picture as application/octet-stream.'
-		);
-	}
+	const { content, extension } = await receivePicture(req, res);
 
 	await removeAbandoned(database, files, accountId);
 
@@ -46,7 +23,7 @@ export async function receivePhoto(
 	const path = `photos/${id}.${extension}`;
 	// The row first: a row without a file gets cleaned up, a file without a row never does.
 	await database.insert(itemPhotos).values({ id, ownerId: accountId, path });
-	await files.save(path, req.body);
+	await files.save(path, content);
 	return { id, url: files.urlOf(path) };
 }
 
@@ -66,16 +43,10 @@ async function removeAbandoned(
 			)
 		)
 		.returning({ path: itemPhotos.path });
-	await removeFiles(files, abandoned);
-}
-
-/** Once their rows are gone. A failure only leaves files behind, so the caller does not hear of it. */
-export async function removeFiles(files: Files, photos: { path: string }[]) {
-	try {
-		await files.remove(photos.map(({ path }) => path));
-	} catch (error) {
-		console.error(error);
-	}
+	await forgetFiles(
+		files,
+		abandoned.map(({ path }) => path)
+	);
 }
 
 /**
@@ -128,16 +99,4 @@ export async function setPhotos(
 		);
 	}
 	return lost;
-}
-
-/** Before an account is deleted. A failure stops the deletion: nobody could find these files later. */
-export async function removePhotosOf(
-	{ database, files }: { database: Database; files: Files },
-	accountId: string
-) {
-	const photos = await database
-		.select({ path: itemPhotos.path })
-		.from(itemPhotos)
-		.where(eq(itemPhotos.ownerId, accountId));
-	await files.remove(photos.map(({ path }) => path));
 }
