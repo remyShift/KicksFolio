@@ -8,6 +8,7 @@ import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { toReference } from '../catalog/reference';
 import { brands, products, sneakerDetails } from '../catalog/schema';
+import type { Notifier } from '../notifications/notifier';
 import { itemSchema, readItems, removeItem, writeItem } from './items';
 import { receivePhoto } from './photos';
 import { wishlistItems } from './schema';
@@ -19,8 +20,9 @@ const itemAddress = z.object({ itemId: z.uuid() });
 export function collectionRoutes(dependencies: {
 	database: Database;
 	files: Files;
+	notifier: Notifier;
 }): Route[] {
-	const { database, files } = dependencies;
+	const { database, files, notifier } = dependencies;
 
 	return [
 		{
@@ -43,6 +45,7 @@ export function collectionRoutes(dependencies: {
 					{ ownerId: account.id },
 					parse(itemSchema, req.body)
 				);
+				await notifier.itemAdded(account.id);
 				res.status(201).json(item);
 			},
 		},

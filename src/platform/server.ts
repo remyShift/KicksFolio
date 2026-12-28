@@ -32,7 +32,7 @@ export function createServer({ url, readCookie }: Settings) {
 	return {
 		/** Resolves to undefined when the answer has no content. */
 		async call<Answer = void>(
-			method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+			method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 			path: string,
 			/** The bytes of a file, or anything else to send as JSON. */
 			body?: unknown

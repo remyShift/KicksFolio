@@ -19,6 +19,7 @@ beforeAll(async () => {
 		files: createTestFiles(),
 		kicksDb: noKicksDb,
 		openIssue: openNoIssue,
+		sendPush: async () => [],
 	});
 });
 

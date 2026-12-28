@@ -5,6 +5,9 @@ import { accountRoutes } from './modules/account/routes';
 import type { KicksDb } from './modules/catalog/kicksdb';
 import { catalogRoutes } from './modules/catalog/routes';
 import { collectionRoutes } from './modules/collection/routes';
+import type { SendPush } from './modules/notifications/expo-push';
+import { createNotifier } from './modules/notifications/notifier';
+import { notificationRoutes } from './modules/notifications/routes';
 import { sharingRoutes } from './modules/sharing/routes';
 import { socialRoutes } from './modules/social/routes';
 import type { OpenIssue } from './modules/support/github-issues';
@@ -26,14 +29,18 @@ export function createRoutes(dependencies: {
 	files: Files;
 	kicksDb: KicksDb;
 	openIssue: OpenIssue;
+	sendPush: SendPush;
 }): Route[] {
+	const notifier = createNotifier(dependencies);
+
 	return [
 		health,
 		...accountRoutes(dependencies),
 		...catalogRoutes(dependencies),
-		...collectionRoutes(dependencies),
+		...collectionRoutes({ ...dependencies, notifier }),
 		...sharingRoutes(dependencies),
-		...socialRoutes(dependencies),
+		...socialRoutes({ ...dependencies, notifier }),
+		...notificationRoutes(dependencies),
 		...supportRoutes(dependencies.openIssue),
 	];
 }

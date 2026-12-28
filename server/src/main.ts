@@ -6,6 +6,7 @@ import { removeFilesOf } from './files/remove-files-of';
 import { createAuth } from './modules/account/auth';
 import { createKicksDb, noKicksDb } from './modules/catalog/kicksdb';
 import { withMonthlyLimit } from './modules/catalog/kicksdb-limit';
+import { createExpoPush } from './modules/notifications/expo-push';
 import { openIssuesWith, openNoIssue } from './modules/support/github-issues';
 import { createRoutes } from './routes';
 
@@ -31,6 +32,12 @@ const auth = createAuth({
 createApp({
 	auth,
 	database,
-	routes: createRoutes({ database, files, kicksDb, openIssue }),
+	routes: createRoutes({
+		database,
+		files,
+		kicksDb,
+		openIssue,
+		sendPush: createExpoPush(),
+	}),
 	filesFolder: FILES_FOLDER,
 }).listen(config.PORT);

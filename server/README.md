@@ -58,6 +58,10 @@ An owner sends each photo with `POST /v1/photos`, then names its id in the item.
 
 `/v1/collectors` searches the profiles, and gives one with its items. `/v1/follows` holds who I follow. An account reads the profile and the items of any other, never the price paid: `toPublicProfile` and `toPublicItem` name the fields that others see, here and in a share link.
 
+## Notifications
+
+`notifier.ts` alone decides when to notify, after an item is added and after a follow. Someone who adds several items in a row notifies their followers once in 15 minutes. The settings of the recipient count, and the text is in the language of each phone. Expo sends the pushes: when it fails, the error is logged and the request still succeeds.
+
 ## Bug reports
 
 `POST /v1/bug-reports` opens an issue in this repository, which everyone can read: nothing in it says who sent it. It needs `GITHUB_ISSUES_TOKEN`, a fine-grained token limited to the issues of the repository.
