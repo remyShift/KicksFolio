@@ -6,7 +6,8 @@ import path from 'node:path';
 export type Files = {
 	/** The public address of a file. */
 	urlOf(path: string): string;
-	save(path: string, content: Buffer): Promise<void>;
+	/** `type` is only for a file whose extension lies. */
+	save(path: string, content: Buffer, type?: string): Promise<void>;
 	/** Fine when a file is already gone. */
 	remove(paths: string[]): Promise<void>;
 };
@@ -25,12 +26,16 @@ function addressIn(url: string) {
 	return (filePath: string) => `${url}/${encodeURI(filePath)}`;
 }
 
-/** The type of a file comes from its extension. Vercel identifies the server by itself: there is no key. */
+/** Vercel identifies the server by itself: there is no key. */
 export function createBlobFiles(url: string, storeId: string): Files {
 	return {
 		urlOf: addressIn(url),
-		async save(filePath, content) {
-			await put(filePath, content, { access: 'public', storeId });
+		async save(filePath, content, type) {
+			await put(filePath, content, {
+				access: 'public',
+				storeId,
+				contentType: type,
+			});
 		},
 		async remove(paths) {
 			if (paths.length > 0) await del(paths, { storeId });
