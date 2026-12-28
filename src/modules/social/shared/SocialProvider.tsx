@@ -6,8 +6,6 @@ type SocialDependencies = {
 	/** Null when nobody is signed in. */
 	accountId: string | null;
 	collectors: Collectors;
-	/** What the rest of the app does about it. */
-	onFollowChanged: (collectorId: string, isFollowed: boolean) => void;
 };
 
 const SocialContext = createContext<SocialDependencies | null>(null);
@@ -17,10 +15,9 @@ export function SocialProvider({
 	children,
 	accountId,
 	collectors,
-	onFollowChanged,
 }: SocialDependencies & { children: ReactNode }) {
 	return (
-		<SocialContext value={{ accountId, collectors, onFollowChanged }}>
+		<SocialContext value={{ accountId, collectors }}>
 			{children}
 		</SocialContext>
 	);

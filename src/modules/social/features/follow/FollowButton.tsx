@@ -24,7 +24,7 @@ function ToggleFollow({
 	collector: Collector;
 }) {
 	const { t } = useTranslation();
-	const { accountId, collectors, onFollowChanged } = useSocialDependencies();
+	const { accountId, collectors } = useSocialDependencies();
 	const refreshFollows = useRefreshFollows();
 	const { showSuccessToast, showErrorToast } = useToast();
 
@@ -38,7 +38,6 @@ function ToggleFollow({
 		onSuccess: (_, follow) => {
 			const message = `social.${follow ? 'followed' : 'unfollowed'}`;
 			showSuccessToast(t(message), t(`${message}Desc`, { username }));
-			onFollowChanged(id, follow);
 			// Returned so that the button waits until the counts are fresh.
 			return refreshFollows();
 		},

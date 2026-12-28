@@ -8,13 +8,7 @@ import { SocialProvider } from './SocialProvider';
 export const ACCOUNT_ID = 'me';
 
 /** For tests: the given adapter and a fresh cache, as the `wrapper` of `render` or `renderHook`. */
-export function socialWrapper(
-	collectors: Collectors,
-	onFollowChanged: (
-		collectorId: string,
-		isFollowed: boolean
-	) => void = () => {}
-) {
+export function socialWrapper(collectors: Collectors) {
 	const queryClient = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false, gcTime: Infinity },
@@ -25,11 +19,7 @@ export function socialWrapper(
 	return function Wrapper({ children }: { children: ReactNode }) {
 		return (
 			<QueryClientProvider client={queryClient}>
-				<SocialProvider
-					accountId={ACCOUNT_ID}
-					collectors={collectors}
-					onFollowChanged={onFollowChanged}
-				>
+				<SocialProvider accountId={ACCOUNT_ID} collectors={collectors}>
 					{children}
 				</SocialProvider>
 			</QueryClientProvider>

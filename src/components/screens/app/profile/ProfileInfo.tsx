@@ -22,16 +22,18 @@ export default function ProfileInfo(props: ProfileInfoProps) {
 
 	const isOwnProfile = currentUser?.id === user.id;
 	const canFollow = !isOwnProfile && !isAnonymousUser;
-	const { data: collector } = useCollector(canFollow ? user.id : null);
-	// A shared link does not give the counts: mine come from the session, and
-	// the ones of someone else are read by who has an account.
-	const mine = isOwnProfile && {
-		followers_count: currentUser?.followers_count,
-		following_count: currentUser?.following_count,
-	};
-	const displayUser = collector
-		? toProfileUser(collector)
-		: { ...user, ...mine };
+	// A shared link does not give the counts: who has an account reads them.
+	const { data: collector } = useCollector(isAnonymousUser ? null : user.id);
+	const read = collector && toProfileUser(collector);
+	// The rest of my own profile comes with the session, which knows my edits.
+	const displayUser =
+		isOwnProfile && read
+			? {
+					...user,
+					followers_count: read.followers_count,
+					following_count: read.following_count,
+				}
+			: (read ?? user);
 
 	return (
 		<View

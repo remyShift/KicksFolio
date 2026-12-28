@@ -23,15 +23,13 @@ function Followers() {
 }
 
 async function setup(collectors = createMemoryCollectors([ALICE])) {
-	const onFollowChanged = jest.fn();
 	await render(
 		<>
 			<Followers />
 			<FollowButton collectorId={ALICE.id} />
 		</>,
-		{ wrapper: socialWrapper(collectors, onFollowChanged) }
+		{ wrapper: socialWrapper(collectors) }
 	);
-	return { onFollowChanged };
 }
 
 describe('FollowButton', () => {
@@ -42,7 +40,7 @@ describe('FollowButton', () => {
 	});
 
 	it('follows, then stops', async () => {
-		const { onFollowChanged } = await setup();
+		await setup();
 
 		await fireEvent.press(await screen.findByText('Follow'));
 		expect(await screen.findByText('Unfollow')).toBeOnTheScreen();
@@ -50,17 +48,15 @@ describe('FollowButton', () => {
 		expect(showToast).toHaveBeenLastCalledWith(
 			expect.objectContaining({ text2: 'You are now following @alice.' })
 		);
-		expect(onFollowChanged).toHaveBeenLastCalledWith(ALICE.id, true);
 
 		await waitFor(() => expect(screen.getByRole('button')).toBeEnabled());
 		await fireEvent.press(screen.getByText('Unfollow'));
 		expect(await screen.findByText('Follow')).toBeOnTheScreen();
 		expect(screen.getByText('0 followers')).toBeOnTheScreen();
-		expect(onFollowChanged).toHaveBeenLastCalledWith(ALICE.id, false);
 	});
 
 	it('says so when it fails, and changes nothing', async () => {
-		const { onFollowChanged } = await setup({
+		await setup({
 			...createMemoryCollectors([ALICE]),
 			follow: () => Promise.reject(new Error('offline')),
 		});
@@ -76,7 +72,6 @@ describe('FollowButton', () => {
 			)
 		);
 		expect(screen.getByText('Follow')).toBeOnTheScreen();
-		expect(onFollowChanged).not.toHaveBeenCalled();
 	});
 
 	it('waits for the profile', async () => {
