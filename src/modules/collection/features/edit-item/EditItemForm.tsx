@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
 
 import DeleteButton from '@/components/ui/buttons/DeleteButton';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 
 import { isAnotherModel } from '../../domain/changed-item';
 import type { Item } from '../../domain/item';
@@ -35,7 +35,7 @@ type LoadedFormProps = Omit<EditItemFormProps, 'itemId'> & { item: Item };
 /** The photos are one step away. */
 function LoadedForm({ item, onEdited, onRemove, onBack }: LoadedFormProps) {
 	const { t } = useTranslation();
-	const { currentUnit } = useSizeUnitStore();
+	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const editItem = useEditItem(item);
 
 	return (

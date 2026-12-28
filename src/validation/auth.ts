@@ -1,7 +1,7 @@
 import { t } from 'i18next';
 import { z } from 'zod';
 
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 
 import { validateSneakerSize } from './utils';
 
@@ -37,7 +37,7 @@ export const createSignUpStep2Schema = () => {
 			.transform((val) => val.replace(',', '.'))
 			.refine(
 				validateSneakerSize,
-				useSizeUnitStore.getState().currentUnit === 'EU'
+				usePreferences.getState().sizeUnit === 'EU'
 					? t('auth.form.sneakerSize.error.eu')
 					: t('auth.form.sneakerSize.error.us')
 			)
@@ -57,7 +57,7 @@ export const createLoginSchema = () => {
 };
 
 export const createEditProfileSchema = () => {
-	const currentUnit = useSizeUnitStore.getState().currentUnit;
+	const currentUnit = usePreferences.getState().sizeUnit;
 
 	return z.object({
 		username: z
@@ -110,7 +110,7 @@ export const createResetPasswordSchema = () => {
 };
 
 export const createOAuthCompletionSchema = () => {
-	const currentUnit = useSizeUnitStore.getState().currentUnit;
+	const currentUnit = usePreferences.getState().sizeUnit;
 
 	return z.object({
 		username: z

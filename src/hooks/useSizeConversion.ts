@@ -5,12 +5,12 @@ import {
 	isSize,
 	SizeUnit,
 } from '@/kernel/shoe-size';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 
 const GENDERS: Gender[] = ['men', 'women'];
 
 export const useSizeConversion = () => {
-	const { currentUnit } = useSizeUnitStore();
+	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 
 	/**
 	 * Null for a size that the chart does not have. A profile does not say men or

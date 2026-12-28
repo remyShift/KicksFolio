@@ -16,7 +16,7 @@ src/
 ├── composition/             Chooses the adapters, gives them to the contexts, and joins two contexts on a screen
 ├── kernel/                  ShoeSize, nothing else
 ├── ui/                      Components that know no context
-├── platform/                Device and local storage
+├── platform/                Device, local storage, and how the user wants things shown
 └── support/                 Settings, changelog, bug report
 ```
 

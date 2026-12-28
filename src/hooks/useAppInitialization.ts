@@ -6,10 +6,8 @@ import { useSession } from '@/contexts/authContext';
 import { deviceLanguage } from '@/locales/i18n';
 import { pictureUrls, useItems } from '@/modules/collection';
 import { useFollowed } from '@/modules/social';
+import { loadPreferences } from '@/platform/preferences/preferences';
 import { storageProvider } from '@/services/StorageService';
-import { useCurrencyStore } from '@/store/useCurrencyStore';
-import { useLanguageStore } from '@/store/useLanguageStore';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { useSplashScreenStore } from '@/store/useSplashScreenStore';
 import { User } from '@/types/user';
 
@@ -114,9 +112,6 @@ export function useAppInitialization(fontsLoaded: boolean) {
 	const { data: followed } = useFollowed();
 	const followedRef = useRef(followed);
 	followedRef.current = followed;
-	const { initializeLanguage } = useLanguageStore();
-	const { initializeUnit } = useSizeUnitStore();
-	const { initializeCurrency } = useCurrencyStore();
 	const {
 		setIsVisible,
 		setIsInitialized,
@@ -153,11 +148,7 @@ export function useAppInitialization(fontsLoaded: boolean) {
 				console.log('[AppInit] Initializing stores in parallel...');
 				const storesStart = Date.now();
 				setLoadingStatus('Chargement des préférences...');
-				const storesPromise = Promise.all([
-					initializeLanguage(deviceLanguage),
-					initializeUnit(),
-					initializeCurrency(),
-				]);
+				const storesPromise = loadPreferences(deviceLanguage);
 				await animateProgress(0, 30, setLoadingProgress, 15);
 				await storesPromise;
 				console.log(

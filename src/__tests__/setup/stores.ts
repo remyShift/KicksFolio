@@ -1,24 +1,8 @@
-jest.mock('@/store/useSizeUnitStore', () => ({
-	useSizeUnitStore: Object.assign(
-		() => ({
-			currentUnit: 'US',
-			isInitialized: true,
-			setUnit: jest.fn(),
-			initializeUnit: jest.fn().mockResolvedValue(undefined),
-			getCurrentUnit: jest.fn().mockReturnValue('US'),
-		}),
-		{
-			getState: () => ({
-				currentUnit: 'US',
-				isInitialized: true,
-				setUnit: jest.fn(),
-				initializeUnit: jest.fn().mockResolvedValue(undefined),
-				getCurrentUnit: jest.fn().mockReturnValue('US'),
-			}),
-			subscribe: jest.fn().mockReturnValue(() => {}),
-		}
-	),
-}));
+import { usePreferences } from '@/platform/preferences/preferences';
+
+const PREFERENCES = usePreferences.getState();
+
+afterEach(() => usePreferences.setState(PREFERENCES));
 
 jest.mock('@/store/useModalStore', () => {
 	const mockState = {
@@ -40,38 +24,6 @@ jest.mock('@/store/useModalStore', () => {
 			selector ? selector(mockState) : mockState,
 	};
 });
-
-jest.mock('@/store/useCurrencyStore', () => ({
-	useCurrencyStore: () => ({
-		currentCurrency: 'EUR',
-		isInitialized: true,
-		currencyHandler: {
-			convertPrice: jest.fn((price) => price),
-		},
-		setCurrency: jest.fn(),
-		initializeCurrency: jest.fn(),
-		getCurrentCurrency: jest.fn().mockReturnValue('EUR'),
-		convertAndFormatdPrice: jest.fn((price) => `€${price.toFixed(2)}`),
-	}),
-}));
-
-jest.mock('@/store/useLanguageStore', () => ({
-	useLanguageStore: Object.assign(
-		() => ({
-			language: 'en',
-			setLanguage: jest.fn(),
-			currentLanguage: 'en',
-		}),
-		{
-			getState: () => ({
-				language: 'en',
-				setLanguage: jest.fn(),
-				currentLanguage: 'en',
-			}),
-			subscribe: jest.fn().mockReturnValue(() => {}),
-		}
-	),
-}));
 
 jest.mock('@/store/useViewDisplayStateStore', () => ({
 	useViewDisplayStateStore: () => ({

@@ -1,5 +1,5 @@
 import Toggle from '@/components/ui/buttons/Toggle';
-import { Currency } from '@/types/currency';
+import type { Currency } from '@/platform/preferences/preferences';
 
 interface CurrencyToggleProps {
 	onToggle: (newCurrency: Currency) => void;

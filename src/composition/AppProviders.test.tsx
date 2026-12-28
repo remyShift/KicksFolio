@@ -21,13 +21,6 @@ const ONE_AIR_MAX = {
 	body: [{ id: '2', sneakers: { id: '2', model: 'Air Max 90' } }],
 };
 
-// One that remembers, unlike the one of the setup file.
-jest.mock('@react-native-async-storage/async-storage', () =>
-	jest.requireActual(
-		'@react-native-async-storage/async-storage/jest/async-storage-mock'
-	)
-);
-
 // The real client on a fake network.
 jest.mock('@/config/supabase/supabase', () => {
 	const backend = jest

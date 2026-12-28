@@ -17,7 +17,7 @@ import { useSignUpProps } from '@/contexts/signUpPropsContext';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { useFormController } from '@/hooks/form/useFormController';
 import useToast from '@/hooks/ui/useToast';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 import {
 	createSignUpStep2Schema,
 	SignUpStep2FormData,
@@ -31,7 +31,7 @@ export default function SignUpSecondForm() {
 	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 	const sizeInputRef = useRef<TextInputInstance>(null);
 
-	const { currentUnit } = useSizeUnitStore();
+	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const { signUp, errorMsg, clearError } = useAuth();
 	const { showSuccessToast } = useToast();
 

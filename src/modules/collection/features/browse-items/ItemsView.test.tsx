@@ -2,7 +2,7 @@ import { Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 import {
 	useViewDisplayStateStore,
 	ViewDisplayState,
@@ -13,7 +13,6 @@ import { AIR_MAX, JORDAN, PEGASUS } from '../../domain/item.fixtures';
 import { ItemsView } from './ItemsView';
 
 // The setup file replaces them.
-jest.unmock('@/store/useSizeUnitStore');
 jest.unmock('@/store/useViewDisplayStateStore');
 
 const showAs = (viewDisplayState: ViewDisplayState) =>
@@ -22,7 +21,7 @@ const showAs = (viewDisplayState: ViewDisplayState) =>
 const ALL = [JORDAN, PEGASUS, AIR_MAX];
 
 beforeEach(() => {
-	useSizeUnitStore.setState({ currentUnit: 'US' });
+	usePreferences.setState({ sizeUnit: 'US' });
 });
 
 async function setup(props: Partial<Parameters<typeof ItemsView>[0]> = {}) {
@@ -133,7 +132,7 @@ describe('ItemsView', () => {
 			);
 			expect(models()).toEqual(['Air Max 90']);
 
-			await act(() => useSizeUnitStore.setState({ currentUnit: 'EU' }));
+			await act(() => usePreferences.setState({ sizeUnit: 'EU' }));
 
 			expect(models()).toEqual(['Air Max 90', 'Pegasus 40']);
 		});

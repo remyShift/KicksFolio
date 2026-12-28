@@ -7,8 +7,8 @@ import Feather from '@expo/vector-icons/Feather';
 import OptimizedSneakerImage from '@/components/ui/images/OptimizedSneakerImage';
 import SwipeableRow from '@/components/ui/swipe/SwipeableRow';
 import { formatSize } from '@/kernel/shoe-size';
-import { useCurrencyStore } from '@/store/useCurrencyStore';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
+import { useFormatPrice } from '@/platform/preferences/price';
 
 import { type Item, pictureUrls } from '../../domain/item';
 
@@ -21,14 +21,14 @@ type ItemRowProps = {
 
 export function ItemRow({ item, onOpen, onRemove }: ItemRowProps) {
 	const { t } = useTranslation();
-	const { currentUnit } = useSizeUnitStore();
-	const { convertAndFormatdPrice } = useCurrencyStore();
+	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
+	const formatPrice = useFormatPrice();
 	const { reference, size } = item.details;
 
 	const facts = [
 		reference.brand?.name ?? t('ui.labels.unknownBrand'),
 		formatSize(size[currentUnit], currentUnit),
-		item.estimatedValue && convertAndFormatdPrice(item.estimatedValue),
+		item.estimatedValue && formatPrice(item.estimatedValue),
 	].filter(Boolean);
 
 	return (

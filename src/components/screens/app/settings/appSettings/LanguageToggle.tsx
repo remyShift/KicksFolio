@@ -1,8 +1,9 @@
 import Toggle from '@/components/ui/buttons/Toggle';
+import type { Language } from '@/platform/preferences/preferences';
 
 interface LanguageToggleProps {
-	onToggle: (newLanguage: 'en' | 'fr') => void;
-	currentLanguage: 'en' | 'fr';
+	onToggle: (newLanguage: Language) => void;
+	currentLanguage: Language;
 }
 
 export default function LanguageToggle({
@@ -10,7 +11,7 @@ export default function LanguageToggle({
 	currentLanguage,
 }: LanguageToggleProps) {
 	const handleToggle = (newValue: string) => {
-		onToggle(newValue as 'en' | 'fr');
+		onToggle(newValue as Language);
 	};
 
 	return (

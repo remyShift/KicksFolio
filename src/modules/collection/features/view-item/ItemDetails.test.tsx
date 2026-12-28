@@ -16,7 +16,7 @@ describe('ItemDetails', () => {
 			'JORDAN',
 			'8.5 US',
 			'STOCKING',
-			'€250.00',
+			'$250.00',
 			'9/10',
 			'No description',
 			'Wish it',

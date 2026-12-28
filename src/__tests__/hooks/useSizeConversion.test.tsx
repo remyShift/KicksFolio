@@ -1,93 +1,50 @@
 import { renderHook } from '@testing-library/react-native';
 
 import { useSizeConversion } from '@/hooks/useSizeConversion';
+import type { SizeUnit } from '@/kernel/shoe-size';
+import { usePreferences } from '@/platform/preferences/preferences';
 
-jest.mock('@/store/useSizeUnitStore', () => ({
-	useSizeUnitStore: jest.fn(() => ({
-		currentUnit: 'EU',
-	})),
-}));
-
+// The setup file replaces it.
 jest.unmock('@/hooks/useSizeConversion');
 
+async function setup(sizeUnit: SizeUnit) {
+	usePreferences.setState({ sizeUnit });
+	const { result } = await renderHook(() => useSizeConversion());
+	return result.current;
+}
+
 describe('useSizeConversion', () => {
-	let useSizeUnitStore: any;
+	it('converts to the preferred unit', async () => {
+		const { currentUnit, convertToCurrentUnit } = await setup('EU');
 
-	beforeEach(async () => {
-		jest.clearAllMocks();
-
-		const storeModule = jest.requireMock('@/store/useSizeUnitStore');
-		useSizeUnitStore = jest.mocked(storeModule.useSizeUnitStore);
+		expect(currentUnit).toBe('EU');
+		expect(convertToCurrentUnit(8.5, 'US')).toBe(42);
 	});
 
-	describe('convertToCurrentUnit', () => {
-		it('should convert size to current unit directly', async () => {
-			useSizeUnitStore.mockReturnValue({
-				currentUnit: 'EU',
-			});
+	it.each([
+		[41.5, 'EU'],
+		[17, 'US'],
+	] as const)('keeps %d %s as it is in its own unit', async (size, unit) => {
+		const { convertToCurrentUnit } = await setup(unit);
 
-			const { result } = await renderHook(() => useSizeConversion());
-			const convertedSize = result.current.convertToCurrentUnit(
-				8.5,
-				'US'
-			);
-
-			expect(convertedSize).toBe(42);
-		});
-
-		it.each([
-			[41.5, 'EU'],
-			[17, 'US'],
-		] as const)(
-			'should keep %d %s as it is in its own unit',
-			async (size, unit) => {
-				useSizeUnitStore.mockReturnValue({ currentUnit: unit });
-
-				const { result } = await renderHook(() => useSizeConversion());
-
-				expect(result.current.convertToCurrentUnit(size, unit)).toBe(
-					size
-				);
-			}
-		);
-
-		it('should convert a size that exists for women only', async () => {
-			useSizeUnitStore.mockReturnValue({ currentUnit: 'EU' });
-
-			const { result } = await renderHook(() => useSizeConversion());
-
-			expect(result.current.convertToCurrentUnit(17, 'US')).toBe(50);
-		});
-
-		it('should have no answer for a size out of the chart', async () => {
-			useSizeUnitStore.mockReturnValue({
-				currentUnit: 'US',
-			});
-
-			const { result } = await renderHook(() => useSizeConversion());
-
-			expect(result.current.convertToCurrentUnit(41.5, 'EU')).toBeNull();
-		});
+		expect(convertToCurrentUnit(size, unit)).toBe(size);
 	});
 
-	describe('getOriginalUnit', () => {
-		it('should detect original unit directly', async () => {
-			const { result } = await renderHook(() => useSizeConversion());
-			const unit = result.current.getOriginalUnit(8.5);
+	it('converts a size that exists for women only', async () => {
+		const { convertToCurrentUnit } = await setup('EU');
 
-			expect(unit).toBe('US');
-		});
+		expect(convertToCurrentUnit(17, 'US')).toBe(50);
 	});
 
-	describe('currentUnit', () => {
-		it('should return current unit from store', async () => {
-			useSizeUnitStore.mockReturnValue({
-				currentUnit: 'US',
-			});
+	it('has no answer for a size out of the chart', async () => {
+		const { convertToCurrentUnit } = await setup('US');
 
-			const { result } = await renderHook(() => useSizeConversion());
+		expect(convertToCurrentUnit(41.5, 'EU')).toBeNull();
+	});
 
-			expect(result.current.currentUnit).toBe('US');
-		});
+	it('guesses the unit of a size', async () => {
+		const { getOriginalUnit } = await setup('EU');
+
+		expect(getOriginalUnit(8.5)).toBe('US');
 	});
 });

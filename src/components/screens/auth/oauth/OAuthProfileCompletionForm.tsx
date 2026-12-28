@@ -16,7 +16,7 @@ import { useAuthValidation } from '@/hooks/auth/useAuthValidation';
 import { useOAuthFormSubmission } from '@/hooks/auth/useOAuthFormSubmission';
 import { useOAuthProfileCompletion } from '@/hooks/auth/useOAuthProfileCompletion';
 import { useFormController } from '@/hooks/form/useFormController';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 import {
 	createOAuthCompletionSchema,
 	OAuthCompletionFormData,
@@ -32,7 +32,7 @@ export default function OAuthProfileCompletionForm() {
 
 	const params = useLocalSearchParams();
 	const { checkUsernameExists } = useAuthValidation();
-	const { currentUnit } = useSizeUnitStore();
+	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 
 	const { user } = useOAuthProfileCompletion();
 
