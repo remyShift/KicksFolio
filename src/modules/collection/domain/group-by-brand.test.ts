@@ -1,4 +1,4 @@
-import type { Reference } from '@/modules/catalog';
+import type { Reference } from '@/modules/catalog/domain/reference';
 
 import { groupByBrand } from './group-by-brand';
 import { AIR_MAX, anItem, JORDAN, PEGASUS } from './item.fixtures';

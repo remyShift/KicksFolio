@@ -1,14 +1,22 @@
-import { isSameModel } from '@/modules/catalog';
+import { isSameModel, type Reference } from '@/modules/catalog';
 
-import type { Item } from '../domain/item';
+import type { Item, Photo } from '../domain/item';
 import type { ItemRepository } from '../domain/item-repository';
 import type { NewReference } from '../domain/new-item';
 
 export function createMemoryItems(initialItems: Item[]): ItemRepository {
 	let items = initialItems;
 	let added = 0;
+	let photosSaved = 0;
 
-	function findReference({ sku, brand, gender, model }: NewReference) {
+	function savePhoto(photo: Photo | string): Photo {
+		if (typeof photo !== 'string') return photo;
+		photosSaved += 1;
+		return { id: `photo-${photosSaved}`, url: photo };
+	}
+
+	function findOrCreateReference(wanted: NewReference): Reference {
+		const { sku, brand, gender, model } = wanted;
 		const references = items.map((item) => item.details.reference);
 		return (
 			references.find((reference) => sku && reference.sku === sku) ??
@@ -17,7 +25,7 @@ export function createMemoryItems(initialItems: Item[]): ItemRepository {
 					reference.brand?.id === brand?.id &&
 					reference.gender === gender &&
 					isSameModel(reference.model, model)
-			)
+			) ?? { id: `added-reference-${++added}`, ...wanted }
 		);
 	}
 
@@ -34,19 +42,34 @@ export function createMemoryItems(initialItems: Item[]): ItemRepository {
 				id: `added-${added}`,
 				ownerId: accountId,
 				addedAt: new Date().toISOString(),
-				photos: photos.map((url, index) => ({
-					id: `photo-${index}`,
-					url,
-				})),
+				photos: photos.map(savePhoto),
 				details: {
 					...details,
-					reference: findReference(details.reference) ?? {
-						id: `added-reference-${added}`,
-						...details.reference,
-					},
+					reference: findOrCreateReference(details.reference),
 				},
 			};
 			items = [...items, item];
+			return item;
+		},
+		async save(accountId, { photos, details, ...changed }) {
+			const { reference } = details;
+			const isTheirs = items.some(
+				({ id, ownerId }) => id === changed.id && ownerId === accountId
+			);
+			if (!isTheirs) throw new Error('This item is not theirs');
+
+			const item: Item = {
+				...changed,
+				photos: photos.map(savePhoto),
+				details: {
+					...details,
+					reference:
+						'id' in reference
+							? reference
+							: findOrCreateReference(reference),
+				},
+			};
+			items = items.map((other) => (other.id === item.id ? item : other));
 			return item;
 		},
 		async remove(accountId, itemId) {

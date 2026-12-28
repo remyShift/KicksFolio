@@ -54,29 +54,3 @@ export type Sneaker = {
 	ds?: boolean;
 	created_at?: string;
 };
-
-export const getBrandIdByName = (brandName: string): number => {
-	switch (brandName) {
-		case 'Nike':
-			return BrandId.Nike;
-		case 'Adidas':
-			return BrandId.Adidas;
-		case 'Converse':
-			return BrandId.Converse;
-		case 'New Balance':
-			return BrandId.NewBalance;
-		case 'Puma':
-			return BrandId.Puma;
-		case 'Jordan':
-			return BrandId.Jordan;
-		case 'Asics':
-			return BrandId.Asics;
-		case 'Reebok':
-			return BrandId.Reebok;
-		case 'Vans':
-			return BrandId.Vans;
-		case 'Other':
-		default:
-			return BrandId.Other;
-	}
-};

@@ -3,8 +3,8 @@ import { BrandId, type Sneaker, SneakerStatus } from '@/types/sneaker';
 import type { Item, ItemStatus } from '../domain/item';
 
 /**
- * `Sneaker` is the type of the code that has not moved yet: the add and edit forms, other collectors' profiles and
- * shared collections. This file goes away with the last of them.
+ * `Sneaker` is the type of the code that has not moved yet: the modal, other collectors' profiles and shared
+ * collections. This file goes away with the last of them.
  */
 
 const STATUS_IDS: Record<ItemStatus, SneakerStatus> = {

@@ -1,5 +1,7 @@
 import { type Gender, type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
-import type { Brand, FoundReference, Reference } from '@/modules/catalog';
+import type { Brand } from '@/modules/catalog/domain/brand';
+import type { Reference } from '@/modules/catalog/domain/reference';
+import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
 import type { Item, SneakerDetails } from './item';
 

@@ -1,3 +1,4 @@
+import { changeItem } from '../domain/changed-item';
 import type { Item } from '../domain/item';
 import type { ItemRepository } from '../domain/item-repository';
 import { AIR_MAX, anItem, JORDAN, PEGASUS } from '../domain/item.fixtures';
@@ -53,6 +54,54 @@ export function itBehavesLikeAnItemRepository(
 		const { id } = first.details.reference;
 		expect(same.details.reference.id).toBe(id);
 		expect(forWomen.details.reference.id).not.toBe(id);
+	});
+
+	it('saves an item with its new photo, and keeps its place', async () => {
+		const items = await create();
+		const change = aDraft({
+			brand: JORDAN.details.reference.brand,
+			model: JORDAN.details.reference.model,
+			condition: 5,
+			pictures: [JORDAN.photos[0].url, 'file:///sole.jpg'],
+		});
+
+		const saved = await items.save('me', changeItem(JORDAN, change));
+
+		expect(saved).toMatchObject({ id: JORDAN.id, condition: 5 });
+		expect(saved.photos).toEqual([
+			JORDAN.photos[0],
+			{ id: expect.any(String), url: expect.any(String) },
+		]);
+		expect(saved.details.reference).toEqual(JORDAN.details.reference);
+		expect(await items.ownedBy('me')).toEqual([saved, AIR_MAX, PEGASUS]);
+	});
+
+	it('moves an item to another reference, and leaves the first as it was', async () => {
+		const items = await create();
+		const twin = await items.add(
+			'me',
+			toNewItem(aDraft({ model: 'Air Max 97' }))
+		);
+		const item = await items.add(
+			'me',
+			toNewItem(aDraft({ model: 'Air Max 97' }))
+		);
+
+		const saved = await items.save(
+			'me',
+			changeItem(item, aDraft({ model: 'Air Max 98', pictures: [] }))
+		);
+
+		expect(saved.details.reference.model).toBe('Air Max 98');
+		expect(saved.details.reference.id).not.toBe(twin.details.reference.id);
+		expect(await items.ownedBy('me')).toContainEqual(twin);
+	});
+
+	it("does not save someone else's item", async () => {
+		const items = await create();
+
+		await expect(items.save('me', THEIRS)).rejects.toBeDefined();
+		expect(await items.ownedBy('someone-else')).toEqual([THEIRS]);
 	});
 
 	it('removes an item, and accepts to remove it again', async () => {

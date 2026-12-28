@@ -1,4 +1,4 @@
-import type { Reference } from '@/modules/catalog';
+import type { Reference } from '@/modules/catalog/domain/reference';
 
 /** A reference I want. It has no size, no condition and no photo of its own. */
 export type Wish = {

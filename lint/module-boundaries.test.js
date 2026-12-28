@@ -64,16 +64,17 @@ describe('module boundaries', () => {
 	});
 
 	it.each([
-		['its own domain', './condition', false],
-		['the kernel', '@/kernel/shoe-size', false],
-		['catalog types', '@/modules/catalog', true],
-	])('lets a domain import %s', (_, source, isTypeOnly) => {
-		expect(findViolation({ file: item, source, isTypeOnly })).toBeNull();
+		['its own domain', './condition'],
+		['the kernel', '@/kernel/shoe-size'],
+		['the domain of catalog', '@/modules/catalog/domain/reference'],
+	])('lets a domain import %s', (_, source) => {
+		expect(findViolation({ file: item, source })).toBeNull();
 	});
 
 	it.each([
 		['a package', 'zod'],
-		['catalog code', '@/modules/catalog'],
+		['the index of catalog', '@/modules/catalog'],
+		['the domain of another context', '@/modules/account/domain/account'],
 		['a slice', '../features/add-item/add-item'],
 		['shared', '../shared/ItemCard'],
 		['app code', '@/utils/mappers'],

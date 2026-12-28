@@ -60,7 +60,6 @@ export const mockUseValidation = {
 
 export const mockUseSizeConversion = {
 	currentUnit: 'US',
-	getSizeForCurrentUnit: jest.fn().mockReturnValue(10.5),
 	convertToCurrentUnit: jest.fn().mockReturnValue(10),
 	getOriginalUnit: jest.fn().mockReturnValue('US'),
 };

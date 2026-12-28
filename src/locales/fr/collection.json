@@ -94,6 +94,7 @@
 			"skuNote": "NB : Pour les SKU de Nike, n'oublie pas le '-' et les 3 chiffres qui suivent.",
 			"addImages": "Ajoutes 1 à 3 photos de ta sneaker pour commencer.",
 			"editImages": "Modifies ou remplaces les photos de ta sneaker.",
+			"sharedDescription": "Description commune à tous ceux qui ont ce modèle.",
 			"noImages": "Aucune image sélectionnée"
 		},
 		"buttons": {
@@ -162,14 +163,8 @@
 					"required": "Aucun utilisateur authentifié"
 				},
 				"sneaker": {
-					"error": "Une erreur est survenue lors de l'ajout de la sneaker",
+					"error": "Une erreur est survenue lors de l'enregistrement de la sneaker",
 					"errorDescription": "Veuillez réessayer."
-				},
-				"validateForm": {
-					"missing": "La fonction de validation est manquante"
-				},
-				"currentSneaker": {
-					"missing": "La sneaker actuelle est manquante"
 				}
 			}
 		}

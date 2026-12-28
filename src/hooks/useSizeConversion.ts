@@ -5,15 +5,9 @@ import {
 	SizeUnit,
 } from '@/kernel/shoe-size';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
-import { Sneaker } from '@/types/sneaker';
 
 export const useSizeConversion = () => {
 	const { currentUnit } = useSizeUnitStore();
-
-	const getSizeForCurrentUnit = (sneaker: Sneaker): number => {
-		const size = currentUnit === 'EU' ? sneaker.size_eu : sneaker.size_us;
-		return size || 0;
-	};
 
 	const convertToCurrentUnit = (
 		size: number,
@@ -23,7 +17,6 @@ export const useSizeConversion = () => {
 
 	return {
 		currentUnit,
-		getSizeForCurrentUnit,
 		convertToCurrentUnit,
 		getOriginalUnit: guessSizeUnit,
 	};

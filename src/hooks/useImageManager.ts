@@ -2,10 +2,7 @@ import { Alert } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
 
-import { useSession } from '@/contexts/authContext';
-import { ImageStorage } from '@/domain/ImageStorage';
 import { imageService } from '@/services/ImageService';
-import { imageStorageProxy } from '@/tech/proxy/ImageProxy';
 import { SneakerPhoto } from '@/types/image';
 
 export type ImageSelectionType = 'camera' | 'gallery';
@@ -15,7 +12,6 @@ interface ImageManagerOptions {
 	onPhotosChange?: (photos: SneakerPhoto[]) => void;
 	scrollToIndex?: (index: number) => void;
 	currentIndex?: number;
-	sneakerId?: string;
 	maxImages?: number;
 }
 
@@ -23,16 +19,12 @@ export function useImageManager(
 	photos?: SneakerPhoto[],
 	options?: ImageManagerOptions
 ) {
-	const { user } = useSession();
 	const {
 		onPhotosChange,
 		scrollToIndex,
 		currentIndex,
-		sneakerId,
 		maxImages = 3,
 	} = options || {};
-
-	const imageHandler = new ImageStorage(imageStorageProxy);
 
 	const requestPermissions = async (
 		type: ImageSelectionType
@@ -138,28 +130,6 @@ export function useImageManager(
 		const newPhotos = [...photos];
 
 		if (replaceIndex !== undefined) {
-			const oldPhoto = newPhotos[replaceIndex];
-
-			if (
-				oldPhoto.id &&
-				user &&
-				sneakerId &&
-				oldPhoto.uri.includes('supabase')
-			) {
-				try {
-					await imageHandler.deleteSpecificSneaker(
-						user.id,
-						sneakerId,
-						oldPhoto.id
-					);
-				} catch (error: unknown) {
-					console.error(
-						'❌ useImageManager: Error deleting old image:',
-						error
-					);
-				}
-			}
-
 			newPhotos[replaceIndex] = {
 				id: `temp_${Date.now()}`,
 				uri: imageUri,
@@ -198,28 +168,6 @@ export function useImageManager(
 
 	const removeImage = async (index: number) => {
 		if (!photos || !onPhotosChange) return;
-
-		const photoToRemove = photos[index];
-
-		if (
-			photoToRemove.id &&
-			user &&
-			sneakerId &&
-			photoToRemove.uri.includes('supabase')
-		) {
-			try {
-				await imageHandler.deleteSpecificSneaker(
-					user.id,
-					sneakerId,
-					photoToRemove.id
-				);
-			} catch (error: unknown) {
-				console.error(
-					'❌ useImageManager: Error deleting image from Supabase:',
-					error
-				);
-			}
-		}
 
 		const newPhotos = photos.filter((_, i) => i !== index);
 		onPhotosChange(newPhotos);

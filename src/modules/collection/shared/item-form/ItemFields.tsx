@@ -16,9 +16,9 @@ import type { SizeUnit } from '@/kernel/shoe-size';
 import { BRANDS } from '@/modules/catalog';
 
 import type { ItemDraft } from '../../domain/new-item';
-import type { AddItemValues } from './add-item-form';
+import { type ItemValues, toBrand } from './item-schema';
 
-type Field = Exclude<keyof AddItemValues, 'photos'>;
+type Field = Exclude<keyof ItemValues, 'photos'>;
 
 const BRAND_OPTIONS = [
 	...BRANDS.map(({ id, name }) => ({ label: name, value: `${id}` })),
@@ -37,18 +37,35 @@ const CHECK_BOXES = [
 	{ name: 'isForWomen', label: 'WMNS ?' },
 ] as const;
 
+export type ModelDraft = Pick<ItemDraft, 'brand' | 'model' | 'isForWomen'>;
+
 type ItemFieldsProps = {
-	form: UseFormReturn<AddItemValues, unknown, ItemDraft>;
+	form: UseFormReturn<ItemValues, unknown, ItemDraft>;
 	unit: SizeUnit;
+	/** False when someone may have described this model already. */
+	canDescribe: (model: ModelDraft) => boolean;
 	/** The keyboard opens or closes. */
 	onTyping: (isTyping: boolean) => void;
 };
 
-export function ItemFields({ form, unit, onTyping }: ItemFieldsProps) {
+export function ItemFields({
+	form,
+	unit,
+	canDescribe,
+	onTyping,
+}: ItemFieldsProps) {
 	const { t } = useTranslation();
 	const { control, clearErrors, setValue, trigger } = form;
 	const { errors } = useFormState({ control });
-	const isDeadstock = useWatch({ control, name: 'isDeadstock' });
+	const [isDeadstock, brandId, model, isForWomen] = useWatch({
+		control,
+		name: ['isDeadstock', 'brandId', 'model', 'isForWomen'],
+	});
+	const isDescriptionOpen = canDescribe({
+		brand: toBrand(brandId),
+		model,
+		isForWomen,
+	});
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const pricePaidRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const descriptionRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -174,8 +191,14 @@ export function ItemFields({ form, unit, onTyping }: ItemFieldsProps) {
 				multiline
 				scrollEnabled
 				textAlignVertical="top"
+				editable={isDescriptionOpen}
 				testID="description"
 			/>
+			{!isDescriptionOpen && (
+				<Text className="font-open-sans text-sm text-gray-500">
+					{t('collection.modal.descriptions.sharedDescription')}
+				</Text>
+			)}
 		</>
 	);
 }

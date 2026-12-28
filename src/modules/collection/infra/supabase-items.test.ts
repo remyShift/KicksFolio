@@ -1,5 +1,6 @@
 import { createFakeSupabase } from '@/__tests__/support/fake-supabase';
 
+import { changeItem } from '../domain/changed-item';
 import { AIR_MAX, anItem, JORDAN } from '../domain/item.fixtures';
 import { toNewItem } from '../domain/new-item';
 import { aDraft } from '../domain/new-item.fixtures';
@@ -225,6 +226,40 @@ describe('Supabase items', () => {
 			expect(removal?.url.searchParams.get('id')).toBe('eq.new');
 		});
 
+		it('waits for every photo before it cleans up', async () => {
+			const { client, requests } = createFakeSupabase(
+				{ body: [] },
+				{ body: { id: 'reference', image: null } },
+				created,
+				stored,
+				{ status: 204 },
+				{ body: [] }
+			);
+			const read = jest
+				.fn()
+				.mockRejectedValueOnce(new Error('unreadable'))
+				.mockImplementationOnce(async () => {
+					await new Promise((resolve) => setTimeout(resolve, 20));
+					return new ArrayBuffer(1);
+				});
+
+			await expect(
+				createSupabaseItems(client, read).add(
+					'me',
+					toNewItem(aDraft({ pictures: ['broken', 'slow'] }))
+				)
+			).rejects.toThrow('unreadable');
+
+			const steps = requests
+				.map(({ method, url }) => `${method} ${url.pathname}`)
+				.slice(3);
+			expect(steps).toEqual([
+				expect.stringMatching(/^POST .+\/me\/new\/.+-1\.jpg$/),
+				'DELETE /rest/v1/collections',
+				expect.stringMatching(/^POST .+\/list\/sneakers$/),
+			]);
+		});
+
 		it('writes no SKU rather than an empty one, which is taken', async () => {
 			const { client, requests } = createFakeSupabase(
 				{ body: [] },
@@ -240,6 +275,94 @@ describe('Supabase items', () => {
 			);
 
 			expect(requests[1].body).toMatchObject({ sku: null });
+		});
+	});
+
+	describe('save', () => {
+		const itsPhoto = 'https://backend.test/sneakers/me/jordan/side%20a.jpg';
+		const jordan = {
+			...JORDAN,
+			photos: [{ id: 'side', url: itsPhoto }],
+		};
+		const sameModel = aDraft({
+			brand: { id: 6, name: 'Jordan' },
+			model: 'Air Jordan 1',
+			pictures: [itsPhoto, 'file:///sole.jpg'],
+		});
+		const stored = { body: { Key: 'stored' } };
+
+		it('sends the new photo only, then the row, then drops the photos taken away', async () => {
+			const { client, requests } = createFakeSupabase(
+				stored,
+				{ body: jordanRow },
+				{ body: [{ name: 'side a.jpg' }, { name: 'old.jpg' }] },
+				{ body: [] }
+			);
+
+			const saved = await createSupabaseItems(client, readPicture).save(
+				'me',
+				changeItem(jordan, { ...sameModel, condition: 5 })
+			);
+
+			expect(saved).toEqual(JORDAN);
+			const [photo, row, , dropped] = requests;
+			expect(photo.url.pathname).toContain('/sneakers/me/jordan/');
+			expect(row.method).toBe('PATCH');
+			expect(row.url.pathname).toBe('/rest/v1/collections');
+			expect(row.url.searchParams.get('id')).toBe('eq.jordan');
+			expect(row.url.searchParams.get('user_id')).toBe('eq.me');
+			expect(row.body).toMatchObject({
+				sneaker_id: 'ref-jordan',
+				condition: 5,
+				price_paid: null,
+				images: [
+					{ id: 'side', uri: itsPhoto },
+					{ uri: expect.stringContaining('/sneakers/me/jordan/') },
+				],
+			});
+			expect(dropped.method).toBe('DELETE');
+			expect(dropped.body).toEqual({ prefixes: ['me/jordan/old.jpg'] });
+		});
+
+		it('never writes to the reference it leaves', async () => {
+			const { client, requests } = createFakeSupabase(
+				{ body: [] },
+				{ body: { id: 'other', image: null } },
+				stored,
+				stored,
+				{ body: jordanRow },
+				{ body: [] }
+			);
+
+			await createSupabaseItems(client, readPicture).save(
+				'me',
+				changeItem(jordan, { ...sameModel, model: 'Air Jordan 2' })
+			);
+
+			const references = requests.filter(
+				({ url }) => url.pathname === '/rest/v1/sneakers'
+			);
+			expect(references.map(({ method }) => method)).toEqual([
+				'GET',
+				'POST',
+			]);
+			const row = requests.find(({ method }) => method === 'PATCH');
+			expect(row?.body).toMatchObject({ sneaker_id: 'other' });
+		});
+
+		it('changes nothing when a photo cannot be saved', async () => {
+			const { client, requests } = createFakeSupabase({
+				status: 500,
+				body: { message: 'storage is down' },
+			});
+
+			await expect(
+				createSupabaseItems(client, readPicture).save(
+					'me',
+					changeItem(jordan, sameModel)
+				)
+			).rejects.toMatchObject({ message: 'storage is down' });
+			expect(requests).toHaveLength(1);
 		});
 	});
 

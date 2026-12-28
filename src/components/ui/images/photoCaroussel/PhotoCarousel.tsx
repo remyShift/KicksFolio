@@ -15,7 +15,6 @@ interface PhotoCarouselProps {
 	mode?: 'view' | 'edit';
 	onPhotosChange?: (photos: SneakerPhoto[]) => void;
 	maxImages?: number;
-	sneakerId?: string;
 }
 
 export const PhotoCarousel = ({
@@ -24,7 +23,6 @@ export const PhotoCarousel = ({
 	mode = 'view',
 	onPhotosChange,
 	maxImages = 3,
-	sneakerId,
 }: PhotoCarouselProps) => {
 	const {
 		scrollX,
@@ -41,7 +39,6 @@ export const PhotoCarousel = ({
 		onPhotosChange,
 		scrollToIndex,
 		currentIndex,
-		sneakerId,
 		maxImages,
 	});
 

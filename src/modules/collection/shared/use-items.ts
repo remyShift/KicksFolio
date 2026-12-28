@@ -15,7 +15,7 @@ export function useItems() {
 	});
 }
 
-/** For the code that still writes items without going through the context. */
+/** To call after a write, so that every screen shows it. */
 export function useRefreshItems() {
 	const { accountId } = useCollectionDependencies();
 	const queryClient = useQueryClient();

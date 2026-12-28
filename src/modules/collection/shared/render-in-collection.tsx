@@ -13,6 +13,7 @@ export const ACCOUNT_ID = 'me';
 const NO_ITEMS: ItemRepository = {
 	ownedBy: async () => [],
 	add: () => Promise.reject(new Error('This test gives no items')),
+	save: () => Promise.reject(new Error('This test gives no items')),
 	remove: async () => {},
 };
 

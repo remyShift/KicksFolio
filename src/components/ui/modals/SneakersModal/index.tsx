@@ -5,12 +5,17 @@ import {
 	type FoundReference,
 	SkuSearch,
 } from '@/modules/catalog';
-import { AddItemForm, type Item, toLegacySneaker } from '@/modules/collection';
+import {
+	AddItemForm,
+	EditItemForm,
+	type Item,
+	toItem,
+	toLegacySneaker,
+	useRemoveItem,
+} from '@/modules/collection';
 import { useModalStore } from '@/store/useModalStore';
 
 import { ModalFooter } from './shared/ModalFooter';
-import { EditFormStep } from './steps/EditFormStep';
-import { FormImageStep } from './steps/FormImageStep';
 import { InitialStep } from './steps/InitialStep';
 import { ViewStep } from './steps/ViewStep';
 import { WishlistViewStep } from './steps/WishlistViewStep';
@@ -24,14 +29,21 @@ export const SneakersModal = () => {
 	const resetModalData = useModalStore((state) => state.resetModalData);
 	const setFoundReference = useModalStore((state) => state.setFoundReference);
 	const setCurrentSneaker = useModalStore((state) => state.setCurrentSneaker);
+	const setIsVisible = useModalStore((state) => state.setIsVisible);
+	const removeItem = useRemoveItem();
 	const backToStart = () => setModalStep('index');
+
+	const close = () => {
+		resetModalData();
+		setIsVisible(false);
+	};
 
 	const openForm = (reference: FoundReference) => {
 		setFoundReference(reference);
 		setModalStep('add');
 	};
 
-	const showAdded = (item: Item) => {
+	const showItem = (item: Item) => {
 		setCurrentSneaker(toLegacySneaker(item));
 		setModalStep('view');
 	};
@@ -56,14 +68,19 @@ export const SneakersModal = () => {
 				{modalStep === 'add' && (
 					<AddItemForm
 						found={foundReference}
-						onAdded={showAdded}
+						onAdded={showItem}
 						onBack={resetModalData}
 					/>
 				)}
 
-				{modalStep === 'editFormImages' && <FormImageStep />}
-
-				{modalStep === 'editForm' && <EditFormStep />}
+				{modalStep === 'edit' && currentSneaker && (
+					<EditItemForm
+						item={toItem(currentSneaker)}
+						onEdited={showItem}
+						onRemove={() => removeItem(currentSneaker.id, close)}
+						onBack={() => setModalStep('view')}
+					/>
+				)}
 
 				{modalStep === 'view' && currentSneaker && <ViewStep />}
 

@@ -48,18 +48,6 @@ export interface ImageStorageInterface {
 	): Promise<boolean>;
 
 	deleteAllUserFiles(userId: string): Promise<boolean>;
-
-	processAndUploadSneaker(
-		images: Array<{ uri: string; id?: string }>,
-		userId: string,
-		sneakerId: string
-	): Promise<SneakerPhoto[]>;
-
-	deleteSpecificSneaker(
-		userId: string,
-		sneakerId: string,
-		fileName: string
-	): Promise<boolean>;
 }
 
 export class ImageStorage {
@@ -323,74 +311,6 @@ export class ImageStorage {
 					error
 				);
 				throw new Error(`User files deletion failed: ${error.message}`);
-			});
-	};
-
-	processAndUploadSneaker = async (
-		images: Array<{ uri: string; id?: string }>,
-		userId: string,
-		sneakerId: string
-	): Promise<SneakerPhoto[]> => {
-		console.log(
-			'🔄 imageStorageProxy.processAndUploadSneakerImages: Processing',
-			images.length,
-			'images'
-		);
-
-		return Promise.resolve()
-			.then(() =>
-				this.imageStorageProxy.processAndUploadSneaker(
-					images,
-					userId,
-					sneakerId
-				)
-			)
-			.then((processedImages: SneakerPhoto[]) => {
-				console.log(
-					`✅ imageStorageProxy.processAndUploadSneakerImages: ${processedImages.length} images processed successfully`
-				);
-				return processedImages;
-			})
-			.catch((error: Error) => {
-				console.error(
-					'❌ imageStorageProxy.processAndUploadSneakerImages: Error occurred:',
-					error
-				);
-				throw new Error(
-					`Sneaker images processing failed: ${error.message}`
-				);
-			});
-	};
-
-	deleteSpecificSneaker = async (
-		userId: string,
-		sneakerId: string,
-		fileName: string
-	): Promise<boolean> => {
-		return Promise.resolve()
-			.then(() =>
-				this.imageStorageProxy.deleteSpecificSneaker(
-					userId,
-					sneakerId,
-					fileName
-				)
-			)
-			.then((success: boolean) => {
-				if (!success) {
-					console.error(
-						'⚠️ imageStorageProxy.deleteSpecificSneakerImage: Failed to delete specific image'
-					);
-				}
-				return success;
-			})
-			.catch((error: Error) => {
-				console.error(
-					'❌ imageStorageProxy.deleteSpecificSneakerImage: Error occurred:',
-					error
-				);
-				throw new Error(
-					`Specific sneaker image deletion failed: ${error.message}`
-				);
 			});
 	};
 }

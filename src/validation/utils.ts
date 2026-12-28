@@ -1,30 +1,4 @@
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
-import {
-	BrandId,
-	getBrandIdByName as getBrandIdByNameFromTypes,
-} from '@/types/sneaker';
-import { SneakerStatus } from '@/types/sneaker';
-
-export const getBrandIdByName = getBrandIdByNameFromTypes;
-
-export const sneakerStatusOptions = [
-	{ label: 'Stocking', value: SneakerStatus.STOCKING.toString() },
-	{ label: 'Rocking', value: SneakerStatus.ROCKING.toString() },
-	{ label: 'Selling', value: SneakerStatus.SELLING.toString() },
-];
-
-export const sneakerBrandOptions: { label: string; value: string }[] = [
-	{ label: 'Nike', value: BrandId.Nike.toString() },
-	{ label: 'Adidas', value: BrandId.Adidas.toString() },
-	{ label: 'Puma', value: BrandId.Puma.toString() },
-	{ label: 'Vans', value: BrandId.Vans.toString() },
-	{ label: 'Converse', value: BrandId.Converse.toString() },
-	{ label: 'Jordan', value: BrandId.Jordan.toString() },
-	{ label: 'New Balance', value: BrandId.NewBalance.toString() },
-	{ label: 'Asics', value: BrandId.Asics.toString() },
-	{ label: 'Reebok', value: BrandId.Reebok.toString() },
-	{ label: 'Other', value: BrandId.Other.toString() },
-];
 
 export const validateSneakerSize = (val: string) => {
 	const num = Number(val);
