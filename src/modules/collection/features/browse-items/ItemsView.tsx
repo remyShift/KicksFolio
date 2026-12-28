@@ -164,6 +164,7 @@ export function ItemsView({
 					refreshing={refreshing}
 					onRefresh={onRefresh}
 					tintColor={colors.primary}
+					colors={[colors.primary]}
 					progressViewOffset={60}
 				/>
 			}

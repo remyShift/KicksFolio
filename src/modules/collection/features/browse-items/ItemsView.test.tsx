@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { usePreferences } from '@/platform/preferences/preferences';
+import { palettes } from '@/ui/theme/tokens';
 
 import type { Item } from '../../domain/item';
 import { AIR_MAX, JORDAN, PEGASUS } from '../../domain/item.fixtures';
@@ -116,6 +117,17 @@ describe('ItemsView', () => {
 			expect(models()).toHaveLength(3);
 		});
 
+		it('tells the choices apart from the panel behind them', async () => {
+			await setup();
+			await fireEvent.press(screen.getByText('Filters'));
+
+			const { className } = screen.getByRole('button', {
+				name: 'Nike',
+			}).props;
+
+			expect(className).toContain('bg-fill');
+		});
+
 		it('drops the size filter when the unit changes', async () => {
 			await setup();
 			await fireEvent.press(screen.getByText('Filters'));
@@ -156,6 +168,19 @@ describe('ItemsView', () => {
 
 			expect(screen.queryByText('Delete')).toBeNull();
 			expect(screen.getAllByText('View')).toHaveLength(3);
+		});
+	});
+
+	it('turns the wheel in the primary color on iOS and on Android', async () => {
+		await setup();
+
+		const list = screen.container.queryAll(
+			({ props }) => props.refreshControl !== undefined
+		)[0];
+
+		expect(list.props.refreshControl.props).toMatchObject({
+			tintColor: palettes.light.primary,
+			colors: [palettes.light.primary],
 		});
 	});
 

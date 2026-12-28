@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, Text, TouchableOpacity, View } from 'react-native';
 
 import { Icon } from '@/ui/Icon';
 
@@ -158,9 +158,9 @@ function Choices<T extends string | number>({
 				{[undefined, ...values].map((value) => {
 					const isActive = value === chosen;
 					return (
-						<TouchableOpacity
+						<Pressable
 							key={value ?? 'all'}
-							className={`px-3 py-2 rounded-lg mr-2 mb-2 ${isActive ? 'bg-primary' : 'bg-surface-muted'}`}
+							className={`px-3 py-2 rounded-lg mr-2 mb-2 active:opacity-20 ${isActive ? 'bg-primary' : 'bg-fill'}`}
 							onPress={() => onChoose(value)}
 							accessibilityRole="button"
 							accessibilityState={{ selected: isActive }}
@@ -172,7 +172,7 @@ function Choices<T extends string | number>({
 									? t('collection.filters.all')
 									: labelOf(value)}
 							</Text>
-						</TouchableOpacity>
+						</Pressable>
 					);
 				})}
 			</View>

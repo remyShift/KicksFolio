@@ -100,7 +100,7 @@ export function SkuSearch({ onFound, onUnavailable, onBack }: SkuSearchProps) {
 								autoCorrect={false}
 								returnKeyType="search"
 								style={{ height: 40 }}
-								className={`bg-surface rounded-md py-3 px-2 w-full font-open-sans-bold ${isFocused ? 'border-2 border-primary' : ''}`}
+								className={`bg-surface text-ink rounded-md py-3 px-2 w-full font-open-sans-bold ${isFocused ? 'border-2 border-primary' : ''}`}
 							/>
 						</View>
 					</View>

@@ -51,6 +51,15 @@ describe('SkuSearch', () => {
 		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
 	});
 
+	// Left out, Android takes it from the theme of the phone: white on white.
+	it('sets the color of what is typed', async () => {
+		await setup();
+
+		expect(
+			screen.getByPlaceholderText('CJ5482-100').props.className
+		).toContain('text-ink');
+	});
+
 	it('asks for a SKU', async () => {
 		const { bySku, type, pressSearch } = await setup();
 
