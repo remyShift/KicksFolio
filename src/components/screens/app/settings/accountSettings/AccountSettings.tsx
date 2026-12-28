@@ -5,10 +5,9 @@ import { router } from 'expo-router';
 
 import { useAuth } from '@/hooks/auth/useAuth';
 import useToast from '@/hooks/ui/useToast';
-
-import SettingsCategory from '../shared/SettingsCategory';
-import SettingsMenuItem from '../shared/SettingsMenuItem';
-import Spacer from '../shared/Spacer';
+import SettingsCategory from '@/ui/settings/SettingsCategory';
+import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
+import Spacer from '@/ui/settings/Spacer';
 
 export default function AccountSettings() {
 	const { t } = useTranslation();

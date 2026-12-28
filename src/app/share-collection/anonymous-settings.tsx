@@ -3,9 +3,9 @@ import { Text, View } from 'react-native';
 
 import { router } from 'expo-router';
 
-import AppSettings from '@/components/screens/app/settings/appSettings/AppSettings';
-import SettingsHeader from '@/components/screens/app/settings/SettingsHeader';
-import SettingsMenuItem from '@/components/screens/app/settings/shared/SettingsMenuItem';
+import AppSettings from '@/support/settings/AppSettings';
+import SettingsHeader from '@/support/settings/SettingsHeader';
+import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 
 export default function AnonymousSettings() {
 	const { t } = useTranslation();

@@ -1,21 +1,16 @@
 import { useSession } from '@/contexts/authContext';
 import { useNotifications } from '@/hooks/notifications/useNotifications';
-import { useStoreReview } from '@/hooks/useStoreReview';
 import { type Item, pictureUrls } from '@/modules/collection';
+import { askForReviewFromTimeToTime } from '@/support/store-review';
 import { NotificationType } from '@/types/notification';
-
-const REVIEW_DELAY_MS = 2000;
 
 /** Tells the followers about a new item, and asks for a store review from time to time. */
 export function useAnnounceItem() {
 	const { user } = useSession();
 	const { sendNotificationToFollowers } = useNotifications();
-	const { shouldRequestReview, requestReview, incrementSneakerCount } =
-		useStoreReview();
 
 	return (item: Item) => {
-		incrementSneakerCount();
-		if (shouldRequestReview()) setTimeout(requestReview, REVIEW_DELAY_MS);
+		void askForReviewFromTimeToTime();
 
 		if (!user) return;
 		const { model, brand } = item.details.reference;

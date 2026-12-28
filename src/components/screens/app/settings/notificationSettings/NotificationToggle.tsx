@@ -1,4 +1,4 @@
-import Toggle from '@/components/ui/buttons/Toggle';
+import Toggle from '@/ui/Toggle';
 
 interface NotificationToggleProps {
 	onToggle: (enabled: boolean) => void;

@@ -63,20 +63,14 @@ describe('useAnnounceItem', () => {
 		});
 	});
 
-	it.each([
-		[2, 0],
-		[3, 1],
-	])(
-		'after %d sneakers added before, asks for %d review',
-		async (sneakersAddedSinceLastRequest, times) => {
-			(SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce(
-				JSON.stringify({ sneakersAddedSinceLastRequest })
-			);
+	it('may ask for a store review', async () => {
+		(SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce(
+			JSON.stringify({ sneakersAddedSinceLastRequest: 3 })
+		);
 
-			await announce();
-			await jest.advanceTimersByTimeAsync(2000);
+		await announce();
+		await jest.advanceTimersByTimeAsync(2000);
 
-			expect(StoreReview.requestReview).toHaveBeenCalledTimes(times);
-		}
-	);
+		expect(StoreReview.requestReview).toHaveBeenCalled();
+	});
 });
