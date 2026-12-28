@@ -71,11 +71,12 @@ function RootNavigator() {
 				<Stack.Screen name="share-collection/anonymous-settings" />
 			</Stack.Protected>
 
-			<Stack.Screen name="share-collection/[shareToken]" />
-
+			{/* Before the shared collections: where signing in leads. */}
 			<Stack.Protected guard={!!user}>
 				<Stack.Screen name="(app)" />
 			</Stack.Protected>
+
+			<Stack.Screen name="share-collection/[shareToken]" />
 		</Stack>
 	);
 }
