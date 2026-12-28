@@ -279,6 +279,27 @@ describe('HTTP profiles', () => {
 		expect(await profiles.mine(id)).toMatchObject({ username: 'Ada' });
 	});
 
+	it('changes nothing when the picture cannot be read', async () => {
+		const { accounts, profiles, phone } = (await setup()).openApp();
+		await accounts.signInWith('google');
+		const id = await idOf(ADA);
+		await profiles.create(id, {
+			username: 'Ada',
+			size: 42,
+			sizeUnit: 'EU',
+		});
+		phone.readPicture.mockRejectedValue(new Error('Gone'));
+
+		await expect(
+			profiles.change(id, {
+				username: 'Ada_90',
+				pictureUri: 'file:///new.jpg',
+			})
+		).rejects.toThrow('Gone');
+
+		expect(await profiles.mine(id)).toMatchObject({ username: 'Ada' });
+	});
+
 	it('removes the account and its files, however old the session is', async () => {
 		const { files, openApp } = await setup();
 		const app = openApp();

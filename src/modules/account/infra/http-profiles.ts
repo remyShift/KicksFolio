@@ -56,6 +56,11 @@ export function createHttpProfiles(
 		},
 
 		change: async (_accountId, { pictureUri, ...changes }) => {
+			// First, so that a refused picture changes nothing.
+			if (pictureUri) {
+				const picture = await readPicture(pictureUri);
+				await server.call('PUT', '/v1/me/picture', picture);
+			}
 			if (Object.keys(changes).length > 0) {
 				const { profile } = await readMe();
 				if (!profile) throw new Error('No profile to change');
@@ -69,10 +74,6 @@ export function createHttpProfiles(
 						instagramUsername: instagram,
 					})
 					.catch(refuse);
-			}
-			if (pictureUri) {
-				const picture = await readPicture(pictureUri);
-				await server.call('PUT', '/v1/me/picture', picture);
 			}
 		},
 
