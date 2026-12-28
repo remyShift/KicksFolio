@@ -10,8 +10,8 @@ const FAMILIES =
 const PALETTE_CLASS = new RegExp(
 	`(?<![\\w-])[a-z]+(-[a-z]+)*-(white|black|(${FAMILIES})-\\d{2,3})(?![\\w-])`
 );
-/** `#fff` alone, or in `bg-[#fff]`. */
-const HEX = /(^|\[)#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})(\]|$)/i;
+/** `#fff` alone, or among other values, as in a shadow. */
+const HEX = /(?<![a-z\d&/])#([\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})(?![\w-])/i;
 const FUNCTION = /\b(rgb|hsl)a?\(/;
 const NAMED = new RegExp(`^(white|black|grey|${FAMILIES})$`);
 
@@ -34,7 +34,9 @@ function isInColor(node) {
 					? (at.key.name ?? at.key.value)
 					: at.type === 'AssignmentPattern'
 						? at.left.name
-						: undefined;
+						: at.type === 'VariableDeclarator'
+							? at.id.name
+							: undefined;
 		if (name !== undefined) return /color$/i.test(String(name));
 		if (at.type.endsWith('Statement') || at.type.includes('Function')) {
 			return false;
