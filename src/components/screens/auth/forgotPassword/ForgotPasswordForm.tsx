@@ -1,9 +1,12 @@
 import { useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, TextInput } from 'react-native';
+import { TextInputInstance } from 'react-native';
 import { View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { RelativePathString } from 'expo-router';
 
@@ -23,8 +26,8 @@ import AuthHeader from '../AuthHeader';
 
 export default function ForgotPasswordForm() {
 	const { t } = useTranslation();
-	const scrollViewRef = useRef<ScrollView>(null);
-	const emailInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const emailInputRef = useRef<TextInputInstance>(null);
 	const { showErrorToast } = useToast();
 
 	const { forgotPassword, errorMsg: authErrorMsg } = useAuth();

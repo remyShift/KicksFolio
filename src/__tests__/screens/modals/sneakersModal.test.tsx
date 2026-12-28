@@ -27,7 +27,7 @@ jest.mock('@/components/ui/modals/SneakersModal/hooks/useWishlist', () => ({
 	default: () => mockUseWishlist,
 }));
 
-const setup = (overrides = {}) => {
+const setup = async (overrides = {}) => {
 	const mockSetModalStep = jest.fn();
 	const mockStore = {
 		modalStep: 'index',
@@ -65,7 +65,7 @@ const setup = (overrides = {}) => {
 	});
 
 	mockUseModalStoreFn.mockReturnValue(mockStore);
-	return render(<SneakersModal />);
+	return await render(<SneakersModal />);
 };
 
 describe('SneakersModal', () => {
@@ -115,20 +115,20 @@ describe('SneakersModal', () => {
 	});
 
 	describe('Modal visibility', () => {
-		it('should not render if isVisible is false', () => {
-			setup({ isVisible: false });
+		it('should not render if isVisible is false', async () => {
+			await setup({ isVisible: false });
 			expect(screen.queryByTestId('sneakers-modal')).toBeNull();
 		});
 
-		it('should render if isVisible is true', () => {
-			setup({ isVisible: true });
+		it('should render if isVisible is true', async () => {
+			await setup({ isVisible: true });
 			expect(screen.getByTestId('sneakers-modal')).toBeOnTheScreen();
 		});
 	});
 
 	describe('InitialStep (index)', () => {
-		beforeEach(() => {
-			setup({ modalStep: 'index' });
+		beforeEach(async () => {
+			await setup({ modalStep: 'index' });
 		});
 
 		it('should render InitialStep with correct content', () => {
@@ -152,8 +152,8 @@ describe('SneakersModal', () => {
 	});
 
 	describe('SkuStep (sku)', () => {
-		beforeEach(() => {
-			setup({ modalStep: 'sku' });
+		beforeEach(async () => {
+			await setup({ modalStep: 'sku' });
 		});
 
 		it('should render SkuStep with correct content', () => {
@@ -179,8 +179,8 @@ describe('SneakersModal', () => {
 		let priceInput: any;
 		let descriptionInput: any;
 
-		beforeEach(() => {
-			setup({ modalStep: 'addFormDetails' });
+		beforeEach(async () => {
+			await setup({ modalStep: 'addFormDetails' });
 
 			modelInput = screen.getByTestId('model-input');
 			brandInput = screen.getByTestId('brand_id-input');
@@ -217,32 +217,18 @@ describe('SneakersModal', () => {
 
 		describe('form focus', () => {
 			it('should display fields with orange border on focus', async () => {
-				await act(async () => {
-					fireEvent(modelInput, 'focus');
-				});
-				await act(async () => {
-					fireEvent(brandInput, 'press');
-				});
+				await fireEvent(modelInput, 'focus');
+				await fireEvent(brandInput, 'press');
 
-				await act(async () => {
-					fireEvent(statusInput, 'press');
-				});
+				await fireEvent(statusInput, 'press');
 
-				await act(async () => {
-					fireEvent(sizeInput, 'focus');
-				});
+				await fireEvent(sizeInput, 'focus');
 
-				await act(async () => {
-					fireEvent(conditionInput, 'focus');
-				});
+				await fireEvent(conditionInput, 'focus');
 
-				await act(async () => {
-					fireEvent(priceInput, 'focus');
-				});
+				await fireEvent(priceInput, 'focus');
 
-				await act(async () => {
-					fireEvent(descriptionInput, 'focus');
-				});
+				await fireEvent(descriptionInput, 'focus');
 
 				expect(modelInput.props.className).toContain(
 					'border-orange-500'
@@ -407,8 +393,8 @@ describe('SneakersModal', () => {
 		let priceInput: any;
 		let descriptionInput: any;
 
-		beforeEach(() => {
-			setup({
+		beforeEach(async () => {
+			await setup({
 				modalStep: 'editForm',
 				currentSneaker: mockSneaker,
 			});
@@ -457,8 +443,8 @@ describe('SneakersModal', () => {
 	});
 
 	describe('ViewStep (view)', () => {
-		beforeEach(() => {
-			setup({
+		beforeEach(async () => {
+			await setup({
 				modalStep: 'view',
 				currentSneaker: mockSneaker,
 			});
@@ -478,16 +464,16 @@ describe('SneakersModal', () => {
 			expect(screen.getByTestId('next-sneaker-button')).toBeOnTheScreen();
 		});
 
-		it('should render the edit form step when edit button is pressed', () => {
+		it('should render the edit form step when edit button is pressed', async () => {
 			const mockSetModalStep = jest.fn();
-			setup({
+			await setup({
 				modalStep: 'view',
 				currentSneaker: mockSneaker,
 				setModalStep: mockSetModalStep,
 			});
 
-			act(() => {
-				fireEvent.press(screen.getByTestId('edit-button'));
+			act(async () => {
+				await fireEvent.press(screen.getByTestId('edit-button'));
 			});
 
 			expect(mockSetModalStep).toHaveBeenCalledWith('editForm');

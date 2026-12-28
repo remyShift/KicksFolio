@@ -1,8 +1,11 @@
 import { useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { TextInputInstance, View } from 'react-native';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { RelativePathString } from 'expo-router';
 
@@ -28,9 +31,9 @@ export default function EditProfileForm() {
 	const { showSuccessToast, showErrorToast } = useToast();
 	const { updateUser } = useAuth();
 	const { convertToCurrentUnit, getOriginalUnit } = useSizeConversion();
-	const scrollViewRef = useRef<ScrollView>(null);
-	const usernameInputRef = useRef<TextInput>(null);
-	const sizeInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const usernameInputRef = useRef<TextInputInstance>(null);
+	const sizeInputRef = useRef<TextInputInstance>(null);
 
 	const convertedSneakerSize =
 		user!.sneaker_size && user!.sneaker_size > 0

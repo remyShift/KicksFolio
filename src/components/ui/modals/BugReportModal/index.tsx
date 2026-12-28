@@ -5,13 +5,15 @@ import {
 	Alert,
 	Dimensions,
 	Modal,
-	ScrollView,
 	StyleSheet,
 	Text,
-	TextInput,
+	TextInputInstance,
 	View,
 } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 import Animated, {
 	Extrapolation,
 	interpolate,
@@ -39,9 +41,9 @@ const { height: screenHeight } = Dimensions.get('window');
 const MODAL_HEIGHT = screenHeight * 0.75;
 
 export const BugReportModal: React.FC = () => {
-	const scrollViewRef = useRef<ScrollView>(null);
-	const titleInputRef = useRef<TextInput>(null);
-	const descriptionInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const titleInputRef = useRef<TextInputInstance>(null);
+	const descriptionInputRef = useRef<TextInputInstance>(null);
 	const translateY = useSharedValue(MODAL_HEIGHT);
 
 	const { t } = useTranslation();

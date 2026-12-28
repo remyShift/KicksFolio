@@ -150,8 +150,7 @@ serve(async (req: Request) => {
 		let title: string;
 		let body: string;
 		let notificationType:
-			| 'single_sneaker_added'
-			| 'multiple_sneakers_added';
+			'single_sneaker_added' | 'multiple_sneakers_added';
 		let notificationData: any;
 
 		if (sneakerCount >= MIN_SNEAKERS_FOR_BATCH) {

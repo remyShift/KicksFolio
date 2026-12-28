@@ -58,46 +58,46 @@ describe('Wishlist', () => {
 		jest.restoreAllMocks();
 	});
 
-	it('should render wishlist page', () => {
-		render(<Wishlist />);
+	it('should render wishlist page', async () => {
+		await render(<Wishlist />);
 
 		const scrollView = screen.getByTestId('wishlist-scroll-view');
 		expect(scrollView).toBeOnTheScreen();
 	});
 
-	it('should render card view by default', () => {
-		render(<Wishlist />);
+	it('should render card view by default', async () => {
+		await render(<Wishlist />);
 
 		const cardViewContainer = screen.getByTestId('card-view-container');
 		expect(cardViewContainer).toBeOnTheScreen();
 	});
 
-	it('should display empty state when no sneakers', () => {
+	it('should display empty state when no sneakers', async () => {
 		(useSession as jest.Mock).mockReturnValue({
 			wishlistSneakers: [],
 			refreshUserData: mockRefreshUserData,
 		});
 
-		render(<Wishlist />);
+		await render(<Wishlist />);
 
 		const emptyContainer = screen.getByTestId('empty-wishlist-container');
 		expect(emptyContainer).toBeOnTheScreen();
 	});
 
-	it('should display empty state when wishlistSneakers is null', () => {
+	it('should display empty state when wishlistSneakers is null', async () => {
 		(useSession as jest.Mock).mockReturnValue({
 			wishlistSneakers: null,
 			refreshUserData: mockRefreshUserData,
 		});
 
-		render(<Wishlist />);
+		await render(<Wishlist />);
 
 		const emptyContainer = screen.getByTestId('empty-wishlist-container');
 		expect(emptyContainer).toBeOnTheScreen();
 	});
 
-	it('should render refresh control', () => {
-		render(<Wishlist />);
+	it('should render refresh control', async () => {
+		await render(<Wishlist />);
 
 		const scrollView = screen.getByTestId('wishlist-scroll-view');
 		expect(scrollView).toBeOnTheScreen();

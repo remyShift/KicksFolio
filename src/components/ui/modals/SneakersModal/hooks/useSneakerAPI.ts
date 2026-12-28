@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import { ZodIssue } from 'zod';
-
 import { useSession } from '@/contexts/authContext';
 import { ImageStorage } from '@/domain/ImageStorage';
 import { SneakerHandler } from '@/domain/SneakerHandler';
@@ -88,8 +86,8 @@ export const useSneakerAPI = () => {
 				const errors: {
 					[key: string]: string;
 				} = {};
-				parseResult.error.errors.forEach((err: ZodIssue) => {
-					const field = err.path[0];
+				parseResult.error.issues.forEach((err) => {
+					const field = String(err.path[0]);
 					errors[field] = err.message;
 				});
 				resolve({

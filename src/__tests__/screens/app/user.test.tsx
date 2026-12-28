@@ -1,10 +1,9 @@
 import { act } from 'react';
 
-import { ReactTestInstance } from 'react-test-renderer';
-
 import { router } from 'expo-router';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TestInstance } from 'test-renderer';
 
 import UserPage from '@/app/(app)/(tabs)/profile';
 import { useSession } from '@/contexts/authContext';
@@ -33,13 +32,13 @@ const mockSessionWith = (refreshUserData: () => Promise<void>) => {
 
 describe('User', () => {
 	describe('User page render', () => {
-		let profileHeader: ReactTestInstance;
-		let profileInfo: ReactTestInstance;
-		let sneakersCount: ReactTestInstance;
+		let profileHeader: TestInstance;
+		let profileInfo: TestInstance;
+		let sneakersCount: TestInstance;
 
-		beforeEach(() => {
+		beforeEach(async () => {
 			jest.clearAllMocks();
-			render(<UserPage />);
+			await render(<UserPage />);
 
 			profileHeader = screen.getByTestId('profile-header');
 			profileInfo = screen.getByTestId('profile-info');
@@ -54,14 +53,14 @@ describe('User', () => {
 	});
 
 	describe('User sneakers display', () => {
-		it('should display the main button to add a sneaker if the user has no sneakers', () => {
-			render(<UserPage />);
+		it('should display the main button to add a sneaker if the user has no sneakers', async () => {
+			await render(<UserPage />);
 
 			const addSneakerButton = screen.getByTestId('main-button');
 			expect(addSneakerButton).toBeTruthy();
 		});
 
-		it('should display sneakers cards if the user has sneakers and the main button is not displayed but the add button is', () => {
+		it('should display sneakers cards if the user has sneakers and the main button is not displayed but the add button is', async () => {
 			(useSession as jest.Mock).mockReturnValue({
 				user: {
 					id: 'test-user-id',
@@ -75,7 +74,7 @@ describe('User', () => {
 				refreshUserSneakers: jest.fn(),
 			});
 
-			render(<UserPage />);
+			await render(<UserPage />);
 
 			const sneakers = screen.getAllByTestId('sneaker-card');
 			expect(sneakers).toHaveLength(mockSneakers.length);
@@ -83,7 +82,7 @@ describe('User', () => {
 			expect(screen.queryByTestId('main-button')).toBeNull();
 		});
 
-		it('should call modal store functions when the card is pressed', () => {
+		it('should call modal store functions when the card is pressed', async () => {
 			const setModalStep = jest.fn();
 			const setIsVisible = jest.fn();
 			const setCurrentSneaker = jest.fn();
@@ -122,11 +121,11 @@ describe('User', () => {
 				refreshUserSneakers: jest.fn(),
 			});
 
-			render(<UserPage />);
+			await render(<UserPage />);
 
 			const firstSneakerCard = screen.getAllByTestId('sneaker-card')[0];
 
-			fireEvent.press(firstSneakerCard);
+			await fireEvent.press(firstSneakerCard);
 
 			expect(setCurrentSneaker).toHaveBeenCalledWith(mockSneakers[0]);
 			expect(setModalStep).toHaveBeenCalledWith('view');
@@ -135,17 +134,17 @@ describe('User', () => {
 	});
 
 	describe('Settings navigation', () => {
-		let menuButton: ReactTestInstance;
+		let menuButton: TestInstance;
 
-		beforeEach(() => {
+		beforeEach(async () => {
 			jest.clearAllMocks();
 
-			render(<UserPage />);
+			await render(<UserPage />);
 			menuButton = screen.getByTestId('menu-button');
 		});
 
-		it('should navigate to settings when menu button is pressed', () => {
-			fireEvent.press(menuButton);
+		it('should navigate to settings when menu button is pressed', async () => {
+			await fireEvent.press(menuButton);
 
 			expect(router.push).toHaveBeenCalledWith('/settings');
 		});
@@ -158,7 +157,7 @@ describe('User', () => {
 		it('should refresh user data when pull-to-refresh is triggered', async () => {
 			const refreshUserData = jest.fn().mockResolvedValue(undefined);
 			mockSessionWith(refreshUserData);
-			render(<UserPage />);
+			await render(<UserPage />);
 
 			await act(async () => {
 				await getRefreshControl().props.onRefresh();
@@ -176,7 +175,7 @@ describe('User', () => {
 						endRefresh = resolve;
 					})
 			);
-			render(<UserPage />);
+			await render(<UserPage />);
 			expect(getRefreshControl().props.refreshing).toBe(false);
 
 			await act(async () => {
@@ -190,9 +189,9 @@ describe('User', () => {
 			expect(getRefreshControl().props.refreshing).toBe(false);
 		});
 
-		it('should have correct refresh control properties', () => {
+		it('should have correct refresh control properties', async () => {
 			mockSessionWith(jest.fn());
-			render(<UserPage />);
+			await render(<UserPage />);
 
 			expect(getRefreshControl().props.tintColor).toBe('#FF6B6B');
 			expect(getRefreshControl().props.progressViewOffset).toBe(60);

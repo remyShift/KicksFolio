@@ -11,6 +11,10 @@ import TabAddButton from '@/components/ui/buttons/TabAddButton';
 import { useSession } from '@/contexts/authContext';
 import { useModalStore } from '@/store/useModalStore';
 
+export const unstable_settings = {
+	anchor: 'index',
+};
+
 export default function TabLayout() {
 	const { t } = useTranslation();
 	const { setIsVisible, setModalStep } = useModalStore();
@@ -28,7 +32,6 @@ export default function TabLayout() {
 
 	return (
 		<Tabs
-			initialRouteName="index"
 			screenOptions={{
 				headerShown: false,
 				tabBarActiveTintColor: '#F27329',
@@ -49,7 +52,11 @@ export default function TabLayout() {
 				options={{
 					title: t('navigation.navbar.home'),
 					tabBarIcon: ({ color }) => (
-						<Ionicons name="home-outline" size={25} color={color} />
+						<Ionicons
+							name="home-outline"
+							size={25}
+							color={color as string}
+						/>
 					),
 				}}
 				listeners={{
@@ -68,7 +75,11 @@ export default function TabLayout() {
 				options={{
 					title: t('navigation.navbar.search'),
 					tabBarIcon: ({ color }) => (
-						<Feather name="search" size={25} color={color} />
+						<Feather
+							name="search"
+							size={25}
+							color={color as string}
+						/>
 					),
 				}}
 				listeners={{
@@ -99,7 +110,11 @@ export default function TabLayout() {
 				options={{
 					title: t('navigation.navbar.wishlist'),
 					tabBarIcon: ({ color }) => (
-						<Feather name="heart" size={25} color={color} />
+						<Feather
+							name="heart"
+							size={25}
+							color={color as string}
+						/>
 					),
 				}}
 				listeners={{
@@ -115,7 +130,11 @@ export default function TabLayout() {
 				options={{
 					title: t('navigation.navbar.profile'),
 					tabBarIcon: ({ color }) => (
-						<Feather name="user" size={25} color={color} />
+						<Feather
+							name="user"
+							size={25}
+							color={color as string}
+						/>
 					),
 				}}
 				listeners={{

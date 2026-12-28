@@ -1,12 +1,12 @@
 import { ForwardedRef, RefObject } from 'react';
 
-import { Keyboard, TextInput } from 'react-native';
+import { Keyboard, TextInputInstance } from 'react-native';
 
 interface UseInputSubmitProps {
-	ref: ForwardedRef<TextInput>;
+	ref: ForwardedRef<TextInputInstance>;
 	fieldName: string;
 	getFieldError: (fieldName: string) => string | undefined;
-	nextInputRef?: RefObject<TextInput | null>;
+	nextInputRef?: RefObject<TextInputInstance | null>;
 	onSubmitEditing?: () => void;
 	setIsFocused: (value: boolean) => void;
 	onBlur?: (value: string) => Promise<void>;
@@ -33,7 +33,7 @@ export const useInputSubmit = ({
 		if (currentError) {
 			setIsFocused(false);
 			Keyboard.dismiss();
-			(ref as React.RefObject<TextInput>)?.current?.blur();
+			(ref as React.RefObject<TextInputInstance>)?.current?.blur();
 			return;
 		}
 

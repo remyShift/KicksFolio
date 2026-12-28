@@ -5,6 +5,10 @@ import { BugReportModal } from '@/components/ui/modals/BugReportModal';
 import { ChangelogModal } from '@/components/ui/modals/ChangelogModal';
 import { useChangelog } from '@/hooks/useChangelog';
 
+export const unstable_settings = {
+	anchor: '(tabs)',
+};
+
 export default function AppLayout() {
 	const { currentChangelog, isAutoVisible, hideAutoChangelog, appVersion } =
 		useChangelog();
@@ -12,7 +16,6 @@ export default function AppLayout() {
 	return (
 		<>
 			<Stack
-				initialRouteName="(tabs)"
 				screenOptions={{
 					headerShown: false,
 				}}

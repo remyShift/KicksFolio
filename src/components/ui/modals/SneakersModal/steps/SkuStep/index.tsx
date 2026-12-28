@@ -2,8 +2,11 @@ import { useEffect, useRef } from 'react';
 
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Text, View } from 'react-native';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { Link } from 'expo-router';
 
@@ -23,7 +26,7 @@ interface SkuFormValues {
 export const SkuStep = () => {
 	const { t } = useTranslation();
 	const { user } = useSession();
-	const scrollViewRef = useRef<ScrollView>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 	const { control, handleSubmit, watch } = useForm<SkuFormValues>({
 		defaultValues: {
 			sku: '',

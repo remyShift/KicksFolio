@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, TextInput } from 'react-native';
+import { Pressable, Text, TextInputInstance } from 'react-native';
 import { View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { RelativePathString, router, useLocalSearchParams } from 'expo-router';
 
@@ -22,9 +25,9 @@ import AuthHeader from '../AuthHeader';
 import AuthMethodModalWrapper from '../welcome/AuthMethodModalWrapper';
 
 export default function LoginForm() {
-	const scrollViewRef = useRef<ScrollView>(null);
-	const emailInputRef = useRef<TextInput>(null);
-	const passwordInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const emailInputRef = useRef<TextInputInstance>(null);
+	const passwordInputRef = useRef<TextInputInstance>(null);
 
 	const { t } = useTranslation();
 

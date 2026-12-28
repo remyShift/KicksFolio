@@ -1,8 +1,5 @@
-import { act } from 'react';
-
-import { ReactTestInstance } from 'react-test-renderer';
-
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TestInstance } from 'test-renderer';
 
 import LoginPage from '@/app/(auth)/login';
 
@@ -14,11 +11,11 @@ jest.mock('@/hooks/auth/useAuth', () => ({
 }));
 
 describe('LoginPage', () => {
-	let emailInput: ReactTestInstance;
-	let passwordInput: ReactTestInstance;
-	let mainButton: ReactTestInstance;
+	let emailInput: TestInstance;
+	let passwordInput: TestInstance;
+	let mainButton: TestInstance;
 
-	beforeEach(() => {
+	beforeEach(async () => {
 		jest.clearAllMocks();
 		resetMocks();
 		mockAuthService.handleLogin.mockReset();
@@ -27,7 +24,7 @@ describe('LoginPage', () => {
 		mockUseAuth.errorMsg = '';
 		mockUseAuth.clearError.mockReset();
 
-		render(<LoginPage />);
+		await render(<LoginPage />);
 		emailInput = screen.getByPlaceholderText('john@doe.com');
 		passwordInput = screen.getByPlaceholderText('********');
 		mainButton = screen.getByTestId('main-button');
@@ -52,12 +49,8 @@ describe('LoginPage', () => {
 
 	describe('form focus', () => {
 		it('should display fields with a orange border on focus', async () => {
-			await act(async () => {
-				fireEvent(emailInput, 'focus');
-			});
-			await act(async () => {
-				fireEvent(passwordInput, 'focus');
-			});
+			await fireEvent(emailInput, 'focus');
+			await fireEvent(passwordInput, 'focus');
 
 			expect(emailInput.props.className).toContain('border-orange-500');
 			expect(passwordInput.props.className).toContain(
@@ -119,9 +112,7 @@ describe('LoginPage', () => {
 			await fillAndBlurInput(passwordInput, 'password');
 
 			const currentMainButton = screen.getByTestId('main-button');
-			await act(async () => {
-				fireEvent.press(currentMainButton);
-			});
+			await fireEvent.press(currentMainButton);
 
 			const errorMessage = screen.getByTestId('error-message');
 			expect(errorMessage.props.children).toBe(
@@ -138,9 +129,7 @@ describe('LoginPage', () => {
 			await fillAndBlurInput(passwordInput, 'TestToto14*');
 
 			const currentMainButton = screen.getByTestId('main-button');
-			await act(async () => {
-				fireEvent.press(currentMainButton);
-			});
+			await fireEvent.press(currentMainButton);
 
 			expect(errorMessage).toBeNull();
 		});

@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 
 import { Control, Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
-import { TextInput } from 'react-native';
+import { Text, TextInputInstance, View } from 'react-native';
+import 'react-native';
 
 import CheckBoxInput from '@/components/ui/inputs/CheckBoxInput';
 import FormSelectInput from '@/components/ui/inputs/FormSelectInput';
@@ -21,11 +21,11 @@ interface FormFieldsProps {
 		value: string
 	) => Promise<boolean>;
 	getFieldError: (fieldName: string) => string | undefined;
-	modelInputRef: React.RefObject<TextInput | null>;
-	brandInputRef: React.RefObject<TextInput | null>;
-	sizeInputRef: React.RefObject<TextInput | null>;
-	pricePaidInputRef: React.RefObject<TextInput | null>;
-	descriptionInputRef: React.RefObject<TextInput | null>;
+	modelInputRef: React.RefObject<TextInputInstance | null>;
+	brandInputRef: React.RefObject<TextInputInstance | null>;
+	sizeInputRef: React.RefObject<TextInputInstance | null>;
+	pricePaidInputRef: React.RefObject<TextInputInstance | null>;
+	descriptionInputRef: React.RefObject<TextInputInstance | null>;
 	displayedError: string;
 	setValue: (name: keyof SneakerFormData, value: any) => void;
 }

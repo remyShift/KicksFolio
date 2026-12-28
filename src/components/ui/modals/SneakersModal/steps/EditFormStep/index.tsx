@@ -1,15 +1,11 @@
 import { useEffect, useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
+import { Image, Pressable, Text, TextInputInstance, View } from 'react-native';
 import {
-	Image,
-	Pressable,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
@@ -25,12 +21,12 @@ import { FormFields } from '../../shared/FormFields';
 
 export const EditFormStep = () => {
 	const { t } = useTranslation();
-	const scrollViewRef = useRef<ScrollView>(null);
-	const modelInputRef = useRef<TextInput>(null);
-	const brandInputRef = useRef<TextInput>(null);
-	const sizeInputRef = useRef<TextInput>(null);
-	const pricePaidInputRef = useRef<TextInput>(null);
-	const descriptionInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const modelInputRef = useRef<TextInputInstance>(null);
+	const brandInputRef = useRef<TextInputInstance>(null);
+	const sizeInputRef = useRef<TextInputInstance>(null);
+	const pricePaidInputRef = useRef<TextInputInstance>(null);
+	const descriptionInputRef = useRef<TextInputInstance>(null);
 
 	const {
 		currentSneaker,
@@ -220,14 +216,20 @@ export const EditFormStep = () => {
 					handleFieldFocus={handleFieldFocus}
 					validateFieldOnBlur={validateFieldOnBlur}
 					getFieldError={getFieldErrorWrapper}
-					modelInputRef={modelInputRef as React.RefObject<TextInput>}
-					brandInputRef={brandInputRef as React.RefObject<TextInput>}
-					sizeInputRef={sizeInputRef as React.RefObject<TextInput>}
+					modelInputRef={
+						modelInputRef as React.RefObject<TextInputInstance>
+					}
+					brandInputRef={
+						brandInputRef as React.RefObject<TextInputInstance>
+					}
+					sizeInputRef={
+						sizeInputRef as React.RefObject<TextInputInstance>
+					}
 					pricePaidInputRef={
-						pricePaidInputRef as React.RefObject<TextInput>
+						pricePaidInputRef as React.RefObject<TextInputInstance>
 					}
 					descriptionInputRef={
-						descriptionInputRef as React.RefObject<TextInput>
+						descriptionInputRef as React.RefObject<TextInputInstance>
 					}
 					displayedError={
 						typeof displayedError === 'string' ? displayedError : ''

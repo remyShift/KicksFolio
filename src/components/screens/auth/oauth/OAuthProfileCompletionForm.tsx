@@ -1,8 +1,11 @@
 import { useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { TextInputInstance, View } from 'react-native';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { RelativePathString, useLocalSearchParams } from 'expo-router';
 
@@ -23,9 +26,9 @@ import AuthHeader from '../AuthHeader';
 
 export default function OAuthProfileCompletionForm() {
 	const { t } = useTranslation();
-	const scrollViewRef = useRef<ScrollView>(null);
-	const usernameInputRef = useRef<TextInput>(null);
-	const sizeInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const usernameInputRef = useRef<TextInputInstance>(null);
+	const sizeInputRef = useRef<TextInputInstance>(null);
 
 	const params = useLocalSearchParams();
 	const { checkUsernameExists } = useAuthValidation();
