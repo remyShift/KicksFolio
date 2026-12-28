@@ -13,10 +13,10 @@ import { createRoutes } from './routes';
 
 const config = readConfig(process.env);
 const database = openDatabase(config.DATABASE_URL);
-const { FILES_URL, FILES_FOLDER, BLOB_READ_WRITE_TOKEN } = config;
+const { FILES_URL, FILES_FOLDER, BLOB_STORE_ID } = config;
 const files = FILES_FOLDER
 	? createFolderFiles(FILES_URL, FILES_FOLDER)
-	: createBlobFiles(FILES_URL, BLOB_READ_WRITE_TOKEN!);
+	: createBlobFiles(FILES_URL, BLOB_STORE_ID!);
 const kicksDb = config.KICKSDB_API_KEY
 	? withMonthlyLimit(createKicksDb(config.KICKSDB_API_KEY), database)
 	: noKicksDb;

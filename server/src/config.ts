@@ -21,15 +21,15 @@ const variables = z
 		GOOGLE_CLIENT_ID: z.string().optional(),
 		GOOGLE_CLIENT_SECRET: z.string().optional(),
 		/** Keeps the pictures in Vercel Blob. */
-		BLOB_READ_WRITE_TOKEN: z.string().optional(),
+		BLOB_STORE_ID: z.string().optional(),
 		/** Or in a folder, to work locally: this server then serves it under /files. */
 		FILES_FOLDER: z.string().optional(),
 	})
 	// No default: on Vercel, a folder would lose the pictures without a word.
 	.refine(
-		({ BLOB_READ_WRITE_TOKEN, FILES_FOLDER }) =>
-			Boolean(BLOB_READ_WRITE_TOKEN) !== Boolean(FILES_FOLDER),
-		'Set either BLOB_READ_WRITE_TOKEN or FILES_FOLDER.'
+		({ BLOB_STORE_ID, FILES_FOLDER }) =>
+			Boolean(BLOB_STORE_ID) !== Boolean(FILES_FOLDER),
+		'Set either BLOB_STORE_ID or FILES_FOLDER.'
 	)
 	.refine(
 		({ RESEND_API_KEY, EMAIL_FROM }) =>
