@@ -5,7 +5,7 @@ import {
 } from '../domain/shared-collection';
 import type { SharedCollections } from '../domain/shared-collections';
 
-const ADDRESS = 'https://share.test/';
+const ADDRESS = 'https://share.test/?token=';
 
 /** `collections` holds everything the accounts own, by account. */
 export function createMemorySharedCollections(
@@ -19,7 +19,7 @@ export function createMemorySharedCollections(
 			return `${ADDRESS}${index}`;
 		},
 		async open(token) {
-			const link = links[Number(token.replace(ADDRESS, ''))];
+			const link = links[Number(token)];
 			const collection = link && collections[link.accountId];
 			if (!collection) return null;
 

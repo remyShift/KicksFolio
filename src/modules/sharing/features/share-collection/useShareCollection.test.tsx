@@ -48,7 +48,7 @@ describe('useShareCollection', () => {
 		const { title, message } = openSheet.mock.calls[0][0];
 		expect(title).toContain('@remy');
 		expect(message).toContain('Complete collection (2)');
-		expect(message).toContain('https://share.test/0');
+		expect(message).toContain('https://share.test/?token=0');
 	});
 
 	it('asks before it shares a part of it', async () => {

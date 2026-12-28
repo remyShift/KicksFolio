@@ -5,7 +5,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import {
+	defaultShouldDehydrateQuery,
+	MutationCache,
+	type Query,
+	QueryCache,
+	QueryClient,
+} from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 
 import { supabase } from '@/config/supabase/supabase';
@@ -43,6 +49,11 @@ const persistOptions = {
 	maxAge: Infinity,
 	// A new version may read other shapes, so it starts from an empty copy.
 	buster: Constants.expoConfig?.version ?? '',
+	dehydrateOptions: {
+		// What is dropped with its screen never reaches the disk.
+		shouldDehydrateQuery: (query: Query) =>
+			query.gcTime > 0 && defaultShouldDehydrateQuery(query),
+	},
 };
 
 const search = createSupabaseSearch(supabase);
