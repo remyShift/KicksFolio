@@ -101,7 +101,7 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 -   Session-based authentication, with sessions that expire
 -   Every request is checked by our server, so that an account can only change its own data
 -   Secure password hashing (passwords never stored in plain text)
--   A session ends when you sign out, or after a year
+-   A session ends when you sign out, or after a year without using the app
 
 #### Data Protection
 -   End-to-end HTTPS encryption for all communications
@@ -123,7 +123,7 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 -   Personal data retained as long as your account remains active
 -   Collection data preserved to maintain service functionality
 -   Notifications kept as long as your account
--   Shared collection links remain active until manually disabled
+-   Shared collection links remain active as long as your account. Write to contact@kicksfolio.com to disable one
 
 #### Account Deletion
 -   Complete data deletion available through account settings
@@ -163,11 +163,11 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 -   **Data shared**: Push notification tokens, device identifiers
 -   **Purpose**: Push notification delivery
 -   **Privacy**: Tokens anonymized, no personal information shared
--   **Retention**: Tokens removed when notifications are disabled
+-   **Retention**: Tokens removed when you sign out or delete your account
 
 #### Vexo (Usage Statistics)
--   **Data shared**: The screens you open and technical information about your phone
--   **Purpose**: Understanding how the app is used
+-   **Data shared**: The screens you open, what you tap, a recording of the screen, errors and crashes, the messages of the app, the addresses it calls, its speed, and technical information about your phone
+-   **Purpose**: Understanding how the app is used and fixing its errors
 
 #### External Sneaker APIs (Optional Feature)
 -   **Data shared**: SKU codes for product lookup (no personal data)
@@ -216,9 +216,7 @@ You can delete your KicksFolio account and all associated data at any time:
 **Alternative:** If you only want to delete specific data without closing your account, contact us at contact@kicksfolio.com with your request.
 
 ### Privacy Controls
--   **Profile visibility**: Control who can see your profile and collections
--   **Social features**: Enable/disable following and social features
--   **Collection sharing**: Generate or revoke anonymous sharing links
+-   **Collection sharing**: Only who has the link you create sees the collection you share
 -   **Notification control**: Manage push notification preferences
 
 ### Communication Preferences
