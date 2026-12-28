@@ -10,6 +10,12 @@ import {
 	type SneakerSource,
 } from '../modules/catalog';
 import { createDrizzleReferences } from '../modules/catalog/infra/drizzle-references';
+import {
+	addWishRoute,
+	listWishesRoute,
+	removeWishRoute,
+} from '../modules/collection';
+import { createDrizzleWishes } from '../modules/collection/infra/drizzle-wishes';
 import { collectionRoutes } from '../modules/collection/routes';
 import type { SendPush } from '../modules/notifications/expo-push';
 import { createNotifier } from '../modules/notifications/notifier';
@@ -43,12 +49,16 @@ export function createRoutes(dependencies: {
 	const maySearch = dailyQuota(countWithin);
 	const catalog = { references, source, maySearch };
 	const complete = completeReference(catalog);
+	const wishes = createDrizzleWishes(dependencies);
 
 	return [
 		health,
 		...accountRoutes(dependencies),
 		searchReferenceRoute(catalog),
-		...collectionRoutes({ ...dependencies, notifier, complete }),
+		...collectionRoutes({ ...dependencies, notifier }),
+		listWishesRoute(wishes),
+		addWishRoute({ wishes, complete }),
+		removeWishRoute(wishes),
 		...sharingRoutes(dependencies),
 		...socialRoutes({ ...dependencies, notifier }),
 		...notificationRoutes(dependencies),

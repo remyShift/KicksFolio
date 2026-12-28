@@ -55,6 +55,11 @@ describe('server boundaries', () => {
 			'modules/collection/features/add-item/add-item.test.ts',
 			'../../infra/memory-items',
 		],
+		[
+			'the suite of the app in a suite shared by adapters',
+			'modules/collection/infra/wishes.contract.ts',
+			'@/modules/collection/infra/wish-repository.contract',
+		],
 		['express in create-app.ts', 'create-app.ts', 'express'],
 		['a shared adapter in infra/', adapter, '../../../files/files'],
 		['the index of a context in main.ts', 'main.ts', './modules/catalog'],

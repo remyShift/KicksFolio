@@ -15,7 +15,6 @@ export const NOT_LAYERED_YET = [
 	'modules/collection/items.ts',
 	'modules/collection/photos.ts',
 	'modules/collection/routes.ts',
-	'modules/collection/schema.ts',
 	'modules/notifications/expo-push.ts',
 	'modules/notifications/notifier.ts',
 	'modules/notifications/routes.ts',
@@ -38,7 +37,8 @@ const SHARED_ADAPTERS = ['files', 'email', 'github'];
 
 const isRoute = (file) => path.posix.basename(file) === 'route.ts';
 const isTest = (file) =>
-	/\.test\.ts$/.test(file) || path.posix.basename(file).startsWith('test-');
+	/\.(test|contract)\.ts$/.test(file) ||
+	path.posix.basename(file).startsWith('test-');
 
 function findPackageViolation({ file, source, from }) {
 	if (from.zone === 'kernel' || from.layer === 'domain') {

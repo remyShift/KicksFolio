@@ -6,7 +6,7 @@ import type { Database, Transaction } from '../../database/database';
 import { type Files, forgetFiles } from '../../files/files';
 import { receivePicture } from '../../http/picture';
 import { BusinessError } from '../../kernel/business-error';
-import { itemPhotos } from './schema';
+import { itemPhotos } from './infra/schema';
 
 /** Keeps a picture that no item has yet. */
 export async function receivePhoto(
