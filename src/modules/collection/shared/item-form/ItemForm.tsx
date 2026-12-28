@@ -10,9 +10,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import BackButton from '@/components/ui/buttons/BackButton';
 import EditImagesButton from '@/components/ui/buttons/EditImagesButton';
 import NextButton from '@/components/ui/buttons/NextButton';
-import { PhotoCarousel } from '@/components/ui/images/photoCaroussel/PhotoCarousel';
 import ErrorMsg from '@/components/ui/text/ErrorMsg';
 import { usePreferences } from '@/platform/preferences/preferences';
+import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
 import type { ItemDraft } from '../../domain/new-item';
 import { itemSchema, type ItemValues } from './item-schema';
@@ -114,14 +114,13 @@ export function ItemForm({
 						<PhotoCarousel
 							photos={photos}
 							height={190}
-							mode="edit"
-							onPhotosChange={(changed) => {
-								form.setValue('photos', changed);
-								form.clearErrors('photos');
+							edition={{
+								max: MAX_PICTURES - (referencePicture ? 1 : 0),
+								onChange: (changed) => {
+									form.setValue('photos', changed);
+									form.clearErrors('photos');
+								},
 							}}
-							maxImages={
-								MAX_PICTURES - (referencePicture ? 1 : 0)
-							}
 						/>
 						<ErrorMsg content={error && t(error)} display />
 					</View>

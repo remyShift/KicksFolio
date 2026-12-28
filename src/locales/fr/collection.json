@@ -194,6 +194,7 @@
 		"wear": "WEAR"
 	},
 	"photos": {
+		"position": "Photo {{position}} sur {{total}}",
 		"add": "Ajouter une photo",
 		"replace": "Remplacer la photo",
 		"advice": "Place bien la sneaker au centre de l'image.",

@@ -4,8 +4,8 @@ import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import Entypo from '@expo/vector-icons/Entypo';
 import Feather from '@expo/vector-icons/Feather';
 
-import OptimizedSneakerImage from '@/components/ui/images/OptimizedSneakerImage';
 import SwipeableRow from '@/components/ui/swipe/SwipeableRow';
+import { ListPicture } from '@/ui/photos/ListPicture';
 
 import type { Wish } from '../../domain/wish';
 import { useSetWished } from '../../shared/use-wishes';
@@ -41,7 +41,7 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 			renderActions={(closeRow) => (
 				<View className="flex-row absolute top-0 left-0 right-0 bottom-0 justify-end items-center bg-[#f8f9fa] gap-1">
 					<TouchableOpacity
-						className="w-20 h-full items-center justify-center bg-red-600"
+						className="w-[80px] h-full items-center justify-center bg-red-600"
 						onPress={() => {
 							closeRow();
 							confirmRemoval();
@@ -55,7 +55,7 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 					</TouchableOpacity>
 
 					<TouchableOpacity
-						className="w-20 h-full items-center justify-center bg-blue-500"
+						className="w-[80px] h-full items-center justify-center bg-blue-500"
 						onPress={() => {
 							closeRow();
 							onView();
@@ -75,13 +75,10 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 					className="flex-row justify-between items-center gap-3"
 					pointerEvents="none"
 				>
-					<OptimizedSneakerImage
-						imageUri={reference.imageUrl ?? ''}
+					<ListPicture
+						url={reference.imageUrl}
 						width={80}
 						height={80}
-						borderRadius={8}
-						contentFit="contain"
-						priority="low"
 					/>
 
 					<View className="flex-1 mr-4">

@@ -4,12 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
-import { PhotoCarousel } from '@/components/ui/images/photoCaroussel/PhotoCarousel';
 import { formatSize } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
 import { useFormatPrice } from '@/platform/preferences/price';
+import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
 import { type Item, pictureUrls } from '../../domain/item';
 import { ConditionBar } from './ConditionBar';
@@ -26,24 +25,14 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 	const formatPrice = useFormatPrice();
 	const { reference, size, hasOriginalBox, isDeadstock } = item.details;
 
-	const photos = pictureUrls(item).map((uri, index) => ({
-		id: `${item.id}-${index}`,
+	const photos = pictureUrls(item).map((uri) => ({
 		uri,
-		alt: `${reference.model} image ${index + 1}`,
+		alt: reference.model,
 	}));
 
 	return (
 		<View className="flex-1 gap-4">
-			{photos.length > 0 ? (
-				<PhotoCarousel photos={photos} height={200} />
-			) : (
-				<View className="h-50 bg-gray-200 rounded-md flex items-center justify-center">
-					<MaterialIcons name="image" size={48} color="gray" />
-					<Text className="text-gray-500 mt-2">
-						{t('ui.labels.noPicture')}
-					</Text>
-				</View>
-			)}
+			<PhotoCarousel photos={photos} height={200} />
 
 			<View className="flex-row justify-between items-center">
 				<View className="flex gap-0 w-[87%]">

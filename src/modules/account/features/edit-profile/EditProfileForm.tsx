@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import type { TextInput } from 'react-native';
 
 import MainButton from '@/components/ui/buttons/MainButton';
-import FormImageInput from '@/components/ui/inputs/FormImageInput';
 import FormTextInput from '@/components/ui/inputs/FormTextInput';
 import useToast from '@/hooks/ui/useToast';
 import { convertAnySize } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
+import { PictureInput } from '@/ui/form/PictureInput';
 import { useTextForm } from '@/ui/form/useTextForm';
 
 import { AccountError } from '../../domain/accounts';
@@ -76,7 +76,7 @@ function EditForm({
 			onBack={onBack}
 			error={error}
 		>
-			<FormImageInput name="pictureUri" control={control} />
+			<PictureInput name="pictureUri" control={control} />
 			<FormTextInput
 				{...field('username')}
 				label={t('auth.form.username.label')}
