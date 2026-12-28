@@ -1,0 +1,150 @@
+import { findViolation } from './module-boundaries';
+
+const addItem = 'modules/collection/features/add-item/AddItemScreen.tsx';
+const item = 'modules/collection/domain/item.ts';
+
+describe('module boundaries', () => {
+	it.each([
+		['a package', addItem, 'react'],
+		['a file of its own slice', addItem, './useAddItem'],
+		['its own domain', addItem, '../../domain/item'],
+		['its shared folder', addItem, '@/modules/collection/shared/ItemCard'],
+		['catalog', addItem, '@/modules/catalog'],
+		['code not migrated yet', addItem, '@/components/ui/buttons/Button'],
+	])('lets a slice import %s', (_, file, source) => {
+		expect(findViolation({ file, source })).toBeNull();
+	});
+
+	it.each([
+		['another slice', '../edit-item/useEditItem', /another slice/],
+		[
+			'another slice by alias',
+			'@/modules/collection/features/edit-item/useEditItem',
+			/another slice/,
+		],
+		['infra', '../../infra/memory-items', /composition/],
+		['composition', '@/composition/repositories', /receives its adapters/],
+		[
+			'the inside of catalog',
+			'@/modules/catalog/domain/reference',
+			/index\.ts/,
+		],
+		[
+			'a context other than catalog',
+			'@/modules/account',
+			/cannot import account/,
+		],
+		['its own index', '@/modules/collection', /file itself/],
+		[
+			'the backend client',
+			'@/config/supabase/supabase',
+			/talks to the backend/,
+		],
+		[
+			'the backend package',
+			'@supabase/supabase-js',
+			/talks to the backend/,
+		],
+	])('stops a slice from importing %s', (_, source, reason) => {
+		expect(findViolation({ file: addItem, source })).toMatch(reason);
+	});
+
+	it('lets a slice test use the in-memory adapter', () => {
+		expect(
+			findViolation({
+				file: 'modules/collection/features/add-item/add-item.test.ts',
+				source: '../../infra/memory-items',
+			})
+		).toBeNull();
+	});
+
+	it.each([
+		['its own domain', './condition', false],
+		['the kernel', '@/kernel/shoe-size', false],
+		['catalog types', '@/modules/catalog', true],
+	])('lets a domain import %s', (_, source, isTypeOnly) => {
+		expect(findViolation({ file: item, source, isTypeOnly })).toBeNull();
+	});
+
+	it.each([
+		['a package', 'zod'],
+		['catalog code', '@/modules/catalog'],
+		['a slice', '../features/add-item/add-item'],
+		['shared', '../shared/ItemCard'],
+		['app code', '@/utils/mappers'],
+	])('stops a domain from importing %s', (_, source) => {
+		expect(findViolation({ file: item, source })).not.toBeNull();
+	});
+
+	it('lets only collection, sharing and social import catalog', () => {
+		const importCatalog = (context) =>
+			findViolation({
+				file: `modules/${context}/shared/labels.ts`,
+				source: '@/modules/catalog',
+			});
+
+		expect(importCatalog('sharing')).toBeNull();
+		expect(importCatalog('social')).toBeNull();
+		expect(importCatalog('notifications')).toMatch(/cannot import/);
+	});
+
+	it('lets only composition import infra', () => {
+		const source = '@/modules/collection/infra/supabase-items';
+
+		expect(
+			findViolation({ file: 'composition/repositories.ts', source })
+		).toBeNull();
+		expect(findViolation({ file: 'app/_layout.tsx', source })).toMatch(
+			/composition/
+		);
+	});
+
+	it('lets the tests of the old folders import in-memory adapters', () => {
+		expect(
+			findViolation({
+				file: '__tests__/screens/app/index.test.tsx',
+				source: '@/modules/collection/infra/memory-items',
+			})
+		).toBeNull();
+	});
+
+	it('lets infra import the backend client but no slice', () => {
+		const file = 'modules/collection/infra/supabase-items.ts';
+
+		expect(
+			findViolation({ file, source: '@/config/supabase/supabase' })
+		).toBeNull();
+		expect(
+			findViolation({ file, source: '../features/add-item/add-item' })
+		).toMatch(/cannot import a slice/);
+	});
+
+	it('keeps routes on the index of a context', () => {
+		const file = 'app/(app)/(tabs)/wishlist.tsx';
+
+		expect(
+			findViolation({ file, source: '@/modules/collection' })
+		).toBeNull();
+		expect(
+			findViolation({
+				file,
+				source: '@/modules/collection/features/browse-wishes/WishList',
+			})
+		).toMatch(/index\.ts/);
+	});
+
+	it('keeps the kernel and ui free of contexts', () => {
+		expect(
+			findViolation({
+				file: 'kernel/shoe-size.ts',
+				source: '@/modules/collection',
+			})
+		).not.toBeNull();
+		expect(
+			findViolation({
+				file: 'ui/Button.tsx',
+				source: '@/modules/collection',
+			})
+		).not.toBeNull();
+	});
+});
