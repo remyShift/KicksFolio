@@ -26,6 +26,9 @@ jobs:
                       package-lock.json
                       server/package-lock.json
             - run: npm ci
+            # Before knip, which reads the packages of the server too.
+            - run: npm ci
+              working-directory: server
             - run: npm run format:check
             - run: npm run typecheck
             - run: npm run lint
@@ -33,8 +36,6 @@ jobs:
             - run: npm test
             # Metro resolves every import of the app, which neither tsc nor the tests do. No native build here.
             - run: npx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"
-            - run: npm ci
-              working-directory: server
             - run: npm run typecheck
               working-directory: server
             - run: npm test
