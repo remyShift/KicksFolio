@@ -8,21 +8,34 @@ export type SessionCookie = ReturnType<typeof createSessionCookie>;
 
 const KEY = 'session-cookie';
 
-/** The cookie of the current session, kept in `storage` between two launches. */
+/**
+ * The cookie of the current session, kept in `storage` between two launches. A
+ * phone that cannot keep it asks to sign in again at the next one.
+ */
 export function createSessionCookie(storage: Storage) {
 	let current: string | null | undefined;
 	const followers = new Set<() => void>();
 
+	const keep = async (cookie: string | null) => {
+		if (cookie) storage.setItem(KEY, cookie);
+		else await storage.deleteItemAsync(KEY);
+	};
+
 	return {
 		read(): string | null {
-			if (current === undefined) current = storage.getItem(KEY);
+			if (current === undefined) {
+				try {
+					current = storage.getItem(KEY);
+				} catch {
+					current = null;
+				}
+			}
 			return current;
 		},
 
 		save(cookie: string | null) {
 			current = cookie;
-			if (cookie) storage.setItem(KEY, cookie);
-			else void storage.deleteItemAsync(KEY);
+			void keep(cookie).catch(() => {});
 			followers.forEach((follower) => follower());
 		},
 
