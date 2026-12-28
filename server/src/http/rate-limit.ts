@@ -37,6 +37,9 @@ function networkOf(ip: string) {
 /**
  * Counts a call, and says whether it was still allowed. In the database, because each
  * instance of a serverless function has its own memory.
+ *
+ * `lastRequest` is the end of the window, not its start: Better Auth shares the table and
+ * deletes the rows whose `lastRequest` is over a minute old, so ours last until they end.
  */
 export async function countIn(
 	database: Database,
@@ -44,18 +47,18 @@ export async function countIn(
 	{ calls, seconds }: Limit
 ) {
 	const now = Date.now();
-	const isOver = sql`${rateLimits.lastRequest} <= ${now - seconds * 1000}`;
+	const end = now + seconds * 1000;
+	const isOver = sql`${rateLimits.lastRequest} <= ${now}`;
 
 	// One statement, so that simultaneous calls are all counted.
 	const [counter] = await database
 		.insert(rateLimits)
-		.values({ key: `v1|${key}`, count: 1, lastRequest: now })
+		.values({ key: `v1|${key}`, count: 1, lastRequest: end })
 		.onConflictDoUpdate({
 			target: rateLimits.key,
 			set: {
 				count: sql`case when ${isOver} then 1 else ${rateLimits.count} + 1 end`,
-				// The start of the window, for our own keys.
-				lastRequest: sql`case when ${isOver} then ${now} else ${rateLimits.lastRequest} end`,
+				lastRequest: sql`case when ${isOver} then ${end} else ${rateLimits.lastRequest} end`,
 			},
 		})
 		.returning({ count: rateLimits.count });
