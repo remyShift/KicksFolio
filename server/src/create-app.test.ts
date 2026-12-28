@@ -142,6 +142,32 @@ describe('an error', () => {
 		expect(log).toHaveBeenCalledWith(error);
 	});
 
+	it('is ours when a failure on our side has a status', async () => {
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const error = Object.assign(new Error('No such file'), { status: 404 });
+		const call = await start([failing(error)]);
+
+		const response = await call('/v1/fail', { method: 'POST' });
+
+		expect(response.status).toBe(500);
+		expect(log).toHaveBeenCalledWith(error);
+	});
+
+	it('is the caller’s when the address is malformed', async () => {
+		const call = await start([
+			{
+				method: 'get',
+				path: '/items/:id',
+				access: 'public',
+				handle: () => {},
+			},
+		]);
+
+		const response = await call('/v1/items/%zz');
+
+		expect(response.status).toBe(400);
+	});
+
 	it.each([
 		['malformed JSON', '{"secret', 400, 'invalid_request'],
 		[

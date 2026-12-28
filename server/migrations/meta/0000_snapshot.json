@@ -1,0 +1,589 @@
+{
+	"id": "56030c93-21d1-4d52-8ca9-26be0464c198",
+	"prevId": "00000000-0000-0000-0000-000000000000",
+	"version": "7",
+	"dialect": "postgresql",
+	"tables": {
+		"public.users": {
+			"name": "users",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"email": {
+					"name": "email",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"email_verified": {
+					"name": "email_verified",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"image": {
+					"name": "image",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"users_email_unique": {
+					"name": "users_email_unique",
+					"nullsNotDistinct": false,
+					"columns": ["email"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.brands": {
+			"name": "brands",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"brands_name_unique": {
+					"name": "brands_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.products": {
+			"name": "products",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"brand_id": {
+					"name": "brand_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"model": {
+					"name": "model",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"description": {
+					"name": "description",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"image_path": {
+					"name": "image_path",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"image_url": {
+					"name": "image_url",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_by": {
+					"name": "created_by",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"products_brand_id_index": {
+					"name": "products_brand_id_index",
+					"columns": [
+						{
+							"expression": "brand_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"products_brand_id_brands_id_fk": {
+					"name": "products_brand_id_brands_id_fk",
+					"tableFrom": "products",
+					"tableTo": "brands",
+					"columnsFrom": ["brand_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"products_created_by_users_id_fk": {
+					"name": "products_created_by_users_id_fk",
+					"tableFrom": "products",
+					"tableTo": "users",
+					"columnsFrom": ["created_by"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"products_single_image": {
+					"name": "products_single_image",
+					"value": "num_nonnulls(\"products\".\"image_path\", \"products\".\"image_url\") <= 1"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.sneaker_details": {
+			"name": "sneaker_details",
+			"schema": "",
+			"columns": {
+				"product_id": {
+					"name": "product_id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"sku": {
+					"name": "sku",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"gender": {
+					"name": "gender",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"sneaker_details_product_id_products_id_fk": {
+					"name": "sneaker_details_product_id_products_id_fk",
+					"tableFrom": "sneaker_details",
+					"tableTo": "products",
+					"columnsFrom": ["product_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"sneaker_details_sku_unique": {
+					"name": "sneaker_details_sku_unique",
+					"nullsNotDistinct": false,
+					"columns": ["sku"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {
+				"sneaker_details_sku_normalized": {
+					"name": "sneaker_details_sku_normalized",
+					"value": "\"sneaker_details\".\"sku\" = upper(trim(\"sneaker_details\".\"sku\")) and \"sneaker_details\".\"sku\" <> ''"
+				},
+				"sneaker_details_gender_known": {
+					"name": "sneaker_details_gender_known",
+					"value": "\"sneaker_details\".\"gender\" in ('men', 'women')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.collection_items": {
+			"name": "collection_items",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"owner_id": {
+					"name": "owner_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"product_id": {
+					"name": "product_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"condition": {
+					"name": "condition",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"status": {
+					"name": "status",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"price_paid": {
+					"name": "price_paid",
+					"type": "numeric(10, 2)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"estimated_value": {
+					"name": "estimated_value",
+					"type": "numeric(10, 2)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"added_at": {
+					"name": "added_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"collection_items_owner_id_index": {
+					"name": "collection_items_owner_id_index",
+					"columns": [
+						{
+							"expression": "owner_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"collection_items_product_id_index": {
+					"name": "collection_items_product_id_index",
+					"columns": [
+						{
+							"expression": "product_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"collection_items_owner_id_users_id_fk": {
+					"name": "collection_items_owner_id_users_id_fk",
+					"tableFrom": "collection_items",
+					"tableTo": "users",
+					"columnsFrom": ["owner_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"collection_items_product_id_products_id_fk": {
+					"name": "collection_items_product_id_products_id_fk",
+					"tableFrom": "collection_items",
+					"tableTo": "products",
+					"columnsFrom": ["product_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"collection_items_condition_range": {
+					"name": "collection_items_condition_range",
+					"value": "\"collection_items\".\"condition\" between 1 and 10"
+				},
+				"collection_items_status_known": {
+					"name": "collection_items_status_known",
+					"value": "\"collection_items\".\"status\" in ('rocking', 'selling', 'stocking')"
+				},
+				"collection_items_amounts_positive": {
+					"name": "collection_items_amounts_positive",
+					"value": "\"collection_items\".\"price_paid\" >= 0 and \"collection_items\".\"estimated_value\" >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.item_photos": {
+			"name": "item_photos",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"item_id": {
+					"name": "item_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"path": {
+					"name": "path",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"position": {
+					"name": "position",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"item_photos_item_id_collection_items_id_fk": {
+					"name": "item_photos_item_id_collection_items_id_fk",
+					"tableFrom": "item_photos",
+					"tableTo": "collection_items",
+					"columnsFrom": ["item_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"item_photos_itemId_position_unique": {
+					"name": "item_photos_itemId_position_unique",
+					"nullsNotDistinct": false,
+					"columns": ["item_id", "position"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {
+				"item_photos_position_positive": {
+					"name": "item_photos_position_positive",
+					"value": "\"item_photos\".\"position\" >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.sneaker_item_details": {
+			"name": "sneaker_item_details",
+			"schema": "",
+			"columns": {
+				"item_id": {
+					"name": "item_id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"size_eu": {
+					"name": "size_eu",
+					"type": "numeric(3, 1)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"size_us": {
+					"name": "size_us",
+					"type": "numeric(3, 1)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"has_original_box": {
+					"name": "has_original_box",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_deadstock": {
+					"name": "is_deadstock",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"sneaker_item_details_item_id_collection_items_id_fk": {
+					"name": "sneaker_item_details_item_id_collection_items_id_fk",
+					"tableFrom": "sneaker_item_details",
+					"tableTo": "collection_items",
+					"columnsFrom": ["item_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"sneaker_item_details_size_range": {
+					"name": "sneaker_item_details_size_range",
+					"value": "\"sneaker_item_details\".\"size_eu\" between 35 and 50 and \"sneaker_item_details\".\"size_us\" between 3 and 17"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.wishlist_items": {
+			"name": "wishlist_items",
+			"schema": "",
+			"columns": {
+				"owner_id": {
+					"name": "owner_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"product_id": {
+					"name": "product_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"added_at": {
+					"name": "added_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"wishlist_items_product_id_index": {
+					"name": "wishlist_items_product_id_index",
+					"columns": [
+						{
+							"expression": "product_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"wishlist_items_owner_id_users_id_fk": {
+					"name": "wishlist_items_owner_id_users_id_fk",
+					"tableFrom": "wishlist_items",
+					"tableTo": "users",
+					"columnsFrom": ["owner_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"wishlist_items_product_id_products_id_fk": {
+					"name": "wishlist_items_product_id_products_id_fk",
+					"tableFrom": "wishlist_items",
+					"tableTo": "products",
+					"columnsFrom": ["product_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"wishlist_items_owner_id_product_id_pk": {
+					"name": "wishlist_items_owner_id_product_id_pk",
+					"columns": ["owner_id", "product_id"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		}
+	},
+	"enums": {},
+	"schemas": {},
+	"sequences": {},
+	"roles": {},
+	"policies": {},
+	"views": {},
+	"_meta": {
+		"columns": {},
+		"schemas": {},
+		"tables": {}
+	}
+}

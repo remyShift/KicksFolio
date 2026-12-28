@@ -1,0 +1,106 @@
+import { sql } from 'drizzle-orm';
+import {
+	boolean,
+	check,
+	index,
+	integer,
+	numeric,
+	pgTable,
+	primaryKey,
+	text,
+	timestamp,
+	unique,
+	uuid,
+} from 'drizzle-orm/pg-core';
+
+import { users } from '../account/schema';
+import { products } from '../catalog/schema';
+
+/** One piece someone owns. Owning the same product twice is allowed. */
+export const collectionItems = pgTable(
+	'collection_items',
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		ownerId: uuid()
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		productId: uuid()
+			.notNull()
+			.references(() => products.id),
+		condition: integer().notNull(),
+		status: text({ enum: ['rocking', 'selling', 'stocking'] }).notNull(),
+		/** In euros. Null when unknown, 0 for a gift. */
+		pricePaid: numeric({ precision: 10, scale: 2, mode: 'number' }),
+		estimatedValue: numeric({ precision: 10, scale: 2, mode: 'number' }),
+		addedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+	(table) => [
+		index().on(table.ownerId),
+		index().on(table.productId),
+		check(
+			'collection_items_condition_range',
+			sql`${table.condition} between 1 and 10`
+		),
+		check(
+			'collection_items_status_known',
+			sql`${table.status} in ('rocking', 'selling', 'stocking')`
+		),
+		check(
+			'collection_items_amounts_positive',
+			sql`${table.pricePaid} >= 0 and ${table.estimatedValue} >= 0`
+		),
+	]
+);
+
+/** Both sizes are kept: one EU size can match several US ones. */
+export const sneakerItemDetails = pgTable(
+	'sneaker_item_details',
+	{
+		itemId: uuid()
+			.primaryKey()
+			.references(() => collectionItems.id, { onDelete: 'cascade' }),
+		sizeEu: numeric({ precision: 3, scale: 1, mode: 'number' }).notNull(),
+		sizeUs: numeric({ precision: 3, scale: 1, mode: 'number' }).notNull(),
+		hasOriginalBox: boolean().notNull(),
+		isDeadstock: boolean().notNull(),
+	},
+	(table) => [
+		check(
+			'sneaker_item_details_size_range',
+			sql`${table.sizeEu} between 35 and 50 and ${table.sizeUs} between 3 and 17`
+		),
+	]
+);
+
+export const itemPhotos = pgTable(
+	'item_photos',
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		itemId: uuid()
+			.notNull()
+			.references(() => collectionItems.id, { onDelete: 'cascade' }),
+		path: text().notNull(),
+		position: integer().notNull(),
+	},
+	(table) => [
+		unique().on(table.itemId, table.position),
+		check('item_photos_position_positive', sql`${table.position} >= 0`),
+	]
+);
+
+export const wishlistItems = pgTable(
+	'wishlist_items',
+	{
+		ownerId: uuid()
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		productId: uuid()
+			.notNull()
+			.references(() => products.id),
+		addedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+	(table) => [
+		primaryKey({ columns: [table.ownerId, table.productId] }),
+		index().on(table.productId),
+	]
+);
