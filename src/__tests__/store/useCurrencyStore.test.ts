@@ -1,29 +1,30 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { useCurrencyStore } from '@/store/useCurrencyStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 
-vi.mock('@react-native-async-storage/async-storage', () => ({
+jest.unmock('@/store/useCurrencyStore');
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+	__esModule: true,
 	default: {
-		setItem: vi.fn(),
-		getItem: vi.fn(),
-		removeItem: vi.fn(),
+		setItem: jest.fn(),
+		getItem: jest.fn(),
+		removeItem: jest.fn(),
 	},
 }));
 
-vi.mock('@/store/useLanguageStore', () => ({
+jest.mock('@/store/useLanguageStore', () => ({
 	useLanguageStore: {
-		getState: vi.fn(() => ({
+		getState: jest.fn(() => ({
 			currentLanguage: 'en',
 		})),
 	},
 }));
 
-vi.mock('@/d/CurrencyProvider', () => ({
+jest.mock('@/d/CurrencyProvider', () => ({
 	currencyProvider: {
-		convertPrice: vi.fn(
+		convertPrice: jest.fn(
 			(price: number, fromCurrency: string, toCurrency: string) => {
 				if (fromCurrency === toCurrency) return price;
 				if (fromCurrency === 'USD' && toCurrency === 'EUR')
@@ -33,13 +34,13 @@ vi.mock('@/d/CurrencyProvider', () => ({
 				return price;
 			}
 		),
-		getExchangeRate: vi.fn(),
-		getSupportedCurrencies: vi.fn(),
+		getExchangeRate: jest.fn(),
+		getSupportedCurrencies: jest.fn(),
 	},
 }));
 
-vi.mock('@/domain/CurrencyProvider', () => ({
-	CurrencyHandler: vi.fn().mockImplementation((provider) => ({
+jest.mock('@/domain/CurrencyProvider', () => ({
+	CurrencyHandler: jest.fn().mockImplementation((provider) => ({
 		convertPrice: provider.convertPrice,
 		getExchangeRate: provider.getExchangeRate,
 		getSupportedCurrencies: provider.getSupportedCurrencies,
@@ -52,11 +53,10 @@ describe('useCurrencyStore', () => {
 			currentCurrency: 'USD',
 			isInitialized: false,
 		});
-		vi.clearAllMocks();
-	});
-
-	afterEach(() => {
-		vi.resetAllMocks();
+		jest.clearAllMocks();
+		jest.mocked(useLanguageStore.getState).mockReturnValue({
+			currentLanguage: 'en',
+		} as any);
 	});
 
 	describe('initial state', () => {
@@ -76,7 +76,7 @@ describe('useCurrencyStore', () => {
 
 	describe('setCurrency', () => {
 		it('should set currency successfully', async () => {
-			const mockSetItem = vi.mocked(AsyncStorage.setItem);
+			const mockSetItem = jest.mocked(AsyncStorage.setItem);
 			mockSetItem.mockResolvedValue();
 
 			const { setCurrency } = useCurrencyStore.getState();
@@ -87,9 +87,9 @@ describe('useCurrencyStore', () => {
 		});
 
 		it('should handle AsyncStorage errors gracefully', async () => {
-			const mockSetItem = vi.mocked(AsyncStorage.setItem);
+			const mockSetItem = jest.mocked(AsyncStorage.setItem);
 			mockSetItem.mockRejectedValue(new Error('Storage error'));
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
@@ -106,7 +106,7 @@ describe('useCurrencyStore', () => {
 
 	describe('initializeCurrency', () => {
 		it('should initialize with saved currency', async () => {
-			const mockGetItem = vi.mocked(AsyncStorage.getItem);
+			const mockGetItem = jest.mocked(AsyncStorage.getItem);
 			mockGetItem.mockResolvedValue('EUR');
 
 			const { initializeCurrency } = useCurrencyStore.getState();
@@ -117,9 +117,9 @@ describe('useCurrencyStore', () => {
 		});
 
 		it('should initialize with French default when language is French', async () => {
-			const mockGetItem = vi.mocked(AsyncStorage.getItem);
-			const mockSetItem = vi.mocked(AsyncStorage.setItem);
-			const mockGetState = vi.mocked(useLanguageStore.getState);
+			const mockGetItem = jest.mocked(AsyncStorage.getItem);
+			const mockSetItem = jest.mocked(AsyncStorage.setItem);
+			const mockGetState = jest.mocked(useLanguageStore.getState);
 
 			mockGetItem.mockResolvedValue(null);
 			mockSetItem.mockResolvedValue();
@@ -136,8 +136,8 @@ describe('useCurrencyStore', () => {
 		});
 
 		it('should initialize with USD default when language is English', async () => {
-			const mockGetItem = vi.mocked(AsyncStorage.getItem);
-			const mockSetItem = vi.mocked(AsyncStorage.setItem);
+			const mockGetItem = jest.mocked(AsyncStorage.getItem);
+			const mockSetItem = jest.mocked(AsyncStorage.setItem);
 
 			mockGetItem.mockResolvedValue(null);
 			mockSetItem.mockResolvedValue();
@@ -151,9 +151,9 @@ describe('useCurrencyStore', () => {
 		});
 
 		it('should handle initialization errors gracefully', async () => {
-			const mockGetItem = vi.mocked(AsyncStorage.getItem);
-			const mockGetState = vi.mocked(useLanguageStore.getState);
-			const consoleSpy = vi
+			const mockGetItem = jest.mocked(AsyncStorage.getItem);
+			const mockGetState = jest.mocked(useLanguageStore.getState);
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 

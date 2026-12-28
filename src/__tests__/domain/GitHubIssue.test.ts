@@ -1,5 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import {
 	GitHubIssueHandler,
 	GitHubIssueHandlerInterface,
@@ -14,20 +12,20 @@ describe('GitHubIssueHandler', () => {
 	let consoleErrorSpy: any;
 
 	beforeEach(() => {
-		consoleErrorSpy = vi
+		consoleErrorSpy = jest
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
 
 		mockGitHubProvider = {
-			createIssue: vi.fn(),
-			validateConfiguration: vi.fn(),
+			createIssue: jest.fn(),
+			validateConfiguration: jest.fn(),
 		};
 
 		gitHubIssueHandler = new GitHubIssueHandler(mockGitHubProvider);
 	});
 
 	afterEach(() => {
-		vi.restoreAllMocks();
+		jest.restoreAllMocks();
 	});
 
 	const mockFormData: BugReportFormData = {

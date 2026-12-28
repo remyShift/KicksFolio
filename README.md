@@ -225,8 +225,7 @@ This approach ensures:
 - **Madge**: Circular dependency detection
 
 ### Testing Framework
-- **Jest**: Component and integration testing with React Native Testing Library
-- **Vitest**: Unit testing for business logic, hooks, and domain layer
+- **Jest**: All tests, with React Native Testing Library for components and hooks
 - **Interface Testing**: Contract testing for domain interfaces
 - **Coverage Reports**: Comprehensive test coverage analysis across all layers
 
@@ -372,7 +371,6 @@ KicksFolio/
 ├── package.json               # Dependencies and scripts
 ├── tsconfig.json              # TypeScript configuration
 ├── tailwind.config.js         # Tailwind CSS configuration
-├── vitest.config.ts           # Vitest configuration
 └── README.md                  # Project documentation
 ```
 
@@ -512,11 +510,7 @@ npm start
 ### Development Commands
 
 - `npm start` - Start Expo development server
-- `npm run test` - Run all tests (Jest + Vitest)
-- `npm run test:jest` - Run component tests
-- `npm run test:vitest` - Run unit tests
-- `npm run test:interfaces` - Run interface contract tests
-- `npm run test:hooks` - Run hook tests
+- `npm test` - Run all tests, or `npm test -- src/__tests__/hooks` for one folder
 - `npm run test:coverage` - Generate test coverage reports
 - `npm run format` - Format code with Prettier
 - `npm run build:ios` - Build for iOS (production)
@@ -530,15 +524,10 @@ The application employs a comprehensive testing strategy covering multiple layer
 
 ### Testing Framework Configuration
 
-#### Jest (Component Testing)
-- **Target**: React Native components and screens
+#### Jest
+- **Target**: Components, screens, hooks, domain logic, stores
 - **Setup**: `jest-expo` preset with React Native Testing Library
-- **Coverage**: UI components, user interactions, navigation
-
-#### Vitest (Business Logic Testing)
-- **Target**: Hooks, interfaces, domain logic, stores
-- **Setup**: JSDOM environment with React testing utilities
-- **Coverage**: Business logic, data transformations, state management
+- **Coverage**: UI components, user interactions, navigation, business logic, state management
 
 ### Test Categories
 

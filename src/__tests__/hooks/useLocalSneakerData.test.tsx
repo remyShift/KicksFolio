@@ -1,27 +1,25 @@
-import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react-native';
 
+import { sneakerFilteringProvider } from '@/d/SneakerFiltering';
 import { useLocalSneakerData } from '@/hooks/useLocalSneakerData';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { BrandId, Sneaker, SneakerStatus } from '@/types/sneaker';
 
-vi.mock('@/store/useSizeUnitStore', () => ({
-	useSizeUnitStore: vi.fn(),
+jest.mock('@/store/useSizeUnitStore', () => ({
+	useSizeUnitStore: jest.fn(),
 }));
 
-const mockSneakerFiltering = vi.hoisted(() => ({
-	getUniqueValues: vi.fn(),
-	filterSneakers: vi.fn(),
-	sortSneakers: vi.fn(),
+jest.mock('@/d/SneakerFiltering', () => ({
+	sneakerFilteringProvider: {
+		getUniqueValues: jest.fn(),
+		filterSneakers: jest.fn(),
+		sortSneakers: jest.fn(),
+	},
 }));
 
-vi.mock('@/d/SneakerFiltering', () => ({
-	sneakerFilteringProvider: mockSneakerFiltering,
-}));
-
-vi.mock('@/domain/SneakerFilterInterface', () => ({
+jest.mock('@/domain/SneakerFilterInterface', () => ({
 	SneakerFilterInterface: {
-		getUniqueValues: vi.fn((sneakers, currentUnit, fn) => {
+		getUniqueValues: jest.fn((sneakers, currentUnit, fn) => {
 			try {
 				return fn(sneakers, currentUnit);
 			} catch (error) {
@@ -34,7 +32,7 @@ vi.mock('@/domain/SneakerFilterInterface', () => ({
 				};
 			}
 		}),
-		filterSneakers: vi.fn((sneakers, filters, currentUnit, fn) => {
+		filterSneakers: jest.fn((sneakers, filters, currentUnit, fn) => {
 			try {
 				return fn(sneakers, filters, currentUnit);
 			} catch (error) {
@@ -42,16 +40,20 @@ vi.mock('@/domain/SneakerFilterInterface', () => ({
 				return sneakers;
 			}
 		}),
-		sortSneakers: vi.fn((sneakers, sortBy, sortOrder, currentUnit, fn) => {
-			try {
-				return fn(sneakers, sortBy, sortOrder, currentUnit);
-			} catch (error) {
-				console.error('❌ Error sorting sneakers:', error);
-				return sneakers;
+		sortSneakers: jest.fn(
+			(sneakers, sortBy, sortOrder, currentUnit, fn) => {
+				try {
+					return fn(sneakers, sortBy, sortOrder, currentUnit);
+				} catch (error) {
+					console.error('❌ Error sorting sneakers:', error);
+					return sneakers;
+				}
 			}
-		}),
+		),
 	},
 }));
+
+const mockSneakerFiltering = jest.mocked(sneakerFilteringProvider);
 
 const mockSneakers: Sneaker[] = [
 	{
@@ -90,23 +92,23 @@ describe('useLocalSneakerData', () => {
 	};
 
 	beforeEach(() => {
-		vi.mocked(useSizeUnitStore).mockReturnValue(mockSizeUnitStore);
+		jest.mocked(useSizeUnitStore).mockReturnValue(mockSizeUnitStore);
 
 		mockSneakerFiltering.getUniqueValues.mockReturnValue({
 			brands: ['Nike', 'Adidas'],
-			sizes: [42, 43],
-			conditions: [8, 9],
-			statuses: ['Rocking', 'Stocking'],
+			sizes: ['42', '43'],
+			conditions: ['8', '9'],
+			statuses: [SneakerStatus.ROCKING, SneakerStatus.STOCKING],
 		});
 		mockSneakerFiltering.filterSneakers.mockReturnValue(mockSneakers);
 		mockSneakerFiltering.sortSneakers.mockReturnValue(mockSneakers);
 
-		vi.clearAllMocks();
+		jest.clearAllMocks();
 	});
 
 	describe('initial state', () => {
-		it('should have correct initial state', () => {
-			const { result } = renderHook(() =>
+		it('should have correct initial state', async () => {
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
@@ -121,8 +123,8 @@ describe('useLocalSneakerData', () => {
 			});
 		});
 
-		it('should compute unique values using provider', () => {
-			renderHook(() => useLocalSneakerData(mockSneakers));
+		it('should compute unique values using provider', async () => {
+			await renderHook(() => useLocalSneakerData(mockSneakers));
 
 			expect(mockSneakerFiltering.getUniqueValues).toHaveBeenCalledWith(
 				mockSneakers,
@@ -130,8 +132,8 @@ describe('useLocalSneakerData', () => {
 			);
 		});
 
-		it('should compute filtered sneakers using provider', () => {
-			renderHook(() => useLocalSneakerData(mockSneakers));
+		it('should compute filtered sneakers using provider', async () => {
+			await renderHook(() => useLocalSneakerData(mockSneakers));
 
 			expect(mockSneakerFiltering.filterSneakers).toHaveBeenCalledWith(
 				mockSneakers,
@@ -145,8 +147,8 @@ describe('useLocalSneakerData', () => {
 			);
 		});
 
-		it('should compute sorted sneakers using provider', () => {
-			renderHook(() => useLocalSneakerData(mockSneakers));
+		it('should compute sorted sneakers using provider', async () => {
+			await renderHook(() => useLocalSneakerData(mockSneakers));
 
 			expect(mockSneakerFiltering.sortSneakers).toHaveBeenCalledWith(
 				mockSneakers,
@@ -158,20 +160,20 @@ describe('useLocalSneakerData', () => {
 	});
 
 	describe('toggleFilters', () => {
-		it('should toggle filter visibility', () => {
-			const { result } = renderHook(() =>
+		it('should toggle filter visibility', async () => {
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
 			expect(result.current.showFilters).toBe(false);
 
-			act(() => {
+			await act(() => {
 				result.current.toggleFilters();
 			});
 
 			expect(result.current.showFilters).toBe(true);
 
-			act(() => {
+			await act(() => {
 				result.current.toggleFilters();
 			});
 
@@ -180,12 +182,12 @@ describe('useLocalSneakerData', () => {
 	});
 
 	describe('toggleSort', () => {
-		it('should change sort option and reset to asc', () => {
-			const { result } = renderHook(() =>
+		it('should change sort option and reset to asc', async () => {
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
-			act(() => {
+			await act(() => {
 				result.current.toggleSort('brand');
 			});
 
@@ -193,19 +195,19 @@ describe('useLocalSneakerData', () => {
 			expect(result.current.sortOrder).toBe('asc');
 		});
 
-		it('should toggle sort order for same option', () => {
-			const { result } = renderHook(() =>
+		it('should toggle sort order for same option', async () => {
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
-			act(() => {
+			await act(() => {
 				result.current.toggleSort('name');
 			});
 
 			expect(result.current.sortBy).toBe('name');
 			expect(result.current.sortOrder).toBe('desc');
 
-			act(() => {
+			await act(() => {
 				result.current.toggleSort('name');
 			});
 
@@ -214,12 +216,12 @@ describe('useLocalSneakerData', () => {
 	});
 
 	describe('updateFilter', () => {
-		it('should add filter', () => {
-			const { result } = renderHook(() =>
+		it('should add filter', async () => {
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
-			act(() => {
+			await act(() => {
 				result.current.updateFilter('brands', ['Nike']);
 			});
 
@@ -231,12 +233,12 @@ describe('useLocalSneakerData', () => {
 			});
 		});
 
-		it('should remove filter when value is undefined', () => {
-			const { result } = renderHook(() =>
+		it('should remove filter when value is undefined', async () => {
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
-			act(() => {
+			await act(() => {
 				result.current.updateFilter('brands', ['Nike']);
 			});
 
@@ -247,7 +249,7 @@ describe('useLocalSneakerData', () => {
 				statuses: [],
 			});
 
-			act(() => {
+			await act(() => {
 				result.current.updateFilter('brands', []);
 			});
 
@@ -259,12 +261,12 @@ describe('useLocalSneakerData', () => {
 			});
 		});
 
-		it('should update multiple filters', () => {
-			const { result } = renderHook(() =>
+		it('should update multiple filters', async () => {
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
-			act(() => {
+			await act(() => {
 				result.current.updateFilter('brands', ['Nike']);
 				result.current.updateFilter('conditions', ['8']);
 			});
@@ -279,12 +281,12 @@ describe('useLocalSneakerData', () => {
 	});
 
 	describe('clearFilters', () => {
-		it('should clear all filters', () => {
-			const { result } = renderHook(() =>
+		it('should clear all filters', async () => {
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
-			act(() => {
+			await act(() => {
 				result.current.updateFilter('brands', ['Nike']);
 				result.current.updateFilter('conditions', ['8']);
 			});
@@ -296,7 +298,7 @@ describe('useLocalSneakerData', () => {
 				statuses: [],
 			});
 
-			act(() => {
+			await act(() => {
 				result.current.clearFilters();
 			});
 
@@ -310,16 +312,16 @@ describe('useLocalSneakerData', () => {
 	});
 
 	describe('error handling', () => {
-		it('should handle getUniqueValues error gracefully', () => {
+		it('should handle getUniqueValues error gracefully', async () => {
 			mockSneakerFiltering.getUniqueValues.mockImplementation(() => {
 				throw new Error('Provider error');
 			});
 
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
@@ -337,16 +339,16 @@ describe('useLocalSneakerData', () => {
 			consoleSpy.mockRestore();
 		});
 
-		it('should handle filterSneakers error gracefully', () => {
+		it('should handle filterSneakers error gracefully', async () => {
 			mockSneakerFiltering.filterSneakers.mockImplementation(() => {
 				throw new Error('Filter error');
 			});
 
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 
@@ -359,16 +361,16 @@ describe('useLocalSneakerData', () => {
 			consoleSpy.mockRestore();
 		});
 
-		it('should handle sortSneakers error gracefully', () => {
+		it('should handle sortSneakers error gracefully', async () => {
 			mockSneakerFiltering.sortSneakers.mockImplementation(() => {
 				throw new Error('Sort error');
 			});
 
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useLocalSneakerData(mockSneakers)
 			);
 

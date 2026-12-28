@@ -1,16 +1,13 @@
-import { act } from 'react';
-
-import { renderHook } from '@testing-library/react';
-import { vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react-native';
 
 import { useUserSearch } from '@/hooks/useUserSearch';
 import { SearchUsersResponse } from '@/types/user';
 
-vi.mock('@/tech/proxy/UserLookupProxy', () => ({
+jest.mock('@/tech/proxy/UserLookupProxy', () => ({
 	userLookupProxy: {
-		search: vi.fn(),
-		getProfile: vi.fn(),
-		getSneakers: vi.fn(),
+		search: jest.fn(),
+		getProfile: jest.fn(),
+		getSneakers: jest.fn(),
 	},
 }));
 
@@ -20,22 +17,22 @@ const mockUser = {
 	email: 'test@example.com',
 };
 
-vi.mock('@/contexts/authContext', () => ({
+jest.mock('@/contexts/authContext', () => ({
 	useSession: () => ({
 		user: mockUser,
 	}),
 }));
 
 const mockToast = {
-	showErrorToast: vi.fn(),
+	showErrorToast: jest.fn(),
 };
 
-vi.mock('@/hooks/ui/useToast', () => ({
+jest.mock('@/hooks/ui/useToast', () => ({
 	__esModule: true,
 	default: () => mockToast,
 }));
 
-vi.mock('react-i18next', () => ({
+jest.mock('react-i18next', () => ({
 	useTranslation: () => ({
 		t: (key: string) => {
 			const translations: Record<string, string> = {
@@ -54,17 +51,17 @@ const mockStore = {
 	hasMore: false,
 	refreshing: false,
 	page: 0,
-	setSearchTerm: vi.fn(),
-	setSearchResults: vi.fn(),
-	addSearchResults: vi.fn(),
-	setIsLoading: vi.fn(),
-	setHasMore: vi.fn(),
-	setRefreshing: vi.fn(),
-	setPage: vi.fn(),
-	clearResults: vi.fn(),
+	setSearchTerm: jest.fn(),
+	setSearchResults: jest.fn(),
+	addSearchResults: jest.fn(),
+	setIsLoading: jest.fn(),
+	setHasMore: jest.fn(),
+	setRefreshing: jest.fn(),
+	setPage: jest.fn(),
+	clearResults: jest.fn(),
 };
 
-vi.mock('@/store/useUserSearchStore', () => ({
+jest.mock('@/store/useUserSearchStore', () => ({
 	useUserSearchStore: () => mockStore,
 }));
 
@@ -72,19 +69,20 @@ describe('useUserSearch', () => {
 	let userLookupProxy: any;
 
 	beforeEach(async () => {
-		vi.clearAllMocks();
-		vi.clearAllTimers();
-		vi.useFakeTimers();
-		userLookupProxy = (await import('@/tech/proxy/UserLookupProxy'))
-			.userLookupProxy;
+		jest.clearAllMocks();
+		jest.clearAllTimers();
+		jest.useFakeTimers();
+		userLookupProxy = jest.requireMock(
+			'@/tech/proxy/UserLookupProxy'
+		).userLookupProxy;
 	});
 
 	afterEach(() => {
-		vi.useRealTimers();
+		jest.useRealTimers();
 	});
 
-	it('should initialize with correct default values', () => {
-		const { result } = renderHook(() => useUserSearch());
+	it('should initialize with correct default values', async () => {
+		const { result } = await renderHook(() => useUserSearch());
 
 		expect(result.current.searchTerm).toBe('');
 		expect(result.current.searchResults).toEqual([]);
@@ -113,20 +111,20 @@ describe('useUserSearch', () => {
 
 			userLookupProxy.search.mockResolvedValue(mockSearchResponse);
 
-			const { result } = renderHook(() => useUserSearch());
+			const { result } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.handleSearchChange('test');
 			});
 
 			expect(mockStore.setSearchTerm).toHaveBeenCalledWith('test');
 
-			act(() => {
-				vi.advanceTimersByTime(500);
+			await act(() => {
+				jest.advanceTimersByTime(500);
 			});
 
 			await act(async () => {
-				await vi.runAllTimersAsync();
+				await jest.runAllTimersAsync();
 			});
 
 			expect(userLookupProxy.search).toHaveBeenCalledWith(
@@ -136,24 +134,24 @@ describe('useUserSearch', () => {
 			);
 		});
 
-		it('should clear results for search terms shorter than 2 characters', () => {
-			const { result } = renderHook(() => useUserSearch());
+		it('should clear results for search terms shorter than 2 characters', async () => {
+			const { result } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.handleSearchChange('a');
 			});
 
 			expect(mockStore.clearResults).toHaveBeenCalled();
 		});
 
-		it('should clear previous timeout when new search is triggered', () => {
-			const { result } = renderHook(() => useUserSearch());
+		it('should clear previous timeout when new search is triggered', async () => {
+			const { result } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.handleSearchChange('test1');
 			});
 
-			act(() => {
+			await act(() => {
 				result.current.handleSearchChange('test2');
 			});
 
@@ -176,7 +174,7 @@ describe('useUserSearch', () => {
 			mockStore.searchTerm = 'test';
 			mockStore.page = 0;
 
-			const { result } = renderHook(() => useUserSearch());
+			const { result } = await renderHook(() => useUserSearch());
 
 			await act(async () => {
 				result.current.loadMore();
@@ -189,28 +187,28 @@ describe('useUserSearch', () => {
 			);
 		});
 
-		it('should not trigger search when hasMore is false', () => {
+		it('should not trigger search when hasMore is false', async () => {
 			mockStore.hasMore = false;
 			mockStore.isLoading = false;
 			mockStore.searchTerm = 'test';
 
-			const { result } = renderHook(() => useUserSearch());
+			const { result } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.loadMore();
 			});
 
 			expect(userLookupProxy.search).not.toHaveBeenCalled();
 		});
 
-		it('should not trigger search when already loading', () => {
+		it('should not trigger search when already loading', async () => {
 			mockStore.hasMore = true;
 			mockStore.isLoading = true;
 			mockStore.searchTerm = 'test';
 
-			const { result } = renderHook(() => useUserSearch());
+			const { result } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.loadMore();
 			});
 
@@ -229,7 +227,7 @@ describe('useUserSearch', () => {
 			userLookupProxy.search.mockResolvedValue(mockSearchResponse);
 			mockStore.searchTerm = 'test';
 
-			const { result } = renderHook(() => useUserSearch());
+			const { result } = await renderHook(() => useUserSearch());
 
 			await act(async () => {
 				result.current.onRefresh();
@@ -243,12 +241,12 @@ describe('useUserSearch', () => {
 			);
 		});
 
-		it('should not trigger refresh when search term is invalid', () => {
+		it('should not trigger refresh when search term is invalid', async () => {
 			mockStore.searchTerm = 'a';
 
-			const { result } = renderHook(() => useUserSearch());
+			const { result } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.onRefresh();
 			});
 
@@ -261,24 +259,24 @@ describe('useUserSearch', () => {
 		it('should handle search errors gracefully', async () => {
 			const mockError = new Error('Search failed');
 			userLookupProxy.search.mockRejectedValue(mockError);
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
 			mockStore.searchTerm = 'test';
 
-			const { result } = renderHook(() => useUserSearch());
+			const { result } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.handleSearchChange('test');
 			});
 
-			act(() => {
-				vi.advanceTimersByTime(500);
+			await act(() => {
+				jest.advanceTimersByTime(500);
 			});
 
 			await act(async () => {
-				await vi.runAllTimersAsync();
+				await jest.runAllTimersAsync();
 			});
 
 			expect(consoleSpy).toHaveBeenCalledWith('Search error:', mockError);
@@ -292,10 +290,10 @@ describe('useUserSearch', () => {
 	});
 
 	describe('cleanup', () => {
-		it('should clear timeout on unmount', () => {
-			const { result, unmount } = renderHook(() => useUserSearch());
+		it('should clear timeout on unmount', async () => {
+			const { result, unmount } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.handleSearchChange('test');
 			});
 
@@ -306,10 +304,10 @@ describe('useUserSearch', () => {
 	});
 
 	describe('clearResults', () => {
-		it('should expose clearResults function', () => {
-			const { result } = renderHook(() => useUserSearch());
+		it('should expose clearResults function', async () => {
+			const { result } = await renderHook(() => useUserSearch());
 
-			act(() => {
+			await act(() => {
 				result.current.clearResults();
 			});
 

@@ -1,30 +1,27 @@
-import { act } from 'react';
-
-import { renderHook } from '@testing-library/react';
-import { vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react-native';
 import { z } from 'zod';
 
 import { useFormController } from '@/hooks/form/useFormController';
 
 const mockUseAuth = {
-	login: vi.fn(),
-	signUp: vi.fn(),
+	login: jest.fn(),
+	signUp: jest.fn(),
 	errorMsg: '',
-	clearError: vi.fn(),
-	updateProfile: vi.fn(),
-	deleteAccount: vi.fn(),
-	forgotPassword: vi.fn(),
-	resetPassword: vi.fn(),
+	clearError: jest.fn(),
+	updateProfile: jest.fn(),
+	deleteAccount: jest.fn(),
+	forgotPassword: jest.fn(),
+	resetPassword: jest.fn(),
 	isLoading: false,
 };
 
-vi.mock('@/hooks/auth/useAuth', () => ({
+jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
 
-vi.mock('@/contexts/authContext', () => ({
+jest.mock('@/contexts/authContext', () => ({
 	useSession: () => ({
-		refreshUserData: vi.fn(),
+		refreshUserData: jest.fn(),
 	}),
 }));
 
@@ -36,22 +33,22 @@ const testSchema = z.object({
 type TestFormData = z.infer<typeof testSchema>;
 
 const mockAsyncValidation = {
-	username: vi.fn(),
-	email: vi.fn(),
+	username: jest.fn(),
+	email: jest.fn(),
 };
 
-const mockOnSubmit = vi.fn();
+const mockOnSubmit = jest.fn();
 
 describe('useFormController', () => {
 	beforeEach(() => {
-		vi.clearAllMocks();
+		jest.clearAllMocks();
 		mockAsyncValidation.username.mockResolvedValue(null);
 		mockAsyncValidation.email.mockResolvedValue(null);
 	});
 
 	describe('Field Focus Behavior', () => {
 		it('should call clearErrors and clearAsyncError when handleFieldFocus is called', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -78,7 +75,7 @@ describe('useFormController', () => {
 		});
 
 		it('should call clearError from useAuth when enableClearError is true', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -94,7 +91,7 @@ describe('useFormController', () => {
 		});
 
 		it('should not call clearError from useAuth when enableClearError is false', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -112,7 +109,7 @@ describe('useFormController', () => {
 
 	describe('Field Blur Behavior', () => {
 		it('should call validation trigger on blur', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -132,7 +129,7 @@ describe('useFormController', () => {
 		});
 
 		it('should call async validation when field has value and async validation is defined', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -154,7 +151,7 @@ describe('useFormController', () => {
 		});
 
 		it('should not call async validation when field is empty', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -170,7 +167,7 @@ describe('useFormController', () => {
 		});
 
 		it('should not call async validation when field only contains whitespace', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -188,7 +185,7 @@ describe('useFormController', () => {
 
 	describe('Async Validation', () => {
 		it('should set async error when async validation fails', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -210,7 +207,7 @@ describe('useFormController', () => {
 		});
 
 		it('should clear async error when async validation succeeds', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -238,7 +235,7 @@ describe('useFormController', () => {
 
 	describe('Error Display Logic', () => {
 		it('should display global error when multiple fields have errors', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -260,7 +257,7 @@ describe('useFormController', () => {
 		});
 
 		it('should display specific error when only one field has error', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -279,8 +276,8 @@ describe('useFormController', () => {
 			);
 		});
 
-		it('should display auth error when no field errors exist', () => {
-			const { result } = renderHook(() =>
+		it('should display auth error when no field errors exist', async () => {
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -295,7 +292,7 @@ describe('useFormController', () => {
 
 	describe('Form Submission', () => {
 		it('should call onSubmit when form is valid', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -315,7 +312,7 @@ describe('useFormController', () => {
 		});
 
 		it('should process async validation before submission', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,
@@ -339,7 +336,7 @@ describe('useFormController', () => {
 		});
 
 		it('should not call onSubmit when async validation fails', async () => {
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useFormController<TestFormData>({
 					schema: testSchema,
 					onSubmit: mockOnSubmit,

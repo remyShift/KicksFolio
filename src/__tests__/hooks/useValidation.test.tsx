@@ -1,19 +1,18 @@
-import { act } from 'react';
-
-import { renderHook } from '@testing-library/react';
-import { vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react-native';
 
 import { useAuthValidation } from '@/hooks/auth/useAuthValidation';
 import { UserData } from '@/types/auth';
 
-vi.mock('@/tech/proxy/AuthValidatorProxy', () => ({
+jest.unmock('@/hooks/auth/useAuthValidation');
+
+jest.mock('@/tech/proxy/AuthValidatorProxy', () => ({
 	authValidatorProxy: {
-		checkUsernameExists: vi.fn(),
-		checkEmailExists: vi.fn(),
+		checkUsernameExists: jest.fn(),
+		checkEmailExists: jest.fn(),
 	},
 }));
 
-vi.mock('react-i18next', () => ({
+jest.mock('react-i18next', () => ({
 	useTranslation: () => ({
 		t: (key: string) => {
 			const translations: Record<string, string> = {
@@ -30,14 +29,15 @@ describe('useAuthValidation', () => {
 	let authValidatorProxy: any;
 
 	beforeEach(async () => {
-		vi.clearAllMocks();
-		authValidatorProxy = (await import('@/tech/proxy/AuthValidatorProxy'))
-			.authValidatorProxy;
+		jest.clearAllMocks();
+		authValidatorProxy = jest.requireMock(
+			'@/tech/proxy/AuthValidatorProxy'
+		).authValidatorProxy;
 	});
 
 	describe('checkUsernameExists', () => {
 		it('should return null for usernames shorter than 4 characters', async () => {
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkUsernameExists('abc');
@@ -52,7 +52,7 @@ describe('useAuthValidation', () => {
 		it('should return username exists error when username exists', async () => {
 			authValidatorProxy.checkUsernameExists.mockResolvedValue(true);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkUsernameExists('testuser');
@@ -67,7 +67,7 @@ describe('useAuthValidation', () => {
 		it('should return null when username is available', async () => {
 			authValidatorProxy.checkUsernameExists.mockResolvedValue(false);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkUsernameExists('testuser');
@@ -80,11 +80,11 @@ describe('useAuthValidation', () => {
 			authValidatorProxy.checkUsernameExists.mockRejectedValue(
 				new Error('Network error')
 			);
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkUsernameExists('testuser');
@@ -102,7 +102,7 @@ describe('useAuthValidation', () => {
 
 	describe('checkEmailExists', () => {
 		it('should return null for invalid email format', async () => {
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkEmailExists('invalid-email');
@@ -115,7 +115,7 @@ describe('useAuthValidation', () => {
 		it('should return email exists error when email exists', async () => {
 			authValidatorProxy.checkEmailExists.mockResolvedValue(true);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkEmailExists(
@@ -132,7 +132,7 @@ describe('useAuthValidation', () => {
 		it('should return null when email is available', async () => {
 			authValidatorProxy.checkEmailExists.mockResolvedValue(false);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkEmailExists(
@@ -148,7 +148,7 @@ describe('useAuthValidation', () => {
 		it('should return email not found error when email does not exist', async () => {
 			authValidatorProxy.checkEmailExists.mockResolvedValue(false);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkEmailExistsForReset(
@@ -162,7 +162,7 @@ describe('useAuthValidation', () => {
 		it('should return null when email exists', async () => {
 			authValidatorProxy.checkEmailExists.mockResolvedValue(true);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const validationResult = await act(async () => {
 				return await result.current.checkEmailExistsForReset(
@@ -179,7 +179,7 @@ describe('useAuthValidation', () => {
 			authValidatorProxy.checkUsernameExists.mockResolvedValue(false);
 			authValidatorProxy.checkEmailExists.mockResolvedValue(false);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const userData: UserData = {
 				username: 'testuser',
@@ -203,7 +203,7 @@ describe('useAuthValidation', () => {
 		it('should return error when username exists', async () => {
 			authValidatorProxy.checkUsernameExists.mockResolvedValue(true);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const userData: UserData = {
 				username: 'testuser',
@@ -228,7 +228,7 @@ describe('useAuthValidation', () => {
 			authValidatorProxy.checkUsernameExists.mockResolvedValue(false);
 			authValidatorProxy.checkEmailExists.mockResolvedValue(true);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const userData: UserData = {
 				username: 'testuser',
@@ -250,7 +250,7 @@ describe('useAuthValidation', () => {
 		});
 
 		it('should handle validation errors gracefully', async () => {
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
@@ -261,7 +261,7 @@ describe('useAuthValidation', () => {
 				new Error('Network error')
 			);
 
-			const { result } = renderHook(() => useAuthValidation());
+			const { result } = await renderHook(() => useAuthValidation());
 
 			const userData: UserData = {
 				username: 'testuser',
@@ -286,10 +286,10 @@ describe('useAuthValidation', () => {
 	});
 
 	describe('errorMsg state management', () => {
-		it('should allow setting error message', () => {
-			const { result } = renderHook(() => useAuthValidation());
+		it('should allow setting error message', async () => {
+			const { result } = await renderHook(() => useAuthValidation());
 
-			act(() => {
+			await act(() => {
 				result.current.setErrorMsg('Test error');
 			});
 

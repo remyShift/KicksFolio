@@ -10,8 +10,8 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 
 ## Working
 
-- Done means `npm run format:check`, `npm run typecheck`, `npm run test:vitest` and `npm run test:jest` all pass. CI runs the same four, then bundles the app with `npx expo export`. `npm run format` applies Prettier.
-- Tests are in `src/__tests__/`. Jest runs `screens/` and `components/`, which render React Native. Vitest runs `domain/`, `hooks/`, `interfaces/`, `services/`, `store/` and `tech/`. A test in any other folder never runs: add the folder to the `include` of `vitest.config.ts` or to `testMatch` in `package.json`.
+- Done means `npm run format:check`, `npm run typecheck` and `npm test` all pass. CI runs the same three, then bundles the app with `npx expo export`. `npm run format` applies Prettier.
+- Jest runs every `*.test.ts(x)` file under `src/`. `src/__tests__/setup/` mocks the stores and some hooks for all of them: a test of one of those calls `jest.unmock` on it first.
 - A bug fix comes with the test that failed before it. Never skip a test to get a green run.
 - A mock only stands at a boundary the test cannot cross (network, native module, router). When a mocked file moves, its mocks move with it.
 - Code, tests and docs are in English.

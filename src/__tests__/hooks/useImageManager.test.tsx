@@ -1,43 +1,48 @@
 import * as ImagePicker from 'expo-image-picker';
 
-import { renderHook } from '@testing-library/react';
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderHook } from '@testing-library/react-native';
 
 import { useImageManager } from '@/hooks/useImageManager';
 import { imageService } from '@/services/ImageService';
 
-vi.mock('expo-image-picker', () => ({
-	requestCameraPermissionsAsync: vi.fn(),
-	requestMediaLibraryPermissionsAsync: vi.fn(),
+jest.mock('expo-image-picker', () => ({
+	requestCameraPermissionsAsync: jest.fn(),
+	requestMediaLibraryPermissionsAsync: jest.fn(),
 }));
 
-vi.mock('@/services/ImageService', () => ({
+jest.mock('@/services/ImageService', () => ({
 	imageService: {
-		takeProfilePhoto: vi.fn(),
-		pickUserProfileImage: vi.fn(),
-		takeSneakerPhoto: vi.fn(),
-		pickSneakerImage: vi.fn(),
-		pickMultipleSneakerImages: vi.fn(),
+		takeProfilePhoto: jest.fn(),
+		pickUserProfileImage: jest.fn(),
+		takeSneakerPhoto: jest.fn(),
+		pickSneakerImage: jest.fn(),
+		pickMultipleSneakerImages: jest.fn(),
 	},
 }));
 
-vi.mock('@/tech/proxy/ImageProxy', () => ({
+jest.mock('@/tech/proxy/ImageProxy', () => ({
 	imageStorageProxy: {
-		deleteSpecificSneaker: vi.fn(),
+		deleteSpecificSneaker: jest.fn(),
 	},
 }));
 
-vi.mock('@/contexts/authContext', () => ({
-	useSession: vi.fn(() => ({
+jest.mock('@/contexts/authContext', () => ({
+	useSession: jest.fn(() => ({
 		user: { id: 'test-user-id' },
 	})),
 }));
 
-const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
 describe('useImageManager', () => {
+	let consoleWarnSpy: jest.SpyInstance;
+
+	beforeAll(() => {
+		consoleWarnSpy = jest
+			.spyOn(console, 'warn')
+			.mockImplementation(() => {});
+	});
+
 	beforeEach(() => {
-		vi.clearAllMocks();
+		jest.clearAllMocks();
 	});
 
 	afterAll(() => {
@@ -48,17 +53,17 @@ describe('useImageManager', () => {
 		it('should select profile image from camera with permission', async () => {
 			const mockImageUri = 'file://profile.jpg';
 
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
 				status: 'granted',
 			} as any);
 
-			vi.mocked(imageService.takeProfilePhoto).mockResolvedValue(
+			jest.mocked(imageService.takeProfilePhoto).mockResolvedValue(
 				mockImageUri
 			);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const imageUri = await result.current.selectSingleImage(
 				'camera',
 				'profile'
@@ -74,17 +79,17 @@ describe('useImageManager', () => {
 		it('should select sneaker image from gallery with permission', async () => {
 			const mockImageUri = 'file://sneaker.jpg';
 
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
 				status: 'granted',
 			} as any);
 
-			vi.mocked(imageService.pickSneakerImage).mockResolvedValue(
+			jest.mocked(imageService.pickSneakerImage).mockResolvedValue(
 				mockImageUri
 			);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const imageUri = await result.current.selectSingleImage(
 				'gallery',
 				'sneaker'
@@ -98,13 +103,13 @@ describe('useImageManager', () => {
 		});
 
 		it('should return null when camera permission is denied', async () => {
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
 				status: 'denied',
 			} as any);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const imageUri = await result.current.selectSingleImage(
 				'camera',
 				'profile'
@@ -117,13 +122,13 @@ describe('useImageManager', () => {
 		});
 
 		it('should return null when media library permission is denied', async () => {
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
 				status: 'denied',
 			} as any);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const imageUri = await result.current.selectSingleImage(
 				'gallery',
 				'profile'
@@ -140,17 +145,17 @@ describe('useImageManager', () => {
 		it('should select multiple images with permission', async () => {
 			const mockImageUris = ['file://image1.jpg', 'file://image2.jpg'];
 
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
 				status: 'granted',
 			} as any);
 
-			vi.mocked(imageService.pickMultipleSneakerImages).mockResolvedValue(
-				mockImageUris
-			);
+			jest.mocked(
+				imageService.pickMultipleSneakerImages
+			).mockResolvedValue(mockImageUris);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const imageUris = await result.current.selectMultipleImages(2);
 
 			expect(imageUris).toEqual(mockImageUris);
@@ -163,13 +168,13 @@ describe('useImageManager', () => {
 		});
 
 		it('should return null when permission is denied', async () => {
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
 				status: 'denied',
 			} as any);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const imageUris = await result.current.selectMultipleImages();
 
 			expect(imageUris).toBeNull();
@@ -186,20 +191,20 @@ describe('useImageManager', () => {
 		];
 
 		it('should handle image selection for carousel', async () => {
-			const mockOnPhotosChange = vi.fn();
+			const mockOnPhotosChange = jest.fn();
 			const mockImageUri = 'file://new-photo.jpg';
 
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
 				status: 'granted',
 			} as any);
 
-			vi.mocked(imageService.takeSneakerPhoto).mockResolvedValue(
+			jest.mocked(imageService.takeSneakerPhoto).mockResolvedValue(
 				mockImageUri
 			);
 
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useImageManager(mockPhotos, {
 					onPhotosChange: mockOnPhotosChange,
 				})
@@ -211,9 +216,9 @@ describe('useImageManager', () => {
 		});
 
 		it('should remove image from carousel', async () => {
-			const mockOnPhotosChange = vi.fn();
+			const mockOnPhotosChange = jest.fn();
 
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useImageManager(mockPhotos, {
 					onPhotosChange: mockOnPhotosChange,
 				})
@@ -230,11 +235,11 @@ describe('useImageManager', () => {
 		});
 
 		it('should warn when photos or onPhotosChange are missing for advanced operations', async () => {
-			const consoleWarnSpy = vi
+			const consoleWarnSpy = jest
 				.spyOn(console, 'warn')
 				.mockImplementation(() => {});
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 
 			await result.current.handleImageSelection('camera');
 
@@ -248,13 +253,13 @@ describe('useImageManager', () => {
 
 	describe('requestPermissions', () => {
 		it('should return true when camera permission is granted', async () => {
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
 				status: 'granted',
 			} as any);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const hasPermission =
 				await result.current.requestPermissions('camera');
 
@@ -262,13 +267,13 @@ describe('useImageManager', () => {
 		});
 
 		it('should return false when camera permission is denied', async () => {
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
 				status: 'denied',
 			} as any);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const hasPermission =
 				await result.current.requestPermissions('camera');
 
@@ -276,13 +281,13 @@ describe('useImageManager', () => {
 		});
 
 		it('should return true when media library permission is granted', async () => {
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
 				status: 'granted',
 			} as any);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const hasPermission =
 				await result.current.requestPermissions('gallery');
 
@@ -290,13 +295,13 @@ describe('useImageManager', () => {
 		});
 
 		it('should return false when media library permission is denied', async () => {
-			vi.mocked(
+			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
 				status: 'denied',
 			} as any);
 
-			const { result } = renderHook(() => useImageManager());
+			const { result } = await renderHook(() => useImageManager());
 			const hasPermission =
 				await result.current.requestPermissions('gallery');
 

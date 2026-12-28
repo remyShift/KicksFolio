@@ -1,5 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import {
 	SneakerHandler,
 	SneakerHandlerInterface,
@@ -14,25 +12,25 @@ describe('SneakerHandler', () => {
 	let consoleErrorSpy: any;
 
 	beforeEach(() => {
-		consoleErrorSpy = vi
+		consoleErrorSpy = jest
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
 
 		mockSneakerProvider = {
-			getByUserId: vi.fn(),
-			create: vi.fn(),
-			update: vi.fn(),
-			delete: vi.fn(),
-			searchBySku: vi.fn(),
-			searchByBarcode: vi.fn(),
-			getReferenceImage: vi.fn(),
+			getByUserId: jest.fn(),
+			create: jest.fn(),
+			update: jest.fn(),
+			delete: jest.fn(),
+			searchBySku: jest.fn(),
+			searchByBarcode: jest.fn(),
+			getReferenceImage: jest.fn(),
 		};
 
 		sneakerHandler = new SneakerHandler(mockSneakerProvider);
 	});
 
 	afterEach(() => {
-		vi.restoreAllMocks();
+		jest.restoreAllMocks();
 	});
 
 	const mockSneakerData = {

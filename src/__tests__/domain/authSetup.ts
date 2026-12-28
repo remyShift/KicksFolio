@@ -1,5 +1,3 @@
-import { vi } from 'vitest';
-
 import { UserInfo } from '@/types/user';
 
 export const mockSupabaseUser: UserInfo = {
@@ -44,39 +42,40 @@ export const mockSuccessfulResetPasswordResponse = {
 };
 
 export const createSuccessfulSignUp = () =>
-	vi.fn().mockResolvedValue(mockSuccessfulSignUpResponse);
+	jest.fn().mockResolvedValue(mockSuccessfulSignUpResponse);
 
 export const createSuccessfulSignIn = () =>
-	vi.fn().mockResolvedValue(mockSuccessfulSignInResponse);
+	jest.fn().mockResolvedValue(mockSuccessfulSignInResponse);
 
 export const createSuccessfulSignOut = () =>
-	vi.fn().mockResolvedValue(undefined);
+	jest.fn().mockResolvedValue(undefined);
 
 export const createSuccessfulGetCurrentUser = () =>
-	vi.fn().mockResolvedValue(mockUserWithStats);
+	jest.fn().mockResolvedValue(mockUserWithStats);
 
 export const createSuccessfulUpdateProfile = () =>
-	vi.fn().mockResolvedValue({
+	jest.fn().mockResolvedValue({
 		...mockSupabaseUser,
 		username: 'UpdatedUser',
 	});
 
-export const createSuccessfulDeleteUser = () => vi.fn().mockResolvedValue(true);
+export const createSuccessfulDeleteUser = () =>
+	jest.fn().mockResolvedValue(true);
 
 export const createSuccessfulForgotPassword = () =>
-	vi.fn().mockResolvedValue(undefined);
+	jest.fn().mockResolvedValue(undefined);
 
 export const createSuccessfulResetPassword = () =>
-	vi.fn().mockResolvedValue(mockSuccessfulResetPasswordResponse);
+	jest.fn().mockResolvedValue(mockSuccessfulResetPasswordResponse);
 
 export const createSuccessfulResetPasswordWithTokens = () =>
-	vi.fn().mockResolvedValue(true);
+	jest.fn().mockResolvedValue(true);
 
 export const createSuccessfulCleanupOrphanedSessions = () =>
-	vi.fn().mockResolvedValue(undefined);
+	jest.fn().mockResolvedValue(undefined);
 
 export const createFailingMockFunction = (errorMessage: string) =>
-	vi.fn().mockRejectedValue(new Error(errorMessage));
+	jest.fn().mockRejectedValue(new Error(errorMessage));
 
 export const createMockError = (message: string) => {
 	return new Error(message);

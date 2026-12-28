@@ -1,5 +1,3 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-
 import { sneakerFilteringProvider } from '@/d/SneakerFiltering';
 import { SneakerFilterInterface } from '@/domain/SneakerFilterInterface';
 import { FilterState } from '@/types/filter';

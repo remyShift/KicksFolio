@@ -1,12 +1,9 @@
-// @vitest-environment node
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
 
-const guard = fileURLToPath(new URL('./guard-pr-body.mjs', import.meta.url));
+const guard = join(__dirname, 'guard-pr-body.mjs');
 const BLOCKED = 2;
 const ALLOWED = 0;
 

@@ -1,5 +1,3 @@
-import { vi } from 'vitest';
-
 import { Auth, AuthProviderInterface } from '@/domain/Auth';
 
 import { mockSupabaseUser } from './authSetup';
@@ -9,28 +7,28 @@ describe('Auth', () => {
 	let auth: Auth;
 
 	beforeEach(() => {
-		vi.spyOn(console, 'error').mockImplementation(() => {});
+		jest.spyOn(console, 'error').mockImplementation(() => {});
 
 		mockAuthProvider = {
-			signUp: vi.fn(),
-			signIn: vi.fn(),
-			signOut: vi.fn(),
-			getCurrentUser: vi.fn(),
-			updateProfile: vi.fn(),
-			deleteUser: vi.fn(),
-			forgotPassword: vi.fn(),
-			resetPassword: vi.fn(),
-			resetPasswordWithTokens: vi.fn(),
-			cleanupOrphanedSessions: vi.fn(),
-			signInWithApple: vi.fn(),
-			signInWithGoogle: vi.fn(),
+			signUp: jest.fn(),
+			signIn: jest.fn(),
+			signOut: jest.fn(),
+			getCurrentUser: jest.fn(),
+			updateProfile: jest.fn(),
+			deleteUser: jest.fn(),
+			forgotPassword: jest.fn(),
+			resetPassword: jest.fn(),
+			resetPasswordWithTokens: jest.fn(),
+			cleanupOrphanedSessions: jest.fn(),
+			signInWithApple: jest.fn(),
+			signInWithGoogle: jest.fn(),
 		};
 
 		auth = new Auth(mockAuthProvider);
 	});
 
 	afterEach(() => {
-		vi.restoreAllMocks();
+		jest.restoreAllMocks();
 	});
 
 	describe('signUp', () => {
