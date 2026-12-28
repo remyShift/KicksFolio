@@ -27,28 +27,11 @@ export const ModalFooter = () => {
 
 	const isAnonymous = !user || user.is_anonymous;
 
+	// The searches bring their own buttons.
+	if (modalStep === 'sku' || modalStep === 'barcode') return null;
+
 	return (
 		<View className="justify-end items-start w-full pb-6">
-			{!isAnonymous && modalStep === 'sku' && (
-				<View className="flex-row justify-between w-full">
-					<BackButton onPressAction={handleBackAction} />
-					<NextButton
-						content={t('collection.modal.buttons.search')}
-						onPressAction={() => {
-							if (!isLoading) {
-								handleNextAction();
-							}
-						}}
-						disabled={isLoading}
-						testID="search"
-					/>
-				</View>
-			)}
-			{!isAnonymous && modalStep === 'barcode' && (
-				<View className="flex-row justify-between w-full">
-					<BackButton onPressAction={handleBackAction} />
-				</View>
-			)}
 			{!isAnonymous && modalStep === 'addFormImages' && (
 				<View className="flex-row justify-between w-full">
 					<BackButton onPressAction={handleBackAction} />

@@ -10,6 +10,8 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 
 import { supabase } from '@/config/supabase/supabase';
 import { useSession } from '@/contexts/authContext';
+import { CatalogProvider } from '@/modules/catalog';
+import { createSupabaseSearch } from '@/modules/catalog/infra/supabase-search';
 import { CollectionProvider } from '@/modules/collection';
 import { createSupabaseItems } from '@/modules/collection/infra/supabase-items';
 import { createSupabaseWishes } from '@/modules/collection/infra/supabase-wishes';
@@ -38,6 +40,7 @@ const persistOptions = {
 	buster: Constants.expoConfig?.version ?? '',
 };
 
+const search = createSupabaseSearch(supabase);
 const items = createSupabaseItems(supabase);
 const wishes = createSupabaseWishes(supabase);
 
@@ -68,7 +71,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 				items={items}
 				wishes={wishes}
 			>
-				{children}
+				<CatalogProvider search={search}>{children}</CatalogProvider>
 			</CollectionProvider>
 		</PersistQueryClientProvider>
 	);

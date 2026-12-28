@@ -1,7 +1,4 @@
-export type Brand = {
-	id: number;
-	name: string;
-};
+import type { Brand } from './brand';
 
 /** A sneaker model of the catalogue, shared by everyone. */
 export type Reference = {

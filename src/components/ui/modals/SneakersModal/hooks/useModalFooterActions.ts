@@ -11,16 +11,13 @@ import { useSneakerNeighbours } from './useSneakerNeighbours';
 
 export const useModalFooterActions = () => {
 	const { t } = useTranslation();
-	const { showSuccessToast, showErrorToast, showInfoToast } = useToast();
+	const { showErrorToast, showInfoToast } = useToast();
 	const { user } = useSession();
 
 	const {
 		modalStep,
-		sneakerSKU,
 		setModalStep,
 		setErrorMsg,
-		setFetchedSneaker,
-		fetchedSneaker,
 		estimatedValue,
 		gender,
 		sku,
@@ -37,8 +34,7 @@ export const useModalFooterActions = () => {
 
 	const isAnonymous = !user || user.is_anonymous === true;
 
-	const { handleSkuSearch, handleAddSneaker, handleFormUpdate } =
-		useSneakerAPI();
+	const { handleAddSneaker, handleFormUpdate } = useSneakerAPI();
 	const removeItem = useRemoveItem();
 
 	const handleEditAction = () => {
@@ -67,8 +63,6 @@ export const useModalFooterActions = () => {
 		if (
 			isAnonymous &&
 			[
-				'index',
-				'sku',
 				'addFormImages',
 				'addFormDetails',
 				'editFormImages',
@@ -83,46 +77,6 @@ export const useModalFooterActions = () => {
 		}
 
 		switch (modalStep) {
-			case 'index':
-				setErrorMsg('');
-				setModalStep('sku');
-				break;
-			case 'sku':
-				if (isLoading) return;
-
-				if (!sneakerSKU.trim()) {
-					setErrorMsg(t('collection.modal.form.errors.sku.required'));
-					return;
-				}
-
-				if (fetchedSneaker) {
-					setModalStep('addFormImages');
-					return;
-				}
-
-				showInfoToast(
-					t('collection.messages.searching.title'),
-					t('collection.messages.searching.description')
-				);
-				setErrorMsg('');
-				setIsLoading(true);
-				handleSkuSearch(sneakerSKU, {
-					setFetchedSneaker,
-					setModalStep,
-					setErrorMsg,
-				})
-					.then(() => {
-						showSuccessToast(
-							t('collection.messages.found.title'),
-							t('collection.messages.found.description')
-						);
-					})
-					.finally(() => {
-						setIsLoading(false);
-					});
-				break;
-			case 'barcode':
-				break;
 			case 'addFormImages':
 				const { sneakerToAdd } = useModalStore.getState();
 				if (!sneakerToAdd?.images || sneakerToAdd.images.length === 0) {
@@ -248,14 +202,6 @@ export const useModalFooterActions = () => {
 
 	const handleBackAction = () => {
 		switch (modalStep) {
-			case 'sku':
-				setErrorMsg('');
-				setModalStep('index');
-				break;
-			case 'barcode':
-				setErrorMsg('');
-				setModalStep('index');
-				break;
 			case 'addFormImages':
 				resetModalData();
 				setModalStep('index');

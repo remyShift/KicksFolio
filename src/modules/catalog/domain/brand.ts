@@ -1,0 +1,27 @@
+export type Brand = {
+	id: number;
+	name: string;
+};
+
+/** The brands the app knows, in the order it offers them. */
+const BRANDS: Brand[] = [
+	{ id: 1, name: 'Nike' },
+	{ id: 2, name: 'Adidas' },
+	{ id: 5, name: 'Puma' },
+	{ id: 9, name: 'Vans' },
+	{ id: 3, name: 'Converse' },
+	{ id: 6, name: 'Jordan' },
+	{ id: 4, name: 'New Balance' },
+	{ id: 7, name: 'Asics' },
+	{ id: 8, name: 'Reebok' },
+];
+
+export function findBrand(name: string): Brand | null {
+	const wanted = name.trim().toLowerCase();
+	return BRANDS.find((brand) => brand.name.toLowerCase() === wanted) ?? null;
+}
+
+/** "Nike Air Max 90" is the model "Air Max 90" of Nike. */
+export function modelFromTitle(title: string, brand: Brand | null): string {
+	return (brand ? title.replace(brand.name, '') : title).trim();
+}
