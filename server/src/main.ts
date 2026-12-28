@@ -12,6 +12,8 @@ const auth = createAuth({
 	secret: config.BETTER_AUTH_SECRET,
 });
 
-createApp({ auth, database, routes: createRoutes(database) }).listen(
-	config.PORT
-);
+createApp({
+	auth,
+	database,
+	routes: createRoutes(database, config.FILES_URL),
+}).listen(config.PORT);

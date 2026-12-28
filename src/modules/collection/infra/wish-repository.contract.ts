@@ -14,10 +14,10 @@ export const SAMBA: Reference = {
 
 export const KAYANO: Reference = {
 	id: 'b3c1f6de-0a55-4b0c-9a53-3f6b1f0f7a02',
-	brand: null,
+	brand: { id: 7, name: 'Asics' },
 	model: 'Gel-Kayano 14',
 	sku: null,
-	gender: null,
+	gender: 'women',
 	description: null,
 	imageUrl: null,
 };
