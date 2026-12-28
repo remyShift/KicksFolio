@@ -7,7 +7,7 @@ import type { Session } from '../domain/sessions';
 import { createMemoryAccounts } from '../infra/memory-accounts';
 import { createMemoryProfiles } from '../infra/memory-profiles';
 import { createMemorySessions } from '../infra/memory-sessions';
-import { useMyAccount, useRefreshMyAccount } from './my-account';
+import { useEndSession, useMyAccount, useRefreshMyAccount } from './my-account';
 import { accountWrapper } from './render-with-accounts';
 
 const ADA: Profile = {
@@ -24,7 +24,11 @@ const ADA: Profile = {
 async function setup(first: Session, profiles = createMemoryProfiles([ADA])) {
 	const sessions = createMemorySessions(first);
 	const { result, unmount } = await renderHook(
-		() => ({ account: useMyAccount(), refresh: useRefreshMyAccount() }),
+		() => ({
+			account: useMyAccount(),
+			refresh: useRefreshMyAccount(),
+			endSession: useEndSession(),
+		}),
 		{
 			wrapper: accountWrapper({
 				accounts: createMemoryAccounts(),
@@ -110,5 +114,22 @@ describe('useMyAccount', () => {
 
 		await act(async () => answer(ADA));
 		await expectStatus(result, 'signedIn');
+	});
+
+	it('forgets a failed read when the session ends', async () => {
+		const profiles = createMemoryProfiles([ADA]);
+		const mine = jest.spyOn(profiles, 'mine').mockImplementation(offline);
+		const { result, sessions } = await setup(
+			{ accountId: 'ada' },
+			profiles
+		);
+		await expectStatus(result, 'unreachable');
+		await act(() => result.current.endSession());
+		await expectStatus(result, 'signedOut');
+
+		mine.mockReturnValue(new Promise(() => {}));
+		await act(async () => sessions.change({ accountId: 'ada' }));
+
+		expect(result.current.account.status).toBe('loading');
 	});
 });

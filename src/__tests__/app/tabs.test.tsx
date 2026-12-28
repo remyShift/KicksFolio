@@ -1,14 +1,17 @@
 import { Text } from 'react-native';
 
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import HomeLayout from '@/app/(app)/(tabs)/(home)/_layout';
 import CollectorScreen from '@/app/(app)/(tabs)/(home)/collector/[userId]';
 import Index from '@/app/(app)/(tabs)/(home)/index';
 import TabLayout from '@/app/(app)/(tabs)/_layout';
 import SearchLayout from '@/app/(app)/(tabs)/search/_layout';
+import SharedCollectionScreen from '@/app/(app)/(tabs)/search/shared-collection/[shareToken]';
+import SharedLayout from '@/app/(app)/(tabs)/search/shared-collection/_layout';
 import { ACCOUNT_ID } from '@/modules/collection/shared/render-in-collection';
 import { ALICE } from '@/modules/social/domain/collector.fixtures';
 import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
@@ -32,6 +35,9 @@ async function openHome() {
 			'(app)/(tabs)/search/_layout': SearchLayout,
 			'(app)/(tabs)/search/index': page('search'),
 			'(app)/(tabs)/search/[userId]': CollectorScreen,
+			'(app)/(tabs)/search/shared-collection/_layout': SharedLayout,
+			'(app)/(tabs)/search/shared-collection/[shareToken]':
+				SharedCollectionScreen,
 			'(app)/(tabs)/add': page('add'),
 			'(app)/(tabs)/wishlist': page('wishlist'),
 			'(app)/(tabs)/profile': page('profile'),
@@ -56,5 +62,28 @@ describe('The tabs', () => {
 		await fireEvent.press(await screen.findByTestId('leave-button'));
 
 		expect(app.getPathname()).toBe('/');
+	});
+
+	it('show the search after a profile that a notification opened', async () => {
+		const app = await openHome();
+		await act(async () => router.push(`/(app)/(tabs)/search/${ALICE.id}`));
+		expect(app.getPathname()).toBe(`/search/${ALICE.id}`);
+
+		await fireEvent.press(await screen.findByTestId('leave-button'));
+		await fireEvent.press(screen.getByLabelText(/^Search/));
+
+		expect(app.getPathname()).toBe('/search');
+	});
+
+	it('show the search after a shared collection that a link opened', async () => {
+		const app = await openHome();
+		const path = '/search/shared-collection/unknown';
+		await act(async () => router.replace(path));
+		expect(app.getPathname()).toBe(path);
+
+		await fireEvent(await screen.findByText('Back'), 'touchEnd');
+		await fireEvent.press(screen.getByLabelText(/^Search/));
+
+		expect(app.getPathname()).toBe('/search');
 	});
 });

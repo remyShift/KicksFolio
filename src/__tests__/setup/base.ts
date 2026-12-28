@@ -52,6 +52,7 @@ jest.mock('@shopify/flash-list', () => ({
 jest.mock('expo-router', () => ({
 	Link: ({ children }: { children: React.ReactNode }) => children,
 	useLocalSearchParams: jest.fn().mockReturnValue({ newUser: 'true' }),
+	useSegments: jest.fn().mockReturnValue([]),
 	router: {
 		push: jest.fn(),
 		replace: jest.fn(),

@@ -49,6 +49,17 @@ export function useChangeProfile() {
 	};
 }
 
+export function useEndSession() {
+	const { accountId, sessions } = useAccountDependencies();
+	const queryClient = useQueryClient();
+
+	return async () => {
+		await sessions.signOut();
+		// A failed read must not greet the next sign in.
+		queryClient.removeQueries({ queryKey: profileKey(accountId) });
+	};
+}
+
 /** Reads my profile again. A failure keeps the last one, unless asked to throw. */
 export function useRefreshMyAccount() {
 	const { accountId } = useAccountDependencies();

@@ -1,5 +1,6 @@
 import type { FoundReference } from '@/modules/catalog';
 
+import { plainDescription } from '../../domain/new-item';
 import type { ItemValues } from '../../shared/item-form/item-schema';
 
 /** The form as it opens, filled with what the search found. */
@@ -12,7 +13,7 @@ export function initialValues(found: FoundReference | null): ItemValues {
 		size: '',
 		condition: '',
 		pricePaid: '',
-		description: found?.description ?? '',
+		description: plainDescription(found?.description ?? null) ?? '',
 		hasOriginalBox: false,
 		isDeadstock: false,
 		isForWomen: found?.gender === 'women',

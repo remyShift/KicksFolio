@@ -59,7 +59,9 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 				<Text className="font-open-sans-bold text-gray-900">
 					{t('collection.fields.description')}
 				</Text>
+				{/* The next wish starts from the top of its description. */}
 				<ScrollView
+					key={reference.id}
 					style={{ flex: 1, backgroundColor: 'white', marginTop: 8 }}
 					showsVerticalScrollIndicator={true}
 					indicatorStyle="black"

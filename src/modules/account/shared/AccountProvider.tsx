@@ -41,8 +41,3 @@ export function useAccountDependencies(): AccountDependencies {
 }
 
 export const useAccounts = () => useAccountDependencies().accounts;
-
-export function useEndSession() {
-	const { sessions } = useAccountDependencies();
-	return () => sessions.signOut();
-}
