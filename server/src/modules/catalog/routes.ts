@@ -38,8 +38,8 @@ export function catalogRoutes({
 			method: 'get',
 			path: '/references/search',
 			access: 'account',
-			// Each search may cost a call to KicksDB.
-			limit: { calls: 60, seconds: 3600 },
+			// Each search may cost a call to KicksDB, and everyone shares 900 a month.
+			limit: { calls: 100, seconds: 86_400 },
 			handle: async (req, res) => {
 				const search = parse(searchSchema, req.query);
 
