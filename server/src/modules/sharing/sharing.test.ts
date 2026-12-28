@@ -14,6 +14,7 @@ import { createTestDatabase } from '../../database/test-database';
 import { createTestFiles, startApi } from '../../test-api';
 import { insertItem } from '../../test-items';
 import { profiles, users } from '../account/schema';
+import { OTHER_BRAND_ID } from '../catalog/reference';
 import { products } from '../catalog/schema';
 
 /** Where the pictures of the fixtures are. */
@@ -179,16 +180,21 @@ describe('the page of a share link', () => {
 		expect((await openPage(started)).text).not.toContain('collector.kicks');
 	});
 
-	it('names the brand once', async () => {
-		const started = await start();
-		await database.update(products).set({ model: 'Nike Air Max 90' });
+	it.each([
+		['Nike', 1, 'Air Max 90', 'Nike Air Max 90'],
+		['Nike', 1, 'NIKE Air Max 90', 'NIKE Air Max 90'],
+		['Other', OTHER_BRAND_ID, 'Salomon XT-6', 'Salomon XT-6'],
+	])(
+		'names a pair of %s (%i) called "%s"',
+		async (_, brandId, model, name) => {
+			const started = await start();
+			await database.update(products).set({ brandId, model });
 
-		const { text } = await openPage(started, {
-			filters: { ...EVERYTHING, brands: ['Nike'] },
-		});
-
-		expect(text).toContain('<h2>Nike Air Max 90</h2>');
-	});
+			expect((await openPage(started)).text).toContain(
+				`<h2>${name}</h2>`
+			);
+		}
+	);
 
 	it('is in the language of the browser', async () => {
 		const { text } = await openPage(await start(), {

@@ -1,3 +1,4 @@
+import type { Reference } from '@/modules/catalog/domain/reference';
 import type {
 	SharedCollection,
 	SharedItem,
@@ -6,6 +7,7 @@ import type {
 
 import { type Html, html } from '../../http/html';
 import type { Language } from '../../http/language';
+import { OTHER_BRAND_ID } from '../catalog/reference';
 
 const TEXTS = {
 	en: {
@@ -191,16 +193,22 @@ function ownerHeader(
 	</header>`;
 }
 
+/** Names the brand unless it is unknown, or the model already does, as in "Air Jordan 1". */
+function nameOf({ brand, model }: Reference) {
+	const isNamed =
+		!brand ||
+		brand.id === OTHER_BRAND_ID ||
+		model.toLowerCase().includes(brand.name.toLowerCase());
+	return isNamed ? model : `${brand.name} ${model}`;
+}
+
 function itemCard(
 	{ condition, status, photos, details }: SharedItem,
 	language: Language
 ) {
 	const texts = TEXTS[language];
 	const { reference, size, hasOriginalBox, isDeadstock } = details;
-	const { model } = reference;
-	const brand = reference.brand?.name;
-	// "Air Jordan 1" already names Jordan.
-	const name = brand && !model.includes(brand) ? `${brand} ${model}` : model;
+	const name = nameOf(reference);
 	const photo = photos[0]?.url;
 	const url = photo ?? reference.imageUrl;
 	const facts = [
