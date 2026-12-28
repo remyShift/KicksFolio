@@ -23,6 +23,16 @@ import { type Field, ItemFields, type ModelDraft } from './ItemFields';
 
 const MAX_PICTURES = 3;
 
+/** Something wrong with one field, found while saving. The message is a translation key. */
+export class FieldError extends Error {
+	constructor(
+		readonly field: Field,
+		message: string
+	) {
+		super(message);
+	}
+}
+
 type Step = 'photos' | 'details';
 
 type ItemFormProps = {
@@ -32,8 +42,12 @@ type ItemFormProps = {
 	firstStep: Step;
 	/** Shown with the photos, but not one of them. */
 	referencePicture?: string | null;
+	asksSku?: boolean;
 	canDescribe?: (model: ModelDraft) => boolean;
-	/** The form tells when it fails, and keeps what is typed. */
+	/**
+	 * The form tells when it fails, and keeps what is typed. A `FieldError` is
+	 * about one field.
+	 */
 	onSubmit: (draft: ItemDraft) => Promise<void>;
 	onBack: () => void;
 	texts: {
@@ -53,6 +67,7 @@ export function ItemForm({
 	initialValues,
 	firstStep,
 	referencePicture = null,
+	asksSku = false,
 	canDescribe = () => true,
 	onSubmit,
 	onBack,
@@ -63,9 +78,8 @@ export function ItemForm({
 	const { t } = useTranslation();
 	const unit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const [step, setStep] = useState(firstStep);
-	const [isTyping, setIsTyping] = useState(false);
 	const [margin, setMargin] = useState(FIELD_MARGIN);
-	const { scrollRef, showField } = useVisibleField();
+	const { showField, scrollToTop, scrollProps } = useVisibleField();
 
 	const form = useForm<ItemValues, unknown, ItemDraft>({
 		resolver: zodResolver(itemSchema(unit, subject)),
@@ -86,15 +100,24 @@ export function ItemForm({
 			? 'ui.errors.global'
 			: (messages[0] ?? root?.message);
 
-	const submit = form.handleSubmit(async (draft) => {
+	// The message is above the fields, out of sight from the last ones.
+	const showError = () => scrollToTop();
+
+	const save = async (draft: ItemDraft) => {
 		try {
 			await onSubmit(draft);
-		} catch {
+		} catch (cause) {
+			showError();
+			if (cause instanceof FieldError) {
+				form.setError(cause.field, { message: cause.message });
+				return;
+			}
 			form.setError('root', {
 				message: 'collection.modal.form.errors.sneaker.error',
 			});
 		}
-	});
+	};
+	const submit = () => form.handleSubmit(save, showError)();
 
 	const showDetails = async () => {
 		if (await form.trigger('photos')) setStep('details');
@@ -102,7 +125,6 @@ export function ItemForm({
 
 	/** Keeps the field above the keyboard, with a margin that suits it. */
 	const follow = (field: Field | null) => {
-		setIsTyping(field !== null);
 		if (field === null) return;
 		setMargin(field === 'description' ? TEXT_AREA_MARGIN : FIELD_MARGIN);
 		showField();
@@ -154,9 +176,10 @@ export function ItemForm({
 	return (
 		<View className="flex-1">
 			<KeyboardAwareScrollView
-				ref={scrollRef}
+				{...scrollProps}
 				className="flex-1"
-				scrollEnabled={isTyping}
+				// Only a small phone has something to scroll.
+				alwaysBounceVertical={false}
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ flexGrow: 1, padding: 8 }}
 				bottomOffset={margin}
@@ -198,6 +221,7 @@ export function ItemForm({
 					<ItemFields
 						form={form}
 						unit={unit}
+						asksSku={asksSku}
 						canDescribe={canDescribe}
 						onTyping={follow}
 					/>

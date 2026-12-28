@@ -15,6 +15,7 @@ export function currentValues(item: Item, unit: SizeUnit): ItemValues {
 	return {
 		photos: item.photos.map(({ id, url }) => ({ id, uri: url })),
 		model: reference.model,
+		sku: '',
 		brandId: isKnownBrand ? `${reference.brand?.id}` : '',
 		status: item.status,
 		size: toText(size[unit]),

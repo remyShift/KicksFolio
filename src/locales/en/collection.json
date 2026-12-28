@@ -124,7 +124,11 @@
 				},
 				"sku": {
 					"required": "Please enter a SKU.",
-					"notFound": "No data found for this SKU."
+					"notFound": "No data found for this SKU.",
+					"notFoundOptional": "No sneaker found for this SKU. Correct it or leave it empty.",
+					"unavailable": "The SKU cannot be searched for now. Leave it empty or try again later.",
+					"women": "This SKU comes in women's sizes. Tick \"WMNS ?\" and check the size.",
+					"men": "This SKU comes in men's sizes. Untick \"WMNS ?\" and check the size."
 				},
 				"barcode": {
 					"notFound": "No data found for this barcode."
@@ -138,6 +142,8 @@
 	},
 	"fields": {
 		"name": "Name",
+		"model": "Model",
+		"sku": "SKU (optional)",
 		"brand": "Brand",
 		"size": "Size",
 		"condition": "Condition",

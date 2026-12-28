@@ -1,4 +1,4 @@
-import { type ComponentRef, useEffect, useRef } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
 
 import {
 	Controller,
@@ -42,30 +42,39 @@ export type ModelDraft = Pick<ItemDraft, 'brand' | 'model' | 'isForWomen'>;
 type ItemFieldsProps = {
 	form: UseFormReturn<ItemValues, unknown, ItemDraft>;
 	unit: SizeUnit;
+	/** Whether the owner can name the exact model with its SKU. */
+	asksSku: boolean;
 	/** False when someone may have described this model already. */
 	canDescribe: (model: ModelDraft) => boolean;
 	/** The field that takes the keyboard, null when it closes. */
 	onTyping: (field: Field | null) => void;
 };
 
+const FieldLabel = ({ children }: { children: ReactNode }) => (
+	<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
+		{children}
+	</Text>
+);
+
 export function ItemFields({
 	form,
 	unit,
+	asksSku,
 	canDescribe,
 	onTyping,
 }: ItemFieldsProps) {
 	const { t } = useTranslation();
 	const { control, clearErrors, setValue, trigger } = form;
 	const { errors } = useFormState({ control });
-	const [isDeadstock, brandId, model, isForWomen] = useWatch({
+	const [isDeadstock, brandId, model, sku, isForWomen] = useWatch({
 		control,
-		name: ['isDeadstock', 'brandId', 'model', 'isForWomen'],
+		name: ['isDeadstock', 'brandId', 'model', 'sku', 'isForWomen'],
 	});
-	const isDescriptionOpen = canDescribe({
-		brand: toBrand(brandId),
-		model,
-		isForWomen,
-	});
+	// A SKU names a model of the catalogue, which has its own description.
+	const isDescriptionOpen =
+		!sku.trim() &&
+		canDescribe({ brand: toBrand(brandId), model, isForWomen });
+	const skuRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const conditionRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const pricePaidRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -96,13 +105,32 @@ export function ItemFields({
 
 	return (
 		<>
-			<TextField
-				{...textField('model')}
-				placeholder="Air Max 1 x Patta"
-				nextInputRef={sizeRef}
-				autoCapitalize="words"
-				testID="model"
-			/>
+			<View className="gap-1">
+				<FieldLabel>{t('collection.fields.model')}*</FieldLabel>
+				<TextField
+					{...textField('model')}
+					placeholder="Air Max 1 x Patta"
+					accessibilityLabel={t('collection.fields.model')}
+					nextInputRef={asksSku ? skuRef : sizeRef}
+					autoCapitalize="words"
+					testID="model"
+				/>
+			</View>
+			{asksSku && (
+				<View className="gap-1">
+					<FieldLabel>{t('collection.fields.sku')}</FieldLabel>
+					<TextField
+						{...textField('sku')}
+						placeholder="CJ5482-100"
+						accessibilityLabel={t('collection.fields.sku')}
+						ref={skuRef}
+						nextInputRef={sizeRef}
+						autoCapitalize="characters"
+						autoCorrect={false}
+						testID="sku"
+					/>
+				</View>
+			)}
 
 			<View className="flex flex-row gap-1">
 				<SelectField
@@ -141,9 +169,7 @@ export function ItemFields({
 
 				<View className="flex-row items-center w-full border-t-2 border-gray-200">
 					<View className="flex-1 flex-col items-center px-2 gap-1 border-r-2 border-gray-200">
-						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
-							{t('collection.fields.size')}*
-						</Text>
+						<FieldLabel>{t('collection.fields.size')}*</FieldLabel>
 						<TextField
 							{...textField('size')}
 							placeholder={unit === 'EU' ? '43' : '9.5'}
@@ -157,9 +183,9 @@ export function ItemFields({
 					</View>
 
 					<View className="flex-1 flex-col items-center px-4 gap-1 border-r-2 border-gray-200">
-						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
+						<FieldLabel>
 							{t('collection.fields.condition')}*
-						</Text>
+						</FieldLabel>
 						<TextField
 							{...textField('condition')}
 							placeholder="9"
@@ -172,14 +198,16 @@ export function ItemFields({
 					</View>
 
 					<View className="flex-1 flex-col items-center px-4 gap-1">
-						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
+						<FieldLabel>
 							{t('collection.fields.price_paid')}
-						</Text>
+						</FieldLabel>
 						<TextField
 							{...textField('pricePaid')}
 							placeholder="150€"
 							ref={pricePaidRef}
-							nextInputRef={descriptionRef}
+							nextInputRef={
+								isDescriptionOpen ? descriptionRef : undefined
+							}
 							keyboardType="numeric"
 							testID="price"
 						/>

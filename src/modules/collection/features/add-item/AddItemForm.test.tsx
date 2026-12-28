@@ -1,13 +1,17 @@
 import { Alert, TextInput } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
+import Toast from 'react-native-toast-message';
 
 import * as Permissions from 'expo-image-picker';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
-import { assureFocusedInputVisible } from '@/__tests__/support/KeyboardAwareScrollView';
-import type { FoundReference } from '@/modules/catalog';
+import {
+	assureFocusedInputVisible,
+	scrollTo,
+} from '@/__tests__/support/KeyboardAwareScrollView';
+import { CatalogProvider, type FoundReference } from '@/modules/catalog';
 
 import { createMemoryItems } from '../../infra/memory-items';
 import {
@@ -30,13 +34,22 @@ const FOUND: FoundReference = {
 	estimatedValue: 120,
 };
 
+const bySku = jest.fn<Promise<FoundReference | null>, [string]>();
+
+beforeEach(() => {
+	bySku.mockReset().mockResolvedValue(null);
+	scrollTo.mockClear();
+});
+
 async function setup(found: FoundReference | null = FOUND) {
 	const items = createMemoryItems([]);
 	const add = jest.spyOn(items, 'add');
 	const onAdded = jest.fn();
 	const onBack = jest.fn();
 	await renderInCollection(
-		<AddItemForm found={found} onAdded={onAdded} onBack={onBack} />,
+		<CatalogProvider search={{ bySku, byBarcode: async () => null }}>
+			<AddItemForm found={found} onAdded={onAdded} onBack={onBack} />
+		</CatalogProvider>,
 		{ items }
 	);
 	return { items, add, onAdded, onBack };
@@ -53,6 +66,18 @@ const next = async (testID: string) => {
 	return focus.mock.contexts.map(({ props }) => props.testID);
 };
 const error = () => screen.queryByTestId('error-message')?.props.children;
+
+async function takePhoto() {
+	const alert = jest.spyOn(Alert, 'alert').mockImplementation();
+	(Permissions.requestCameraPermissionsAsync as jest.Mock).mockResolvedValue({
+		granted: true,
+	});
+	(ImagePicker.openCamera as jest.Mock).mockResolvedValue({
+		path: 'file:///side.jpg',
+	});
+	await fireEvent.press(screen.getByText('Add a photo'));
+	await act(async () => alert.mock.calls.at(-1)?.[2]?.[1].onPress?.());
+}
 
 describe('AddItemForm', () => {
 	it('adds a sneaker that a search found', async () => {
@@ -84,13 +109,6 @@ describe('AddItemForm', () => {
 	});
 
 	it('asks for a photo first, and takes one from the camera', async () => {
-		const alert = jest.spyOn(Alert, 'alert').mockImplementation();
-		(
-			Permissions.requestCameraPermissionsAsync as jest.Mock
-		).mockResolvedValue({ granted: true });
-		(ImagePicker.openCamera as jest.Mock).mockResolvedValue({
-			path: 'file:///side.jpg',
-		});
 		await setup(null);
 
 		await press('next-to-details-button');
@@ -98,8 +116,7 @@ describe('AddItemForm', () => {
 			'Please add at least one image before continuing.'
 		);
 
-		await fireEvent.press(screen.getByText('Add a photo'));
-		await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+		await takePhoto();
 		expect(error()).toBeUndefined();
 		await press('next-to-details-button');
 
@@ -231,4 +248,195 @@ describe('AddItemForm', () => {
 
 		expect(onBack).toHaveBeenCalled();
 	});
+});
+
+describe('AddItemForm, when the owner fills everything', () => {
+	async function fillAll(sku: string) {
+		const context = await setup(null);
+		await takePhoto();
+		await press('next-to-details-button');
+		await fill('model-input', 'My runner');
+		await fill('sku-input', sku);
+		await fill('size-input', '9.5');
+		await fill('condition-input', '8');
+		return context;
+	}
+	const added = async ({
+		items,
+		onAdded,
+	}: Awaited<ReturnType<typeof setup>>) => {
+		await waitFor(() => expect(onAdded).toHaveBeenCalled());
+		return (await items.ownedBy(ACCOUNT_ID))[0];
+	};
+
+	it('adds the model that the SKU names, with the photo of the owner', async () => {
+		bySku.mockResolvedValue(FOUND);
+		const context = await fillAll(' test01-001 ');
+
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({
+			estimatedValue: 120,
+			photos: [{ url: 'file:///side.jpg' }],
+			details: { reference: { sku: 'TEST01-001' } },
+		});
+		expect(bySku).toHaveBeenCalledWith('TEST01-001');
+	});
+
+	it('searches nothing without a SKU', async () => {
+		const context = await fillAll('');
+
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({
+			details: { reference: { model: 'My runner', sku: null } },
+		});
+		expect(bySku).not.toHaveBeenCalled();
+	});
+
+	it.each<[string, () => Promise<FoundReference | null>, string]>([
+		[
+			'is unknown',
+			async () => null,
+			'No sneaker found for this SKU. Correct it or leave it empty.',
+		],
+		[
+			'cannot be searched',
+			async () => {
+				throw new Error('offline');
+			},
+			'The SKU cannot be searched for now. Leave it empty or try again later.',
+		],
+		[
+			'is a model for women',
+			async () => ({ ...FOUND, gender: 'women' }),
+			'This SKU comes in women\'s sizes. Tick "WMNS ?" and check the size.',
+		],
+	])(
+		'says that the SKU %s, and adds without it once it is empty',
+		async (_, search, message) => {
+			bySku.mockImplementation(search);
+			const toast = jest.spyOn(Toast, 'show');
+			const context = await fillAll('TEST01-001');
+
+			await press('add-button');
+
+			await waitFor(() => expect(error()).toBe(message));
+			expect(scrollTo).toHaveBeenCalledWith({ y: 0 });
+			expect(toast).toHaveBeenLastCalledWith(
+				expect.objectContaining({ type: 'error', text2: message })
+			);
+			expect(context.add).not.toHaveBeenCalled();
+
+			await fill('sku-input', '');
+			await press('add-button');
+
+			expect(await added(context)).toMatchObject({
+				details: { reference: { model: 'My runner', sku: null } },
+			});
+		}
+	);
+
+	it('keeps the estimated value when the first submit does not go through', async () => {
+		// The catalogue, which answers the next searches, has no price.
+		bySku.mockResolvedValue({ ...FOUND, estimatedValue: null });
+		bySku.mockResolvedValueOnce(FOUND);
+		const context = await fillAll('TEST01-001');
+		context.add.mockRejectedValueOnce(new Error('offline'));
+
+		await press('add-button');
+		await waitFor(() => expect(error()).toBeTruthy());
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({ estimatedValue: 120 });
+	});
+
+	it.each(['men', null] as const)(
+		'asks for the size of men when the gender of the SKU is %s',
+		async (gender) => {
+			bySku.mockResolvedValue({ ...FOUND, gender });
+			const context = await fillAll('TEST01-001');
+			await press('isForWomen-checkbox');
+
+			await press('add-button');
+
+			await waitFor(() =>
+				expect(error()).toBe(
+					'This SKU comes in men\'s sizes. Untick "WMNS ?" and check the size.'
+				)
+			);
+			expect(context.add).not.toHaveBeenCalled();
+		}
+	);
+
+	it('scrolls up to the message when a field is wrong', async () => {
+		await fillAll('');
+		await fill('size-input', '');
+		scrollTo.mockClear();
+
+		await press('add-button');
+
+		await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ y: 0 }));
+	});
+
+	it('names the model and the SKU above their fields', async () => {
+		await fillAll('');
+
+		expect(screen.getByText('Model*')).toBeOnTheScreen();
+		expect(screen.getByText('SKU (optional)')).toBeOnTheScreen();
+		expect(screen.getByTestId('sku-input').props.placeholder).toBe(
+			'CJ5482-100'
+		);
+	});
+
+	it('keeps the keyboard open from one field to the next', async () => {
+		await fillAll('');
+		const behavior = (testID: string) =>
+			screen.getByTestId(testID).props.submitBehavior;
+
+		for (const name of ['model', 'sku', 'size', 'condition', 'price']) {
+			expect(behavior(`${name}-input`)).toBe('submit');
+		}
+
+		// The description is closed: nothing takes the keyboard after the price.
+		await fill('sku-input', 'TEST01-001');
+		expect(behavior('price-input')).toBeUndefined();
+		expect(await next('price-input')).toEqual([]);
+	});
+
+	it('leaves the SKU as it is typed', async () => {
+		await fillAll('');
+
+		expect(screen.getByTestId('sku-input').props.autoCorrect).toBe(false);
+	});
+
+	it('closes the description once there is a SKU, which has its own', async () => {
+		await fillAll('');
+		const isOpen = () =>
+			screen.getByTestId('description-input').props.editable;
+		expect(isOpen()).toBe(true);
+
+		await fill('sku-input', 'TEST01-001');
+
+		expect(isOpen()).toBe(false);
+		expect(
+			screen.getByText(
+				'Everyone who has this model shares its description.'
+			)
+		).toBeOnTheScreen();
+	});
+
+	it('goes from the model to the SKU with the keyboard, then to the size', async () => {
+		await fillAll('');
+
+		expect(await next('model-input')).toEqual(['sku-input']);
+		expect(await next('sku-input')).toEqual(['size-input']);
+	});
+});
+
+it('does not ask for the SKU of a sneaker that a search found', async () => {
+	await setup();
+	await press('next-to-details-button');
+
+	expect(screen.queryByTestId('sku-input')).toBeNull();
 });

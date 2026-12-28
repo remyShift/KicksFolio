@@ -6,6 +6,7 @@ import { itemSchema, type ItemValues } from './item-schema';
 const VALID: ItemValues = {
 	photos: [{ id: 'temp_1', uri: 'file:///side.jpg' }],
 	model: 'Air Max 90',
+	sku: '',
 	brandId: '',
 	status: 'rocking',
 	size: '9.5',
@@ -30,6 +31,7 @@ const errorOf = (...args: Parameters<typeof check>) =>
 describe('itemSchema', () => {
 	it('turns what is typed into a draft', () => {
 		const values = {
+			sku: ' cj5482-100 ',
 			brandId: '6',
 			status: 'selling',
 			size: '9,5',
@@ -50,6 +52,7 @@ describe('itemSchema', () => {
 			pricePaid: 99.9,
 			hasOriginalBox: true,
 			isDeadstock: false,
+			typedSku: 'CJ5482-100',
 			pictures: ['file:///side.jpg'],
 			found: null,
 		});
@@ -66,6 +69,7 @@ describe('itemSchema', () => {
 		['images.required', { photos: [] }],
 		['model.min', { model: 'A' }],
 		['model.brandInModel', { model: 'Nike Air Max' }],
+		['sku.notFoundOptional', { sku: '?' }],
 		['size.min', { size: '' }],
 		['size.us', { size: '2' }],
 		['size.us', { size: '17.5' }],

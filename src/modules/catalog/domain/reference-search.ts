@@ -16,3 +16,8 @@ export type ReferenceSearch = {
 export function normalizeSku(sku: string): string {
 	return sku.trim().toUpperCase();
 }
+
+/** Whether it can be one, once normalized. Nothing else is searched. */
+export function isSku(sku: string): boolean {
+	return /^[A-Z0-9][A-Z0-9 ./-]{1,49}$/.test(sku);
+}

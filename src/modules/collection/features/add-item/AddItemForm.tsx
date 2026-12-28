@@ -6,6 +6,7 @@ import type { Item } from '../../domain/item';
 import { ItemForm } from '../../shared/item-form/ItemForm';
 import { initialValues } from './initial-values';
 import { useAddItem } from './useAddItem';
+import { useIdentify } from './useIdentify';
 
 type AddItemFormProps = {
 	/** Null when the owner fills everything. */
@@ -18,13 +19,17 @@ type AddItemFormProps = {
 export function AddItemForm({ found, onAdded, onBack }: AddItemFormProps) {
 	const { t } = useTranslation();
 	const addItem = useAddItem();
+	const identify = useIdentify();
 
 	return (
 		<ItemForm
 			subject={{ found }}
 			initialValues={initialValues(found)}
 			firstStep="photos"
-			onSubmit={async (draft) => onAdded(await addItem(draft))}
+			asksSku={!found}
+			onSubmit={async (draft) =>
+				onAdded(await addItem(await identify(draft)))
+			}
 			onBack={onBack}
 			texts={{
 				photosTitle: t('collection.modal.titles.addImages'),

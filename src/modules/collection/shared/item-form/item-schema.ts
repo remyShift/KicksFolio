@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
 import { isInSizeRange, isSize, type SizeUnit } from '@/kernel/shoe-size';
-import { type Brand, BRANDS, type FoundReference } from '@/modules/catalog';
+import {
+	type Brand,
+	BRANDS,
+	type FoundReference,
+	isSku,
+	normalizeSku,
+} from '@/modules/catalog';
 
 import { isSizeOf } from '../../domain/changed-item';
 import { type Item, ITEM_STATUSES } from '../../domain/item';
@@ -53,6 +59,13 @@ export function itemSchema(
 						model === reference?.model || !namesABrand(model),
 					error('model.brandInModel')
 				),
+			sku: z
+				.string()
+				.transform(normalizeSku)
+				.refine(
+					(sku) => !sku || isSku(sku),
+					error('sku.notFoundOptional')
+				),
 			/** Empty for a brand the app does not know. */
 			brandId: z.string(),
 			status: z.enum(ITEM_STATUSES),
@@ -88,13 +101,14 @@ export function itemSchema(
 				(item !== null && isSizeOf(item, { size, unit, isForWomen })),
 			{ path: ['size'], error: error('size.unknown') }
 		)
-		.transform(({ photos, brandId, size, ...values }): ItemDraft => ({
+		.transform(({ photos, sku, brandId, size, ...values }): ItemDraft => ({
 			...values,
 			brand: toBrand(brandId),
 			size: { value: size, unit },
 			condition: Math.trunc(values.condition),
 			pricePaid: values.pricePaid || null,
 			description: plainDescription(values.description),
+			typedSku: sku || null,
 			pictures: photos.map(({ uri }) => uri),
 			found,
 		}));

@@ -124,7 +124,11 @@
 				},
 				"sku": {
 					"required": "Veuillez entrer un SKU.",
-					"notFound": "Aucune donnée trouvée pour ce SKU."
+					"notFound": "Aucune donnée trouvée pour ce SKU.",
+					"notFoundOptional": "Aucune paire trouvée pour ce SKU. Corrige-le ou laisse-le vide.",
+					"unavailable": "Impossible de chercher ce SKU pour le moment. Laisse-le vide ou réessaie plus tard.",
+					"women": "Ce SKU est en tailles femme. Coche « WMNS ? » et vérifie la taille.",
+					"men": "Ce SKU est en tailles homme. Décoche « WMNS ? » et vérifie la taille."
 				},
 				"barcode": {
 					"notFound": "Aucune donnée trouvée pour ce code-barres."
@@ -138,6 +142,8 @@
 	},
 	"fields": {
 		"name": "Nom",
+		"model": "Modèle",
+		"sku": "SKU (facultatif)",
 		"brand": "Marque",
 		"size": "Taille",
 		"condition": "État",
