@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
-    "baseUrl": ".",
+    "types": ["jest","node"],
     "paths": {
       "@/*": [
         "./src/*"

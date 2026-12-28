@@ -1,8 +1,5 @@
-import { act } from 'react';
-
-import { ReactTestInstance } from 'react-test-renderer';
-
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TestInstance } from 'test-renderer';
 
 import SignUpFirstPage from '@/app/(auth)/(signup)/sign-up';
 
@@ -19,14 +16,14 @@ jest.mock('@/hooks/auth/useAuth', () => ({
 }));
 
 describe('SignUpFirstPage', () => {
-	let userNameInput: ReactTestInstance;
-	let emailInput: ReactTestInstance;
-	let passwordInput: ReactTestInstance;
-	let confirmPasswordInput: ReactTestInstance;
-	let passwordInputs: ReactTestInstance[];
-	let mainButton: ReactTestInstance;
+	let userNameInput: TestInstance;
+	let emailInput: TestInstance;
+	let passwordInput: TestInstance;
+	let confirmPasswordInput: TestInstance;
+	let passwordInputs: TestInstance[];
+	let mainButton: TestInstance;
 
-	beforeEach(() => {
+	beforeEach(async () => {
 		jest.clearAllMocks();
 		resetMocks();
 		mockAuthService.handleSignUp.mockReset();
@@ -39,7 +36,7 @@ describe('SignUpFirstPage', () => {
 		mockUseValidation.checkUsernameExists.mockResolvedValue(null);
 		mockUseValidation.checkEmailExists.mockResolvedValue(null);
 
-		render(<SignUpFirstPage />);
+		await render(<SignUpFirstPage />);
 
 		userNameInput = screen.getByPlaceholderText('johnSneakers');
 		emailInput = screen.getByPlaceholderText('john@doe.com');
@@ -71,18 +68,10 @@ describe('SignUpFirstPage', () => {
 
 	describe('form focus', () => {
 		it('should display fields with a orange border on focus', async () => {
-			await act(async () => {
-				fireEvent(userNameInput, 'focus');
-			});
-			await act(async () => {
-				fireEvent(emailInput, 'focus');
-			});
-			await act(async () => {
-				fireEvent(passwordInput, 'focus');
-			});
-			await act(async () => {
-				fireEvent(confirmPasswordInput, 'focus');
-			});
+			await fireEvent(userNameInput, 'focus');
+			await fireEvent(emailInput, 'focus');
+			await fireEvent(passwordInput, 'focus');
+			await fireEvent(confirmPasswordInput, 'focus');
 
 			expect(userNameInput.props.className).toContain(
 				'border-orange-500'
@@ -255,9 +244,7 @@ describe('SignUpFirstPage', () => {
 				false
 			);
 
-			await act(async () => {
-				fireEvent(confirmPasswordInput, 'submitEditing');
-			});
+			await fireEvent(confirmPasswordInput, 'submitEditing');
 
 			expect(mockUseAuth.handleNextSignupPage).toHaveBeenCalledWith({
 				username: 'validUser',
@@ -274,9 +261,7 @@ describe('SignUpFirstPage', () => {
 			await fillAndBlurInput(emailInput, 'test@test');
 			await fillAndBlurInput(passwordInput, 'totototo14');
 			await fillAndBlurInput(confirmPasswordInput, 'Totototo14*');
-			await act(async () => {
-				fireEvent.press(mainButton);
-			});
+			await fireEvent.press(mainButton);
 			expect(mockUseAuth.handleNextSignupPage).not.toHaveBeenCalled();
 		});
 	});

@@ -70,8 +70,8 @@ const mockOtherUserSneaker: Sneaker = {
 	user_id: 'other-user-id',
 };
 
-const renderWithGestureHandler = (component: React.ReactElement) => {
-	return render(
+const renderWithGestureHandler = async (component: React.ReactElement) => {
+	return await render(
 		<GestureHandlerRootView style={{ flex: 1 }}>
 			{component}
 		</GestureHandlerRootView>
@@ -79,8 +79,8 @@ const renderWithGestureHandler = (component: React.ReactElement) => {
 };
 
 describe('SwipeableWrapper', () => {
-	it('renders correctly with sneaker data', () => {
-		const { getByText } = renderWithGestureHandler(
+	it('renders correctly with sneaker data', async () => {
+		const { getByText } = await renderWithGestureHandler(
 			<SwipeableWrapper item={mockSneaker} showOwnerInfo={false} />
 		);
 
@@ -88,24 +88,24 @@ describe('SwipeableWrapper', () => {
 		expect(getByText(/Nike/)).toBeTruthy();
 	});
 
-	it('shows owner info when showOwnerInfo is true', () => {
-		const { getByText } = renderWithGestureHandler(
+	it('shows owner info when showOwnerInfo is true', async () => {
+		const { getByText } = await renderWithGestureHandler(
 			<SwipeableWrapper item={mockSneaker} showOwnerInfo={true} />
 		);
 
 		expect(getByText('Air Jordan 1')).toBeTruthy();
 	});
 
-	it('renders SwipeActions component', () => {
-		const { getByTestId } = renderWithGestureHandler(
+	it('renders SwipeActions component', async () => {
+		const { getByTestId } = await renderWithGestureHandler(
 			<SwipeableWrapper item={mockSneaker} showOwnerInfo={false} />
 		);
 
 		expect(getByTestId('swipe-actions')).toBeTruthy();
 	});
 
-	it('shows delete button when user is owner', () => {
-		const { getByTestId } = renderWithGestureHandler(
+	it('shows delete button when user is owner', async () => {
+		const { getByTestId } = await renderWithGestureHandler(
 			<SwipeableWrapper item={mockSneaker} showOwnerInfo={false} />
 		);
 
@@ -113,8 +113,8 @@ describe('SwipeableWrapper', () => {
 		expect(getByTestId('view-button')).toBeTruthy();
 	});
 
-	it('hides delete button when user is not owner', () => {
-		const { queryByTestId, getByTestId } = renderWithGestureHandler(
+	it('hides delete button when user is not owner', async () => {
+		const { queryByTestId, getByTestId } = await renderWithGestureHandler(
 			<SwipeableWrapper
 				item={mockOtherUserSneaker}
 				showOwnerInfo={false}

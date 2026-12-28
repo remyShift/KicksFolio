@@ -1,8 +1,11 @@
 import { useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Switch, Text, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Switch, Text, TextInputInstance, View } from 'react-native';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { RelativePathString } from 'expo-router';
 
@@ -24,8 +27,8 @@ export default function SocialMediaForm() {
 	const { user, refreshUserData } = useSession();
 	const { updateUser } = useAuth();
 	const { showSuccessToast, showErrorToast } = useToast();
-	const scrollViewRef = useRef<ScrollView>(null);
-	const instagramInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const instagramInputRef = useRef<TextInputInstance>(null);
 
 	const {
 		control,

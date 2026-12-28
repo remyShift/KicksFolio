@@ -119,7 +119,7 @@ export const BarcodeStep = () => {
 				</View>
 			) : (
 				<CameraView
-					style={StyleSheet.absoluteFillObject}
+					style={StyleSheet.absoluteFill}
 					zoom={0.2}
 					barcodeScannerSettings={{
 						barcodeTypes: [

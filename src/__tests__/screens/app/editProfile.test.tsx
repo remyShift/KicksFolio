@@ -1,5 +1,3 @@
-import { act } from 'react';
-
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
@@ -17,7 +15,7 @@ jest.mock('@/hooks/auth/useAuth', () => ({
 }));
 
 describe('Edit Profile Form', () => {
-	beforeEach(() => {
+	beforeEach(async () => {
 		jest.clearAllMocks();
 		resetMocks();
 
@@ -26,7 +24,7 @@ describe('Edit Profile Form', () => {
 		});
 		mockUseValidation.checkUsernameExists.mockResolvedValue(null);
 
-		render(<EditProfileForm />);
+		await render(<EditProfileForm />);
 	});
 
 	it('should render the edit profile form with user data', () => {
@@ -99,9 +97,7 @@ describe('Edit Profile Form', () => {
 			focusTests.forEach(({ name, label }) => {
 				it(`should set an orange border to the ${name} input on focus`, async () => {
 					const input = screen.getByLabelText(label);
-					await act(async () => {
-						fireEvent(input, 'focus');
-					});
+					await fireEvent(input, 'focus');
 					expect(input.props.className).toContain(
 						'border-orange-500'
 					);
@@ -160,9 +156,7 @@ describe('Edit Profile Form', () => {
 
 			const sizeInput = screen.getByLabelText('Sneaker Size*');
 
-			await act(async () => {
-				fireEvent(sizeInput, 'submitEditing');
-			});
+			await fireEvent(sizeInput, 'submitEditing');
 
 			expect(mockUseAuth.updateUser).toHaveBeenCalledWith(mockUser.id, {
 				username: newUsername,
@@ -181,9 +175,7 @@ describe('Edit Profile Form', () => {
 
 			const sizeInput = screen.getByLabelText('Sneaker Size*');
 
-			await act(async () => {
-				fireEvent(sizeInput, 'submitEditing');
-			});
+			await fireEvent(sizeInput, 'submitEditing');
 
 			expect(mockUseAuth.updateUser).toHaveBeenCalled();
 		});
@@ -194,9 +186,7 @@ describe('Edit Profile Form', () => {
 
 			const sizeInput = screen.getByLabelText('Sneaker Size*');
 
-			await act(async () => {
-				fireEvent(sizeInput, 'submitEditing');
-			});
+			await fireEvent(sizeInput, 'submitEditing');
 
 			expect(mockUseAuth.updateUser).toHaveBeenCalled();
 		});

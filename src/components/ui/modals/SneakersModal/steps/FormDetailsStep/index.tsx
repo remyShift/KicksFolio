@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
+import { Image, Pressable, Text, TextInputInstance, View } from 'react-native';
 import {
-	Image,
-	Pressable,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
@@ -26,12 +22,12 @@ import { FormFields } from '../../shared/FormFields';
 
 export const FormDetailsStep = () => {
 	const [scrollEnabled, setScrollEnabled] = useState(false);
-	const modelInputRef = useRef<TextInput>(null);
-	const brandInputRef = useRef<TextInput>(null);
-	const sizeInputRef = useRef<TextInput>(null);
-	const pricePaidInputRef = useRef<TextInput>(null);
-	const descriptionInputRef = useRef<TextInput>(null);
-	const scrollViewRef = useRef<ScrollView>(null);
+	const modelInputRef = useRef<TextInputInstance>(null);
+	const brandInputRef = useRef<TextInputInstance>(null);
+	const sizeInputRef = useRef<TextInputInstance>(null);
+	const pricePaidInputRef = useRef<TextInputInstance>(null);
+	const descriptionInputRef = useRef<TextInputInstance>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 	const { t } = useTranslation();
 	const { getSizeForCurrentUnit } = useSizeConversion();
 

@@ -1,8 +1,5 @@
-import { act } from 'react';
-
-import { ReactTestInstance } from 'react-test-renderer';
-
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TestInstance } from 'test-renderer';
 
 import ResetPasswordPage from '@/app/(auth)/reset-password';
 
@@ -14,11 +11,11 @@ jest.mock('@/hooks/auth/useAuth', () => ({
 }));
 
 describe('Reset Password Page', () => {
-	let passwordInput: ReactTestInstance;
-	let confirmPasswordInput: ReactTestInstance;
-	let mainButton: ReactTestInstance;
+	let passwordInput: TestInstance;
+	let confirmPasswordInput: TestInstance;
+	let mainButton: TestInstance;
 
-	beforeEach(() => {
+	beforeEach(async () => {
 		jest.clearAllMocks();
 		resetMocks();
 
@@ -29,7 +26,7 @@ describe('Reset Password Page', () => {
 
 		mockUseAuth.resetPassword.mockResolvedValue(true);
 
-		render(<ResetPasswordPage />);
+		await render(<ResetPasswordPage />);
 		passwordInput = screen.getAllByPlaceholderText('********')[0];
 		confirmPasswordInput = screen.getAllByPlaceholderText('********')[1];
 		mainButton = screen.getByTestId('main-button');
@@ -53,9 +50,7 @@ describe('Reset Password Page', () => {
 
 	describe('form focus', () => {
 		it('should put the password input with a orange border on focus', async () => {
-			await act(async () => {
-				fireEvent(passwordInput, 'focus');
-			});
+			await fireEvent(passwordInput, 'focus');
 
 			expect(passwordInput.props.className).toContain(
 				'border-orange-500'
@@ -63,9 +58,7 @@ describe('Reset Password Page', () => {
 		});
 
 		it('should put the confirm password input with a orange border on focus', async () => {
-			await act(async () => {
-				fireEvent(confirmPasswordInput, 'focus');
-			});
+			await fireEvent(confirmPasswordInput, 'focus');
 
 			expect(confirmPasswordInput.props.className).toContain(
 				'border-orange-500'
@@ -180,9 +173,7 @@ describe('Reset Password Page', () => {
 				false
 			);
 
-			await act(async () => {
-				fireEvent(confirmPasswordInput, 'submitEditing');
-			});
+			await fireEvent(confirmPasswordInput, 'submitEditing');
 
 			expect(mockUseAuth.resetPassword).toHaveBeenCalledWith(
 				'Tititoto14',

@@ -1,8 +1,11 @@
 import { useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Text, TextInputInstance, View } from 'react-native';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { RelativePathString, router } from 'expo-router';
 
@@ -25,8 +28,8 @@ import AuthHeader from '../AuthHeader';
 export default function SignUpSecondForm() {
 	const { t } = useTranslation();
 	const { signUpProps, setSignUpProps } = useSignUpProps();
-	const scrollViewRef = useRef<ScrollView>(null);
-	const sizeInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const sizeInputRef = useRef<TextInputInstance>(null);
 
 	const { currentUnit } = useSizeUnitStore();
 	const { signUp, errorMsg, clearError } = useAuth();

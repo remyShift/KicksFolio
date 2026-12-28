@@ -1,8 +1,11 @@
 import { useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { TextInputInstance, View } from 'react-native';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { RelativePathString } from 'expo-router';
 
@@ -21,9 +24,9 @@ import AuthHeader from '../AuthHeader';
 
 export default function ResetPasswordForm() {
 	const { t } = useTranslation();
-	const scrollViewRef = useRef<ScrollView>(null);
-	const passwordInputRef = useRef<TextInput>(null);
-	const confirmPasswordInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const passwordInputRef = useRef<TextInputInstance>(null);
+	const confirmPasswordInputRef = useRef<TextInputInstance>(null);
 
 	const { resetPassword, errorMsg: authErrorMsg } = useAuth();
 	const { showSuccessToast, showErrorToast } = useToast();

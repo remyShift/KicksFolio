@@ -15,8 +15,10 @@ import { useSession } from '@/contexts/authContext';
 
 import { useAuth } from '../auth/useAuth';
 
-interface FormControllerOptions<T extends FieldValues>
-	extends Omit<UseFormProps<T>, 'defaultValues'> {
+interface FormControllerOptions<T extends FieldValues> extends Omit<
+	UseFormProps<T>,
+	'defaultValues'
+> {
 	schema: any;
 	onSubmit?: (data: T) => Promise<void> | void;
 	asyncValidation?: {

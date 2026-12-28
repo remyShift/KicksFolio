@@ -1,9 +1,10 @@
-import { forwardRef, useState } from 'react';
+import { ForwardedRef, useState } from 'react';
 
 import { Control, Controller, FieldValues, Path } from 'react-hook-form';
-import { TextInput, View } from 'react-native';
+import { TextInput, TextInputInstance, View } from 'react-native';
 
 interface SkuInputProps<T extends FieldValues> {
+	ref?: ForwardedRef<TextInputInstance>;
 	name: Path<T>;
 	control: Control<T>;
 	placeholder?: string;
@@ -13,63 +14,65 @@ interface SkuInputProps<T extends FieldValues> {
 	onSubmitEditing?: () => void;
 }
 
-const SkuInput = forwardRef<TextInput, SkuInputProps<any>>(
-	(
-		{ name, control, placeholder, onFocus, onBlur, error, onSubmitEditing },
-		ref
-	) => {
-		const [isFocused, setIsFocused] = useState(false);
+function SkuInput<T extends FieldValues>({
+	name,
+	control,
+	placeholder,
+	onFocus,
+	onBlur,
+	error,
+	onSubmitEditing,
+	ref = null,
+}: SkuInputProps<T>) {
+	const [isFocused, setIsFocused] = useState(false);
 
-		return (
-			<View className="flex flex-col gap-2 w-full px-12">
-				<Controller
-					name={name}
-					control={control}
-					render={({
-						field: { onChange, onBlur: fieldOnBlur, value },
-					}) => (
-						<TextInput
-							ref={ref}
-							clearButtonMode="while-editing"
-							value={value || ''}
-							onChangeText={onChange}
-							onFocus={() => {
-								setIsFocused(true);
-								onFocus?.();
-							}}
-							onBlur={() => {
-								setIsFocused(false);
-								fieldOnBlur();
-								onBlur?.();
-							}}
-							onSubmitEditing={() => {
-								if (onSubmitEditing) {
-									onSubmitEditing();
-								}
-							}}
-							placeholder={placeholder}
-							placeholderTextColor="#9CA3AF"
-							autoCapitalize="none"
-							autoComplete="off"
-							returnKeyType="done"
-							style={{
-								height: 40,
-							}}
-							className={`bg-white rounded-md py-3 px-2 w-full font-open-sans-bold ${
-								error
-									? 'border-2 border-red-500'
-									: isFocused
-										? 'border-2 border-orange-500'
-										: ''
-							}`}
-						/>
-					)}
-				/>
-			</View>
-		);
-	}
-);
-
-SkuInput.displayName = 'SkuInput';
+	return (
+		<View className="flex flex-col gap-2 w-full px-12">
+			<Controller
+				name={name}
+				control={control}
+				render={({
+					field: { onChange, onBlur: fieldOnBlur, value },
+				}) => (
+					<TextInput
+						ref={ref}
+						clearButtonMode="while-editing"
+						value={value || ''}
+						onChangeText={onChange}
+						onFocus={() => {
+							setIsFocused(true);
+							onFocus?.();
+						}}
+						onBlur={() => {
+							setIsFocused(false);
+							fieldOnBlur();
+							onBlur?.();
+						}}
+						onSubmitEditing={() => {
+							if (onSubmitEditing) {
+								onSubmitEditing();
+							}
+						}}
+						placeholder={placeholder}
+						placeholderTextColor="#9CA3AF"
+						autoCapitalize="none"
+						autoComplete="off"
+						returnKeyType="done"
+						style={{
+							height: 40,
+						}}
+						className={`bg-white rounded-md py-3 px-2 w-full font-open-sans-bold ${
+							error
+								? 'border-2 border-red-500'
+								: isFocused
+									? 'border-2 border-orange-500'
+									: ''
+						}`}
+					/>
+				)}
+			/>
+		</View>
+	);
+}
 
 export default SkuInput;

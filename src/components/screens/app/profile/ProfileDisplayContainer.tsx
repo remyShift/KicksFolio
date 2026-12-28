@@ -1,6 +1,5 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 
-import { unstable_batchedUpdates } from 'react-native';
 import { Alert, RefreshControl, ScrollView, Share } from 'react-native';
 
 import { useSession } from '@/contexts/authContext';
@@ -143,11 +142,9 @@ export default function ProfileDisplayContainer(
 	]);
 
 	const handleAddSneaker = useCallback(() => {
-		unstable_batchedUpdates(() => {
-			useModalStore.getState().resetModalData();
-			setModalStep('index');
-			setIsVisible(true);
-		});
+		useModalStore.getState().resetModalData();
+		setModalStep('index');
+		setIsVisible(true);
 	}, [setModalStep, setIsVisible]);
 
 	const memoizedProfileHeader = useMemo(() => {

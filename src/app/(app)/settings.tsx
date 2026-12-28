@@ -81,16 +81,18 @@ export default function Settings() {
 				<SettingsHeader />
 			</View>
 
-			<View className="gap-3 mb-4">
-				<SettingsMenuItem
-					icon="sparkles"
-					label="Nouveautés"
-					onPress={showChangelog}
-					color="#F27329"
-					textColor="#F27329"
-					testID="changelog-button"
-				/>
-			</View>
+			{currentChangelog && (
+				<View className="gap-3 mb-4">
+					<SettingsMenuItem
+						icon="sparkles"
+						label="Nouveautés"
+						onPress={showChangelog}
+						color="#F27329"
+						textColor="#F27329"
+						testID="changelog-button"
+					/>
+				</View>
+			)}
 
 			<View className="gap-4" testID="settings-content">
 				<AccountSettings />

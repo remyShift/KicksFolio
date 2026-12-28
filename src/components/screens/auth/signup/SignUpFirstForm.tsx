@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Pressable, Text, TextInputInstance, View } from 'react-native';
+import {
+	KeyboardAwareScrollView,
+	KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { RelativePathString } from 'expo-router';
 
@@ -24,11 +27,11 @@ import AuthMethodModalWrapper from '../welcome/AuthMethodModalWrapper';
 
 export default function SignUpFirstForm() {
 	const { t } = useTranslation();
-	const scrollViewRef = useRef<ScrollView>(null);
-	const usernameInputRef = useRef<TextInput>(null);
-	const emailInputRef = useRef<TextInput>(null);
-	const passwordInputRef = useRef<TextInput>(null);
-	const confirmPasswordInputRef = useRef<TextInput>(null);
+	const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+	const usernameInputRef = useRef<TextInputInstance>(null);
+	const emailInputRef = useRef<TextInputInstance>(null);
+	const passwordInputRef = useRef<TextInputInstance>(null);
+	const confirmPasswordInputRef = useRef<TextInputInstance>(null);
 
 	const { signUpProps, setSignUpProps } = useSignUpProps();
 	const { handleNextSignupPage } = useAuth();

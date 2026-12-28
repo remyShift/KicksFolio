@@ -1,5 +1,4 @@
 import { cleanup } from '@testing-library/react-native';
-import '@testing-library/react-native/extend-expect';
 
 import i18n from '@/locales/i18n';
 
@@ -8,8 +7,8 @@ import './stores';
 import './supabase';
 import './ui';
 
-afterEach(() => {
-	cleanup();
+afterEach(async () => {
+	await cleanup();
 	jest.clearAllTimers();
 });
 
@@ -27,6 +26,14 @@ jest.mock('expo-secure-store', () => ({
 	getItemAsync: jest.fn().mockResolvedValue(null),
 	setItemAsync: jest.fn().mockResolvedValue(undefined),
 	deleteItemAsync: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('expo-notifications', () => ({
+	setNotificationHandler: jest.fn(),
+	getPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
+	requestPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
+	getExpoPushTokenAsync: jest.fn(),
+	setBadgeCountAsync: jest.fn(),
 }));
 
 jest.mock('expo-font', () => ({
@@ -72,7 +79,7 @@ beforeAll(async () => {
 	console.debug = jest.fn();
 });
 
-afterEach(() => {
-	cleanup();
+afterEach(async () => {
+	await cleanup();
 	jest.clearAllMocks();
 });

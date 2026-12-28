@@ -1,8 +1,5 @@
-import { act } from 'react';
-
-import { ReactTestInstance } from 'react-test-renderer';
-
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TestInstance } from 'test-renderer';
 
 import ForgotPasswordPage from '@/app/(auth)/forgot-password';
 
@@ -14,16 +11,16 @@ jest.mock('@/hooks/auth/useAuth', () => ({
 }));
 
 describe('Forgot Password Page', () => {
-	let emailInput: ReactTestInstance;
+	let emailInput: TestInstance;
 
-	beforeEach(() => {
+	beforeEach(async () => {
 		jest.clearAllMocks();
 		resetMocks();
 
 		mockUseValidation.checkEmailExistsForReset.mockResolvedValue(null);
 		mockUseAuth.forgotPassword.mockResolvedValue(true);
 
-		render(<ForgotPasswordPage />);
+		await render(<ForgotPasswordPage />);
 		emailInput = screen.getByPlaceholderText('john@doe.com');
 	});
 
@@ -42,9 +39,7 @@ describe('Forgot Password Page', () => {
 
 	describe('form focus', () => {
 		it('should put the mail input with a orange border on focus', async () => {
-			await act(async () => {
-				fireEvent(emailInput, 'focus');
-			});
+			await fireEvent(emailInput, 'focus');
 
 			expect(emailInput.props.className).toContain('border-orange-500');
 		});
@@ -107,9 +102,7 @@ describe('Forgot Password Page', () => {
 				false
 			);
 
-			await act(async () => {
-				fireEvent(emailInput, 'submitEditing');
-			});
+			await fireEvent(emailInput, 'submitEditing');
 
 			expect(mockUseAuth.forgotPassword).toHaveBeenCalledWith(
 				'john@doe.com'
