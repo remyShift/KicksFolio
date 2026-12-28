@@ -42,7 +42,7 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 ## Searching a sneaker
 
-`GET /v1/references/search` looks in the catalogue, then in KicksDB, whose answer joins the catalogue. It is the only way a SKU or an outside picture gets in: the app then names the SKU in the item it adds, and what it says of a picture is ignored. Without `KICKSDB_API_KEY`, only the catalogue is searched.
+`GET /v1/references/search` looks in the catalogue, then in KicksDB, whose answer joins the catalogue. It is the only way a SKU or an outside picture gets in: the app then names the SKU in the item it adds, and what it says of a picture is ignored. Without `KICKSDB_API_KEY`, only the catalogue is searched. The free plan of KicksDB gives 1,000 calls a month: the server stops at 900 over any 31 days (`kicksdb-limit.ts`), and then only the catalogue answers.
 
 ## Pictures
 
