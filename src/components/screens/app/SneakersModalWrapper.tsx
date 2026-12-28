@@ -19,6 +19,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { SneakersModal } from '@/components/ui/modals/SneakersModal';
 import { useModalStore } from '@/store/useModalStore';
+import { toastConfig } from '@/ui/toast-config';
 
 const { height: screenHeight } = Dimensions.get('window');
 const MODAL_HEIGHT = screenHeight * 0.8;
@@ -172,7 +173,7 @@ export default function SneakersModalWrapper() {
 					</GestureDetector>
 				</Animated.View>
 
-				<Toast topOffset={60} />
+				{isVisible && <Toast topOffset={60} config={toastConfig} />}
 			</GestureHandlerRootView>
 		</Modal>
 	);

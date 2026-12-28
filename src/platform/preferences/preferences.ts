@@ -40,7 +40,7 @@ export const usePreferences = create<Preferences>(() => ({
  */
 export async function loadPreferences(deviceLanguage: string) {
 	const language =
-		(await read('language')) ??
+		(await read('language').catch(() => null)) ??
 		toChoice('language', deviceLanguage) ??
 		'en';
 	const isFrench = language === 'fr';
@@ -68,18 +68,19 @@ async function readOrStore<N extends Name>(
 	name: N,
 	initialValue: Preferences[N]
 ) {
-	const stored = await read(name);
-	if (stored) return stored;
+	try {
+		const stored = await read(name);
+		if (stored) return stored;
+	} catch {
+		// A choice may be there: it is not replaced.
+		return initialValue;
+	}
 	await store(name, initialValue);
 	return initialValue;
 }
 
-/** Nothing when it cannot be read: the app opens as on a new device. */
 async function read<N extends Name>(name: N) {
-	const value = await AsyncStorage.getItem(STORAGE_KEYS[name]).catch(
-		() => null
-	);
-	return toChoice(name, value);
+	return toChoice(name, await AsyncStorage.getItem(STORAGE_KEYS[name]));
 }
 
 /** A preference that cannot be stored still applies until the app closes. */

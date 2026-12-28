@@ -24,16 +24,16 @@
 			"description": "Tire vers le bas pour réessayer"
 		},
 		"empty": {
-			"title": "Aucune sneakers",
-			"description": "Sur cette page tu peux voir tes sneakers wishlistées, allez sur une sneaker et ajoutez-la à ta wishlist en cliquant sur l'icône coeur."
+			"title": "Aucune sneaker",
+			"description": "Pour en ajouter une, ouvre une sneaker et touche le cœur."
 		},
 		"messages": {
 			"added": {
-				"title": "❤️ Sneaker ajouté à ta wishlist",
+				"title": "❤️ Sneaker ajoutée à ta wishlist",
 				"description": "Tu peux la retrouver dans ta page wishlist"
 			},
 			"removed": {
-				"title": "💔 Sneaker retiré de ta wishlist",
+				"title": "💔 Sneaker retirée de ta wishlist",
 				"description": "Retrouves-en d'autres !"
 			},
 			"error": {

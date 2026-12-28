@@ -1,3 +1,4 @@
+import { StatusBar } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import Toast from 'react-native-toast-message';
@@ -14,6 +15,7 @@ import { useNotificationNavigation } from '@/hooks/notifications/useNotification
 import { useAppInitialization } from '@/hooks/useAppInitialization';
 import '@/locales/i18n';
 import { useSplashScreenStore } from '@/store/useSplashScreenStore';
+import { toastConfig } from '@/ui/toast-config';
 
 import '../styles/global.css';
 
@@ -79,11 +81,13 @@ function RootNavigator() {
 export default function RootLayout() {
 	return (
 		<GestureHandlerRootView style={{ flex: 1 }}>
+			{/* Every screen is light, whatever the theme of the phone. */}
+			<StatusBar barStyle="dark-content" />
 			<KeyboardProvider>
 				<SessionProvider>
 					<AppProviders>
 						<AppContent />
-						<Toast topOffset={60} />
+						<Toast topOffset={60} config={toastConfig} />
 					</AppProviders>
 				</SessionProvider>
 			</KeyboardProvider>

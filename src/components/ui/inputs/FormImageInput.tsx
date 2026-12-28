@@ -1,4 +1,5 @@
 import { Control, Controller, FieldValues, Path } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import { Image } from 'expo-image';
@@ -22,14 +23,13 @@ const FormImageInput = <T extends FieldValues>({
 	isRounded = true,
 	label,
 }: FormImageInputProps<T>) => {
+	const { t } = useTranslation();
 	const { showSimpleImagePicker } = useImageManager();
 
 	const handleImagePress = (onChange: (value: string) => void) => {
 		showSimpleImagePicker('profile', (uri) => {
 			if (!uri) {
-				Alert.alert(
-					'Sorry, we need permission to access your camera/photos!'
-				);
+				Alert.alert(t('collection.photos.noAccess'));
 				return;
 			}
 			onChange(uri);

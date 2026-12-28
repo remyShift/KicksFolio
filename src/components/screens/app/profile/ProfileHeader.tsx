@@ -36,11 +36,9 @@ export default function ProfileHeader({
 	const { user: currentUser } = useSession();
 
 	const hasSneakers = sneakersCount > 0;
+	const isOwner = user.id === currentUser?.id;
 	const canShare =
-		user.id === currentUser?.id &&
-		hasSneakers &&
-		!isAnonymousUser &&
-		!isSharedCollection;
+		isOwner && hasSneakers && !isAnonymousUser && !isSharedCollection;
 
 	return (
 		<View className="flex gap-16 mb-8">
@@ -59,7 +57,11 @@ export default function ProfileHeader({
 			</View>
 			{hasSneakers && (
 				<View className="flex-row items-center">
-					<Title content={t('collection.pages.titles.collection')} />
+					<Title
+						content={t(
+							`collection.pages.titles.${isOwner ? 'collection' : 'theirs'}`
+						)}
+					/>
 					<ToggleDisplayState />
 				</View>
 			)}

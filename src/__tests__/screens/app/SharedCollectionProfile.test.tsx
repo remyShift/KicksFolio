@@ -42,6 +42,7 @@ describe('SharedCollectionProfile', () => {
 
 		expect(screen.getByText('@collector')).toBeOnTheScreen();
 		expect(screen.getByText('Dunk Low')).toBeOnTheScreen();
+		expect(screen.getByText('Collection')).toBeOnTheScreen();
 		expect(screen.getByText('Connect now')).toBeOnTheScreen();
 		expect(screen.queryByText('Delete')).toBeNull();
 		expect(screen.queryByTestId('share-button')).toBeNull();

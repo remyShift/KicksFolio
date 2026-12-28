@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
@@ -25,6 +26,8 @@ export function useImageManager(
 		currentIndex,
 		maxImages = 3,
 	} = options || {};
+
+	const { t } = useTranslation();
 
 	const requestPermissions = async (
 		type: ImageSelectionType
@@ -183,20 +186,22 @@ export function useImageManager(
 
 	const showImagePicker = (replaceIndex?: number) => {
 		Alert.alert(
-			replaceIndex !== undefined ? 'Replace photo' : 'Add a photo',
-			'Make sure the sneaker is in the center of the image.',
+			t(
+				`collection.photos.${replaceIndex !== undefined ? 'replace' : 'add'}`
+			),
+			t('collection.photos.advice'),
 			[
 				{
-					text: 'Choose from gallery',
+					text: t('collection.photos.gallery'),
 					onPress: () =>
 						handleImageSelection('gallery', replaceIndex),
 				},
 				{
-					text: 'Take a photo',
+					text: t('collection.photos.camera'),
 					onPress: () => handleImageSelection('camera', replaceIndex),
 				},
 				{
-					text: 'Cancel',
+					text: t('alert.choices.cancel'),
 					style: 'cancel',
 				},
 			]
@@ -208,25 +213,25 @@ export function useImageManager(
 		onSelection: (uri: string | null) => void
 	) => {
 		Alert.alert(
-			'Choose an image',
-			'Select an image from your gallery or take a photo with your camera.',
+			t('collection.photos.choose'),
+			t('collection.photos.chooseDescription'),
 			[
 				{
-					text: 'Choose from gallery',
+					text: t('collection.photos.gallery'),
 					onPress: async () => {
 						const uri = await selectSingleImage('gallery', purpose);
 						onSelection(uri);
 					},
 				},
 				{
-					text: 'Take a photo',
+					text: t('collection.photos.camera'),
 					onPress: async () => {
 						const uri = await selectSingleImage('camera', purpose);
 						onSelection(uri);
 					},
 				},
 				{
-					text: 'Cancel',
+					text: t('alert.choices.cancel'),
 					style: 'cancel',
 				},
 			]

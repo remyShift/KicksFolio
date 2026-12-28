@@ -90,7 +90,7 @@ describe('AddItemForm', () => {
 			'Please add at least one image before continuing.'
 		);
 
-		await fireEvent.press(screen.getByText('Add Photo'));
+		await fireEvent.press(screen.getByText('Add a photo'));
 		await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
 		expect(error()).toBeUndefined();
 		await press('next-to-details-button');

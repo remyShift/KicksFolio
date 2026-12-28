@@ -70,6 +70,20 @@ describe('BarcodeSearch', () => {
 		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
 	});
 
+	it('reads the barcode of a failed search again a few seconds later', async () => {
+		jest.useFakeTimers();
+		const { byBarcode, onFound, scan } = await setup();
+		byBarcode.mockRejectedValueOnce(new Error('offline'));
+
+		await scan(BARCODE);
+		await screen.findByTestId('camera');
+		await act(async () => jest.advanceTimersByTime(3000));
+		await scan(BARCODE);
+
+		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
+		jest.useRealTimers();
+	});
+
 	it('explains what to do without the camera', async () => {
 		await setup({ granted: false });
 
