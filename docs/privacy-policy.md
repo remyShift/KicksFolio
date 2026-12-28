@@ -40,7 +40,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 -   The app keeps a copy of your collection on your phone until you sign out, and your session in the secure storage of the phone
 -   The app and our server only talk over HTTPS, and the server checks every request, so that an account can only change its own data
 -   A session ends when you sign out, or after a year without using the app
--   We keep your data as long as your account
+-   We keep the data of your account as long as your account. Your bug reports stay public after that, and the usage statistics are not deleted with it: write to contact@kicksfolio.com to have them removed
 
 ## 5. Service providers
 
