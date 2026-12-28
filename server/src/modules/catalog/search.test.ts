@@ -71,7 +71,7 @@ afterAll(() => kicksDbServer.close());
 beforeEach(async () => {
 	vi.restoreAllMocks();
 	filters = [];
-	const known = ['sku = "TEST01-001"', `barcodes IN ["${RUNNER_BARCODE}"]`];
+	const known = ['sku = "TEST01-001"', `barcodes IN [${RUNNER_BARCODE}]`];
 	answer = (filter) => ({
 		body: { data: known.includes(filter) ? [RUNNER_IN_KICKSDB] : [] },
 	});

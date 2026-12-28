@@ -80,10 +80,11 @@ export function createKicksDb(apiKey: string, url = STOCKX_PRODUCTS): KicksDb {
 		}
 	}
 
-	// A value in quotes can hold a space, and matches in any case.
+	// A value in quotes can hold a space, and matches in any case. A barcode takes
+	// none: with them, KicksDB did not even find the example of its own documentation.
 	return {
 		bySku: (sku) => findFirst(`sku = "${sku}"`),
-		byBarcode: (barcode) => findFirst(`barcodes IN ["${barcode}"]`),
+		byBarcode: (barcode) => findFirst(`barcodes IN [${barcode}]`),
 	};
 }
 
