@@ -18,6 +18,8 @@ import { openClient, supabase } from '@/config/supabase/supabase';
 import { useSession } from '@/contexts/authContext';
 import { AccountProvider } from '@/modules/account';
 import { createSupabaseAccounts } from '@/modules/account/infra/supabase-accounts';
+import { createSupabaseProfiles } from '@/modules/account/infra/supabase-profiles';
+import { createSupabaseSessions } from '@/modules/account/infra/supabase-sessions';
 import { CatalogProvider } from '@/modules/catalog';
 import { createSupabaseSearch } from '@/modules/catalog/infra/supabase-search';
 import { CollectionProvider } from '@/modules/collection';
@@ -30,7 +32,7 @@ import { createSupabaseSharedCollections } from '@/modules/sharing/infra/supabas
 import { SocialProvider } from '@/modules/social';
 import { createSupabaseCollectors } from '@/modules/social/infra/supabase-collectors';
 import { readPicture } from '@/platform/read-picture';
-import { QUERY_CACHE_KEY } from '@/services/StorageService';
+import { askAppleToken, openSignInPage } from '@/platform/sign-in-with';
 import { askForReviewFromTimeToTime } from '@/support/store-review';
 
 // The one place where a failed read or write is logged.
@@ -38,6 +40,8 @@ function logError(error: Error) {
 	// eslint-disable-next-line no-console
 	console.error(error);
 }
+
+export const QUERY_CACHE_KEY = 'queries';
 
 const queryClient = new QueryClient({
 	queryCache: new QueryCache({ onError: logError }),
@@ -61,13 +65,23 @@ const persistOptions = {
 	},
 };
 
-const accounts = createSupabaseAccounts(supabase, { readPicture, openClient });
+const accounts = createSupabaseAccounts(supabase, {
+	readPicture,
+	openClient,
+	askAppleToken,
+	openSignInPage,
+});
+const profiles = createSupabaseProfiles(supabase);
+const sessions = createSupabaseSessions(supabase);
 const search = createSupabaseSearch(supabase);
 const items = createSupabaseItems(supabase, readPicture);
 const wishes = createSupabaseWishes(supabase);
 const sharedCollections = createSupabaseSharedCollections(supabase);
 const collectors = createSupabaseCollectors(supabase);
 const notifications = createSupabaseNotifications(supabase);
+
+/** Copies of personal data that the versions up to 1.1.0 left on the phone. */
+const OLD_KEYS = ['user', 'sneakers', 'wishlistSneakers', 'followingUsers'];
 
 /** Forgets everything when the account signs out. */
 function useForgetOnSignOut(accountId: string | null) {
@@ -82,42 +96,54 @@ function useForgetOnSignOut(accountId: string | null) {
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
-	const { user } = useSession();
-	const accountId = user?.id ?? null;
-	useForgetOnSignOut(accountId);
+	useEffect(() => {
+		AsyncStorage.multiRemove(OLD_KEYS).catch(logError);
+	}, []);
 
 	return (
 		<PersistQueryClientProvider
 			client={queryClient}
 			persistOptions={persistOptions}
 		>
-			<CollectionProvider
-				accountId={accountId}
-				items={items}
-				wishes={wishes}
-				onItemAdded={() => void askForReviewFromTimeToTime()}
+			<AccountProvider
+				accounts={accounts}
+				profiles={profiles}
+				sessions={sessions}
 			>
-				<SharingProvider
-					accountId={accountId}
-					sharedCollections={sharedCollections}
-				>
-					<SocialProvider
-						accountId={accountId}
-						collectors={collectors}
-					>
-						<NotificationsProvider
-							accountId={accountId}
-							notifications={notifications}
-						>
-							<CatalogProvider search={search}>
-								<AccountProvider accounts={accounts}>
-									{children}
-								</AccountProvider>
-							</CatalogProvider>
-						</NotificationsProvider>
-					</SocialProvider>
-				</SharingProvider>
-			</CollectionProvider>
+				<SignedInProviders>{children}</SignedInProviders>
+			</AccountProvider>
 		</PersistQueryClientProvider>
+	);
+}
+
+/** The contexts that work for the account. */
+function SignedInProviders({ children }: { children: ReactNode }) {
+	const { user } = useSession();
+	const accountId = user?.id ?? null;
+	useForgetOnSignOut(accountId);
+
+	return (
+		<CollectionProvider
+			accountId={accountId}
+			items={items}
+			wishes={wishes}
+			onItemAdded={() => void askForReviewFromTimeToTime()}
+		>
+			<SharingProvider
+				accountId={accountId}
+				sharedCollections={sharedCollections}
+			>
+				<SocialProvider accountId={accountId} collectors={collectors}>
+					<NotificationsProvider
+						accountId={accountId}
+						notifications={notifications}
+					>
+						<CatalogProvider search={search}>
+							{children}
+						</CatalogProvider>
+					</NotificationsProvider>
+				</SocialProvider>
+			</SharingProvider>
+		</CollectionProvider>
 	);
 }

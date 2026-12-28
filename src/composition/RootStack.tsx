@@ -1,12 +1,24 @@
 import { Stack } from 'expo-router';
 
-/** Which screens exist, for someone signed in or not. */
-export function RootStack({ isSignedIn }: { isSignedIn: boolean }) {
+import type { useMyAccount } from '@/modules/account';
+
+type RootStackProps = Pick<ReturnType<typeof useMyAccount>, 'status'>;
+
+/** Which screens exist, depending on who is signed in. */
+export function RootStack({ status }: RootStackProps) {
+	const isSignedIn = status === 'signedIn';
+	const isUnfinished = status === 'unfinished';
+
 	return (
 		<Stack screenOptions={{ headerShown: false }}>
-			<Stack.Protected guard={!isSignedIn}>
+			{/* While the account loads after a sign in too, to stay on its screen. */}
+			<Stack.Protected guard={!isSignedIn && !isUnfinished}>
 				<Stack.Screen name="(auth)" />
 				<Stack.Screen name="share-collection/anonymous-settings" />
+			</Stack.Protected>
+
+			<Stack.Protected guard={isUnfinished}>
+				<Stack.Screen name="finish-sign-up" />
 			</Stack.Protected>
 
 			{/* Before the shared collections: where signing in leads. */}

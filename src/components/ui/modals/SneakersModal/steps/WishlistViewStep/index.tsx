@@ -17,7 +17,7 @@ export const WishlistViewStep = () => {
 	const { user } = useSession();
 	const [errorMsg, setErrorMsg] = useState('');
 
-	const isAnonymous = !user || user.is_anonymous;
+	const isAnonymous = !user;
 
 	if (!currentSneaker) {
 		return null;

@@ -7,9 +7,7 @@ import { deviceLanguage } from '@/locales/i18n';
 import { pictureUrls, useItems } from '@/modules/collection';
 import { useFollowed } from '@/modules/social';
 import { loadPreferences } from '@/platform/preferences/preferences';
-import { storageProvider } from '@/services/StorageService';
 import { useSplashScreenStore } from '@/store/useSplashScreenStore';
-import { User } from '@/types/user';
 
 const MIN_SPLASH_DURATION = 1500;
 const MAX_INITIALIZATION_TIME = 10000;
@@ -104,8 +102,7 @@ async function prefetchImagesInBackground(
 }
 
 export function useAppInitialization(fontsLoaded: boolean) {
-	const { setUser, isLoading: sessionLoading } = useSession();
-	// Read once the stored user is set, which gives what was stored for them.
+	const { user, isLoading: sessionLoading } = useSession();
 	const { data: items } = useItems();
 	const itemsRef = useRef(items);
 	itemsRef.current = items;
@@ -160,22 +157,12 @@ export function useAppInitialization(fontsLoaded: boolean) {
 				console.log('[AppInit] Loading stored data in parallel...');
 				const dataStart = Date.now();
 				setLoadingStatus('Chargement de vos données...');
-				const dataPromise = storageProvider.getItem<User>('user');
 				await animateProgress(30, 50, setLoadingProgress, 12);
-				const storedUser = await dataPromise;
 				console.log(
 					'[AppInit] ✅ Data loaded in',
 					Date.now() - dataStart,
 					'ms (parallel)'
 				);
-
-				if (storedUser) {
-					console.log('[AppInit] ✅ User found in storage');
-					setLoadingStatus('Profil chargé');
-					setUser(storedUser);
-				} else {
-					console.log('[AppInit] ⚠️  No user in storage');
-				}
 
 				const animStart = Date.now();
 				await animateProgress(50, 60, setLoadingProgress, 12);
@@ -194,8 +181,8 @@ export function useAppInitialization(fontsLoaded: boolean) {
 					)
 				);
 
-				if (storedUser?.profile_picture) {
-					allImageUris.push(storedUser.profile_picture);
+				if (user?.profile_picture) {
+					allImageUris.push(user.profile_picture);
 				}
 
 				allImageUris.push(

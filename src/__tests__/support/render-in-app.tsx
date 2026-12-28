@@ -1,7 +1,11 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { render } from '@testing-library/react-native';
 
+import { AccountProvider } from '@/modules/account';
+import { createMemoryAccounts } from '@/modules/account/infra/memory-accounts';
+import { createMemoryProfiles } from '@/modules/account/infra/memory-profiles';
+import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
 import type { createMemoryItems } from '@/modules/collection/infra/memory-items';
 import {
 	ACCOUNT_ID,
@@ -19,32 +23,50 @@ type Dependencies = {
 	sharedCollections?: ReturnType<typeof createMemorySharedCollections>;
 	collectors?: ReturnType<typeof createMemoryCollectors>;
 	notifications?: ReturnType<typeof createMemoryNotifications>;
+	sessions?: ReturnType<typeof createMemorySessions>;
 };
 
-/** For screens that join several contexts, on their in-memory adapters. */
-export function renderInApp(
-	ui: ReactElement,
-	{
-		items,
-		sharedCollections = createMemorySharedCollections(),
-		collectors = createMemoryCollectors(),
-		notifications = createMemoryNotifications(),
-	}: Dependencies = {}
-) {
-	return render(
-		<SharingProvider
-			accountId={ACCOUNT_ID}
-			sharedCollections={sharedCollections}
-		>
-			<SocialProvider accountId={ACCOUNT_ID} collectors={collectors}>
-				<NotificationsProvider
-					accountId={ACCOUNT_ID}
-					notifications={notifications}
+/** For what joins several contexts, on their in-memory adapters. */
+export function appWrapper({
+	items,
+	sharedCollections = createMemorySharedCollections(),
+	collectors = createMemoryCollectors(),
+	notifications = createMemoryNotifications(),
+	sessions = createMemorySessions({ accountId: ACCOUNT_ID }),
+}: Dependencies = {}) {
+	const Collection = collectionWrapper({ items });
+	const accounts = createMemoryAccounts();
+	const profiles = createMemoryProfiles();
+
+	return function Wrapper({ children }: { children: ReactNode }) {
+		return (
+			<Collection>
+				<AccountProvider
+					accounts={accounts}
+					profiles={profiles}
+					sessions={sessions}
 				>
-					{ui}
-				</NotificationsProvider>
-			</SocialProvider>
-		</SharingProvider>,
-		{ wrapper: collectionWrapper({ items }) }
-	);
+					<SharingProvider
+						accountId={ACCOUNT_ID}
+						sharedCollections={sharedCollections}
+					>
+						<SocialProvider
+							accountId={ACCOUNT_ID}
+							collectors={collectors}
+						>
+							<NotificationsProvider
+								accountId={ACCOUNT_ID}
+								notifications={notifications}
+							>
+								{children}
+							</NotificationsProvider>
+						</SocialProvider>
+					</SharingProvider>
+				</AccountProvider>
+			</Collection>
+		);
+	};
 }
+
+export const renderInApp = (ui: ReactElement, dependencies?: Dependencies) =>
+	render(ui, { wrapper: appWrapper(dependencies) });

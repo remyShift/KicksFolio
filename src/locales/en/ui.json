@@ -11,7 +11,8 @@
 		"confirm": "Confirm",
 		"close": "Close",
 		"follow": "Follow",
-		"unfollow": "Unfollow"
+		"unfollow": "Unfollow",
+		"retry": "Try again"
 	},
 	"loading": "Loading...",
 	"labels": {

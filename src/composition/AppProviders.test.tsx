@@ -11,9 +11,8 @@ import type { createFakeSupabase } from '@/__tests__/support/fake-supabase';
 import { useSession } from '@/contexts/authContext';
 import { toItem, useItems } from '@/modules/collection';
 import { SharedCollectionView } from '@/modules/sharing';
-import { QUERY_CACHE_KEY } from '@/services/StorageService';
 
-import { AppProviders } from './AppProviders';
+import { AppProviders, QUERY_CACHE_KEY } from './AppProviders';
 
 const STORED = toItem({ ...mockSneakers[0], model: 'Air Jordan 1' });
 /** What the backend answers. */

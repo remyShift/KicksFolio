@@ -5,8 +5,6 @@ import { act, renderHook } from '@testing-library/react-native';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { UpdateUserData, UserData } from '@/types/auth';
 
-import { createMockError } from '../domain/authSetup';
-
 jest.mock('@/contexts/authContext', () => ({
 	useSession: () => ({
 		setUser: jest.fn(),
@@ -29,21 +27,17 @@ jest.mock('@/tech/proxy/ImageProxy', () => ({
 
 jest.mock('@/tech/proxy/AuthProxy', () => ({
 	authProxy: {
-		signOut: jest.fn(),
 		getCurrentUser: jest.fn(),
 		updateProfile: jest.fn(),
 		deleteUser: jest.fn(),
-		cleanupOrphanedSessions: jest.fn(),
 	},
 }));
 
 jest.mock('@/domain/Auth', () => ({
 	Auth: jest.fn().mockImplementation(() => ({
-		signOut: jest.fn(),
 		getCurrentUser: jest.fn(),
 		updateProfile: jest.fn(),
 		deleteUser: jest.fn(),
-		cleanupOrphanedSessions: jest.fn(),
 	})),
 }));
 
@@ -60,11 +54,9 @@ const { authProxy: MockedAuthProvider } = jest.requireMock(
 	'@/tech/proxy/AuthProxy'
 ) as {
 	authProxy: {
-		signOut: ReturnType<typeof jest.fn>;
 		getCurrentUser: ReturnType<typeof jest.fn>;
 		updateProfile: ReturnType<typeof jest.fn>;
 		deleteUser: ReturnType<typeof jest.fn>;
-		cleanupOrphanedSessions: ReturnType<typeof jest.fn>;
 	};
 };
 
@@ -89,11 +81,9 @@ describe('useAuth', () => {
 		MockImageStorage.mockClear();
 
 		mockAuthInstance = {
-			signOut: jest.fn(),
 			getCurrentUser: jest.fn(),
 			updateProfile: jest.fn(),
 			deleteUser: jest.fn(),
-			cleanupOrphanedSessions: jest.fn(),
 		};
 
 		mockImageHandlerInstance = {
@@ -106,16 +96,12 @@ describe('useAuth', () => {
 		MockAuth.mockReturnValue(mockAuthInstance);
 		MockImageStorage.mockReturnValue(mockImageHandlerInstance);
 
-		mockAuthInstance.signOut.mockResolvedValue(undefined);
 		mockAuthInstance.getCurrentUser.mockResolvedValue({
 			id: 'test-user-id',
 			email: 'test@example.com',
-			followers_count: 5,
-			following_count: 10,
 		});
 
 		mockAuthInstance.deleteUser.mockResolvedValue(true);
-		mockAuthInstance.cleanupOrphanedSessions.mockResolvedValue(undefined);
 
 		mockImageHandlerInstance.uploadProfile.mockResolvedValue({
 			success: true,
@@ -126,37 +112,6 @@ describe('useAuth', () => {
 		);
 		mockImageHandlerInstance.deleteImage.mockResolvedValue(true);
 		mockImageHandlerInstance.deleteAllUserFiles.mockResolvedValue(true);
-	});
-
-	describe('logout', () => {
-		it('should logout with success', async () => {
-			mockAuthInstance.signOut.mockResolvedValueOnce(undefined);
-
-			const { result } = await renderHook(() => useAuth());
-
-			const success = await act(async () => {
-				return result.current.logout();
-			});
-
-			expect(mockAuthInstance.signOut).toHaveBeenCalledWith();
-			expect(success).toBe(true);
-			expect(router.replace).not.toHaveBeenCalled();
-		});
-
-		it('devrait gérer les erreurs de déconnexion', async () => {
-			mockAuthInstance.signOut.mockRejectedValueOnce(
-				createMockError('Logout failed')
-			);
-
-			const { result } = await renderHook(() => useAuth());
-
-			const success = await act(async () => {
-				return result.current.logout();
-			});
-
-			expect(success).toBe(false);
-			expect(result.current.errorMsg).toBe('Error during logout.');
-		});
 	});
 
 	describe('updateUser', () => {
@@ -192,27 +147,6 @@ describe('useAuth', () => {
 
 			expect(result.current.updateUser).toBeDefined();
 			expect(typeof result.current.updateUser).toBe('function');
-		});
-	});
-
-	describe('clearError', () => {
-		it('should clear error message', async () => {
-			const { result } = await renderHook(() => useAuth());
-
-			await act(async () => {
-				mockAuthInstance.signOut.mockRejectedValueOnce(
-					createMockError('Test error')
-				);
-				await result.current.logout();
-			});
-
-			expect(result.current.errorMsg).toBe('Error during logout.');
-
-			await act(() => {
-				result.current.clearError();
-			});
-
-			expect(result.current.errorMsg).toBe('');
 		});
 	});
 });

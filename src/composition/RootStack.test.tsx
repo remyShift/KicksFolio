@@ -10,27 +10,30 @@ import { create } from 'zustand';
 
 import { RootStack } from './RootStack';
 
+type Status = Parameters<typeof RootStack>[0]['status'];
+
 // The setup file replaces it.
 jest.unmock('expo-router');
 
-const useSignedIn = create(() => ({
+const useStatus = create(() => ({
 	isStarting: false,
-	isSignedIn: false,
+	status: 'signedOut' as Status,
 	/** Where a notification that was touched leads, once signed in. */
 	touched: null as '/(app)/profile' | null,
 }));
 const page = (name: string) => () => <Text>{name}</Text>;
 
 const Layout = () =>
-	useSignedIn().isStarting ? <Text>splash</Text> : <Navigator />;
+	useStatus().isStarting ? <Text>splash</Text> : <Navigator />;
 
 function Navigator() {
-	const { isSignedIn, touched } = useSignedIn();
+	const { status, touched } = useStatus();
+	const isSignedIn = status === 'signedIn';
 	useEffect(() => {
 		if (isSignedIn && touched) router.push(touched as Href);
 	}, [isSignedIn, touched]);
 
-	return <RootStack isSignedIn={isSignedIn} />;
+	return <RootStack status={status} />;
 }
 
 const open = (initialUrl: string) =>
@@ -40,6 +43,7 @@ const open = (initialUrl: string) =>
 			'(auth)/_layout': () => <Stack />,
 			'(auth)/welcome': page('welcome'),
 			'(auth)/login': page('login'),
+			'finish-sign-up': page('finish'),
 			'(app)/_layout': () => <Stack />,
 			'(app)/index': page('home'),
 			'(app)/profile': page('profile'),
@@ -51,14 +55,19 @@ const open = (initialUrl: string) =>
 
 const goTo = (href: '/login' | '/share-collection/anonymous-settings') =>
 	act(async () => router.push(href));
-const signIn = () =>
-	act(async () => useSignedIn.setState({ isSignedIn: true }));
+const setStatus = (status: Status) =>
+	act(async () => useStatus.setState({ status }));
+/** The account loads once the session is open. */
+const signIn = async () => {
+	await setStatus('loading');
+	await setStatus('signedIn');
+};
 
 describe('RootStack', () => {
 	beforeEach(() =>
-		useSignedIn.setState({
+		useStatus.setState({
 			isStarting: false,
-			isSignedIn: false,
+			status: 'signedOut',
 			touched: null,
 		})
 	);
@@ -84,15 +93,34 @@ describe('RootStack', () => {
 	});
 
 	it('opens a touched notification once the app has started', async () => {
-		useSignedIn.setState({
+		useStatus.setState({
 			isStarting: true,
-			isSignedIn: true,
+			status: 'signedIn',
 			touched: '/(app)/profile',
 		});
 		const app = await open('/');
 
-		await act(async () => useSignedIn.setState({ isStarting: false }));
+		await act(async () => useStatus.setState({ isStarting: false }));
 
 		expect(app.getPathname()).toBe('/profile');
+	});
+
+	it('asks for the end of the sign up, then goes to the app', async () => {
+		const app = await open('/login');
+
+		await setStatus('unfinished');
+		expect(app.getPathname()).toBe('/finish-sign-up');
+
+		await setStatus('signedIn');
+		expect(app.getSegments()).toEqual(['(app)']);
+	});
+
+	it('goes back to the welcome screens after signing out', async () => {
+		useStatus.setState({ status: 'signedIn' });
+		const app = await open('/');
+
+		await setStatus('signedOut');
+
+		expect(app.getSegments()[0]).toBe('(auth)');
 	});
 });

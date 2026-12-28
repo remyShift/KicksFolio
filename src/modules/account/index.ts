@@ -1,7 +1,11 @@
 export { AskResetLinkForm } from './features/ask-reset-link/AskResetLinkForm';
+export { FinishSignUpForm } from './features/finish-sign-up/FinishSignUpForm';
+export { UnreachableAccount } from './features/reach-account/UnreachableAccount';
 export { ResetPasswordForm } from './features/reset-password/ResetPasswordForm';
+export { ProviderButtons } from './features/sign-in-with/ProviderButtons';
 export { SignInForm } from './features/sign-in/SignInForm';
 export { IdentityStep } from './features/sign-up/IdentityStep';
 export { ProfileStep } from './features/sign-up/ProfileStep';
 export { SignUpProvider } from './features/sign-up/SignUpProvider';
-export { AccountProvider } from './shared/AccountProvider';
+export { AccountProvider, useEndSession } from './shared/AccountProvider';
+export { useMyAccount, useRefreshMyAccount } from './shared/my-account';

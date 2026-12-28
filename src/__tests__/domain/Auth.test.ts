@@ -1,7 +1,5 @@
 import { Auth, AuthProviderInterface } from '@/domain/Auth';
 
-import { mockSupabaseUser } from './authSetup';
-
 describe('Auth', () => {
 	let mockAuthProvider: AuthProviderInterface;
 	let auth: Auth;
@@ -10,13 +8,9 @@ describe('Auth', () => {
 		jest.spyOn(console, 'error').mockImplementation(() => {});
 
 		mockAuthProvider = {
-			signOut: jest.fn(),
 			getCurrentUser: jest.fn(),
 			updateProfile: jest.fn(),
 			deleteUser: jest.fn(),
-			cleanupOrphanedSessions: jest.fn(),
-			signInWithApple: jest.fn(),
-			signInWithGoogle: jest.fn(),
 		};
 
 		auth = new Auth(mockAuthProvider);
@@ -26,35 +20,10 @@ describe('Auth', () => {
 		jest.restoreAllMocks();
 	});
 
-	describe('signOut', () => {
-		it('should sign out and return true', async () => {
-			(mockAuthProvider.signOut as any).mockResolvedValue(undefined);
-
-			const result = await auth.signOut();
-
-			expect(mockAuthProvider.signOut).toHaveBeenCalled();
-			expect(result).toBe(true);
-		});
-
-		it('should log the error and rethrow in case of failure', async () => {
-			const error = new Error('Sign out failed');
-			(mockAuthProvider.signOut as any).mockRejectedValue(error);
-
-			await expect(auth.signOut()).rejects.toThrow('Sign out failed');
-
-			expect(console.error).toHaveBeenCalledWith(
-				'❌ Auth.signOut: Error occurred:',
-				error
-			);
-		});
-	});
-
 	describe('getCurrentUser', () => {
 		it('should return the current user', async () => {
 			const expectedUser = {
 				id: 'test-user-id',
-				followers_count: 5,
-				following_count: 10,
 			};
 
 			(mockAuthProvider.getCurrentUser as any).mockResolvedValue(
@@ -65,8 +34,6 @@ describe('Auth', () => {
 
 			expect(mockAuthProvider.getCurrentUser).toHaveBeenCalled();
 			expect(result.id).toBe('test-user-id');
-			expect(result.followers_count).toBe(5);
-			expect(result.following_count).toBe(10);
 		});
 
 		it('should log the error and rethrow in case of failure', async () => {
@@ -139,35 +106,6 @@ describe('Auth', () => {
 
 			expect(console.error).toHaveBeenCalledWith(
 				'❌ Auth.deleteUser: Error occurred:',
-				error
-			);
-		});
-	});
-
-	describe('cleanupOrphanedSessions', () => {
-		it('should clean up orphaned sessions with success', async () => {
-			(mockAuthProvider.cleanupOrphanedSessions as any).mockResolvedValue(
-				undefined
-			);
-
-			const result = await auth.cleanupOrphanedSessions();
-
-			expect(mockAuthProvider.cleanupOrphanedSessions).toHaveBeenCalled();
-			expect(result).toBe(true);
-		});
-
-		it('should log the error and rethrow in case of failure', async () => {
-			const error = new Error('Cleanup failed');
-			(mockAuthProvider.cleanupOrphanedSessions as any).mockRejectedValue(
-				error
-			);
-
-			await expect(auth.cleanupOrphanedSessions()).rejects.toThrow(
-				'Cleanup failed'
-			);
-
-			expect(console.error).toHaveBeenCalledWith(
-				'❌ Auth.cleanupOrphanedSessions: Error occurred:',
 				error
 			);
 		});

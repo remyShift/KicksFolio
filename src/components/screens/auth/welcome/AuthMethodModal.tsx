@@ -3,8 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { router } from 'expo-router';
 
-import AppleSignInButton from '@/components/screens/auth/oauth/AppleSignInButton';
-import GoogleSignInButton from '@/components/screens/auth/oauth/GoogleSignInButton';
+import { announceArrival } from '@/composition/arrival';
+import { ProviderButtons } from '@/modules/account';
 
 interface AuthMethodModalProps {
 	onClose: () => void;
@@ -41,9 +41,11 @@ export default function AuthMethodModal({
 				{getTitle()}
 			</Text>
 
-			<View className="gap-4 mb-6">
-				<AppleSignInButton onClose={onClose} />
-				<GoogleSignInButton onClose={onClose} />
+			<View className="mb-6">
+				<ProviderButtons
+					onChosen={onClose}
+					onSignedIn={() => announceArrival('signedIn')}
+				/>
 			</View>
 
 			<View className="flex-row items-center gap-4 mb-6">

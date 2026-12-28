@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import { useTranslation } from 'react-i18next';
-
 import { router } from 'expo-router';
 
 import { useSession } from '@/contexts/authContext';
@@ -13,24 +11,11 @@ import { UpdateUserData } from '@/types/auth';
 
 export const useAuth = () => {
 	const [errorMsg, setErrorMsg] = useState('');
-	const { setUser, clearUserData } = useSession();
-	const { t } = useTranslation();
+	const { refreshUserData } = useSession();
 
 	const auth = new Auth(authProxy);
 
 	const imageHandler = new ImageStorage(imageStorageProxy);
-
-	const logout = async () => {
-		return auth
-			.signOut()
-			.then(() => {
-				return true;
-			})
-			.catch((error) => {
-				setErrorMsg('Error during logout.');
-				return false;
-			});
-	};
 
 	const clearError = () => {
 		setErrorMsg('');
@@ -109,7 +94,7 @@ export const useAuth = () => {
 				return auth.updateProfile(userId, newProfileData);
 			})
 			.then((updatedUser) => {
-				setUser(updatedUser as any);
+				refreshUserData();
 				router.replace('/(app)/(tabs)/profile');
 				return { user: updatedUser };
 			})
@@ -133,7 +118,6 @@ export const useAuth = () => {
 				return auth.deleteUser(userId);
 			})
 			.then(() => {
-				clearUserData();
 				return true;
 			})
 			.catch((error: unknown) => {
@@ -142,54 +126,10 @@ export const useAuth = () => {
 			});
 	};
 
-	const getUser = async () => {
-		return auth
-			.getCurrentUser()
-			.then((user) => {
-				return user;
-			})
-			.catch((error) => {
-				setErrorMsg(`Error getting user profile: ${error}`);
-				return null;
-			});
-	};
-
-	const signInWithApple = async () => {
-		return auth
-			.signInWithApple()
-			.then((result) => {
-				return result.user;
-			})
-			.catch((error) => {
-				setErrorMsg(
-					`${t('auth.error.appleSignIn')} : ${error.message}`
-				);
-				throw error;
-			});
-	};
-
-	const signInWithGoogle = async () => {
-		return auth
-			.signInWithGoogle()
-			.then((result) => {
-				return result.user;
-			})
-			.catch((error) => {
-				setErrorMsg(
-					`${t('auth.error.googleSignIn')} : ${error.message}`
-				);
-				throw error;
-			});
-	};
-
 	return {
-		logout,
 		clearError,
 		updateUser,
 		deleteAccount,
-		getUser,
-		signInWithApple,
-		signInWithGoogle,
 		errorMsg,
 	};
 };

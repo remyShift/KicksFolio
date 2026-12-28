@@ -12,9 +12,10 @@ import SplashScreen from '@/components/screens/SplashScreen/SplashScreen';
 import { AppProviders } from '@/composition/AppProviders';
 import { useGreetArrival } from '@/composition/arrival';
 import { RootStack } from '@/composition/RootStack';
-import { SessionProvider, useSession } from '@/contexts/authContext';
+import { useSignOut } from '@/composition/use-sign-out';
 import { useAppInitialization } from '@/hooks/useAppInitialization';
 import '@/locales/i18n';
+import { UnreachableAccount, useMyAccount } from '@/modules/account';
 import { useReceiveNotifications } from '@/modules/notifications';
 import { usePreferences } from '@/platform/preferences/preferences';
 import { useSplashScreenStore } from '@/store/useSplashScreenStore';
@@ -52,7 +53,8 @@ function AppContent() {
 }
 
 function RootNavigator() {
-	const { user, isLoading } = useSession();
+	const { status } = useMyAccount();
+	const signOut = useSignOut();
 
 	useReceiveNotifications({
 		language: usePreferences(({ language }) => language),
@@ -61,11 +63,11 @@ function RootNavigator() {
 	});
 	useGreetArrival();
 
-	if (isLoading) {
-		return null;
+	if (status === 'unreachable') {
+		return <UnreachableAccount onSignOut={signOut} />;
 	}
 
-	return <RootStack isSignedIn={!!user} />;
+	return <RootStack status={status} />;
 }
 
 export default function RootLayout() {
@@ -74,12 +76,10 @@ export default function RootLayout() {
 			{/* Every screen is light, whatever the theme of the phone. */}
 			<StatusBar barStyle="dark-content" />
 			<KeyboardProvider>
-				<SessionProvider>
-					<AppProviders>
-						<AppContent />
-						<Toast topOffset={60} config={toastConfig} />
-					</AppProviders>
-				</SessionProvider>
+				<AppProviders>
+					<AppContent />
+					<Toast topOffset={60} config={toastConfig} />
+				</AppProviders>
 			</KeyboardProvider>
 		</GestureHandlerRootView>
 	);

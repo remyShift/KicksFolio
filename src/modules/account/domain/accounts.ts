@@ -27,9 +27,13 @@ export type NewAccount = {
 /** What the link of a reset email holds. Only the adapter reads the key. */
 export type ResetLink = { key: string } | { problem: 'expired' | 'invalid' };
 
+export type Provider = 'google' | 'apple';
+
 /** How someone gets into their account. Throws an `AccountError` when refused. */
 export type Accounts = {
 	signIn: (email: string, password: string) => Promise<void>;
+	/** Opens the account too the first time, without a profile. */
+	signInWith: (provider: Provider) => Promise<'signedIn' | 'cancelled'>;
 	/** Signs in too. The account exists even if its picture is not saved. */
 	signUp: (account: NewAccount) => Promise<{ isPictureSaved: boolean }>;
 	isUsernameTaken: (username: string) => Promise<boolean>;
