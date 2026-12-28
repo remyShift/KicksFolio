@@ -1,4 +1,7 @@
 export { AskResetLinkForm } from './features/ask-reset-link/AskResetLinkForm';
+export { DeleteAccountItem } from './features/delete-account/DeleteAccountItem';
+export { EditProfileForm } from './features/edit-profile/EditProfileForm';
+export { SocialMediaForm } from './features/edit-social-media/SocialMediaForm';
 export { FinishSignUpForm } from './features/finish-sign-up/FinishSignUpForm';
 export { UnreachableAccount } from './features/reach-account/UnreachableAccount';
 export { ResetPasswordForm } from './features/reset-password/ResetPasswordForm';

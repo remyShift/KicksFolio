@@ -79,7 +79,7 @@ describe('AddItemForm', () => {
 		const alert = jest.spyOn(Alert, 'alert').mockImplementation();
 		(
 			Permissions.requestCameraPermissionsAsync as jest.Mock
-		).mockResolvedValue({ status: 'granted' });
+		).mockResolvedValue({ granted: true });
 		(ImagePicker.openCamera as jest.Mock).mockResolvedValue({
 			path: 'file:///side.jpg',
 		});

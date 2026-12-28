@@ -6,16 +6,13 @@
 	"editProfile": {
 		"profileUpdated": "👤 Profile updated.",
 		"profileUpdatedDescription": "Your profile has been updated successfully.",
-		"profileUpdateFailed": "❌ Profile update failed.",
 		"profileUpdateFailedDescription": "An error occurred while updating your profile."
 	},
 	"socialMedia": {
-		"title": "Link Social Media",
 		"instagramPlaceholder": "Instagram Username",
 		"visibility": "Social media visibility",
 		"updated": "✅ Social media updated.",
 		"updatedDescription": "Your social media settings have been saved.",
-		"updateFailed": "❌ Social media update failed.",
 		"updateFailedDescription": "An error occurred while updating your social media settings.",
 		"instagram": {
 			"label": "Instagram",
@@ -40,7 +37,6 @@
 		"contactSupport": "Contact Us",
 		"account": "Account Settings",
 		"socialMedia": "Link Social Media",
-		"connectedAccounts": "Connected Accounts",
 		"logout": "Logout",
 		"deleteAccount": "Delete account",
 		"settings": "Settings",

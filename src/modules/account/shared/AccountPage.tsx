@@ -19,7 +19,7 @@ type AccountPageProps = {
 	children: ReactNode;
 };
 
-/** The frame of the screens shown before anyone is signed in. */
+/** The frame of every form about the account. */
 export function AccountPage({
 	title,
 	onBack,

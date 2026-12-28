@@ -1,3 +1,5 @@
+import { Alert } from 'react-native';
+
 import * as ImagePicker from 'expo-image-picker';
 
 import { renderHook } from '@testing-library/react-native';
@@ -21,20 +23,9 @@ jest.mock('@/services/ImageService', () => ({
 }));
 
 describe('useImageManager', () => {
-	let consoleWarnSpy: jest.SpyInstance;
-
-	beforeAll(() => {
-		consoleWarnSpy = jest
-			.spyOn(console, 'warn')
-			.mockImplementation(() => {});
-	});
-
 	beforeEach(() => {
 		jest.clearAllMocks();
-	});
-
-	afterAll(() => {
-		consoleWarnSpy.mockRestore();
+		jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 	});
 
 	describe('selectSingleImage', () => {
@@ -44,7 +35,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
-				status: 'granted',
+				granted: true,
 			} as any);
 
 			jest.mocked(imageService.takeProfilePhoto).mockResolvedValue(
@@ -70,7 +61,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
-				status: 'granted',
+				granted: true,
 			} as any);
 
 			jest.mocked(imageService.pickSneakerImage).mockResolvedValue(
@@ -94,7 +85,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
-				status: 'denied',
+				granted: false,
 			} as any);
 
 			const { result } = await renderHook(() => useImageManager());
@@ -104,8 +95,8 @@ describe('useImageManager', () => {
 			);
 
 			expect(imageUri).toBeNull();
-			expect(consoleWarnSpy).toHaveBeenCalledWith(
-				'⚠️ useImageManager: Camera permission not granted'
+			expect(Alert.alert).toHaveBeenCalledWith(
+				'No picture. Check that KicksFolio can use your camera and your photos.'
 			);
 		});
 
@@ -113,7 +104,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
-				status: 'denied',
+				granted: false,
 			} as any);
 
 			const { result } = await renderHook(() => useImageManager());
@@ -123,8 +114,8 @@ describe('useImageManager', () => {
 			);
 
 			expect(imageUri).toBeNull();
-			expect(consoleWarnSpy).toHaveBeenCalledWith(
-				'⚠️ useImageManager: Media library permission not granted'
+			expect(Alert.alert).toHaveBeenCalledWith(
+				'No picture. Check that KicksFolio can use your camera and your photos.'
 			);
 		});
 	});
@@ -136,7 +127,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
-				status: 'granted',
+				granted: true,
 			} as any);
 
 			jest.mocked(
@@ -159,15 +150,15 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
-				status: 'denied',
+				granted: false,
 			} as any);
 
 			const { result } = await renderHook(() => useImageManager());
 			const imageUris = await result.current.selectMultipleImages();
 
 			expect(imageUris).toBeNull();
-			expect(consoleWarnSpy).toHaveBeenCalledWith(
-				'⚠️ useImageManager: Media library permission not granted'
+			expect(Alert.alert).toHaveBeenCalledWith(
+				'No picture. Check that KicksFolio can use your camera and your photos.'
 			);
 		});
 	});
@@ -185,7 +176,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
-				status: 'granted',
+				granted: true,
 			} as any);
 
 			jest.mocked(imageService.takeSneakerPhoto).mockResolvedValue(
@@ -244,7 +235,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
-				status: 'granted',
+				granted: true,
 			} as any);
 
 			const { result } = await renderHook(() => useImageManager());
@@ -258,7 +249,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestCameraPermissionsAsync
 			).mockResolvedValue({
-				status: 'denied',
+				granted: false,
 			} as any);
 
 			const { result } = await renderHook(() => useImageManager());
@@ -272,7 +263,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
-				status: 'granted',
+				granted: true,
 			} as any);
 
 			const { result } = await renderHook(() => useImageManager());
@@ -286,7 +277,7 @@ describe('useImageManager', () => {
 			jest.mocked(
 				ImagePicker.requestMediaLibraryPermissionsAsync
 			).mockResolvedValue({
-				status: 'denied',
+				granted: false,
 			} as any);
 
 			const { result } = await renderHook(() => useImageManager());

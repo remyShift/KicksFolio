@@ -1,6 +1,6 @@
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { Profile } from '../domain/profiles';
+import type { Profile, ProfileChanges } from '../domain/profiles';
 import { useAccountDependencies } from './AccountProvider';
 
 type MyAccount =
@@ -30,11 +30,26 @@ export function useMyAccount(): MyAccount {
 	return { status: isError ? 'unreachable' : 'loading' };
 }
 
-/** Reads my profile again. */
+/** The screens show the new profile once it is done. */
+export function useChangeProfile() {
+	const { accountId, profiles } = useAccountDependencies();
+	const refresh = useRefreshMyAccount();
+
+	return async (changes: ProfileChanges) => {
+		if (!accountId) throw new Error('No profile to change');
+		await profiles.change(accountId, changes);
+		await refresh();
+	};
+}
+
+/** Reads my profile again. A failure keeps the last one, unless asked to throw. */
 export function useRefreshMyAccount() {
 	const { accountId } = useAccountDependencies();
 	const queryClient = useQueryClient();
 
-	return () =>
-		queryClient.invalidateQueries({ queryKey: profileKey(accountId) });
+	return (options?: { throwOnError: boolean }) =>
+		queryClient.invalidateQueries(
+			{ queryKey: profileKey(accountId) },
+			options
+		);
 }

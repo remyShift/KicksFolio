@@ -1,4 +1,4 @@
-import { type ComponentRef, useRef } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
 import type { TextInput } from 'react-native';
@@ -29,6 +29,7 @@ export function FinishSignUpForm({
 	const { t } = useTranslation();
 	const { accountId, accounts, profiles } = useAccountDependencies();
 	const refresh = useRefreshMyAccount();
+	const [isCreated, setIsCreated] = useState(false);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeUnit = usePreferences((preferences) => preferences.sizeUnit);
 	const { field, error, isSubmitting, submitWith } = useTextForm(
@@ -38,12 +39,16 @@ export function FinishSignUpForm({
 
 	const submit = submitWith(async ({ username, size }) => {
 		if (!accountId) return onBack();
-		if (await accounts.isUsernameTaken(username)) {
-			throw new AccountError('usernameTaken');
+		if (!isCreated) {
+			if (await accounts.isUsernameTaken(username)) {
+				throw new AccountError('usernameTaken');
+			}
+			await profiles.create(accountId, { username, size, sizeUnit });
+			setIsCreated(true);
+			onFinished();
 		}
-		await profiles.create(accountId, { username, size, sizeUnit });
-		onFinished();
-		await refresh();
+		// It opens the app. When it fails, sending the form again only does this.
+		await refresh({ throwOnError: true });
 	}, refusalMessage('auth.oauth.completion.errorDescription'));
 
 	return (

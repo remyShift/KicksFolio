@@ -23,7 +23,7 @@ type Me = {
 export function createHttpProfiles(
 	server: Server,
 	readPicture: (address: string) => Promise<ArrayBuffer>
-): Profiles {
+): Omit<Profiles, 'change' | 'remove'> {
 	const readMe = () => server.call<Me>('GET', '/v1/me');
 
 	const takeProviderPicture = async () => {

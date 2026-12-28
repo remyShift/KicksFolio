@@ -4,13 +4,18 @@ import type { Profile, Profiles } from '../domain/profiles';
 export function createMemoryProfiles(existing: Profile[] = []): Profiles {
 	const profiles = new Map(existing.map((profile) => [profile.id, profile]));
 
+	const refuseTaken = (accountId: string, username?: string) => {
+		const isTaken = [...profiles.values()].some(
+			(profile) =>
+				profile.id !== accountId && profile.username === username
+		);
+		if (isTaken) throw new AccountError('usernameTaken');
+	};
+
 	return {
 		mine: async (accountId) => profiles.get(accountId) ?? null,
 		create: async (accountId, profile) => {
-			const isTaken = [...profiles.values()].some(
-				({ username }) => username === profile.username
-			);
-			if (isTaken) throw new AccountError('usernameTaken');
+			refuseTaken(accountId, profile.username);
 			profiles.set(accountId, {
 				...profile,
 				id: accountId,
@@ -19,6 +24,19 @@ export function createMemoryProfiles(existing: Profile[] = []): Profiles {
 				instagram: null,
 				isInstagramVisible: true,
 			});
+		},
+		change: async (accountId, { pictureUri, ...changes }) => {
+			refuseTaken(accountId, changes.username);
+			const profile = profiles.get(accountId);
+			if (!profile) throw new Error('No profile to change');
+			profiles.set(accountId, {
+				...profile,
+				...changes,
+				...(pictureUri && { pictureUrl: pictureUri }),
+			});
+		},
+		remove: async (accountId) => {
+			profiles.delete(accountId);
 		},
 	};
 }

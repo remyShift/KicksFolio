@@ -32,28 +32,12 @@ export function useImageManager(
 	const requestPermissions = async (
 		type: ImageSelectionType
 	): Promise<boolean> => {
-		let status: ImagePicker.PermissionStatus;
-
-		if (type === 'camera') {
-			({ status } = await ImagePicker.requestCameraPermissionsAsync());
-			if (status !== 'granted') {
-				console.warn(
-					'⚠️ useImageManager: Camera permission not granted'
-				);
-				return false;
-			}
-		} else {
-			({ status } =
-				await ImagePicker.requestMediaLibraryPermissionsAsync());
-			if (status !== 'granted') {
-				console.warn(
-					'⚠️ useImageManager: Media library permission not granted'
-				);
-				return false;
-			}
-		}
-
-		return true;
+		const { granted } =
+			type === 'camera'
+				? await ImagePicker.requestCameraPermissionsAsync()
+				: await ImagePicker.requestMediaLibraryPermissionsAsync();
+		if (!granted) Alert.alert(t('collection.photos.noAccess'));
+		return granted;
 	};
 
 	const selectSingleImage = async (

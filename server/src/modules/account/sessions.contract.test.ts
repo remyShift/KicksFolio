@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { createHttpAccounts } from '@/modules/account/infra/http-accounts';
 import { createHttpProfiles } from '@/modules/account/infra/http-profiles';
 import { createHttpSessions } from '@/modules/account/infra/http-sessions';
-import { itBehavesLikeProfiles } from '@/modules/account/infra/profiles.contract';
+import { itFinishesSignUps } from '@/modules/account/infra/profiles.contract';
 import { createServer } from '@/platform/server';
 import { createSessionCookie } from '@/platform/session-cookie';
 
@@ -213,7 +213,7 @@ it('takes a refusal on the page of Google for a change of mind', async () => {
 });
 
 describe('HTTP profiles', () => {
-	itBehavesLikeProfiles(async () => {
+	itFinishesSignUps(async () => {
 		const { api, openApp } = await setup();
 		const cookies = new Map<string, string>();
 		for (const email of [ADA, 'bob@example.com']) {

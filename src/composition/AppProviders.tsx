@@ -71,7 +71,7 @@ const accounts = createSupabaseAccounts(supabase, {
 	askAppleToken,
 	openSignInPage,
 });
-const profiles = createSupabaseProfiles(supabase);
+const profiles = createSupabaseProfiles(supabase, readPicture);
 const sessions = createSupabaseSessions(supabase);
 const search = createSupabaseSearch(supabase);
 const items = createSupabaseItems(supabase, readPicture);

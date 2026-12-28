@@ -13,6 +13,8 @@ const NOBODY: Sessions = { follow: () => () => {}, signOut: async () => {} };
 const NO_PROFILES: Profiles = {
 	mine: async () => null,
 	create: async () => {},
+	change: async () => {},
+	remove: async () => {},
 };
 
 /** For tests: the given adapters and a fresh cache, as the `wrapper` of `render` or `renderHook`. */
@@ -47,8 +49,11 @@ export function accountWrapper({
 	};
 }
 
-export const renderWithAccounts = (ui: ReactElement, accounts: Accounts) =>
-	render(ui, { wrapper: accountWrapper({ accounts }) });
+export const renderWithAccounts = (
+	ui: ReactElement,
+	accounts: Accounts,
+	signedIn?: { sessions: Sessions; profiles: Profiles }
+) => render(ui, { wrapper: accountWrapper({ accounts, ...signedIn }) });
 
 /** Types in the fields named by their label, without leaving the last one. */
 export async function fill(values: Record<string, string>) {
