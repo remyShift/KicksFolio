@@ -85,9 +85,6 @@
 		"pushNotifications": "Push Notifications",
 		"followingAdditions": "Following Activity",
 		"newFollowers": "New Followers",
-		"pushTitle": "Push Notifications",
-		"pushEnabled": "Push notifications have been enabled.",
-		"pushDisabled": "Push notifications have been disabled.",
 		"followingTitle": "Following Notifications",
 		"followingEnabled": "Following activity notifications enabled.",
 		"followingDisabled": "Following activity notifications disabled.",
@@ -99,8 +96,7 @@
 		"error": "Settings Error",
 		"errorDescription": "An error occurred while updating notification settings.",
 		"systemEnabled": "Enabled",
-		"systemDisabled": "Disabled",
-		"openAppSettings": "Open app settings"
+		"systemDisabled": "Disabled"
 	},
 	"version": "Release {{version}}",
 	"madeWithLove": "Made with ❤️ by remyShift",

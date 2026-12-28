@@ -1,11 +1,6 @@
 {
-	"noLinksConfigured": "Aucun lien configuré",
-	"instagram": "Instagram",
-	"contactUser": "Contacter l'utilisateur",
 	"followers": "Abonnés",
 	"following": "Suivi(e)s",
-	"follow": "Suivre",
-	"unfollow": "Se désabonner",
 	"followed": "💫 Abonné !",
 	"unfollowed": "🔓 Désabonné !",
 	"followedDesc": "Vous suivez maintenant @{{username}}.",

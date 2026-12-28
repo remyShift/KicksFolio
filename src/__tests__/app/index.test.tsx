@@ -8,7 +8,7 @@ import type { Item } from '@/modules/collection';
 import { JORDAN } from '@/modules/collection/domain/item.fixtures';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
 
-import { renderInApp } from '../../support/render-in-app';
+import { renderInApp } from '../support/render-in-app';
 
 const itemsOf = (count: number): Item[] =>
 	Array.from({ length: count }, (_, index) => ({

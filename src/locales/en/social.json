@@ -1,10 +1,6 @@
 {
-	"noLinksConfigured": "No links configured",
-	"instagram": "Instagram",
 	"followers": "Followers",
 	"following": "Following",
-	"follow": "Follow",
-	"unfollow": "Unfollow",
 	"followed": "💫 Followed !",
 	"unfollowed": "🔓 Unfollowed !",
 	"followedDesc": "You are now following @{{username}}.",

@@ -4,7 +4,7 @@ import path from 'node:path';
 const READS_CATALOG = ['collection', 'sharing', 'social'];
 const MAX_SLICE_FILES = 15;
 const BACKEND_PACKAGE = /^@supabase\//;
-const BACKEND_CLIENT = /^config\/supabase(\/|$)/;
+const JOINS_CONTEXTS = ['app', 'composition'];
 const WITHOUT_BACKEND = ['modules', 'ui', 'platform', 'support'];
 
 /** Where a path relative to `src/` sits: its zone and, in a context, its layer and slice. */
@@ -35,10 +35,8 @@ export function findViolation({ file, source }) {
 	const imported = resolveImport(source, file);
 	const inModules = from.zone === 'modules';
 
-	const isBackend =
-		BACKEND_PACKAGE.test(source) || BACKEND_CLIENT.test(imported ?? '');
 	if (
-		isBackend &&
+		BACKEND_PACKAGE.test(source) &&
 		WITHOUT_BACKEND.includes(from.zone) &&
 		from.layer !== 'infra'
 	) {
@@ -66,6 +64,9 @@ export function findViolation({ file, source }) {
 	}
 	if (inModules && to.zone === 'composition') {
 		return 'A context receives its adapters, it does not import composition/.';
+	}
+	if (to.zone === 'composition' && !JOINS_CONTEXTS.includes(from.zone)) {
+		return 'Only app/ imports composition/.';
 	}
 
 	if (to.zone !== 'modules') {

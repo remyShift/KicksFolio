@@ -1,4 +1,3 @@
-import { openClient, supabase } from '@/config/supabase/supabase';
 import { createSupabaseAccounts } from '@/modules/account/infra/supabase-accounts';
 import { createSupabaseProfiles } from '@/modules/account/infra/supabase-profiles';
 import { createSupabaseSessions } from '@/modules/account/infra/supabase-sessions';
@@ -10,6 +9,8 @@ import { createSupabaseSharedCollections } from '@/modules/sharing/infra/supabas
 import { createSupabaseCollectors } from '@/modules/social/infra/supabase-collectors';
 import { readPicture } from '@/platform/read-picture';
 import { askAppleToken, openSignInPage } from '@/platform/sign-in-with';
+
+import { openClient, supabase } from './supabase';
 
 export const createSupabaseBackend = () => ({
 	openIssue: null,

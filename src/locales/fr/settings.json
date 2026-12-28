@@ -85,9 +85,6 @@
 		"pushNotifications": "Notifications Push",
 		"followingAdditions": "Activité des Abonnements",
 		"newFollowers": "Nouveaux Followers",
-		"pushTitle": "Notifications Push",
-		"pushEnabled": "Les notifications push ont été activées.",
-		"pushDisabled": "Les notifications push ont été désactivées.",
 		"followingTitle": "Notifications de Suivi",
 		"followingEnabled": "Notifications d'activité des abonnements activées.",
 		"followingDisabled": "Notifications d'activité des abonnements désactivées.",
@@ -99,8 +96,7 @@
 		"error": "Erreur de Paramètres",
 		"errorDescription": "Une erreur est survenue lors de la mise à jour des paramètres de notification.",
 		"systemEnabled": "Activées",
-		"systemDisabled": "Désactivées",
-		"openAppSettings": "Ouvrir les paramètres de l'app"
+		"systemDisabled": "Désactivées"
 	},
 	"version": "Version {{version}}",
 	"madeWithLove": "Fait avec ❤️ par remyShift",

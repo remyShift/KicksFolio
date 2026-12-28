@@ -3,9 +3,6 @@ import { createFakeSupabase } from '@/__tests__/support/fake-supabase';
 import { RUNNER } from '../domain/reference-search.fixtures';
 import { createSupabaseSearch } from './supabase-search';
 
-// The setup file replaces the client everywhere, its error classes included.
-jest.unmock('@supabase/supabase-js');
-
 const lookupResult = {
 	title: 'Nike Test Runner 1',
 	brand: 'Nike',

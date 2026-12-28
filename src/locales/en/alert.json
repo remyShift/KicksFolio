@@ -3,12 +3,8 @@
 		"deleteAccount": "Delete account",
 		"logout": "Logout",
 		"loggedOut": "👋🏼 Logged out",
-		"loggedOutDescription": "See you soon !",
 		"deleteSneaker": "Delete sneaker",
 		"deleteWishlist": "Remove from wishlist",
-		"deletingSneaker": "🔍 Deleting sneaker...",
-		"sneakerDeleted": "🗑️ Sneaker deleted",
-		"sneakerDeletionFailed": "❌ The sneaker could not be deleted.",
 		"bugReport": "Leaving the bug report",
 		"logoutFailed": "You are still signed in"
 	},
@@ -18,9 +14,6 @@
 		"loggedOut": "See you soon !",
 		"deleteSneaker": "Are you sure you want to delete this sneaker ? This action is irreversible.",
 		"deleteWishlist": "Are you sure you want to remove this sneaker from your wishlist ?",
-		"deletingSneaker": "Please wait...",
-		"sneakerDeleted": "The sneaker has been deleted successfully.",
-		"sneakerDeletionFailed": "The sneaker could not be deleted.",
 		"bugReport": "Are you sure you want to leave the bug report ?",
 		"logoutFailed": "Check your connection, then try again."
 	},
@@ -28,7 +21,6 @@
 		"cancel": "Cancel",
 		"delete": "Delete",
 		"logout": "Logout",
-		"leave": "Leave",
-		"ok": "OK"
+		"leave": "Leave"
 	}
 }

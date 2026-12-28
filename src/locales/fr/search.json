@@ -5,7 +5,6 @@
 	"emptyState": "Recherchez par nom d'utilisateur ou nom...",
 	"noFollowingUsers": "Aucun utilisateur suivi",
 	"error": {
-		"title": "Erreur de recherche",
 		"message": "Impossible de rechercher des utilisateurs pour le moment",
 		"notFound": "Utilisateur non trouvé"
 	},

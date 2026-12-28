@@ -5,7 +5,6 @@ import { cleanup } from '@testing-library/react-native';
 import i18n from '@/locales/i18n';
 
 import './stores';
-import './supabase';
 import './ui';
 
 afterEach(async () => {
@@ -60,25 +59,11 @@ jest.mock('expo-router', () => ({
 	},
 }));
 
-const originalConsole = {
-	log: console.log,
-	warn: console.warn,
-	error: console.error,
-	info: console.info,
-	debug: console.debug,
-};
-
 beforeAll(async () => {
 	if (!i18n.isInitialized) {
 		await i18n.init();
 	}
 	await i18n.changeLanguage('en');
-
-	console.error = jest.fn();
-	console.log = jest.fn();
-	console.warn = jest.fn();
-	console.info = jest.fn();
-	console.debug = jest.fn();
 });
 
 afterEach(async () => {

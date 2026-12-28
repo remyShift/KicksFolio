@@ -6,8 +6,7 @@
 			"theirs": "Collection"
 		},
 		"empty": {
-			"title": "No sneakers yet !",
-			"description": "Start building your collection by adding your first sneaker !"
+			"title": "No sneakers yet !"
 		},
 		"loadFailed": {
 			"title": "Your collection could not be loaded",
@@ -20,14 +19,9 @@
 	},
 	"actions": {
 		"add": "Add",
-		"edit": "Edit",
 		"delete": "Delete",
-		"search": "Search",
 		"view": "View",
-		"save": "Save",
-		"cancel": "Cancel",
-		"next": "Next",
-		"back": "Back"
+		"next": "Next"
 	},
 	"messages": {
 		"searching": {
@@ -42,17 +36,9 @@
 			"title": "🔍 Adding sneaker to your collection...",
 			"description": "The sneaker is being added to your collection."
 		},
-		"added": {
-			"title": "✅ Sneaker added !",
-			"description": "The sneaker has been added successfully to your collection."
-		},
 		"updating": {
 			"title": "🔍 Updating sneaker...",
 			"description": "The sneaker is being updated."
-		},
-		"updated": {
-			"title": "✅ Sneaker updated !",
-			"description": "The sneaker has been updated successfully."
 		},
 		"deleting": {
 			"title": "🗑️ Deleting sneaker...",
@@ -74,7 +60,6 @@
 	"modal": {
 		"titles": {
 			"add": "Add a sneaker",
-			"edit": "Edit a sneaker",
 			"skuStep": "Put your sneaker SKU below",
 			"addImages": "Add photos",
 			"editImages": "Edit photos",
@@ -84,9 +69,7 @@
 			"requesting": "Requesting camera permission...",
 			"noPermission": "Camera access denied.",
 			"enablePermission": "Please enable camera access in app settings.",
-			"instruction": "Point the camera at your sneaker's barcode.",
-			"description": "Make sure the barcode is clearly visible and well-lit.",
-			"noData": "No data found for this barcode."
+			"description": "Make sure the barcode is clearly visible and well-lit."
 		},
 		"descriptions": {
 			"howProceed": "How do you want to proceed?",
@@ -96,8 +79,7 @@
 			"skuNote": "NB: For Nike's SKU, don't forget the '-' and the 3 numbers following it or it will not work.",
 			"addImages": "Add 1 to 3 photos of your sneaker to get started",
 			"editImages": "Edit or replace your sneaker photos",
-			"sharedDescription": "Everyone who has this model shares its description.",
-			"noImages": "No images selected"
+			"sharedDescription": "Everyone who has this model shares its description."
 		},
 		"buttons": {
 			"bySearch": "Search",
@@ -107,11 +89,6 @@
 			"editImages": "Edit"
 		},
 		"form": {
-			"labels": {
-				"size": "Size",
-				"condition": "Condition",
-				"pricePaid": "Price paid"
-			},
 			"placeholders": {
 				"status": "Rocking",
 				"brand": "Nike",
@@ -125,19 +102,11 @@
 			},
 			"errors": {
 				"images": {
-					"min": "Please upload at least one image.",
-					"max": "You can upload a maximum of 3 images.",
 					"required": "Please add at least one image before continuing."
 				},
 				"model": {
 					"min": "Sneaker model must be at least 2 characters long.",
 					"brandInModel": "The model cannot contain the brand."
-				},
-				"brand": {
-					"required": "Please select a brand."
-				},
-				"status": {
-					"required": "Please select a status."
 				},
 				"size": {
 					"min": "Please enter the size.",
@@ -158,11 +127,7 @@
 					"notFound": "No data found for this SKU."
 				},
 				"barcode": {
-					"required": "Please scan a barcode.",
 					"notFound": "No data found for this barcode."
-				},
-				"user": {
-					"required": "No user authenticated"
 				},
 				"sneaker": {
 					"error": "An error occurred while submitting the sneaker",
@@ -177,11 +142,9 @@
 		"size": "Size",
 		"condition": "Condition",
 		"value": "Value",
-		"sku": "SKU",
 		"status": "Status",
 		"description": "Description",
-		"price_paid": "Price paid",
-		"images": "Images"
+		"price_paid": "Price paid"
 	},
 	"filters": {
 		"title": "Filters",

@@ -1,6 +1,6 @@
 # Architecture
 
-The app is moving from technical folders (`components/`, `hooks/`, `domain/`, `tech/`) to one folder per business context. New code goes in the target structure. Old folders only shrink, and disappear with the last migrated slice.
+One folder per business context, and one per user intent inside it.
 
 ## Structure
 
@@ -42,6 +42,7 @@ A folder is created with the first file that needs it.
 - A slice never imports another slice. Duplicate until the third occurrence, then move it to `shared/`. Data read from the backend is the exception: one query per kind of data, in `shared/` from the second slice, so that a change shows everywhere. So is the form of an item, which `add-item` and `edit-item` fill the same way.
 - A context is imported through its `index.ts`. Only `collection`, `sharing` and `social` import `catalog`.
 - Only `infra/` talks to the backend, and only `composition/` imports `infra/`. Tests can use the in-memory adapters.
+- Only `app/` imports `composition/`.
 - A slice holds 15 files at most. Beyond that, split it by intention.
 
 ## Ports
@@ -53,6 +54,6 @@ A folder is created with the first file that needs it.
 ## Tests
 
 - Domain: every rule, without mocks.
-- Use case and screen: with the in-memory adapters, never a mocked backend client.
+- Use case and screen: with the in-memory adapters, never a mocked backend client. `renderInApp` gives them all to what joins several contexts.
 - Adapter: the in-memory one and the backend one pass the same suite.
 - Untested code gets a test of its current behaviour before it moves. That test goes when the slice's own tests replace it.

@@ -36,16 +36,6 @@ describe('module boundaries', () => {
 		],
 		['its own index', '@/modules/collection', /file itself/],
 		[
-			'the backend client',
-			'@/config/supabase/supabase',
-			/talks to the backend/,
-		],
-		[
-			'the backend client by its path',
-			'../../../../config/supabase/supabase',
-			/talks to the backend/,
-		],
-		[
 			'the backend package',
 			'@supabase/supabase-js',
 			/talks to the backend/,
@@ -77,7 +67,7 @@ describe('module boundaries', () => {
 		['the domain of another context', '@/modules/account/domain/account'],
 		['a slice', '../features/add-item/add-item'],
 		['shared', '../shared/ItemCard'],
-		['app code', '@/utils/mappers'],
+		['app code', '@/platform/server'],
 	])('stops a domain from importing %s', (_, source) => {
 		expect(findViolation({ file: item, source })).not.toBeNull();
 	});
@@ -119,20 +109,20 @@ describe('module boundaries', () => {
 		);
 	});
 
-	it('lets the tests of the old folders import in-memory adapters', () => {
+	it('lets the tests of the screens import in-memory adapters', () => {
 		expect(
 			findViolation({
-				file: '__tests__/screens/app/index.test.tsx',
+				file: '__tests__/app/index.test.tsx',
 				source: '@/modules/collection/infra/memory-items',
 			})
 		).toBeNull();
 	});
 
-	it('lets infra import the backend client but no slice', () => {
+	it('lets infra import the backend package but no slice', () => {
 		const file = 'modules/collection/infra/supabase-items.ts';
 
 		expect(
-			findViolation({ file, source: '@/config/supabase/supabase' })
+			findViolation({ file, source: '@supabase/supabase-js' })
 		).toBeNull();
 		expect(
 			findViolation({ file, source: '../features/add-item/add-item' })
@@ -143,8 +133,11 @@ describe('module boundaries', () => {
 		'keeps the backend out of %s',
 		(file) => {
 			expect(
-				findViolation({ file, source: '@/config/supabase/supabase' })
+				findViolation({ file, source: '@supabase/supabase-js' })
 			).toMatch(/talks to the backend/);
+			expect(
+				findViolation({ file, source: '@/composition/supabase' })
+			).toMatch(/Only app/);
 		}
 	);
 
