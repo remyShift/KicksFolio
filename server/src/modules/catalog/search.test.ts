@@ -46,7 +46,7 @@ const kicksDbServer = createHttpServer((req, res) => {
 	)!;
 	filters.push(filter);
 	const { status = 200, body } =
-		req.headers.authorization === KEY
+		req.headers.authorization === `Bearer ${KEY}`
 			? answer(filter)
 			: { status: 401, body: {} };
 	res.writeHead(status).end(JSON.stringify(body));
@@ -72,7 +72,7 @@ afterAll(() => kicksDbServer.close());
 beforeEach(async () => {
 	vi.restoreAllMocks();
 	filters = [];
-	const known = ['sku = TEST01-001', `barcodes IN [${RUNNER_BARCODE}]`];
+	const known = ['sku = "TEST01-001"', `barcodes IN ["${RUNNER_BARCODE}"]`];
 	answer = (filter) => ({
 		body: { data: known.includes(filter) ? [RUNNER_IN_KICKSDB] : [] },
 	});
@@ -81,7 +81,7 @@ beforeEach(async () => {
 	await database.delete(products);
 	const { port } = kicksDbServer.address() as AddressInfo;
 	api = await startApi(database, {
-		kicksDb: createKicksDb(`http://127.0.0.1:${port}/products`, KEY),
+		kicksDb: createKicksDb(KEY, `http://127.0.0.1:${port}/products`),
 	});
 	ada = await api.signUp('ada@example.com');
 });
@@ -102,7 +102,7 @@ describe('the search', () => {
 
 		// The catalogue does not keep prices.
 		expect(second).toEqual({ ...first, estimatedValue: null });
-		expect(filters).toEqual(['sku = TEST01-001']);
+		expect(filters).toEqual(['sku = "TEST01-001"']);
 	});
 
 	it('keeps one reference, however many people look for it', async () => {

@@ -13,10 +13,9 @@ const { FILES_URL, FILES_FOLDER, BLOB_READ_WRITE_TOKEN } = config;
 const files = FILES_FOLDER
 	? createFolderFiles(FILES_URL, FILES_FOLDER)
 	: createBlobFiles(FILES_URL, BLOB_READ_WRITE_TOKEN!);
-const kicksDb =
-	config.KICKSDB_URL && config.KICKSDB_API_KEY
-		? createKicksDb(config.KICKSDB_URL, config.KICKSDB_API_KEY)
-		: noKicksDb;
+const kicksDb = config.KICKSDB_API_KEY
+	? createKicksDb(config.KICKSDB_API_KEY)
+	: noKicksDb;
 const auth = createAuth({
 	database,
 	url: config.BETTER_AUTH_URL,

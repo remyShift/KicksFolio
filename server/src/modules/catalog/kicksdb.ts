@@ -52,14 +52,15 @@ function toFoundReference(result: Result): FoundReference {
 	};
 }
 
-/** `url` is the address of the list of products. */
-export function createKicksDb(url: string, apiKey: string): KicksDb {
+const STOCKX_PRODUCTS = 'https://api.kicks.dev/v3/stockx/products';
+
+export function createKicksDb(apiKey: string, url = STOCKX_PRODUCTS): KicksDb {
 	async function findFirst(filter: string) {
 		try {
 			const response = await fetch(
 				`${url}?filters=${encodeURIComponent(filter)}`,
 				{
-					headers: { authorization: apiKey },
+					headers: { authorization: `Bearer ${apiKey}` },
 					signal: AbortSignal.timeout(10_000),
 				}
 			);
@@ -75,9 +76,10 @@ export function createKicksDb(url: string, apiKey: string): KicksDb {
 		}
 	}
 
+	// A value in quotes can hold a space, and matches in any case.
 	return {
-		bySku: (sku) => findFirst(`sku = ${sku}`),
-		byBarcode: (barcode) => findFirst(`barcodes IN [${barcode}]`),
+		bySku: (sku) => findFirst(`sku = "${sku}"`),
+		byBarcode: (barcode) => findFirst(`barcodes IN ["${barcode}"]`),
 	};
 }
 
