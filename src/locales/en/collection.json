@@ -110,7 +110,7 @@
 				},
 				"size": {
 					"min": "Please enter the size.",
-					"multiple": "Size must be a multiple of 0.5 (e.g., 7, 7.5, 8, 8.5).",
+					"multiple": "Size must be a multiple of 0.5.",
 					"eu": "Size must be between 35 and 50 (EU).",
 					"us": "Size must be between 3 and 17 (US).",
 					"unknown": "We do not know this size."

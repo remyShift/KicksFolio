@@ -11,6 +11,7 @@ import { Text, type TextInput, View } from 'react-native';
 
 import type { SizeUnit } from '@/kernel/shoe-size';
 import { BRANDS } from '@/modules/catalog';
+import { usePreferences } from '@/platform/preferences/preferences';
 import { CheckBox } from '@/ui/form/CheckBox';
 import { SelectField } from '@/ui/form/SelectField';
 import { TextField } from '@/ui/form/TextField';
@@ -55,6 +56,7 @@ export function ItemFields({
 	onTyping,
 }: ItemFieldsProps) {
 	const { t } = useTranslation();
+	const currency = usePreferences((preferences) => preferences.currency);
 	const { control, clearErrors, setValue, trigger } = form;
 	const { errors } = useFormState({ control });
 	const [isDeadstock, brandId, model, isForWomen] = useWatch({
@@ -67,6 +69,7 @@ export function ItemFields({
 		isForWomen,
 	});
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
+	const conditionRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const pricePaidRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const descriptionRef = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -147,7 +150,9 @@ export function ItemFields({
 							{...textField('size')}
 							placeholder={unit === 'EU' ? '43' : '9.5'}
 							ref={sizeRef}
-							nextInputRef={pricePaidRef}
+							nextInputRef={
+								isDeadstock ? pricePaidRef : conditionRef
+							}
 							keyboardType="numeric"
 							testID="size"
 						/>
@@ -160,6 +165,8 @@ export function ItemFields({
 						<TextField
 							{...textField('condition')}
 							placeholder="9"
+							ref={conditionRef}
+							nextInputRef={pricePaidRef}
 							keyboardType="numeric"
 							editable={!isDeadstock}
 							testID="condition"
@@ -172,7 +179,7 @@ export function ItemFields({
 						</Text>
 						<TextField
 							{...textField('pricePaid')}
-							placeholder="150€"
+							placeholder={currency === 'EUR' ? '150€' : '$150'}
 							ref={pricePaidRef}
 							nextInputRef={descriptionRef}
 							keyboardType="numeric"

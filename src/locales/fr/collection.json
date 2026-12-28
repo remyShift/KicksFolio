@@ -110,7 +110,7 @@
 				},
 				"size": {
 					"min": "Veuillez entrer la taille.",
-					"multiple": "La taille doit être un multiple de 0.5 (ex : 7, 7.5, 8, 8.5).",
+					"multiple": "La taille doit être un multiple de 0.5.",
 					"eu": "La taille doit être comprise entre 35 et 50 (EU).",
 					"us": "La taille doit être comprise entre 3 et 17 (US).",
 					"unknown": "Nous ne connaissons pas cette pointure."
