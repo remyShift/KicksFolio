@@ -111,7 +111,7 @@ export function createHttpAccounts(
 					size,
 					sizeUnit,
 					instagramUsername: null,
-					isInstagramVisible: false,
+					isInstagramVisible: true,
 				});
 			} catch (error) {
 				// Otherwise the email would be taken at the next try.

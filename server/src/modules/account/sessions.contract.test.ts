@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { createHttpAccounts } from '@/modules/account/infra/http-accounts';
 import { createHttpProfiles } from '@/modules/account/infra/http-profiles';
 import { createHttpSessions } from '@/modules/account/infra/http-sessions';
-import { itFinishesSignUps } from '@/modules/account/infra/profiles.contract';
+import { itBehavesLikeProfiles } from '@/modules/account/infra/profiles.contract';
 import { createServer } from '@/platform/server';
 import { createSessionCookie } from '@/platform/session-cookie';
 
@@ -213,7 +213,7 @@ it('takes a refusal on the page of Google for a change of mind', async () => {
 });
 
 describe('HTTP profiles', () => {
-	itFinishesSignUps(async () => {
+	itBehavesLikeProfiles(async () => {
 		const { api, openApp } = await setup();
 		const cookies = new Map<string, string>();
 		for (const email of [ADA, 'bob@example.com']) {
@@ -227,6 +227,8 @@ describe('HTTP profiles', () => {
 			profiles: {
 				mine: (id) => (as(id), profiles.mine(id)),
 				create: (id, profile) => (as(id), profiles.create(id, profile)),
+				change: (id, changes) => (as(id), profiles.change(id, changes)),
+				remove: (id) => (as(id), profiles.remove(id)),
 			},
 		};
 	});
@@ -252,8 +254,51 @@ describe('HTTP profiles', () => {
 			sizeUnit: 'US',
 			pictureUrl: files.urlOf([...files.saved.keys()][0]!),
 			instagram: null,
-			isInstagramVisible: false,
+			isInstagramVisible: true,
 		});
+	});
+
+	it('changes the picture alone, and removes the old one', async () => {
+		const { files, openApp } = await setup();
+		const { accounts, profiles, phone } = openApp();
+		await accounts.signInWith('google');
+		const id = await idOf(ADA);
+		await profiles.create(id, {
+			username: 'Ada',
+			size: 42,
+			sizeUnit: 'EU',
+		});
+		const [old] = files.saved.keys();
+
+		await profiles.change(id, { pictureUri: 'file:///new.jpg' });
+
+		expect(phone.readPicture).toHaveBeenLastCalledWith('file:///new.jpg');
+		expect([...files.saved.keys()]).toEqual([
+			expect.not.stringMatching(old!),
+		]);
+		expect(await profiles.mine(id)).toMatchObject({ username: 'Ada' });
+	});
+
+	it('removes the account and its files, however old the session is', async () => {
+		const { files, openApp } = await setup();
+		const app = openApp();
+		await app.accounts.signInWith('google');
+		const id = await idOf(ADA);
+		await app.profiles.create(id, {
+			username: 'Ada',
+			size: 42,
+			sizeUnit: 'EU',
+		});
+		await database
+			.update(sessionRows)
+			.set({ createdAt: new Date('2026-01-01') });
+
+		await app.profiles.remove(id);
+
+		await lastOf(app.seen, 'nobody');
+		expect(app.cookie.read()).toBeNull();
+		expect(await database.$count(users)).toBe(0);
+		expect(files.saved.size).toBe(0);
 	});
 
 	it('finishes it without a picture that cannot be read', async () => {
