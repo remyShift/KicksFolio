@@ -16,7 +16,6 @@ import { Auth } from '@/domain/Auth';
 import { FollowerHandler } from '@/domain/FollowerHandler';
 import { SneakerHandler } from '@/domain/SneakerHandler';
 import { UserLookup } from '@/domain/UserLookup';
-import { Wishlist } from '@/domain/Wishlist';
 import { useNotifications } from '@/hooks/notifications/useNotifications';
 import { usePushNotifications } from '@/hooks/notifications/usePushNotifications';
 import { storageProvider } from '@/services/StorageService';
@@ -24,7 +23,6 @@ import { authProxy } from '@/tech/proxy/AuthProxy';
 import { followerProxy } from '@/tech/proxy/FollowerProxy';
 import { sneakerProxy } from '@/tech/proxy/SneakerProxy';
 import { userLookupProxy } from '@/tech/proxy/UserLookupProxy';
-import { wishlistProxy } from '@/tech/proxy/WishlistProxy';
 import { AuthContextType, FollowingUserWithSneakers } from '@/types/auth';
 import { Sneaker } from '@/types/sneaker';
 import { User } from '@/types/user';
@@ -39,7 +37,6 @@ const AuthContext = createContext<AuthContextType>({
 	refreshUserData: async () => {},
 	refreshUserSneakers: async () => {},
 	clearUserData: () => {},
-	wishlistSneakers: null,
 	resetTokens: null,
 	followingUsers: null,
 	setFollowingUsers: () => {},
@@ -86,9 +83,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 		typeof setInterval
 	> | null>(null);
 	const [userSneakers, setUserSneakers] = useState<Sneaker[] | null>(null);
-	const [wishlistSneakers, setWishlistSneakers] = useState<Sneaker[] | null>(
-		null
-	);
 	const [followingUsers, setFollowingUsers] = useState<
 		FollowingUserWithSneakers[] | null
 	>(null);
@@ -97,8 +91,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	const followerHandler = new FollowerHandler(followerProxy);
 	const sneakerHandler = new SneakerHandler(sneakerProxy);
 	const userLookup = new UserLookup(userLookupProxy);
-
-	const wishlist = new Wishlist(wishlistProxy);
 
 	useEffect(() => {
 		const handleDeepLink = (url: string) => {
@@ -670,22 +662,14 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	}, [appState]);
 
 	const loadUserSneakers = async (userWithUrl: User) => {
-		const sneakersPromise = sneakerHandler.getByUserId(userWithUrl.id);
-		const wishlistPromise = wishlist.getByUserId(userWithUrl.id);
-
-		return Promise.all([sneakersPromise, wishlistPromise])
-			.then(([sneakers, wishlistSneakers]) => {
+		return sneakerHandler
+			.getByUserId(userWithUrl.id)
+			.then((sneakers) => {
 				const userSneakers = sneakers || [];
-				const userWishlistSneakers = wishlistSneakers || [];
 
 				setUserSneakers(userSneakers);
-				setWishlistSneakers(userWishlistSneakers);
 
 				storageProvider.setSneakersData(userSneakers);
-				storageProvider.setItem(
-					'wishlistSneakers',
-					userWishlistSneakers
-				);
 
 				userWithUrl.sneakers = userSneakers;
 				setUser(userWithUrl);
@@ -694,9 +678,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
 			.catch((error) => {
 				console.error('Error loading user sneakers:', error);
 				setUserSneakers([]);
-				setWishlistSneakers([]);
 				storageProvider.setSneakersData([]);
-				storageProvider.setItem('wishlistSneakers', []);
 			});
 	};
 
@@ -897,9 +879,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
 				}
 				if (error.code !== 'PGRST116') {
 					setUserSneakers([]);
-					setWishlistSneakers([]);
 					storageProvider.setSneakersData([]);
-					storageProvider.setItem('wishlistSneakers', []);
 				}
 			});
 	};
@@ -907,35 +887,23 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	const refreshUserSneakers = async () => {
 		if (!user?.id) {
 			setUserSneakers([]);
-			setWishlistSneakers([]);
 			storageProvider.setSneakersData([]);
-			storageProvider.setItem('wishlistSneakers', []);
 			return;
 		}
 
-		const sneakersPromise = sneakerHandler.getByUserId(user.id);
-		const wishlistPromise = wishlist.getByUserId(user.id);
-
-		return Promise.all([sneakersPromise, wishlistPromise])
-			.then(([sneakers, wishlistSneakers]) => {
+		return sneakerHandler
+			.getByUserId(user.id)
+			.then((sneakers) => {
 				const userSneakers = sneakers || [];
-				const userWishlistSneakers = wishlistSneakers || [];
 
 				setUserSneakers(userSneakers);
-				setWishlistSneakers(userWishlistSneakers);
 
 				storageProvider.setSneakersData(userSneakers);
-				storageProvider.setItem(
-					'wishlistSneakers',
-					userWishlistSneakers
-				);
 			})
 			.catch((error) => {
 				console.error('Error refreshing sneakers:', error);
 				setUserSneakers([]);
-				setWishlistSneakers([]);
 				storageProvider.setSneakersData([]);
-				storageProvider.setItem('wishlistSneakers', []);
 			});
 	};
 
@@ -952,7 +920,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	const clearUserData = () => {
 		setUser(null);
 		setUserSneakers(null);
-		setWishlistSneakers(null);
 		setFollowingUsers(null);
 		setResetTokens(null);
 
@@ -1022,7 +989,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 				refreshUserData,
 				refreshUserSneakers,
 				clearUserData,
-				wishlistSneakers,
 				resetTokens,
 				followingUsers,
 				setFollowingUsers,

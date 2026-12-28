@@ -16,6 +16,11 @@
 	},
 	"wishlist": {
 		"title": "Wishlist",
+		"total": "{{total}} dans ta wishlist",
+		"loadFailed": {
+			"title": "Impossible de charger ta wishlist",
+			"description": "Tire vers le bas pour réessayer"
+		},
 		"empty": {
 			"title": "Aucune sneakers",
 			"description": "Sur cette page tu peux voir tes sneakers wishlistées, allez sur une sneaker et ajoutez-la à ta wishlist en cliquant sur l'icône coeur."

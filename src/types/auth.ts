@@ -16,7 +16,6 @@ export interface AuthContextType {
 	refreshUserData: () => Promise<void>;
 	refreshUserSneakers: () => Promise<void>;
 	clearUserData: () => void;
-	wishlistSneakers: Sneaker[] | null;
 	resetTokens: { access_token: string; refresh_token: string } | null;
 	followingUsers: FollowingUserWithSneakers[] | null;
 	setFollowingUsers: Dispatch<

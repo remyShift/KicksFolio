@@ -62,13 +62,6 @@ export interface DbFollower {
 	created_at: string;
 }
 
-export interface DbWishlist {
-	id: string;
-	user_id: string | null;
-	sneaker_id: string | null;
-	created_at: string;
-}
-
 export interface DbSharedCollection {
 	id: string;
 	user_id: string;
@@ -87,12 +80,6 @@ export interface DbCollectionWithSneaker extends DbCollection {
 
 export interface DbSneakerWithBrand extends DbSneaker {
 	brands: DbBrand | null;
-}
-
-export interface DbWishlistWithSneaker extends DbWishlist {
-	sneakers: DbSneaker & {
-		brands: DbBrand | null;
-	};
 }
 
 export interface DbNotification {

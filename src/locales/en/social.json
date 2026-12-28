@@ -15,6 +15,11 @@
 	},
 	"wishlist": {
 		"title": "Wishlist",
+		"total": "{{total}} in your wishlist",
+		"loadFailed": {
+			"title": "Your wishlist could not be loaded",
+			"description": "Pull down to try again"
+		},
 		"empty": {
 			"title": "No sneakers yet",
 			"description": "On this page you can see your wishlisted sneakers, go to a sneaker and add it to your wishlist by clicking the heart icon."

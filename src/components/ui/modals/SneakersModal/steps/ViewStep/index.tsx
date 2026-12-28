@@ -8,10 +8,10 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { PhotoCarousel } from '@/components/ui/images/photoCaroussel/PhotoCarousel';
 import { ConditionBar } from '@/components/ui/indicators/ConditionBar';
-import LoveButton from '@/components/ui/modals/SneakersModal/steps/ViewStep/LoveButton';
 import ErrorMsg from '@/components/ui/text/ErrorMsg';
 import SizeDisplay from '@/components/ui/text/SizeDisplay';
 import { useSession } from '@/contexts/authContext';
+import { WishButton } from '@/modules/collection';
 import { useCurrencyStore } from '@/store/useCurrencyStore';
 import { useModalStore } from '@/store/useModalStore';
 import { sneakerStatusOptions } from '@/validation/utils';
@@ -98,7 +98,13 @@ export const ViewStep = () => {
 					</View>
 				</View>
 
-				{!isAnonymous && <LoveButton sneaker={currentSneaker} />}
+				{!isAnonymous && (
+					<WishButton
+						referenceId={
+							currentSneaker.sneaker_id || currentSneaker.id
+						}
+					/>
+				)}
 			</View>
 
 			<View className="flex gap-2">

@@ -11,7 +11,7 @@ src/
 │   ├── domain/              Types and rules, plain functions
 │   ├── features/<slice>/    One user intent: screen, hook, use case, tests
 │   ├── infra/               Adapters: backend and in-memory
-│   ├── shared/              What at least three slices of the context use
+│   ├── shared/              Cached data of the context, and what at least three slices use
 │   └── index.ts             The only door into the context
 ├── composition/             Chooses the adapters and gives them to the contexts
 ├── kernel/                  ShoeSize, nothing else
@@ -38,7 +38,7 @@ A folder is created with the first file that needs it.
 `npm run lint` checks them (`lint/module-boundaries.js`).
 
 - `domain/` and `kernel/` import no package. A domain imports only itself, the kernel and types from `catalog`.
-- A slice never imports another slice. Duplicate until the third occurrence, then move it to `shared/`.
+- A slice never imports another slice. Duplicate until the third occurrence, then move it to `shared/`. Data read from the backend is the exception: one query per kind of data, in `shared/` from the second slice, so that a change shows everywhere.
 - A context is imported through its `index.ts`. Only `collection`, `sharing` and `social` import `catalog`.
 - Only `infra/` talks to the backend, and only `composition/` imports `infra/`. Tests can use the in-memory adapters.
 - A slice holds 15 files at most. Beyond that, split it by intention.
