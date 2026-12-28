@@ -6,7 +6,8 @@ import {
 } from '@/modules/catalog/domain/reference';
 
 import type { NewReference } from '../domain/new-item';
-import { type ReadPicture, upload } from './supabase-pictures';
+import type { ReadPicture } from './read-picture';
+import { upload } from './supabase-pictures';
 
 const OTHER_BRAND_ID = 10;
 

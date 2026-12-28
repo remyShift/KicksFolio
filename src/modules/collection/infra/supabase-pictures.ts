@@ -1,8 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-/** Reads a picture of the device, or downloads it. */
-export type ReadPicture = (address: string) => Promise<ArrayBuffer>;
-
 type StoredPicture = { id: string; uri: string };
 
 export async function upload(

@@ -65,7 +65,7 @@ describe('the schema', () => {
 		const itemId = await givenItem(ownerId, productId);
 		await database
 			.insert(itemPhotos)
-			.values({ itemId, path: 'a.jpg', position: 0 });
+			.values({ ownerId, itemId, path: 'a.jpg', position: 0 });
 		await database.insert(wishlistItems).values({ ownerId, productId });
 
 		await database.delete(users).where(eq(users.id, ownerId));

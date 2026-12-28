@@ -1,0 +1,49 @@
+import { del, put } from '@vercel/blob';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+/** Where the pictures are kept. A path never changes content: a new picture gets a new path. */
+export type Files = {
+	/** The public address of a file. */
+	urlOf(path: string): string;
+	save(path: string, content: Buffer): Promise<void>;
+	/** Fine when a file is already gone. */
+	remove(paths: string[]): Promise<void>;
+};
+
+/** `url` has no slash at the end. */
+function addressIn(url: string) {
+	return (filePath: string) => `${url}/${encodeURI(filePath)}`;
+}
+
+/** The type of a file comes from its extension. */
+export function createBlobFiles(url: string, token: string): Files {
+	return {
+		urlOf: addressIn(url),
+		async save(filePath, content) {
+			await put(filePath, content, { access: 'public', token });
+		},
+		async remove(paths) {
+			if (paths.length > 0) await del(paths, { token });
+		},
+	};
+}
+
+/** For tests and local development. */
+export function createFolderFiles(url: string, folder: string): Files {
+	return {
+		urlOf: addressIn(url),
+		async save(filePath, content) {
+			const target = path.join(folder, filePath);
+			await mkdir(path.dirname(target), { recursive: true });
+			await writeFile(target, content);
+		},
+		async remove(paths) {
+			await Promise.all(
+				paths.map((filePath) =>
+					rm(path.join(folder, filePath), { force: true })
+				)
+			);
+		},
+	};
+}

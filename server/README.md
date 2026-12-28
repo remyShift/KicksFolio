@@ -38,7 +38,13 @@ The tables are in `src/modules/*/schema.ts`, gathered in `src/database/schema.ts
 
 Each test file that needs a database gets its own from `src/database/test-database.ts`. `TEST_DATABASE_URL` replaces the server of `compose.yaml`.
 
-The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, against the real server and a real database, with the same suite as the in-memory ones: see `wishes.contract.test.ts`.
+The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, against the real server and a real database, with the same suite as the in-memory ones: see `src/modules/collection/*.contract.test.ts`.
+
+## Pictures
+
+`src/files/files.ts` keeps them in Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, or in `FILES_FOLDER` to work locally. `FILES_URL` is their public address. The database only holds their path.
+
+An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later, at the next photo of its owner. A file is removed after its row: if that fails, it stays in the storage and the error is logged.
 
 ## Import from Supabase
 

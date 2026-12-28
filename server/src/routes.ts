@@ -1,4 +1,5 @@
 import type { Database } from './database/database';
+import type { Files } from './files/files';
 import type { Route } from './http/route';
 import { accountRoutes } from './modules/account/routes';
 import { collectionRoutes } from './modules/collection/routes';
@@ -14,10 +15,13 @@ const health: Route = {
 };
 
 /** Every route of the API, except those of Better Auth. The access tests go through this list. */
-export function createRoutes(database: Database, filesUrl: string): Route[] {
+export function createRoutes(dependencies: {
+	database: Database;
+	files: Files;
+}): Route[] {
 	return [
 		health,
-		...accountRoutes(database),
-		...collectionRoutes(database, filesUrl),
+		...accountRoutes(dependencies.database),
+		...collectionRoutes(dependencies),
 	];
 }

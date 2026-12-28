@@ -7,9 +7,20 @@ import { countCallsIn } from './http/rate-limit';
 import { createRouter, type Route } from './http/route';
 import { type Auth, readAccountWith } from './modules/account/auth';
 
-type Dependencies = { auth: Auth; database: Database; routes: Route[] };
+type Dependencies = {
+	auth: Auth;
+	database: Database;
+	routes: Route[];
+	/** To serve under /files, when the pictures are not elsewhere. */
+	filesFolder?: string;
+};
 
-export function createApp({ auth, database, routes }: Dependencies) {
+export function createApp({
+	auth,
+	database,
+	routes,
+	filesFolder,
+}: Dependencies) {
 	const app = express();
 
 	app.disable('x-powered-by');
@@ -23,6 +34,7 @@ export function createApp({ auth, database, routes }: Dependencies) {
 			countCall: countCallsIn(database),
 		})
 	);
+	if (filesFolder) app.use('/files', express.static(filesFolder));
 	app.use(routeNotFound);
 	app.use(sendError);
 

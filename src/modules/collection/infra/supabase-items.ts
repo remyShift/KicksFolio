@@ -2,7 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Item, ItemStatus, Photo, SneakerDetails } from '../domain/item';
 import type { ItemRepository } from '../domain/item-repository';
-import { type ReadPicture, upload } from './supabase-pictures';
+import type { ReadPicture } from './read-picture';
+import { upload } from './supabase-pictures';
 import {
 	findOrCreateReference,
 	SNEAKER_COLUMNS,

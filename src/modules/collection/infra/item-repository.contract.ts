@@ -1,11 +1,41 @@
 import { changeItem } from '../domain/changed-item';
 import type { Item } from '../domain/item';
 import type { ItemRepository } from '../domain/item-repository';
-import { AIR_MAX, anItem, JORDAN, PEGASUS } from '../domain/item.fixtures';
+import * as fixtures from '../domain/item.fixtures';
 import { toNewItem } from '../domain/new-item';
 import { aDraft } from '../domain/new-item.fixtures';
 
-const THEIRS = anItem({ id: 'theirs', ownerId: 'someone-else' });
+/** The backend only knows its own kind of id, and always has a gender. */
+function stored(item: Item, digit: number): Item {
+	const uuid = (group: string) =>
+		`${String(digit).repeat(8)}-${group}-4000-8000-000000000000`;
+
+	return {
+		...item,
+		id: uuid('0001'),
+		addedAt: new Date(item.addedAt).toISOString(),
+		photos: item.photos.map((photo) => ({ ...photo, id: uuid('0002') })),
+		details: {
+			...item.details,
+			reference: {
+				...item.details.reference,
+				id: uuid('0003'),
+				gender: 'men',
+			},
+		},
+	};
+}
+
+const JORDAN = stored(fixtures.JORDAN, 1);
+const AIR_MAX = stored(fixtures.AIR_MAX, 2);
+const PEGASUS = stored(fixtures.PEGASUS, 3);
+const THEIRS = stored(
+	fixtures.anItem({
+		ownerId: 'someone-else',
+		details: { reference: { brand: { id: 2, name: 'Adidas' } } },
+	}),
+	4
+);
 
 /** What every ItemRepository does. */
 export function itBehavesLikeAnItemRepository(
@@ -62,14 +92,17 @@ export function itBehavesLikeAnItemRepository(
 			brand: JORDAN.details.reference.brand,
 			model: JORDAN.details.reference.model,
 			condition: 5,
-			pictures: [JORDAN.photos[0].url, 'file:///sole.jpg'],
+			pictures: [
+				...JORDAN.photos.map(({ url }) => url),
+				'file:///sole.jpg',
+			],
 		});
 
 		const saved = await items.save('me', changeItem(JORDAN, change));
 
 		expect(saved).toMatchObject({ id: JORDAN.id, condition: 5 });
 		expect(saved.photos).toEqual([
-			JORDAN.photos[0],
+			...JORDAN.photos,
 			{ id: expect.any(String), url: expect.any(String) },
 		]);
 		expect(saved.details.reference).toEqual(JORDAN.details.reference);

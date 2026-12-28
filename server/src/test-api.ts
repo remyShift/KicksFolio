@@ -3,11 +3,31 @@ import { afterEach } from 'vitest';
 
 import { createApp } from './create-app';
 import type { Database } from './database/database';
+import type { Files } from './files/files';
 import type { Route } from './http/route';
 import { createAuth } from './modules/account/auth';
+import { removePhotosOf } from './modules/collection/photos';
 import { createRoutes } from './routes';
 
 export const FILES_URL = 'https://files.example.com';
+
+/** Files in memory, as a map from path to content. */
+export function createTestFiles(url = FILES_URL) {
+	const saved = new Map<string, Buffer>();
+	const files: Files = {
+		urlOf: (path) => `${url}/${encodeURI(path)}`,
+		save: async (path, content) => {
+			saved.set(path, content);
+		},
+		remove: async (paths) => {
+			for (const path of paths) saved.delete(path);
+		},
+	};
+	return { ...files, saved };
+}
+
+/** The start of a JPEG, which is all the server looks at. */
+export const JPEG = Buffer.from('ffd8ffe000104a464946', 'hex');
 export const PASSWORD = 'Correct-horse-1';
 
 const servers: { close: () => void }[] = [];
@@ -28,12 +48,17 @@ let addresses = 0;
 /** Starts the real server, on a free port, for the calling test. */
 export async function startApi(
 	database: Database,
-	routes: Route[] = createRoutes(database, FILES_URL)
+	{
+		files = createTestFiles(),
+		routes = createRoutes({ database, files }),
+	}: { files?: Files; routes?: Route[] } = {}
 ) {
 	const auth = createAuth({
 		database,
 		url: 'http://127.0.0.1',
 		secret: 'only-for-tests-7f3a9c51e8d24b06a1',
+		beforeDelete: (accountId) =>
+			removePhotosOf({ database, files }, accountId),
 	});
 	const server = createApp({ auth, database, routes }).listen(0, '127.0.0.1');
 	servers.push(server);
@@ -53,11 +78,16 @@ export async function startApi(
 				'x-vercel-forwarded-for': ip,
 				origin: 'kicksfolio://',
 				...(body !== undefined && {
-					'content-type': 'application/json',
+					'content-type': Buffer.isBuffer(body)
+						? 'application/octet-stream'
+						: 'application/json',
 				}),
 				...(cookie && { cookie }),
 			},
-			body: typeof body === 'string' ? body : JSON.stringify(body),
+			body:
+				typeof body === 'string' || Buffer.isBuffer(body)
+					? (body as BodyInit)
+					: JSON.stringify(body),
 		});
 
 	/** Creates an account, and returns the cookie of its session. */

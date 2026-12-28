@@ -16,6 +16,8 @@ export function openDatabase(url: string) {
 
 export type Database = ReturnType<typeof openDatabase>;
 
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
 /** The name of the constraint that made a query fail, if one did. */
 export function violatedConstraint(error: unknown) {
 	return error instanceof DrizzleQueryError &&

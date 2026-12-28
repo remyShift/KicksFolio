@@ -30,6 +30,23 @@ describe('our server', () => {
 		});
 	});
 
+	it('receives JSON, or the bytes of a file', async () => {
+		const { server, fetch } = setup(new Response(null, { status: 204 }));
+		const picture = new ArrayBuffer(3);
+
+		await server.call('POST', '/v1/items', { condition: 9 });
+		await server.call('POST', '/v1/photos', picture);
+
+		expect(fetch.mock.calls[0][1]).toMatchObject({
+			headers: { 'content-type': 'application/json' },
+			body: '{"condition":9}',
+		});
+		expect(fetch.mock.calls[1][1]).toMatchObject({
+			headers: { 'content-type': 'application/octet-stream' },
+			body: picture,
+		});
+	});
+
 	it('is called without a cookie when nobody is signed in', async () => {
 		const { server, fetch } = setup(json([]), null);
 
