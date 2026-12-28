@@ -50,6 +50,10 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later, at the next photo of its owner. `PUT /v1/me/picture` replaces the picture of the profile. A file is removed after its row: if that fails, it stays in the storage and the error is logged.
 
+## Share links
+
+`POST /v1/share-links` keeps the filters chosen by the owner and gives a token. Whoever has it reads the owner and the items the filters keep with `GET /v1/share-links/:token`, without an account and never with the price paid. The app builds the address of the page around the token.
+
 ## Bug reports
 
 `POST /v1/bug-reports` opens an issue in this repository, which everyone can read: nothing in it says who sent it. It needs `GITHUB_ISSUES_TOKEN`, a fine-grained token limited to the issues of the repository.

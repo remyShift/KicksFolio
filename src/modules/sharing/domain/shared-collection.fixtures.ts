@@ -43,6 +43,7 @@ export function aSharedItem({
 	};
 }
 
+// Ids and genders that a real database accepts, for the contract.
 export const OWNER: SharedOwner = {
 	id: 'owner',
 	username: 'collector',
@@ -51,29 +52,36 @@ export const OWNER: SharedOwner = {
 };
 
 export const DUNK = aSharedItem({
-	id: 'dunk',
+	id: '5d1e8a30-0000-4000-8000-000000000001',
 	condition: 9,
 	status: 'selling',
 	estimatedValue: 120,
 	details: {
 		size: { EU: 43, US: 9.5 },
 		reference: {
-			id: 'ref-dunk',
+			id: '5d1e8a30-0000-4000-8000-000000000002',
 			brand: { id: 1, name: 'Nike' },
 			model: 'Dunk Low',
+			gender: 'men',
 			imageUrl: 'https://images.test/dunk.png',
 		},
 	},
 });
 
 export const GAZELLE = aSharedItem({
-	id: 'gazelle',
-	photos: [{ id: 'side', url: 'https://images.test/gazelle-side.jpg' }],
+	id: '5d1e8a30-0000-4000-8000-000000000003',
+	photos: [
+		{
+			id: '5d1e8a30-0000-4000-8000-000000000005',
+			url: 'https://images.test/gazelle-side.jpg',
+		},
+	],
 	details: {
 		reference: {
-			id: 'ref-gazelle',
+			id: '5d1e8a30-0000-4000-8000-000000000004',
 			brand: { id: 2, name: 'Adidas' },
 			model: 'Gazelle',
+			gender: 'men',
 		},
 	},
 });
