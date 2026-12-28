@@ -2,7 +2,6 @@ import { SneakerImageHandler } from '@/domain/SneakerImageHandler';
 import {
 	DbCollectionWithSneaker,
 	DbUser,
-	DbWishlistWithSneaker,
 	SupabaseCountResult,
 } from '@/types/database';
 import { BrandId, Sneaker, SneakerStatus } from '@/types/sneaker';
@@ -45,43 +44,6 @@ export const mapDbCollectionToSneaker = (
 		og_box: collectionData.og_box || false,
 		ds: collectionData.ds || false,
 		created_at: collectionData.created_at,
-	};
-};
-
-export const mapDbWishlistToSneaker = (
-	dbWishlistItem: DbWishlistWithSneaker
-): Sneaker | null => {
-	if (!dbWishlistItem.sneakers?.id) {
-		console.warn(
-			'🔍 Missing sneaker data in wishlist item:',
-			dbWishlistItem
-		);
-		return null;
-	}
-
-	const dbSneaker = dbWishlistItem.sneakers;
-	const images = parseDbImages([], dbSneaker.image);
-	const orderedImages = SneakerImageHandler.orderImages(images);
-
-	return {
-		id: dbSneaker.id,
-		model: dbSneaker.model || '',
-		brand_id: dbSneaker.brand_id || BrandId.Other,
-		brand: dbSneaker.brands || undefined,
-		description: dbSneaker.description || '',
-		sku: dbSneaker.sku || '',
-		gender: dbSneaker.gender || '',
-		wishlist_added_at: dbWishlistItem.created_at,
-		user_id: '',
-		size_eu: 0,
-		size_us: 0,
-		condition: 0,
-		status_id: SneakerStatus.ROCKING,
-		price_paid: 0,
-		estimated_value: 0,
-		images: orderedImages,
-		og_box: false,
-		ds: false,
 	};
 };
 

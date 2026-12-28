@@ -8,6 +8,7 @@ import { Stack } from 'expo-router';
 import { vexo } from 'vexo-analytics';
 
 import SplashScreen from '@/components/screens/SplashScreen/SplashScreen';
+import { AppProviders } from '@/composition/AppProviders';
 import { SessionProvider, useSession } from '@/contexts/authContext';
 import { useNotificationNavigation } from '@/hooks/notifications/useNotificationNavigation';
 import { useAppInitialization } from '@/hooks/useAppInitialization';
@@ -80,8 +81,10 @@ export default function RootLayout() {
 		<GestureHandlerRootView style={{ flex: 1 }}>
 			<KeyboardProvider>
 				<SessionProvider>
-					<AppContent />
-					<Toast topOffset={60} />
+					<AppProviders>
+						<AppContent />
+						<Toast topOffset={60} />
+					</AppProviders>
 				</SessionProvider>
 			</KeyboardProvider>
 		</GestureHandlerRootView>

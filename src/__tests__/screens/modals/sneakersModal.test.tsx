@@ -16,16 +16,7 @@ jest.mock('@/store/useModalStore', () => ({
 	},
 }));
 
-const mockUseWishlist = {
-	addToWishList: jest.fn(),
-	removeFromWishList: jest.fn(),
-	checkWishlistStatus: jest.fn(),
-};
-
-jest.mock('@/components/ui/modals/SneakersModal/hooks/useWishlist', () => ({
-	__esModule: true,
-	default: () => mockUseWishlist,
-}));
+jest.mock('@/modules/collection', () => ({ WishButton: () => null }));
 
 const setup = async (overrides = {}) => {
 	const mockSetModalStep = jest.fn();
@@ -71,10 +62,6 @@ const setup = async (overrides = {}) => {
 describe('SneakersModal', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
-
-		mockUseWishlist.addToWishList.mockReset();
-		mockUseWishlist.removeFromWishList.mockReset();
-		mockUseWishlist.checkWishlistStatus.mockReset();
 
 		const mockSetModalStep = jest.fn();
 		const mockStore = {
