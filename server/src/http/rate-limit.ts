@@ -34,31 +34,38 @@ function networkOf(ip: string) {
 		.join(':');
 }
 
-/** In the database: each instance of a serverless function has its own memory. */
+/**
+ * Counts a call, and says whether it was still allowed. In the database, because each
+ * instance of a serverless function has its own memory.
+ */
+export async function countIn(
+	database: Database,
+	key: string,
+	{ calls, seconds }: Limit
+) {
+	const now = Date.now();
+	const isOver = sql`${rateLimits.lastRequest} <= ${now - seconds * 1000}`;
+
+	// One statement, so that simultaneous calls are all counted.
+	const [counter] = await database
+		.insert(rateLimits)
+		.values({ key: `v1|${key}`, count: 1, lastRequest: now })
+		.onConflictDoUpdate({
+			target: rateLimits.key,
+			set: {
+				count: sql`case when ${isOver} then 1 else ${rateLimits.count} + 1 end`,
+				// The start of the window, for our own keys.
+				lastRequest: sql`case when ${isOver} then ${now} else ${rateLimits.lastRequest} end`,
+			},
+		})
+		.returning({ count: rateLimits.count });
+	return counter!.count <= calls;
+}
+
 export function countCallsIn(database: Database): CountCall {
-	return async (req, { calls, seconds }, caller) => {
+	return (req, limit, caller) => {
 		const ip = req.get(CLIENT_IP_HEADER) ?? req.socket.remoteAddress ?? '';
 		const who = caller === 'everyone' ? caller : networkOf(ip);
-		const now = Date.now();
-		const isOver = sql`${rateLimits.lastRequest} <= ${now - seconds * 1000}`;
-
-		// One statement, so that simultaneous calls are all counted.
-		const [counter] = await database
-			.insert(rateLimits)
-			.values({
-				key: `v1|${who}|${req.route.path}`,
-				count: 1,
-				lastRequest: now,
-			})
-			.onConflictDoUpdate({
-				target: rateLimits.key,
-				set: {
-					count: sql`case when ${isOver} then 1 else ${rateLimits.count} + 1 end`,
-					// The start of the window, for our own keys.
-					lastRequest: sql`case when ${isOver} then ${now} else ${rateLimits.lastRequest} end`,
-				},
-			})
-			.returning({ count: rateLimits.count });
-		return counter!.count <= calls;
+		return countIn(database, `${who}|${req.route.path}`, limit);
 	};
 }

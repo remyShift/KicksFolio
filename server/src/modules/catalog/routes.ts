@@ -8,6 +8,8 @@ import {
 
 import { type Database, violatedConstraint } from '../../database/database';
 import type { Files } from '../../files/files';
+import { HttpError } from '../../http/errors';
+import { countIn } from '../../http/rate-limit';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import type { KicksDb } from './kicksdb';
@@ -25,6 +27,9 @@ const searchSchema = z.union([
 	z.strictObject({ barcode: z.string().regex(/^\d{8,14}$/) }),
 ]);
 
+/** For one account, since everyone shares the calls of the month. */
+export const KICKSDB_LIMIT = { calls: 100, seconds: 86_400 };
+
 type Dependencies = { database: Database; files: Files; kicksDb: KicksDb };
 
 export function catalogRoutes({
@@ -38,9 +43,8 @@ export function catalogRoutes({
 			method: 'get',
 			path: '/references/search',
 			access: 'account',
-			// Each search may cost a call to KicksDB.
 			limit: { calls: 60, seconds: 3600 },
-			handle: async (req, res) => {
+			handle: async (req, res, account) => {
 				const search = parse(searchSchema, req.query);
 
 				if ('sku' in search) {
@@ -55,6 +59,18 @@ export function catalogRoutes({
 					}
 				}
 
+				if (
+					!(await countIn(
+						database,
+						`${account.id}|kicksdb`,
+						KICKSDB_LIMIT
+					))
+				) {
+					throw new HttpError(
+						'too_many_requests',
+						'Too many new references today. Try again tomorrow.'
+					);
+				}
 				const found =
 					'sku' in search
 						? await kicksDb.bySku(search.sku)
