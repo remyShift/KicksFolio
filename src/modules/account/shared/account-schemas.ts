@@ -67,6 +67,18 @@ const size = (unit: SizeUnit) =>
 export const newProfileSchema = (unit: SizeUnit) =>
 	z.object({ username, size: size(unit) });
 
+export const profileChangesSchema = (unit: SizeUnit) =>
+	z.object({ username, size: size(unit), pictureUri: z.string() });
+
+export const socialMediaSchema = z.object({
+	instagram: z
+		.string()
+		.trim()
+		.max(30, 'settings.socialMedia.instagram.error.max')
+		.regex(/^[\w.]*$/, 'settings.socialMedia.instagram.error.format'),
+	isInstagramVisible: z.boolean(),
+});
+
 export const profileSchema = (unit: SizeUnit) =>
 	z.object({
 		size: size(unit),

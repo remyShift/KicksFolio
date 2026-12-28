@@ -1,5 +1,13 @@
-import EditProfileForm from '@/components/screens/app/settings/accountSettings/EditProfileForm';
+import { router } from 'expo-router';
+
+import { EditProfileForm } from '@/modules/account';
+import { goBackOr } from '@/platform/go-back-or';
 
 export default function EditProfile() {
-	return <EditProfileForm />;
+	return (
+		<EditProfileForm
+			onSaved={() => router.replace('/(app)/(tabs)/profile')}
+			onBack={() => goBackOr('/(app)/settings')}
+		/>
+	);
 }

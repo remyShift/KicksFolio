@@ -4,22 +4,26 @@ import { ADA } from '../../infra/accounts.contract';
 import { createMemoryAccounts } from '../../infra/memory-accounts';
 import { createMemoryProfiles } from '../../infra/memory-profiles';
 import { createMemorySessions } from '../../infra/memory-sessions';
+import { useMyAccount } from '../../shared/my-account';
 import { accountWrapper, fill, send } from '../../shared/render-with-accounts';
 import { FinishSignUpForm } from './FinishSignUpForm';
+
+/** The app follows the account while the form is shown. */
+function FormInApp({ onFinished }: { onFinished: () => void }) {
+	useMyAccount();
+	return <FinishSignUpForm onFinished={onFinished} onBack={jest.fn()} />;
+}
 
 async function setup() {
 	const profiles = createMemoryProfiles();
 	const onFinished = jest.fn();
-	await render(
-		<FinishSignUpForm onFinished={onFinished} onBack={jest.fn()} />,
-		{
-			wrapper: accountWrapper({
-				accounts: createMemoryAccounts([ADA]),
-				sessions: createMemorySessions({ accountId: 'bob' }),
-				profiles,
-			}),
-		}
-	);
+	await render(<FormInApp onFinished={onFinished} />, {
+		wrapper: accountWrapper({
+			accounts: createMemoryAccounts([ADA]),
+			sessions: createMemorySessions({ accountId: 'bob' }),
+			profiles,
+		}),
+	});
 	return { profiles, onFinished };
 }
 
@@ -52,6 +56,30 @@ describe('FinishSignUpForm', () => {
 		).toBeOnTheScreen();
 		expect(await profiles.mine('bob')).toBeNull();
 		expect(onFinished).not.toHaveBeenCalled();
+	});
+
+	it('can be sent again when the new profile could not be read', async () => {
+		const { profiles, onFinished } = await setup();
+		const mine = jest.spyOn(profiles, 'mine');
+		mine.mockRejectedValue(new Error('No network'));
+
+		await finish('Bob', '9.5');
+		expect(
+			await screen.findByText(/^An error occurred while completing/)
+		).toBeOnTheScreen();
+
+		mine.mockRestore();
+		await send('Sign Up');
+
+		await waitFor(() =>
+			expect(
+				screen.queryByText(/^An error occurred while completing/)
+			).toBeNull()
+		);
+		expect(
+			screen.queryByText('This username is already taken.')
+		).toBeNull();
+		expect(onFinished).toHaveBeenCalledTimes(1);
 	});
 
 	it('checks the fields first', async () => {

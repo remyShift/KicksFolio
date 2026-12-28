@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking } from 'react-native';
+import { Alert } from 'react-native';
 
 import { router } from 'expo-router';
 
-import { useSignOut } from '@/composition/use-sign-out';
 import SettingsCategory from '@/ui/settings/SettingsCategory';
 import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 import Spacer from '@/ui/settings/Spacer';
 
-export default function AccountSettings() {
+import { useSignOut } from './use-sign-out';
+
+export function AccountSettings() {
 	const { t } = useTranslation();
 	const signOut = useSignOut();
 

@@ -12,13 +12,8 @@ import { createMemoryItems } from '@/modules/collection/infra/memory-items';
 import { ACCOUNT_ID } from '@/modules/collection/shared/render-in-collection';
 import { useModalStore } from '@/store/useModalStore';
 
-import { mockUseAuth } from '../../setup/auth';
 import { renderInApp } from '../../support/render-in-app';
 import { mockSneakers } from './appSetup';
-
-jest.mock('@/hooks/auth/useAuth', () => ({
-	useAuth: () => mockUseAuth,
-}));
 
 // The setup file replaces it.
 jest.unmock('@/store/useModalStore');

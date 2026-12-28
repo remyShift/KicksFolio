@@ -1,6 +1,8 @@
 import { Alert } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 
+import i18n from '@/locales/i18n';
+
 export class ImageService {
 	async pickSneakerImage(): Promise<string | null> {
 		return ImagePicker.openPicker({
@@ -18,7 +20,7 @@ export class ImageService {
 			})
 			.catch((error) => {
 				if (error.code !== 'E_PICKER_CANCELLED') {
-					Alert.alert('Error', 'Can not select image');
+					Alert.alert(i18n.t('collection.photos.noAccess'));
 				}
 				return null;
 			});
@@ -41,7 +43,7 @@ export class ImageService {
 			})
 			.catch((error) => {
 				if (error.code !== 'E_PICKER_CANCELLED') {
-					Alert.alert('Error', 'Can not select image');
+					Alert.alert(i18n.t('collection.photos.noAccess'));
 				}
 				return null;
 			});
@@ -64,7 +66,7 @@ export class ImageService {
 			})
 			.catch((error) => {
 				if (error.code !== 'E_PICKER_CANCELLED') {
-					Alert.alert('Error', 'Can not select images');
+					Alert.alert(i18n.t('collection.photos.noAccess'));
 				}
 				return null;
 			});
@@ -86,7 +88,7 @@ export class ImageService {
 			})
 			.catch((error) => {
 				if (error.code !== 'E_PICKER_CANCELLED') {
-					Alert.alert('Error', 'Can not take photo');
+					Alert.alert(i18n.t('collection.photos.noAccess'));
 				}
 				return null;
 			});
@@ -109,7 +111,7 @@ export class ImageService {
 			})
 			.catch((error) => {
 				if (error.code !== 'E_PICKER_CANCELLED') {
-					Alert.alert('Error', 'Can not take photo');
+					Alert.alert(i18n.t('collection.photos.noAccess'));
 				}
 				return null;
 			});
@@ -128,7 +130,7 @@ export class ImageService {
 			})
 			.catch((error) => {
 				if (error.code !== 'E_PICKER_CANCELLED') {
-					Alert.alert('Error', 'Can not select image');
+					Alert.alert(i18n.t('collection.photos.noAccess'));
 				}
 				return null;
 			});

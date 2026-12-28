@@ -14,6 +14,14 @@ export type Profile = {
 
 export type NewProfile = Pick<Profile, 'username' | 'size' | 'sizeUnit'>;
 
+/** Only what is given changes. A size comes with its unit. */
+export type ProfileChanges = Partial<
+	NewProfile & Pick<Profile, 'instagram' | 'isInstagramVisible'>
+> & {
+	/** On the device. */
+	pictureUri?: string;
+};
+
 export type Profiles = {
 	/** Null when the sign up is not finished. Throws without an answer. */
 	mine: (accountId: string) => Promise<Profile | null>;
@@ -22,4 +30,8 @@ export type Profiles = {
 	 * picture they give. Throws an `AccountError` when refused.
 	 */
 	create: (accountId: string, profile: NewProfile) => Promise<void>;
+	/** Throws an `AccountError` when refused. */
+	change: (accountId: string, changes: ProfileChanges) => Promise<void>;
+	/** Deletes the account with all it holds, and ends its session. */
+	remove: (accountId: string) => Promise<void>;
 };

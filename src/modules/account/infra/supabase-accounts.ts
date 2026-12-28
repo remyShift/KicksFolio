@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { AccountError, type Accounts } from '../domain/accounts';
+import { profilePictures } from './profile-picture';
 import { toStoredSize } from './stored-size';
 
 const RESET_URL = 'kicksfolio://reset-password';
@@ -55,23 +56,17 @@ export function createSupabaseAccounts(
 		return data === true;
 	};
 
-	const savePicture = async (accountId: string, pictureUri: string) => {
-		const files = supabase.storage.from('profiles');
-		const path = `${accountId}/${Date.now()}.jpg`;
-		check(
-			await files.upload(path, await readPicture(pictureUri), {
-				contentType: 'image/jpeg',
-			})
-		);
+	const pictures = profilePictures(supabase, readPicture);
+
+	const savePicture = async (accountId: string, pictureUri: string) =>
 		check(
 			await supabase
 				.from('users')
 				.update({
-					profile_picture: files.getPublicUrl(path).data.publicUrl,
+					profile_picture: await pictures.save(accountId, pictureUri),
 				})
 				.eq('id', accountId)
 		);
-	};
 
 	return {
 		signIn: async (email, password) =>

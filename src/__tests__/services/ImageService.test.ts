@@ -71,8 +71,7 @@ describe('ImageService', () => {
 
 			expect(result).toBeNull();
 			expect(Alert.alert).toHaveBeenCalledWith(
-				'Error',
-				'Can not select image'
+				'No picture. Check that KicksFolio can use your camera and your photos.'
 			);
 		});
 	});
@@ -208,8 +207,7 @@ describe('ImageService', () => {
 
 			expect(result).toBeNull();
 			expect(Alert.alert).toHaveBeenCalledWith(
-				'Error',
-				'Can not select images'
+				'No picture. Check that KicksFolio can use your camera and your photos.'
 			);
 		});
 	});
@@ -256,8 +254,7 @@ describe('ImageService', () => {
 
 			expect(result).toBeNull();
 			expect(Alert.alert).toHaveBeenCalledWith(
-				'Error',
-				'Can not take photo'
+				'No picture. Check that KicksFolio can use your camera and your photos.'
 			);
 		});
 	});
@@ -314,8 +311,7 @@ describe('ImageService', () => {
 
 			expect(result).toBeNull();
 			expect(Alert.alert).toHaveBeenCalledWith(
-				'Error',
-				'Can not select image'
+				'No picture. Check that KicksFolio can use your camera and your photos.'
 			);
 		});
 	});
