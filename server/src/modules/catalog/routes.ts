@@ -11,7 +11,7 @@ import type { Files } from '../../files/files';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import type { KicksDb } from './kicksdb';
-import { OTHER_BRAND_ID, toReference } from './reference';
+import { DEFAULT_GENDER, OTHER_BRAND_ID, toReference } from './reference';
 import { brands, products, sneakerDetails } from './schema';
 
 // Both end up in a filter of KicksDB: nothing that could change its meaning.
@@ -108,8 +108,7 @@ async function saveInCatalog(
 			await transaction.insert(sneakerDetails).values({
 				productId: product!.id,
 				sku,
-				// Unisex and children's models too: a reference is for men or for women.
-				gender: gender ?? 'men',
+				gender: gender ?? DEFAULT_GENDER,
 			});
 		});
 	} catch (error) {

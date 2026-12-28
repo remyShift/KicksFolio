@@ -7,6 +7,7 @@ import {
 } from '@/modules/catalog/domain/reference-search';
 
 import { HttpError } from '../../http/errors';
+import { MAX_LENGTH } from './reference';
 
 export type KicksDb = {
 	/** Both give null when nothing matches. */
@@ -26,7 +27,7 @@ const answerSchema = z.object({
 		z.object({
 			title: text,
 			brand: text,
-			sku: text,
+			sku: z.string().trim().max(MAX_LENGTH.sku).nullish().catch(null),
 			gender: z.enum(['men', 'women']).nullish().catch(null),
 			description: text,
 			image: picture,
@@ -43,10 +44,13 @@ function toFoundReference(result: Result): FoundReference {
 
 	return {
 		brand,
-		model: modelFromTitle(result.title ?? '', brand),
+		model: modelFromTitle(result.title ?? '', brand)
+			.slice(0, MAX_LENGTH.model)
+			.trim(),
 		sku: normalizeSku(result.sku ?? '') || null,
 		gender: result.gender ?? null,
-		description: result.description || null,
+		description:
+			result.description?.slice(0, MAX_LENGTH.description) || null,
 		imageUrl: result.gallery?.[0] ?? result.image ?? null,
 		estimatedValue: result.avg_price ?? null,
 	};

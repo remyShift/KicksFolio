@@ -6,6 +6,12 @@ import type { brands, products, sneakerDetails } from './schema';
 /** For every brand the app does not know. */
 export const OTHER_BRAND_ID = 10;
 
+/** For unisex and children's models: in the catalogue, a reference is for men or for women. */
+export const DEFAULT_GENDER = 'men';
+
+/** What a search gives must fit too, since the app sends it back with the item. */
+export const MAX_LENGTH = { model: 100, sku: 50, description: 5000 };
+
 type Row = {
 	product: InferSelectModel<typeof products>;
 	brand: InferSelectModel<typeof brands>;

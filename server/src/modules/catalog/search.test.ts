@@ -10,6 +10,7 @@ import {
 	vi,
 } from 'vitest';
 
+import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 import { createHttpSearch } from '@/modules/catalog/infra/http-search';
 import {
 	itBehavesLikeAReferenceSearch,
@@ -89,6 +90,25 @@ beforeEach(async () => {
 const search = (query: string) =>
 	api.call(`/v1/references/search?${query}`, { cookie: ada });
 
+const addItem = (reference: FoundReference) =>
+	api.call('/v1/items', {
+		method: 'POST',
+		cookie: ada,
+		body: {
+			condition: 9,
+			status: 'rocking',
+			pricePaid: null,
+			estimatedValue: reference.estimatedValue,
+			photos: [],
+			details: {
+				size: { EU: 42, US: 8.5 },
+				hasOriginalBox: false,
+				isDeadstock: false,
+				reference,
+			},
+		},
+	});
+
 describe('HTTP search', () => {
 	itBehavesLikeAReferenceSearch(async () =>
 		createHttpSearch(createServer({ url: api.url, readCookie: () => ada }))
@@ -119,30 +139,32 @@ describe('the search', () => {
 	it('gives its picture and its SKU to the item added afterwards', async () => {
 		const found = await (await search(`barcode=${RUNNER_BARCODE}`)).json();
 
-		const response = await api.call('/v1/items', {
-			method: 'POST',
-			cookie: ada,
-			body: {
-				condition: 9,
-				status: 'rocking',
-				pricePaid: null,
-				estimatedValue: found.estimatedValue,
-				photos: [],
-				details: {
-					size: { EU: 42, US: 8.5 },
-					hasOriginalBox: false,
-					isDeadstock: false,
-					reference: found,
-				},
-			},
-		});
+		const { reference } = (await (await addItem(found)).json()).details;
 
-		const { reference } = (await response.json()).details;
 		expect(reference).toMatchObject({
 			sku: 'TEST01-001',
 			imageUrl: 'https://images.test/runner.jpg',
 		});
 	});
+
+	it.each([
+		['a long title', { title: 'Nike ' + 'long '.repeat(50) }],
+		['a long description', { description: 'long '.repeat(2000) }],
+		['a long SKU', { sku: 'A'.repeat(60) }],
+		['a unisex model', { gender: 'unisex' }],
+	])(
+		'gives a reference that an item can be added with: %s',
+		async (_, more) => {
+			answer = () => ({
+				body: { data: [{ ...RUNNER_IN_KICKSDB, ...more }] },
+			});
+			const found = await (
+				await search(`barcode=${RUNNER_BARCODE}`)
+			).json();
+
+			expect((await addItem(found)).status).toBe(201);
+		}
+	);
 
 	it('reads an answer with almost nothing in it', async () => {
 		answer = () => ({
