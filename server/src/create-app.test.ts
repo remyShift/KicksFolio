@@ -71,6 +71,7 @@ describe('the API', () => {
 		expect(open).toEqual([
 			'get /health',
 			'get /usernames/:username',
+			'get /share-links/:token',
 			'post /bug-reports',
 		]);
 	});

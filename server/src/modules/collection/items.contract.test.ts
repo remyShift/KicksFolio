@@ -6,9 +6,9 @@ import { createServer } from '@/platform/server';
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { createTestFiles, JPEG, startApi } from '../../test-api';
+import { insertItem } from '../../test-items';
 import { users } from '../account/schema';
-import { brands, products, sneakerDetails } from '../catalog/schema';
-import { collectionItems, itemPhotos, sneakerItemDetails } from './schema';
+import { brands, products } from '../catalog/schema';
 
 /** Where the pictures of the contract are. */
 const FILES_URL = 'https://images.test';
@@ -24,40 +24,6 @@ beforeAll(async () => {
 	]);
 });
 
-async function insertItem(item: Item, ownerId: string) {
-	const { reference, size, ...sneaker } = item.details;
-	const { brand, gender, sku, imageUrl, model, description } = reference;
-	if (!brand || !gender) throw new Error('Required by the database');
-	await database.insert(products).values({
-		id: reference.id,
-		brandId: brand.id,
-		model,
-		description,
-		imageUrl,
-	});
-	await database
-		.insert(sneakerDetails)
-		.values({ productId: reference.id, sku, gender });
-	await database.insert(collectionItems).values({
-		...item,
-		ownerId,
-		productId: reference.id,
-		addedAt: new Date(item.addedAt),
-	});
-	await database.insert(sneakerItemDetails).values({
-		itemId: item.id,
-		sizeEu: size.EU,
-		sizeUs: size.US,
-		...sneaker,
-	});
-	for (const [position, { id, url }] of item.photos.entries()) {
-		const path = url.replace(`${FILES_URL}/`, '');
-		await database
-			.insert(itemPhotos)
-			.values({ id, ownerId, itemId: item.id, path, position });
-	}
-}
-
 describe('HTTP items', () => {
 	itBehavesLikeAnItemRepository(async (items) => {
 		await database.delete(users);
@@ -71,7 +37,12 @@ describe('HTTP items', () => {
 			const cookie = await api.signUp(`${name}@example.com`);
 			const { id } = await (await api.call('/v1/me', { cookie })).json();
 			for (const item of items) {
-				if (item.ownerId === name) await insertItem(item, id);
+				if (item.ownerId === name)
+					await insertItem(
+						database,
+						{ ...item, ownerId: id },
+						FILES_URL
+					);
 			}
 			const phone = createHttpItems(
 				createServer({ url: api.url, readCookie: () => cookie }),

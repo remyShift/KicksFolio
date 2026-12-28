@@ -1,0 +1,27 @@
+import {
+	index,
+	jsonb,
+	pgTable,
+	text,
+	timestamp,
+	uuid,
+} from 'drizzle-orm/pg-core';
+
+import type { ShareFilters } from '@/modules/sharing/domain/shared-collection';
+
+import { profiles } from '../account/schema';
+
+/** Whoever has the token of a link sees what it shows. */
+export const shareLinks = pgTable(
+	'share_links',
+	{
+		token: text().primaryKey(),
+		/** A link shows the profile of its owner, so there is none without a profile. */
+		ownerId: uuid()
+			.notNull()
+			.references(() => profiles.userId, { onDelete: 'cascade' }),
+		filters: jsonb().$type<ShareFilters>().notNull(),
+		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+	(table) => [index().on(table.ownerId)]
+);

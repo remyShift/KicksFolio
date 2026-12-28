@@ -9,11 +9,11 @@ import {
 import { createSupabaseSharedCollections } from './supabase-shared-collections';
 
 const gazelleRow = {
-	id: 'gazelle',
-	sneaker_id: 'ref-gazelle',
+	id: GAZELLE.id,
+	sneaker_id: GAZELLE.details.reference.id,
 	model: 'Gazelle',
 	sku: '',
-	gender: null,
+	gender: 'men',
 	description: '',
 	image: null,
 	brand: { id: 2, name: 'Adidas' },
@@ -21,7 +21,9 @@ const gazelleRow = {
 	size_us: 8.5,
 	condition: 8,
 	status_id: 1,
-	images: ['{"id":"side","uri":"https://images.test/gazelle-side.jpg"}'],
+	images: [
+		'{"id":"5d1e8a30-0000-4000-8000-000000000005","uri":"https://images.test/gazelle-side.jpg"}',
+	],
 	estimated_value: 0,
 	og_box: false,
 	ds: false,
@@ -29,6 +31,7 @@ const gazelleRow = {
 const barestRow = {
 	...gazelleRow,
 	id: 'barest',
+	gender: null,
 	brand: null,
 	status_id: null,
 	images: null,
@@ -68,7 +71,10 @@ describe('Supabase shared collections', () => {
 				aSharedItem({
 					id: 'barest',
 					details: {
-						reference: { id: 'ref-gazelle', model: 'Gazelle' },
+						reference: {
+							id: GAZELLE.details.reference.id,
+							model: 'Gazelle',
+						},
 					},
 				}),
 			],
@@ -81,12 +87,12 @@ describe('Supabase shared collections', () => {
 	});
 
 	it.each([
-		[{ brands: ['Adidas'] }, ['gazelle']],
-		[{ sizes: ['8.5'] }, ['gazelle', 'barest']],
+		[{ brands: ['Adidas'] }, [GAZELLE.id]],
+		[{ sizes: ['8.5'] }, [GAZELLE.id, 'barest']],
 		[{ sizes: ['43'] }, []],
 		[{ conditions: ['8'], statuses: [2] }, []],
-		[{}, ['gazelle', 'barest']],
-		[null, ['gazelle', 'barest']],
+		[{}, [GAZELLE.id, 'barest']],
+		[null, [GAZELLE.id, 'barest']],
 	])('shows what the filters %j keep', async (filters, ids) => {
 		const { opened } = open([{ ...linkRow, filters }]);
 
