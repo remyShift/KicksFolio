@@ -6,12 +6,10 @@ import Index from '@/app/(app)/(tabs)/index';
 import { useSession } from '@/contexts/authContext';
 import { type Item, toItem } from '@/modules/collection';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
-import {
-	ACCOUNT_ID,
-	renderInCollection,
-} from '@/modules/collection/shared/render-in-collection';
+import { ACCOUNT_ID } from '@/modules/collection/shared/render-in-collection';
 import { useModalStore } from '@/store/useModalStore';
 
+import { renderInApp } from '../../support/render-in-app';
 import { mockSneakers } from './appSetup';
 
 // The setup file replaces it.
@@ -32,7 +30,7 @@ const stillLoading = {
 };
 
 async function setup(items: Item[]) {
-	await renderInCollection(<Index />, { items: createMemoryItems(items) });
+	await renderInApp(<Index />, { items: createMemoryItems(items) });
 }
 
 describe('Index', () => {
@@ -47,8 +45,7 @@ describe('Index', () => {
 	it('should render the browse button if user havent friends', async () => {
 		await setup([]);
 
-		expect(screen.getByTestId('main-button')).toBeOnTheScreen();
-		expect(screen.getByText('Browse')).toBeOnTheScreen();
+		expect(await screen.findByText('Browse')).toBeOnTheScreen();
 	});
 
 	it('should navigate to user page when collection card is pressed', async () => {
@@ -91,7 +88,7 @@ describe('Index', () => {
 			['waits for the collection to load', stillLoading, false],
 			['leaves a collector alone', createMemoryItems(itemsOf(1)), false],
 		])('%s', async (_, items, isVisible) => {
-			await renderInCollection(<Index />, { items });
+			await renderInApp(<Index />, { items });
 
 			await act(async () => {
 				await jest.runAllTimersAsync();

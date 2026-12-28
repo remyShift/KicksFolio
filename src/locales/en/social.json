@@ -11,7 +11,9 @@
 	"unfollowedDesc": "You unfollowed @{{username}}.",
 	"error": {
 		"followFailed": "Follow Error",
-		"followFailedDesc": "Unable to follow/unfollow user at the moment"
+		"followFailedDesc": "Unable to follow/unfollow user at the moment",
+		"loadFailed": "This profile could not be loaded",
+		"feedFailed": "The collections you follow could not be loaded"
 	},
 	"wishlist": {
 		"title": "Wishlist",

@@ -6,11 +6,7 @@ import ProfileDisplayContainer from '@/components/screens/app/profile/ProfileDis
 import { useSession } from '@/contexts/authContext';
 import { toItem } from '@/modules/collection';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
-import {
-	ACCOUNT_ID,
-	renderInCollection,
-} from '@/modules/collection/shared/render-in-collection';
-import { SharingProvider } from '@/modules/sharing';
+import { ACCOUNT_ID } from '@/modules/collection/shared/render-in-collection';
 import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-shared-collections';
 import {
 	useViewDisplayStateStore,
@@ -19,6 +15,7 @@ import {
 import { SneakerStatus } from '@/types/sneaker';
 import { User } from '@/types/user';
 
+import { renderInApp } from '../../support/render-in-app';
 import { mockSneakers } from './appSetup';
 
 // The setup file replaces it.
@@ -40,19 +37,14 @@ async function setup(user = ME) {
 	const remove = jest.spyOn(items, 'remove');
 	const sharedCollections = createMemorySharedCollections();
 	const share = jest.spyOn(sharedCollections, 'share');
-	await renderInCollection(
-		<SharingProvider
-			accountId={ACCOUNT_ID}
-			sharedCollections={sharedCollections}
-		>
-			<ProfileDisplayContainer
-				user={user}
-				items={ITEMS}
-				refreshing={false}
-				onRefresh={jest.fn()}
-			/>
-		</SharingProvider>,
-		{ items }
+	await renderInApp(
+		<ProfileDisplayContainer
+			user={user}
+			items={ITEMS}
+			refreshing={false}
+			onRefresh={jest.fn()}
+		/>,
+		{ items, sharedCollections }
 	);
 	return { remove, share };
 }

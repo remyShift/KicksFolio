@@ -23,9 +23,12 @@ import { createSupabaseItems } from '@/modules/collection/infra/supabase-items';
 import { createSupabaseWishes } from '@/modules/collection/infra/supabase-wishes';
 import { SharingProvider } from '@/modules/sharing';
 import { createSupabaseSharedCollections } from '@/modules/sharing/infra/supabase-shared-collections';
+import { SocialProvider } from '@/modules/social';
+import { createSupabaseCollectors } from '@/modules/social/infra/supabase-collectors';
 import { readPicture } from '@/platform/read-picture';
 import { QUERY_CACHE_KEY } from '@/services/StorageService';
 
+import { useAnnounceFollow } from './use-announce-follow';
 import { useAnnounceItem } from './use-announce-item';
 
 // The one place where a failed read or write is logged.
@@ -60,6 +63,7 @@ const search = createSupabaseSearch(supabase);
 const items = createSupabaseItems(supabase, readPicture);
 const wishes = createSupabaseWishes(supabase);
 const sharedCollections = createSupabaseSharedCollections(supabase);
+const collectors = createSupabaseCollectors(supabase);
 
 /** Forgets everything when the account signs out. */
 function useForgetOnSignOut(accountId: string | null) {
@@ -78,6 +82,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 	const accountId = user?.id ?? null;
 	useForgetOnSignOut(accountId);
 	const announceItem = useAnnounceItem();
+	const announceFollow = useAnnounceFollow();
 
 	return (
 		<PersistQueryClientProvider
@@ -94,9 +99,15 @@ export function AppProviders({ children }: { children: ReactNode }) {
 					accountId={accountId}
 					sharedCollections={sharedCollections}
 				>
-					<CatalogProvider search={search}>
-						{children}
-					</CatalogProvider>
+					<SocialProvider
+						accountId={accountId}
+						collectors={collectors}
+						onFollowChanged={announceFollow}
+					>
+						<CatalogProvider search={search}>
+							{children}
+						</CatalogProvider>
+					</SocialProvider>
 				</SharingProvider>
 			</CollectionProvider>
 		</PersistQueryClientProvider>
