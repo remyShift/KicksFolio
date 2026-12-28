@@ -143,11 +143,6 @@ export function createSupabaseProfiles(
 			for (const bucket of BUCKETS) {
 				files.push([bucket, await pathsIn(bucket, accountId)]);
 			}
-			check(await supabase.from('users').delete().eq('id', accountId));
-			// A refused delete answers like one that worked.
-			if (await readMine(accountId)) {
-				throw new Error('The profile was not deleted');
-			}
 			check(
 				await supabase.rpc('delete_user_account', {
 					user_id: accountId,

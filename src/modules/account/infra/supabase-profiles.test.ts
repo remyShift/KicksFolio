@@ -190,8 +190,6 @@ describe('Supabase profiles', () => {
 				NO_FILES,
 				DONE,
 				{ body: [] },
-				DONE,
-				{ body: [] },
 				DONE
 			);
 
@@ -201,15 +199,13 @@ describe('Supabase profiles', () => {
 				'POST /storage/v1/object/list/sneakers',
 				'POST /storage/v1/object/list/sneakers',
 				'POST /storage/v1/object/list/profiles',
-				'DELETE /rest/v1/users',
-				'GET /rest/v1/users',
 				'POST /rest/v1/rpc/delete_user_account',
 				'DELETE /storage/v1/object/sneakers',
 				'POST /auth/v1/logout',
 			]);
 			expect(requests[1].body).toMatchObject({ prefix: 'ada/pair-1' });
-			expect(requests[5].body).toEqual({ user_id: 'ada' });
-			expect(requests[6].body).toEqual({
+			expect(requests[3].body).toEqual({ user_id: 'ada' });
+			expect(requests[4].body).toEqual({
 				prefixes: ['ada/loose.jpg', 'ada/pair-1/left.jpg'],
 			});
 			const { data } = await client.auth.getSession();
@@ -217,13 +213,10 @@ describe('Supabase profiles', () => {
 		});
 
 		it('keeps the files of an account that could not be removed', async () => {
-			const { profiles, requests } = await setup(
-				ONE_FILE,
-				NO_FILES,
-				DONE,
-				{ body: [] },
-				{ status: 409, body: { code: '23503', message: 'refused' } }
-			);
+			const { profiles, requests } = await setup(ONE_FILE, NO_FILES, {
+				status: 409,
+				body: { code: '23503', message: 'refused' },
+			});
 
 			await expect(profiles.remove('ada')).rejects.toMatchObject({
 				message: 'refused',
@@ -233,24 +226,10 @@ describe('Supabase profiles', () => {
 			);
 		});
 
-		it('stops when the profile is still there', async () => {
-			const { profiles, requests } = await setup(
-				ONE_FILE,
-				NO_FILES,
-				DONE,
-				{ body: [ROW] }
-			);
-
-			await expect(profiles.remove('ada')).rejects.toThrow('not deleted');
-			expect(requests).toHaveLength(4);
-		});
-
 		it('signs out even when files are left behind', async () => {
 			const { profiles, client } = await setup(
 				ONE_FILE,
 				NO_FILES,
-				DONE,
-				{ body: [] },
 				DONE,
 				{ status: 403, body: { message: 'refused' } },
 				DONE
