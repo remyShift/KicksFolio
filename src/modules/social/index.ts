@@ -3,5 +3,9 @@ export { FollowButton } from './features/follow/FollowButton';
 export { FollowedFeed } from './features/followed-feed/FollowedFeed';
 export { CollectorSearch } from './features/search-collectors/CollectorSearch';
 export { CollectorView } from './features/view-collector/CollectorView';
-export { useCollector, useFollowed } from './shared/follow-queries';
+export {
+	useCollector,
+	useFollowed,
+	useRefreshFollows,
+} from './shared/follow-queries';
 export { SocialProvider } from './shared/SocialProvider';
