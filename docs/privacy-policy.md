@@ -9,7 +9,7 @@ KicksFolio collects the following personal data to provide you with a comprehens
 ### Account Information
 -   Email address (required for authentication)
 -   Username (unique identifier)
--   First name and last name
+-   Your name, only when Google gives it to us as you sign in with it
 -   Preferred sneaker size
 -   Profile picture (optional)
 -   Instagram username (optional for social media integration)
@@ -101,13 +101,11 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 -   Session-based authentication, with sessions that expire
 -   Every request is checked by our server, so that an account can only change its own data
 -   Secure password hashing (passwords never stored in plain text)
--   Automatic session timeout and cleanup
--   Biometric authentication support (handled by native OS)
+-   A session ends when you sign out, or after a year
 
 #### Data Protection
 -   End-to-end HTTPS encryption for all communications
 -   Native encrypted storage on iOS and Android devices
--   Database-level security policies preventing unauthorized access
 -   Input validation and sanitization for all user data
 -   Secure image upload with file type validation
 -   API rate limiting to prevent abuse
@@ -124,18 +122,18 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 #### Active Account Data
 -   Personal data retained as long as your account remains active
 -   Collection data preserved to maintain service functionality
--   Activity history maintained for 12 months for notification purposes
+-   Notifications kept as long as your account
 -   Shared collection links remain active until manually disabled
 
 #### Account Deletion
 -   Complete data deletion available through account settings
--   30-day grace period for account recovery
+-   Immediate, without any way to recover the account
 -   Automatic cleanup of all personal data, collections, and social connections
 -   Irreversible removal of all shared collection links
 -   Push notification tokens immediately deactivated
 
 #### Automatic Cleanup
--   Inactive push tokens automatically removed after 90 days
+-   Push token of a phone removed when you sign out on it
 -   Temporary session data cleared upon logout
 -   Cached image data periodically cleaned to free device storage
 -   Expired password reset tokens automatically deleted
@@ -163,9 +161,13 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 
 #### Expo (Development and Notifications)
 -   **Data shared**: Push notification tokens, device identifiers
--   **Purpose**: Push notification delivery, app analytics
+-   **Purpose**: Push notification delivery
 -   **Privacy**: Tokens anonymized, no personal information shared
 -   **Retention**: Tokens removed when notifications are disabled
+
+#### Vexo (Usage Statistics)
+-   **Data shared**: The screens you open and technical information about your phone
+-   **Purpose**: Understanding how the app is used
 
 #### External Sneaker APIs (Optional Feature)
 -   **Data shared**: SKU codes for product lookup (no personal data)
@@ -176,10 +178,10 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 ### Development and Support Services
 
 #### GitHub (Bug Reporting)
--   **Data shared**: Optional error reports and logs (anonymized)
+-   **Data shared**: The title and the text of your bug report, with the model of your phone and the version of the app
 -   **Purpose**: Bug fixing and app improvement
--   **Control**: Only shared when you submit a bug report
--   **Content**: Technical information only, no personal data
+-   **Control**: Only when you send a bug report
+-   **Public**: Everyone can read it, so do not write personal information in it. We do not add your username nor your email address
 
 ### Data Sharing Policy
 -   **No commercial sharing**: Your data is never sold or shared for commercial purposes
@@ -226,9 +228,7 @@ You can delete your KicksFolio account and all associated data at any time:
 -   **Social media integration**: Control Instagram profile linking
 
 ### Data Portability
--   **Collection export**: Export your sneaker collection data
--   **Account information**: Download your account information
--   **Settings backup**: Export your app preferences and settings
+-   Write to contact@kicksfolio.com to receive a copy of your data
 
 ## 6. Children's privacy
 
@@ -246,7 +246,7 @@ We may update this privacy policy to reflect changes in our practices or applica
 
 For privacy-related questions or requests:
 -   **Email**: contact@kicksfolio.com
--   **In-app**: Use the bug report feature for privacy concerns
+-   Do not use the bug report of the app for this: everyone can read it
 -   **Response time**: We aim to respond within 72 hours
 
 For data deletion requests or privacy rights inquiries, please include your username and registered email address to help us process your request quickly.
