@@ -4,18 +4,18 @@ import { type DimensionValue, View } from 'react-native';
 
 import { DeviceType, getDeviceTypeAsync } from 'expo-device';
 
-import { ShoeIcon } from '@/components/ui/icons/ShoeIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
-type EmptySneakerImageProps = {
+type NoPictureProps = {
 	/** Half of its row without them, as in a grid. */
 	size?: { width: DimensionValue; height: DimensionValue };
 };
 
-export default function EmptySneakerImage({ size }: EmptySneakerImageProps) {
+export function NoPicture({ size }: NoPictureProps) {
 	const [height, setHeight] = useState('h-24');
 
 	useEffect(() => {
-		getDeviceTypeAsync().then((device) => {
+		void getDeviceTypeAsync().then((device) => {
 			setHeight(device === DeviceType.PHONE ? 'h-24' : 'h-32');
 		});
 	}, []);
@@ -26,7 +26,12 @@ export default function EmptySneakerImage({ size }: EmptySneakerImageProps) {
 			style={size}
 			testID="empty-slot"
 		>
-			<ShoeIcon name="shoe-sneaker" size={24} color="white" />
+			<MaterialCommunityIcons
+				name="shoe-sneaker"
+				size={24}
+				color="white"
+				style={{ transform: [{ scaleX: -1 }] }}
+			/>
 		</View>
 	);
 }

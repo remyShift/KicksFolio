@@ -3,9 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-
-import { PhotoCarousel } from '@/components/ui/images/photoCaroussel/PhotoCarousel';
+import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
 import type { Wish } from '../../domain/wish';
 
@@ -20,25 +18,14 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 
 	return (
 		<View className="flex-1 gap-4">
-			{reference.imageUrl ? (
-				<PhotoCarousel
-					photos={[
-						{
-							id: reference.id,
-							uri: reference.imageUrl,
-							alt: reference.model,
-						},
-					]}
-					height={200}
-				/>
-			) : (
-				<View className="h-50 bg-gray-200 rounded-md flex items-center justify-center">
-					<MaterialIcons name="image" size={48} color="gray" />
-					<Text className="text-gray-500 mt-2">
-						{t('ui.labels.noPicture')}
-					</Text>
-				</View>
-			)}
+			<PhotoCarousel
+				photos={
+					reference.imageUrl
+						? [{ uri: reference.imageUrl, alt: reference.model }]
+						: []
+				}
+				height={200}
+			/>
 
 			<View className="flex-row justify-between items-center">
 				<View className="flex gap-0 w-[87%]">

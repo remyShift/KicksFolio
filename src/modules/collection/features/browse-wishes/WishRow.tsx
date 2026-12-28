@@ -4,8 +4,8 @@ import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import Entypo from '@expo/vector-icons/Entypo';
 import Feather from '@expo/vector-icons/Feather';
 
-import OptimizedSneakerImage from '@/components/ui/images/OptimizedSneakerImage';
 import SwipeableRow from '@/components/ui/swipe/SwipeableRow';
+import { ListPicture } from '@/ui/photos/ListPicture';
 
 import type { Wish } from '../../domain/wish';
 import { useSetWished } from '../../shared/use-wishes';
@@ -75,13 +75,10 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 					className="flex-row justify-between items-center gap-3"
 					pointerEvents="none"
 				>
-					<OptimizedSneakerImage
-						imageUri={reference.imageUrl ?? ''}
+					<ListPicture
+						url={reference.imageUrl}
 						width={80}
 						height={80}
-						borderRadius={8}
-						contentFit="contain"
-						priority="low"
 					/>
 
 					<View className="flex-1 mr-4">

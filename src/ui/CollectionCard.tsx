@@ -4,7 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import OrangeShadow from '@/components/ui/cards/OrangeShadow';
-import EmptySneakerImage from '@/components/ui/placeholders/EmptySneakerImage';
+
+import { NoPicture } from './photos/NoPicture';
 
 const ROWS = [
 	[0, 1],
@@ -56,7 +57,7 @@ export function CollectionCard({
 									testID="sneaker-image"
 								/>
 							) : (
-								<EmptySneakerImage key={index} />
+								<NoPicture key={index} />
 							);
 						})}
 					</View>
