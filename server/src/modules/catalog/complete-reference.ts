@@ -4,7 +4,7 @@ import { isSameModel } from '@/modules/catalog/domain/reference';
 import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
 import type { Database } from '../../database/database';
-import { HttpError } from '../../http/errors';
+import { BusinessError } from '../../kernel/business-error';
 import type { KicksDb } from './kicksdb';
 import { mayAskKicksDb } from './kicksdb-limit';
 import { DEFAULT_GENDER, OTHER_BRAND_ID } from './reference';
@@ -39,13 +39,13 @@ export async function completeReference(
 
 	try {
 		if (!(await mayAskKicksDb(database, accountId))) {
-			throw new HttpError('too_many_requests', 'No more search today.');
+			throw new BusinessError('limit_reached', 'No more search today.');
 		}
 		const found = await findOnKicksDb(database, kicksDb, referenceId);
 		if (found) await complete(database, referenceId, found);
 	} catch (error) {
 		// KicksDB already logs its own.
-		if (!(error instanceof HttpError)) console.error(error);
+		if (!(error instanceof BusinessError)) console.error(error);
 		// Nobody knows yet: the next wish asks again.
 		await database
 			.update(products)

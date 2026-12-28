@@ -1,7 +1,7 @@
 import express, { type Request, type Response } from 'express';
 import { promisify } from 'node:util';
 
-import { HttpError } from '../http/errors';
+import { HttpError } from './errors';
 
 /** The app sends pictures of 1200 pixels at most, well under this. Vercel refuses more than 4.5 MB. */
 const readBody = promisify(

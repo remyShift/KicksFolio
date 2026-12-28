@@ -2,6 +2,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 import moduleBoundaries from './lint/module-boundaries.js';
+import serverBoundaries from './lint/server-boundaries.js';
 
 export default tseslint.config(
 	{
@@ -19,6 +20,21 @@ export default tseslint.config(
 			'@typescript-eslint/no-require-imports': [
 				'error',
 				{ allow: ['\\.(png|jpg|svg|gif|ttf)$'] },
+			],
+		},
+	},
+	{
+		files: ['server/src/**/*.ts'],
+		extends: [tseslint.configs.recommended],
+		plugins: {
+			kicksfolio: { rules: { 'server-boundaries': serverBoundaries } },
+		},
+		// See server/ARCHITECTURE.md.
+		rules: {
+			'kicksfolio/server-boundaries': 'error',
+			'@typescript-eslint/no-unused-vars': [
+				'error',
+				{ argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
 			],
 		},
 	},

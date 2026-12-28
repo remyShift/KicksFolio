@@ -11,10 +11,10 @@ import {
 	vi,
 } from 'vitest';
 
-import type { Database } from '../../database/database';
-import { createTestDatabase } from '../../database/test-database';
-import { startApi } from '../../test-api';
-import { openIssuesWith } from './github-issues';
+import type { Database } from '../../../../database/database';
+import { createTestDatabase } from '../../../../database/test-database';
+import { startApi } from '../../../../test-api';
+import { openIssuesWith } from '../../infra/github-issues';
 
 const REPORT = {
 	title: 'The list is empty',

@@ -10,10 +10,10 @@ import {
 
 import { type Database, violatedConstraint } from '../../database/database';
 import type { Files } from '../../files/files';
-import { HttpError } from '../../http/errors';
 import { languageFrom } from '../../http/language';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
+import { BusinessError } from '../../kernel/business-error';
 import { toPublicProfile } from '../account/profile';
 import { profiles } from '../account/schema';
 import { readItems, toPublicItem } from '../collection/items';
@@ -108,7 +108,7 @@ export function sharingRoutes(dependencies: Dependencies): Route[] {
 						violatedConstraint(error) ===
 						'share_links_owner_id_profiles_user_id_fk'
 					) {
-						throw new HttpError(
+						throw new BusinessError(
 							'not_found',
 							'Choose a username first.'
 						);
@@ -127,7 +127,7 @@ export function sharingRoutes(dependencies: Dependencies): Route[] {
 				const { token } = parse(linkAddress, req.params);
 				const collection = await openLink(dependencies, token);
 				if (!collection) {
-					throw new HttpError('not_found', 'No such link.');
+					throw new BusinessError('not_found', 'No such link.');
 				}
 				res.json(collection);
 			},
