@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:staged": "prettier --write",
-    "lint": "eslint src",
+    "lint": "eslint src server/src",
     "knip": "knip",
     "prepare": "husky",
     "commit": "cz",

@@ -4,7 +4,7 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 
 ## Rules
 
-- New code follows [ARCHITECTURE.md](ARCHITECTURE.md): one folder per business context, one per user intent inside it. Lint checks who imports whom.
+- New code follows [ARCHITECTURE.md](ARCHITECTURE.md), and [server/ARCHITECTURE.md](server/ARCHITECTURE.md) in `server/`: one folder per business context, one per user intent inside it. Lint checks who imports whom.
 - Every string the app shows is in `src/locales/fr/` and `src/locales/en/`: a key added to one is added to the other.
 - An `EXPO_PUBLIC_` variable is compiled into the app, where anyone can read it: never put a secret in one.
 - Sizes exist in US and EU: a change that reads or writes one is checked in both units.
@@ -13,7 +13,8 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 
 - Done means `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run knip` and `npm test` all pass. CI runs the same five, then bundles the app with `npx expo export`. knip needs `npm install` in `server/` too. A change in `server/` also passes `npm run typecheck`, `npm test` and `npm run build` there, whose tests run with Vitest. `npm run format` applies Prettier.
 - Jest runs every `*.test.ts(x)` file under `src/`. `src/__tests__/setup/` mocks the native modules for all of them, `src/__tests__/app/` tests the routes, and `renderInApp` gives a screen every context on in-memory adapters.
-- A bug fix comes with the test that failed before it. Never skip a test to get a green run.
+- Every feature, refactor and bug fix is covered by tests and done test first (TDD): write the test, see it fail for the right reason, then write the code. A refactor starts from tests of the current behaviour, and each rule it extracts gets its own. The pull request says which tests came first.
+- Never skip a test to get a green run.
 - A mock only stands at a boundary the test cannot cross (network, native module, router). When a mocked file moves, its mocks move with it.
 - Code, tests and docs are in English.
 

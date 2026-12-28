@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import type { Route } from '../../http/route';
-import { parse } from '../../http/validation';
-import type { OpenIssue } from './github-issues';
+import type { Route } from '../../../../http/route';
+import { parse } from '../../../../http/validation';
+import type { OpenIssue } from '../../domain/bug-report';
 
 const oneLine = z
 	.string()

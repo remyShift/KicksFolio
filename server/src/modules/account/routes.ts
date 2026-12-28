@@ -4,10 +4,10 @@ import { z } from 'zod';
 
 import { type Database, violatedConstraint } from '../../database/database';
 import { type Files, forgetFiles } from '../../files/files';
-import { receivePicture } from '../../files/picture';
-import { HttpError } from '../../http/errors';
+import { receivePicture } from '../../http/picture';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
+import { BusinessError } from '../../kernel/business-error';
 import { profileSchema, usernameSchema } from './profile';
 import { profiles, users } from './schema';
 
@@ -39,7 +39,10 @@ export function accountRoutes({
 				.where(eq(profiles.userId, accountId))
 				.for('update');
 			if (!profile) {
-				throw new HttpError('not_found', 'Choose a username first.');
+				throw new BusinessError(
+					'not_found',
+					'Choose a username first.'
+				);
 			}
 			await transaction
 				.update(profiles)
@@ -92,7 +95,7 @@ export function accountRoutes({
 					if (
 						violatedConstraint(error) === 'profiles_username_unique'
 					) {
-						throw new HttpError(
+						throw new BusinessError(
 							'username_taken',
 							'Someone already has this username.'
 						);

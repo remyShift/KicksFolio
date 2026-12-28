@@ -1,16 +1,6 @@
 import { z } from 'zod';
 
-import { HttpError } from '../../http/errors';
-
-export type BugReport = {
-	title: string;
-	description: string;
-	/** The phone and the version of the app, as the app writes them. */
-	device: string;
-};
-
-/** Gives the number of the issue. */
-export type OpenIssue = (report: BugReport) => Promise<number>;
+import { type OpenIssue, reportsUnavailable } from '../domain/bug-report';
 
 const ISSUES = 'https://api.github.com/repos/remyShift/KicksFolio/issues';
 
@@ -57,19 +47,12 @@ export function openIssuesWith(token: string, url = ISSUES): OpenIssue {
 			return createdIssue.parse(await response.json()).number;
 		} catch (error) {
 			console.error(error);
-			throw unavailable();
+			throw reportsUnavailable();
 		}
 	};
 }
 
 /** Without a token. */
 export const openNoIssue: OpenIssue = async () => {
-	throw unavailable();
+	throw reportsUnavailable();
 };
-
-function unavailable() {
-	return new HttpError(
-		'reports_unavailable',
-		'The report was not sent. Try again later.'
-	);
-}

@@ -1,0 +1,147 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+import { findViolation, NOT_LAYERED_YET } from './server-boundaries';
+
+const useCase = 'modules/collection/features/add-item/add-item.ts';
+const route = 'modules/collection/features/add-item/route.ts';
+const domain = 'modules/collection/domain/items.ts';
+const adapter = 'modules/collection/infra/drizzle-items.ts';
+
+describe('server boundaries', () => {
+	it.each([
+		['its own domain', useCase, '../../domain/items'],
+		['a file of its own slice', useCase, './lost-photos'],
+		['another context', useCase, '../../../catalog'],
+		['the kernel', useCase, '../../../../kernel/business-error'],
+		['the domain of the app', useCase, '@/modules/catalog/domain/brand'],
+		['zod in a route', route, 'zod'],
+		['http/ in a route', route, '../../../../http/route'],
+		['the domain of the app in a domain', domain, '@/kernel/shoe-size'],
+		['a database package in infra/', adapter, 'drizzle-orm'],
+		['the database in infra/', adapter, '../../../database/database'],
+		[
+			'the tables of another context in infra/',
+			adapter,
+			'../../catalog/infra/schema',
+		],
+		[
+			'the tables in database/',
+			'database/schema.ts',
+			'../modules/catalog/infra/schema',
+		],
+		[
+			'the tables that are not in infra/ yet',
+			adapter,
+			'../../account/schema',
+		],
+		[
+			'infra/ in composition/',
+			'composition/routes.ts',
+			'../modules/collection/infra/drizzle-items',
+		],
+		[
+			'its routes in the index of a context',
+			'modules/collection/index.ts',
+			'./features/add-item/route',
+		],
+		[
+			'anything in a test',
+			'modules/collection/features/add-item/add-item.test.ts',
+			'../../infra/memory-items',
+		],
+		['express in http/', 'http/route.ts', 'express'],
+	])('allow %s', (_, file, source) => {
+		expect(findViolation({ file, source })).toBeNull();
+	});
+
+	it.each([
+		['a package in a domain', domain, 'zod', /no package/],
+		['a package in a use case', useCase, 'drizzle-orm', /no package/],
+		['express in a route', route, 'express', /http\//],
+		['a database package in a route', route, 'drizzle-orm', /infra\//],
+		[
+			'a database package in composition/',
+			'composition/routes.ts',
+			'pg',
+			/infra\//,
+		],
+		[
+			'the database in a route',
+			route,
+			'../../../../database/database',
+			/infra\//,
+		],
+		['http/ in a use case', useCase, '../../../../http/errors', /route/],
+		['http/ in infra/', adapter, '../../../http/errors', /route/],
+		['http/ in a domain', domain, '../../../http/errors', /own domain/],
+		[
+			'infra/ in a use case',
+			useCase,
+			'../../infra/drizzle-items',
+			/composition/,
+		],
+		['infra/ in a domain', domain, '../infra/schema', /own domain/],
+		[
+			'infra/ in the index of a context',
+			'modules/collection/index.ts',
+			'./infra/drizzle-items',
+			/composition/,
+		],
+		['another slice', useCase, '../edit-item/edit-item', /another slice/],
+		[
+			'a slice in infra/',
+			adapter,
+			'../features/add-item/add-item',
+			/slice/,
+		],
+		[
+			'the inside of another context',
+			useCase,
+			'../../../catalog/domain/references',
+			/index\.ts/,
+		],
+		[
+			'the adapter of another context in infra/',
+			adapter,
+			'../../catalog/infra/drizzle-references',
+			/tables/,
+		],
+		['another context in a domain', domain, '../../catalog', /own domain/],
+		[
+			'composition/ in a context',
+			useCase,
+			'../../../../composition/routes',
+			/receives/,
+		],
+		[
+			'a context in http/',
+			'http/route.ts',
+			'../modules/account',
+			/no context/,
+		],
+		[
+			'a context in the kernel',
+			'kernel/business-error.ts',
+			'../modules/account',
+			/kernel/,
+		],
+		['React code of the app', useCase, '@/modules/catalog', /domain/],
+		[
+			'a file outside the layers',
+			'modules/collection/items.ts',
+			'zod',
+			/layer/,
+		],
+	])('refuse %s', (_, file, source, reason) => {
+		expect(findViolation({ file, source })).toMatch(reason);
+	});
+
+	it('only exempts files that still exist', () => {
+		const gone = NOT_LAYERED_YET.filter(
+			(file) => !existsSync(path.join(__dirname, '../server/src', file))
+		);
+
+		expect(gone).toEqual([]);
+	});
+});

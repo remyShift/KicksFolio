@@ -3,9 +3,9 @@ import { z } from 'zod';
 
 import { type Database, violatedConstraint } from '../../database/database';
 import type { Files } from '../../files/files';
-import { HttpError } from '../../http/errors';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
+import { BusinessError } from '../../kernel/business-error';
 import { completeReference } from '../catalog/complete-reference';
 import type { KicksDb } from '../catalog/kicksdb';
 import { toReference } from '../catalog/reference';
@@ -136,7 +136,10 @@ export function collectionRoutes(dependencies: {
 						violatedConstraint(error) ===
 						'wishlist_items_product_id_products_id_fk'
 					) {
-						throw new HttpError('not_found', 'No such reference.');
+						throw new BusinessError(
+							'not_found',
+							'No such reference.'
+						);
 					}
 					throw error;
 				}

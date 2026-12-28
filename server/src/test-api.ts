@@ -1,6 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import { afterEach } from 'vitest';
 
+import { createPages, createRoutes } from './composition/routes';
 import { createApp } from './create-app';
 import type { Database } from './database/database';
 import type { SendEmail } from './email/send-email';
@@ -10,8 +11,8 @@ import type { Route } from './http/route';
 import { createAuth, type GoogleKeys } from './modules/account/auth';
 import { type KicksDb, noKicksDb } from './modules/catalog/kicksdb';
 import type { SendPush } from './modules/notifications/expo-push';
-import { type OpenIssue, openNoIssue } from './modules/support/github-issues';
-import { createPages, createRoutes } from './routes';
+import type { OpenIssue } from './modules/support/domain/bug-report';
+import { openNoIssue } from './modules/support/infra/github-issues';
 
 export const FILES_URL = 'https://files.example.com';
 

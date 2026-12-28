@@ -9,9 +9,9 @@ import {
 
 import { type Database, violatedConstraint } from '../../database/database';
 import type { Files } from '../../files/files';
-import { HttpError } from '../../http/errors';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
+import { BusinessError } from '../../kernel/business-error';
 import type { KicksDb } from './kicksdb';
 import { mayAskKicksDb } from './kicksdb-limit';
 import { DEFAULT_GENDER, OTHER_BRAND_ID, toReference } from './reference';
@@ -55,8 +55,8 @@ export function catalogRoutes({
 				}
 
 				if (!(await mayAskKicksDb(database, account.id))) {
-					throw new HttpError(
-						'too_many_requests',
+					throw new BusinessError(
+						'limit_reached',
 						'Too many new references today. Try again tomorrow.'
 					);
 				}

@@ -4,8 +4,8 @@ import { randomUUID } from 'node:crypto';
 
 import type { Database, Transaction } from '../../database/database';
 import { type Files, forgetFiles } from '../../files/files';
-import { receivePicture } from '../../files/picture';
-import { HttpError } from '../../http/errors';
+import { receivePicture } from '../../http/picture';
+import { BusinessError } from '../../kernel/business-error';
 import { itemPhotos } from './schema';
 
 /** Keeps a picture that no item has yet. */
@@ -85,7 +85,7 @@ export async function setPhotos(
 			)
 			.returning({ id: itemPhotos.id });
 		if (attached.length !== photoIds.length) {
-			throw new HttpError('invalid_request', 'Unknown photo.');
+			throw new BusinessError('invalid', 'Unknown photo.');
 		}
 	}
 
