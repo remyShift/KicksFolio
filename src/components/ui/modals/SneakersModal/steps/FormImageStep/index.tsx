@@ -18,14 +18,9 @@ export const FormImageStep = () => {
 	const { getSizeForCurrentUnit } = useSizeConversion();
 
 	const {
-		fetchedSneaker,
-		setFetchedSneaker,
 		sneakerToAdd,
 		setSneakerToAdd,
 		errorMsg,
-		setEstimatedValue,
-		setGender,
-		setSku,
 		currentSneaker,
 		modalStep,
 	} = useModalStore();
@@ -88,50 +83,7 @@ export const FormImageStep = () => {
 		});
 
 	useEffect(() => {
-		if (fetchedSneaker) {
-			const imageData: SneakerPhoto[] = fetchedSneaker.image?.uri
-				? [
-						{
-							id: '',
-							uri: fetchedSneaker.image.uri,
-							alt: `${fetchedSneaker.model} from SKU search`,
-						},
-					]
-				: [];
-
-			const formData = {
-				model: fetchedSneaker.model || '',
-				brand_id: getBrandIdByName(fetchedSneaker.brand).toString(),
-				status_id: SneakerStatus.STOCKING.toString(),
-				size: '',
-				condition: '',
-				price_paid: '',
-				description: fetchedSneaker.description || '',
-				og_box: false,
-				ds: false,
-				images: imageData,
-			};
-
-			reset(formData);
-			handleSneakerToAddUpdate(formData);
-			setEstimatedValue(fetchedSneaker.estimated_value);
-			setGender(fetchedSneaker.gender || null);
-			setSku(fetchedSneaker.sku);
-
-			setFetchedSneaker(null);
-		}
-	}, [
-		fetchedSneaker,
-		reset,
-		handleSneakerToAddUpdate,
-		setEstimatedValue,
-		setGender,
-		setSku,
-		setFetchedSneaker,
-	]);
-
-	useEffect(() => {
-		if (currentSneaker && !fetchedSneaker && isEditMode && !sneakerToAdd) {
+		if (currentSneaker && isEditMode && !sneakerToAdd) {
 			const currentData = {
 				model: currentSneaker.model || '',
 				brand_id: currentSneaker.brand_id.toString(),
@@ -154,7 +106,6 @@ export const FormImageStep = () => {
 		}
 	}, [
 		currentSneaker,
-		fetchedSneaker,
 		isEditMode,
 		sneakerToAdd,
 		currentSneakerSize,

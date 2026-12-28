@@ -48,7 +48,7 @@ export const InitialStep = ({ userSneakersLength = 0 }: InitialStepProps) => {
 				<View className="flex-col justify-center items-center gap-2 px-6">
 					<MainButton
 						backgroundColor="bg-primary"
-						onPressAction={() => setModalStep('addFormImages')}
+						onPressAction={() => setModalStep('add')}
 						content={t('collection.modal.buttons.manually')}
 					/>
 					<Text className="font-open-sans-bold text-sm text-center text-gray-900">

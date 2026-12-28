@@ -40,10 +40,18 @@ export type ItemDraft = {
 	> | null;
 };
 
+/** What the search says wins over what the owner says. */
+export function draftGender({
+	found,
+	isForWomen,
+}: Pick<ItemDraft, 'found' | 'isForWomen'>): Gender {
+	return found?.gender ?? (isForWomen ? 'women' : 'men');
+}
+
 /** Throws when the size does not exist. */
 export function toNewItem(draft: ItemDraft): NewItem {
 	const { found, pictures } = draft;
-	const gender = found?.gender ?? (draft.isForWomen ? 'women' : 'men');
+	const gender = draftGender(draft);
 	const size = toBothUnits(draft.size.value, gender, draft.size.unit);
 	const imageUrl =
 		pictures.find((picture) => picture === found?.imageUrl) ?? null;

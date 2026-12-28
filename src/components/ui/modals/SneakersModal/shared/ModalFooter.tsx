@@ -27,41 +27,11 @@ export const ModalFooter = () => {
 
 	const isAnonymous = !user || user.is_anonymous;
 
-	// The searches bring their own buttons.
-	if (modalStep === 'sku' || modalStep === 'barcode') return null;
+	// The searches and the new item bring their own buttons.
+	if (['sku', 'barcode', 'add'].includes(modalStep)) return null;
 
 	return (
 		<View className="justify-end items-start w-full pb-6">
-			{!isAnonymous && modalStep === 'addFormImages' && (
-				<View className="flex-row justify-between w-full">
-					<BackButton onPressAction={handleBackAction} />
-					<NextButton
-						content={t('collection.actions.next')}
-						onPressAction={() => {
-							if (!isLoading) {
-								handleNextAction();
-							}
-						}}
-						disabled={isLoading}
-						testID="next-to-details"
-					/>
-				</View>
-			)}
-			{!isAnonymous && modalStep === 'addFormDetails' && (
-				<View className="flex-row justify-between w-full">
-					<BackButton onPressAction={handleBackAction} />
-					<NextButton
-						content={t('collection.actions.add')}
-						onPressAction={() => {
-							if (!isLoading) {
-								handleNextAction();
-							}
-						}}
-						disabled={isLoading}
-						testID="add"
-					/>
-				</View>
-			)}
 			{!isAnonymous && modalStep === 'editFormImages' && (
 				<View className="flex-row justify-between w-full">
 					<BackButton onPressAction={handleBackAction} />

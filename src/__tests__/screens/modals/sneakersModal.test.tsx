@@ -34,7 +34,7 @@ const setup = async (overrides = {}) => {
 		modalStep: 'index',
 		isVisible: true,
 		currentSneaker: null,
-		fetchedSneaker: null,
+		foundReference: null,
 		sneakerToAdd: null,
 		errorMsg: '',
 		validateForm: null,
@@ -42,16 +42,12 @@ const setup = async (overrides = {}) => {
 		setModalStep: mockSetModalStep,
 		setIsVisible: jest.fn(),
 		setCurrentSneaker: jest.fn(),
-		setFetchedSneaker: jest.fn(),
+		setFoundReference: jest.fn(),
 		setSneakerToAdd: jest.fn(),
 		setErrorMsg: jest.fn(),
 		setValidateForm: jest.fn(),
 		setClearFormErrors: jest.fn(),
 		resetModalData: jest.fn(),
-		estimatedValue: 0,
-		setEstimatedValue: jest.fn(),
-		setGender: jest.fn(),
-		setSku: jest.fn(),
 		...overrides,
 	};
 
@@ -76,24 +72,20 @@ describe('SneakersModal', () => {
 			modalStep: 'index',
 			isVisible: true,
 			currentSneaker: null,
-			fetchedSneaker: null,
+			foundReference: null,
 			sneakerToAdd: null,
 			errorMsg: '',
 			validateForm: null,
 			clearFormErrors: null,
-			estimatedValue: 0,
 			setModalStep: mockSetModalStep,
 			setIsVisible: jest.fn(),
 			setCurrentSneaker: jest.fn(),
-			setFetchedSneaker: jest.fn(),
+			setFoundReference: jest.fn(),
 			setSneakerToAdd: jest.fn(),
 			setErrorMsg: jest.fn(),
 			setValidateForm: jest.fn(),
 			setClearFormErrors: jest.fn(),
 			resetModalData: jest.fn(),
-			setEstimatedValue: jest.fn(),
-			setGender: jest.fn(),
-			setSku: jest.fn(),
 		};
 
 		mockSetModalStep.mockImplementation((newStep) => {
@@ -150,220 +142,6 @@ describe('SneakersModal', () => {
 		await setup({ modalStep: 'barcode' });
 
 		expect(await screen.findByTestId('camera')).toBeOnTheScreen();
-	});
-
-	describe('FormDetailsStep (addFormDetails)', () => {
-		let modelInput: any;
-		let brandInput: any;
-		let statusInput: any;
-		let sizeInput: any;
-		let conditionInput: any;
-		let priceInput: any;
-		let descriptionInput: any;
-
-		beforeEach(async () => {
-			await setup({ modalStep: 'addFormDetails' });
-
-			modelInput = screen.getByTestId('model-input');
-			brandInput = screen.getByTestId('brand_id-input');
-			statusInput = screen.getByTestId('status_id-input');
-			sizeInput = screen.getByTestId('size-input');
-			conditionInput = screen.getByTestId('condition-input');
-			priceInput = screen.getByTestId('price-input');
-			descriptionInput = screen.getByTestId('description-input');
-		});
-
-		it('should render FormDetailsStep with all form fields', () => {
-			expect(modelInput).toBeOnTheScreen();
-			expect(brandInput).toBeOnTheScreen();
-			expect(statusInput).toBeOnTheScreen();
-			expect(sizeInput).toBeOnTheScreen();
-			expect(conditionInput).toBeOnTheScreen();
-			expect(priceInput).toBeOnTheScreen();
-			expect(descriptionInput).toBeOnTheScreen();
-		});
-
-		it('should render form fields with empty values initially', () => {
-			expect(modelInput.props.value).toBe('');
-			expect(
-				screen.getByTestId('brand_id-input-value').props.children
-			).toBe('OTHER');
-			expect(
-				screen.getByTestId('status_id-input-value').props.children
-			).toBe('ROCKING');
-			expect(sizeInput.props.value).toBe('');
-			expect(conditionInput.props.value).toBe('');
-			expect(priceInput.props.value).toBe('');
-			expect(descriptionInput.props.value).toBe('');
-		});
-
-		describe('form focus', () => {
-			it('should display fields with orange border on focus', async () => {
-				await fireEvent(modelInput, 'focus');
-				await fireEvent(brandInput, 'press');
-
-				await fireEvent(statusInput, 'press');
-
-				await fireEvent(sizeInput, 'focus');
-
-				await fireEvent(conditionInput, 'focus');
-
-				await fireEvent(priceInput, 'focus');
-
-				await fireEvent(descriptionInput, 'focus');
-
-				expect(modelInput.props.className).toContain(
-					'border-orange-500'
-				);
-				expect(brandInput.props.className).toContain(
-					'border-2 border-primary'
-				);
-				expect(statusInput.props.className).toContain(
-					'border-2 border-primary'
-				);
-				expect(sizeInput.props.className).toContain(
-					'border-orange-500'
-				);
-				expect(conditionInput.props.className).toContain(
-					'border-orange-500'
-				);
-				expect(priceInput.props.className).toContain(
-					'border-orange-500'
-				);
-				expect(descriptionInput.props.className).toContain(
-					'border-orange-500'
-				);
-			});
-		});
-
-		describe('form validation', () => {
-			describe('model field validation', () => {
-				it('should display error if model is less than 2 characters on blur', async () => {
-					await fillAndBlurInput(modelInput, 'A');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Sneaker model must be at least 2 characters long.'
-					);
-				});
-
-				it('should display error if model contains brand name on blur', async () => {
-					await fillAndBlurInput(modelInput, 'Nike Air Max');
-					const errorMessage = screen.getByTestId('error-message');
-					expect(errorMessage.props.children).toBe(
-						'The model cannot contain the brand.'
-					);
-				});
-			});
-
-			describe('size field validation', () => {
-				it('should display error if size is less than 3 on blur', async () => {
-					await fillAndBlurInput(sizeInput, '2');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Size must be between 7 and 15 (US).'
-					);
-				});
-
-				it('should display error if size is greater than 16 on blur', async () => {
-					await fillAndBlurInput(sizeInput, '16');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Size must be between 7 and 15 (US).'
-					);
-				});
-
-				it('should display error if size is not a multiple of 0.5 on blur', async () => {
-					await fillAndBlurInput(sizeInput, '9.3');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Size must be a multiple of 0.5 (e.g., 7, 7.5, 8, 8.5).'
-					);
-				});
-
-				it('should display error if size is not a number on blur', async () => {
-					await fillAndBlurInput(sizeInput, 'a');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Size must be between 7 and 15 (US).'
-					);
-				});
-			});
-
-			describe('condition field validation', () => {
-				it('should display error if condition is less than 0 on blur', async () => {
-					await fillAndBlurInput(conditionInput, '-1');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Condition must be between 1 and 10.'
-					);
-				});
-
-				it('should display error if condition is greater than 10 on blur', async () => {
-					await fillAndBlurInput(conditionInput, '11');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Condition must be between 1 and 10.'
-					);
-				});
-
-				it('should display error if condition is not a number on blur', async () => {
-					await fillAndBlurInput(conditionInput, 'a');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Condition must be between 1 and 10.'
-					);
-				});
-			});
-
-			describe('price field validation', () => {
-				it('should display error if price is negative on blur', async () => {
-					await fillAndBlurInput(priceInput, '-50');
-					const errorMessage = screen.getByTestId('error-message');
-					expect(errorMessage.props.children).toBe(
-						'Please enter a valid price.'
-					);
-				});
-
-				it('should display error if price is not a number on blur', async () => {
-					await fillAndBlurInput(priceInput, 'a');
-					const errorMessage = screen.getByTestId('error-message');
-
-					expect(errorMessage.props.children).toBe(
-						'Please enter a valid price.'
-					);
-				});
-			});
-
-			describe('displaying fields with red border', () => {
-				it('should display fields with red border if errors are present', async () => {
-					await fillAndBlurInput(modelInput, 'A');
-					await fillAndBlurInput(sizeInput, '2');
-					await fillAndBlurInput(conditionInput, '11');
-					await fillAndBlurInput(priceInput, '-50');
-
-					expect(modelInput.props.className).toContain(
-						'border-red-500'
-					);
-					expect(sizeInput.props.className).toContain(
-						'border-red-500'
-					);
-					expect(conditionInput.props.className).toContain(
-						'border-red-500'
-					);
-					expect(priceInput.props.className).toContain(
-						'border-red-500'
-					);
-				});
-			});
-		});
 	});
 
 	describe('EditFormStep (editForm)', () => {

@@ -4,7 +4,7 @@ export type Brand = {
 };
 
 /** The brands the app knows, in the order it offers them. */
-const BRANDS: Brand[] = [
+export const BRANDS: Brand[] = [
 	{ id: 1, name: 'Nike' },
 	{ id: 2, name: 'Adidas' },
 	{ id: 5, name: 'Puma' },

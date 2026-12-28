@@ -1,4 +1,3 @@
-import { FetchedSneaker } from '@/store/useModalStore';
 import { BrandId, Sneaker, SneakerStatus } from '@/types/sneaker';
 
 export const mockSneaker: Sneaker = {
@@ -20,15 +19,4 @@ export const mockSneaker: Sneaker = {
 	description: 'A classic sneaker',
 	condition: 9,
 	estimated_value: 200,
-};
-
-export const mockFetchedSneaker: FetchedSneaker = {
-	model: 'Air Max 1 x Patta',
-	brand: 'Nike',
-	estimated_value: 200,
-	sku: '1234567890',
-	description: 'Limited edition collaboration',
-	image: {
-		uri: 'https://example.com/fetched-sneaker.jpg',
-	},
 };

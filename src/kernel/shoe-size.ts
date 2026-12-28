@@ -38,6 +38,10 @@ function readSize(row: SizeChartRow, unit: SizeUnit, gender: Gender): number {
 	return gender === 'men' ? row.usMen : row.usWomen;
 }
 
+export function isSize(size: number, unit: SizeUnit, gender: Gender): boolean {
+	return SIZE_CHART.some((row) => readSize(row, unit, gender) === size);
+}
+
 /** Throws when the size is not in the chart. */
 export function convertSize(
 	size: number,
