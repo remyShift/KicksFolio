@@ -6,6 +6,7 @@ import * as Permissions from 'expo-image-picker';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
+import { assureFocusedInputVisible } from '@/__tests__/support/KeyboardAwareScrollView';
 import type { FoundReference } from '@/modules/catalog';
 
 import { createMemoryItems } from '../../infra/memory-items';
@@ -120,6 +121,17 @@ describe('AddItemForm', () => {
 			'REEBOK'
 		);
 		expect(screen.queryByText('ASICS')).toBeNull();
+	});
+
+	it('checks that the field shows once the keyboard has stopped', async () => {
+		await setup();
+		await press('next-to-details-button');
+
+		await fireEvent(screen.getByTestId('price-input'), 'focus');
+
+		await waitFor(() =>
+			expect(assureFocusedInputVisible).toHaveBeenCalledTimes(1)
+		);
 	});
 
 	it('tells the error of a field when leaving it, until it is right', async () => {

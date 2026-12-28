@@ -5,13 +5,14 @@ import { renderRouter } from 'expo-router/testing-library';
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
-import HomeLayout from '@/app/(app)/(tabs)/(home)/_layout';
+import * as HomeLayout from '@/app/(app)/(tabs)/(home)/_layout';
 import CollectorScreen from '@/app/(app)/(tabs)/(home)/collector/[userId]';
 import Index from '@/app/(app)/(tabs)/(home)/index';
-import TabLayout from '@/app/(app)/(tabs)/_layout';
-import SearchLayout from '@/app/(app)/(tabs)/search/_layout';
+import * as TabLayout from '@/app/(app)/(tabs)/_layout';
+import * as SearchLayout from '@/app/(app)/(tabs)/search/_layout';
 import SharedCollectionScreen from '@/app/(app)/(tabs)/search/shared-collection/[shareToken]';
 import SharedLayout from '@/app/(app)/(tabs)/search/shared-collection/_layout';
+import { visitProfile } from '@/composition/profile/visit-profile';
 import { ACCOUNT_ID } from '@/modules/collection/shared/render-in-collection';
 import { ALICE } from '@/modules/social/domain/collector.fixtures';
 import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
@@ -66,11 +67,20 @@ describe('The tabs', () => {
 
 	it('show the search after a profile that a notification opened', async () => {
 		const app = await openHome();
-		await act(async () => router.push(`/(app)/(tabs)/search/${ALICE.id}`));
+		await act(async () => visitProfile(ALICE.id));
 		expect(app.getPathname()).toBe(`/search/${ALICE.id}`);
 
 		await fireEvent.press(await screen.findByTestId('leave-button'));
 		await fireEvent.press(screen.getByLabelText(/^Search/));
+
+		expect(app.getPathname()).toBe('/search');
+	});
+
+	it('go back to the search from there with the system too', async () => {
+		const app = await openHome();
+		await act(async () => visitProfile(ALICE.id));
+
+		await act(async () => router.back());
 
 		expect(app.getPathname()).toBe('/search');
 	});

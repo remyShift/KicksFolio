@@ -4,12 +4,12 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import Toast from 'react-native-toast-message';
 
 import { useFonts } from 'expo-font';
-import { router } from 'expo-router';
 
 import { vexo } from 'vexo-analytics';
 
 import { AppProviders } from '@/composition/AppProviders';
 import { useGreetArrival } from '@/composition/arrival';
+import { visitProfile } from '@/composition/profile/visit-profile';
 import { RootStack } from '@/composition/RootStack';
 import { Startup } from '@/composition/startup/Startup';
 import { useSignOut } from '@/composition/use-sign-out';
@@ -51,8 +51,7 @@ function RootNavigator() {
 
 	useReceiveNotifications({
 		language: usePreferences(({ language }) => language),
-		onOpened: (accountId) =>
-			router.push(`/(app)/(tabs)/search/${accountId}`),
+		onOpened: visitProfile,
 	});
 	useGreetArrival();
 

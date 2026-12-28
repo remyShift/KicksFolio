@@ -5,6 +5,8 @@ import { renderRouter } from 'expo-router/testing-library';
 
 import { act, screen } from '@testing-library/react-native';
 
+import * as SearchLayout from '@/app/(app)/(tabs)/search/_layout';
+import SharedLayout from '@/app/(app)/(tabs)/search/shared-collection/_layout';
 import SharedCollectionScreen from '@/app/share-collection/[shareToken]';
 import { RootStack } from '@/composition/RootStack';
 import { useMyAccount } from '@/modules/account';
@@ -31,6 +33,9 @@ async function openLink() {
 			'(app)/_layout': () => <Stack />,
 			'(app)/(tabs)/_layout': () => <Stack />,
 			'(app)/(tabs)/index': page('home'),
+			'(app)/(tabs)/search/_layout': SearchLayout,
+			'(app)/(tabs)/search/index': page('search'),
+			'(app)/(tabs)/search/shared-collection/_layout': SharedLayout,
 			'(app)/(tabs)/search/shared-collection/[shareToken]':
 				page('shown in the app'),
 			'share-collection/[shareToken]': SharedCollectionScreen,
@@ -53,5 +58,8 @@ describe('A shared collection', () => {
 
 		expect(await screen.findByText('shown in the app')).toBeOnTheScreen();
 		expect(app.getPathname()).toBe('/search/shared-collection/token');
+
+		await act(async () => router.back());
+		expect(app.getPathname()).toBe('/search');
 	});
 });

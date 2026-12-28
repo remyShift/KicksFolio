@@ -18,7 +18,7 @@ import { TextField } from '@/ui/form/TextField';
 import type { ItemDraft } from '../../domain/new-item';
 import { type ItemValues, toBrand } from './item-schema';
 
-type Field = Exclude<keyof ItemValues, 'photos'>;
+export type Field = Exclude<keyof ItemValues, 'photos'>;
 
 const BRAND_OPTIONS = [
 	...BRANDS.map(({ id, name }) => ({ label: name, value: `${id}` })),
@@ -44,8 +44,8 @@ type ItemFieldsProps = {
 	unit: SizeUnit;
 	/** False when someone may have described this model already. */
 	canDescribe: (model: ModelDraft) => boolean;
-	/** The keyboard opens or closes. */
-	onTyping: (isTyping: boolean) => void;
+	/** The field that takes the keyboard, null when it closes. */
+	onTyping: (field: Field | null) => void;
 };
 
 export function ItemFields({
@@ -80,7 +80,7 @@ export function ItemFields({
 		control,
 		error: errors[name]?.message,
 		onFocus: () => {
-			onTyping(true);
+			onTyping(name);
 			clearErrors(name);
 		},
 	});
@@ -88,7 +88,7 @@ export function ItemFields({
 		...field(name),
 		getFieldError: () => control.getFieldState(name).error?.message,
 		onBlur: async () => {
-			onTyping(false);
+			onTyping(null);
 			await trigger(name);
 		},
 	});
@@ -190,7 +190,6 @@ export function ItemFields({
 				ref={descriptionRef}
 				multiline
 				scrollEnabled
-				textAlignVertical="top"
 				editable={isDescriptionOpen}
 				testID="description"
 			/>

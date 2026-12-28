@@ -67,7 +67,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 				{action}
 			</View>
 
-			<View className="flex gap-2">
+			<View className="flex-1 gap-2">
 				<View className="flex-row items-center w-full border-t-2 border-gray-200">
 					<Fact
 						name={t('collection.fields.size')}
@@ -94,8 +94,9 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 				/>
 
 				<View
-					style={{ height: 150 }}
-					className="bg-white/60 rounded-md p-2 mt-2"
+					// Smaller on a small phone, where the arrows would cover it.
+					style={{ maxHeight: 150 }}
+					className="flex-1 bg-white/60 rounded-md p-2 mt-2"
 				>
 					<Text className="font-open-sans-bold text-gray-900">
 						{t('collection.fields.description')}

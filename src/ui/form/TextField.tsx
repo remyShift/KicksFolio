@@ -29,7 +29,7 @@ export function TextField<Values extends FieldValues>({
 	editable = true,
 	multiline = false,
 	scrollEnabled = false,
-	textAlignVertical = 'center',
+	textAlignVertical = multiline ? 'top' : 'center',
 	keyboardType,
 	maxLength,
 	numberOfLines,

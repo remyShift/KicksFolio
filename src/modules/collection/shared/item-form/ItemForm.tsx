@@ -13,12 +13,13 @@ import { usePreferences } from '@/platform/preferences/preferences';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { NextButton } from '@/ui/buttons/NextButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
-import { TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
+import { FIELD_MARGIN, TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
+import { useVisibleField } from '@/ui/form/use-visible-field';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
 import type { ItemDraft } from '../../domain/new-item';
 import { itemSchema, type ItemValues } from './item-schema';
-import { ItemFields, type ModelDraft } from './ItemFields';
+import { type Field, ItemFields, type ModelDraft } from './ItemFields';
 
 const MAX_PICTURES = 3;
 
@@ -63,6 +64,8 @@ export function ItemForm({
 	const unit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const [step, setStep] = useState(firstStep);
 	const [isTyping, setIsTyping] = useState(false);
+	const [margin, setMargin] = useState(FIELD_MARGIN);
+	const { scrollRef, showField } = useVisibleField();
 
 	const form = useForm<ItemValues, unknown, ItemDraft>({
 		resolver: zodResolver(itemSchema(unit, subject)),
@@ -95,6 +98,14 @@ export function ItemForm({
 
 	const showDetails = async () => {
 		if (await form.trigger('photos')) setStep('details');
+	};
+
+	/** Keeps the field above the keyboard, with a margin that suits it. */
+	const follow = (field: Field | null) => {
+		setIsTyping(field !== null);
+		if (field === null) return;
+		setMargin(field === 'description' ? TEXT_AREA_MARGIN : FIELD_MARGIN);
+		showField();
 	};
 
 	const goBack = () => (step === firstStep ? onBack() : setStep(firstStep));
@@ -143,11 +154,12 @@ export function ItemForm({
 	return (
 		<View className="flex-1">
 			<KeyboardAwareScrollView
+				ref={scrollRef}
 				className="flex-1"
 				scrollEnabled={isTyping}
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ flexGrow: 1, padding: 8 }}
-				bottomOffset={TEXT_AREA_MARGIN}
+				bottomOffset={margin}
 			>
 				<View className="flex-1 gap-4">
 					<View className="mb-4">
@@ -187,7 +199,7 @@ export function ItemForm({
 						form={form}
 						unit={unit}
 						canDescribe={canDescribe}
-						onTyping={setIsTyping}
+						onTyping={follow}
 					/>
 				</View>
 			</KeyboardAwareScrollView>

@@ -53,8 +53,9 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 			</View>
 
 			<View
-				style={{ minHeight: 250 }}
-				className="bg-white/60 rounded-md p-2 mt-2"
+				// Smaller on a small phone, where the arrows would cover it.
+				style={{ maxHeight: 250 }}
+				className="flex-1 bg-white/60 rounded-md p-2 mt-2"
 			>
 				<Text className="font-open-sans-bold text-gray-900">
 					{t('collection.fields.description')}
