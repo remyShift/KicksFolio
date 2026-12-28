@@ -1,4 +1,4 @@
-import { like, sql } from 'drizzle-orm';
+import { eq, like, sql } from 'drizzle-orm';
 import { createServer as createHttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
@@ -149,10 +149,14 @@ describe('the search', () => {
 		await database
 			.update(rateLimits)
 			.set({ lastRequest: sql`${rateLimits.lastRequest} - 120000` });
-		const before = await database.$count(rateLimits);
+		await database
+			.insert(rateLimits)
+			.values({ key: 'old', count: 1, lastRequest: 0 });
 		await api.signUp('carol@example.com');
 		await vi.waitFor(async () =>
-			expect(await database.$count(rateLimits)).toBeLessThan(before)
+			expect(
+				await database.$count(rateLimits, eq(rateLimits.key, 'old'))
+			).toBe(0)
 		);
 
 		expect((await search('sku=TEST02-002')).status).toBe(429);
