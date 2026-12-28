@@ -4,8 +4,12 @@ import { z } from 'zod';
 import { isSameModel } from '@/modules/catalog/domain/reference';
 
 import type { Transaction } from '../../database/database';
-import { DEFAULT_GENDER, MAX_LENGTH, OTHER_BRAND_ID } from './reference';
-import { products, sneakerDetails } from './schema';
+import {
+	DEFAULT_GENDER,
+	MAX_LENGTH,
+	OTHER_BRAND_ID,
+} from './domain/references';
+import { products, sneakerDetails } from './infra/schema';
 
 /** What someone says of a sneaker. Its picture is not read: the catalogue is shared by everyone. */
 export const describedReference = z.object({

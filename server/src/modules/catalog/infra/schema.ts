@@ -10,7 +10,7 @@ import {
 	uuid,
 } from 'drizzle-orm/pg-core';
 
-import { users } from '../account/schema';
+import { users } from '../../account/schema';
 
 export const brands = pgTable('brands', {
 	id: integer().primaryKey(),
@@ -31,7 +31,7 @@ export const products = pgTable(
 		imagePath: text(),
 		/** A picture hosted by someone else. */
 		imageUrl: text(),
-		/** When KicksDB was asked for a picture. Null when it was not, or did not answer. */
+		/** When the source was asked for a picture. Null when it was not, or did not answer. */
 		pictureSearchedAt: timestamp({ withTimezone: true }),
 		/** Null once the account is deleted, or when the product was imported. */
 		createdBy: uuid().references(() => users.id, { onDelete: 'set null' }),
@@ -67,8 +67,8 @@ export const sneakerDetails = pgTable(
 	]
 );
 
-/** What we asked KicksDB each day, to stay under what its free plan gives. */
-export const kicksDbCalls = pgTable('kicksdb_calls', {
+/** What we asked the source of sneakers each day, to stay under what its free plan gives. */
+export const sourceCalls = pgTable('kicksdb_calls', {
 	day: date().primaryKey(),
 	calls: integer().notNull(),
 });

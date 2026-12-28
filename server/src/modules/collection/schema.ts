@@ -14,7 +14,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { users } from '../account/schema';
-import { products } from '../catalog/schema';
+import { products } from '../catalog/infra/schema';
 
 /** One piece someone owns. Owning the same product twice is allowed. */
 export const collectionItems = pgTable(

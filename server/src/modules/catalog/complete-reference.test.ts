@@ -8,17 +8,17 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
 import { rateLimits, users } from '../account/schema';
-import type { KicksDb } from './kicksdb';
-import { DAILY_CALLS } from './kicksdb-limit';
-import { products, sneakerDetails } from './schema';
+import { DAILY_SEARCHES } from './domain/search-quota';
+import type { SneakerSource } from './domain/sneaker-source';
+import { products, sneakerDetails } from './infra/schema';
 
 const PICTURE = RUNNER.imageUrl;
 const NIKE = 1;
 
-const kicksDb = {
-	bySku: vi.fn<KicksDb['bySku']>(),
-	byBarcode: vi.fn<KicksDb['byBarcode']>(),
-	byName: vi.fn<KicksDb['byName']>(),
+const source = {
+	bySku: vi.fn<SneakerSource['bySku']>(),
+	byBarcode: vi.fn<SneakerSource['byBarcode']>(),
+	byName: vi.fn<SneakerSource['byName']>(),
 };
 
 let database: Database;
@@ -32,9 +32,9 @@ beforeAll(async () => {
 beforeEach(async () => {
 	await database.delete(users);
 	await database.delete(products);
-	kicksDb.bySku.mockReset().mockResolvedValue(null);
-	kicksDb.byName.mockReset().mockResolvedValue([]);
-	api = await startApi(database, { kicksDb });
+	source.bySku.mockReset().mockResolvedValue(null);
+	source.byName.mockReset().mockResolvedValue([]);
+	api = await startApi(database, { source });
 	ada = await api.signUp('ada@example.com');
 });
 
@@ -75,7 +75,7 @@ async function wished(id: string) {
 
 describe('wishing a reference without a picture', () => {
 	it('finds its picture, its SKU and its description by its name', async () => {
-		kicksDb.byName.mockResolvedValue([
+		source.byName.mockResolvedValue([
 			{ ...RUNNER, model: 'Test Runner 1 Low', sku: 'OTHER-001' },
 			RUNNER,
 		]);
@@ -87,16 +87,16 @@ describe('wishing a reference without a picture', () => {
 			sku: RUNNER.sku,
 			description: RUNNER.description,
 		});
-		expect(kicksDb.byName).toHaveBeenCalledWith('Nike test  runner 1');
+		expect(source.byName).toHaveBeenCalledWith('Nike test  runner 1');
 	});
 
 	it('uses its SKU when it has one', async () => {
-		kicksDb.bySku.mockResolvedValue(RUNNER);
+		source.bySku.mockResolvedValue(RUNNER);
 		const id = await given({ model: 'Runner', sku: 'TEST01-001' });
 
 		expect(await wished(id)).toMatchObject({ imageUrl: PICTURE });
-		expect(kicksDb.bySku).toHaveBeenCalledWith('TEST01-001');
-		expect(kicksDb.byName).not.toHaveBeenCalled();
+		expect(source.bySku).toHaveBeenCalledWith('TEST01-001');
+		expect(source.byName).not.toHaveBeenCalled();
 	});
 
 	it.each([
@@ -104,7 +104,7 @@ describe('wishing a reference without a picture', () => {
 		`${RUNNER.model} (Women's)`,
 		`${RUNNER.model} (Women’s)`,
 	])('knows the model for women when it is called "%s"', async (model) => {
-		kicksDb.byName.mockResolvedValue([
+		source.byName.mockResolvedValue([
 			RUNNER,
 			{
 				...RUNNER,
@@ -131,7 +131,7 @@ describe('wishing a reference without a picture', () => {
 		['the model for women', [{ ...RUNNER, gender: 'women' }]],
 		['two of the same name', [RUNNER, { ...RUNNER, sku: 'TEST01-002' }]],
 	])('leaves it as it is when KicksDB gives %s', async (_, results) => {
-		kicksDb.byName.mockResolvedValue(results);
+		source.byName.mockResolvedValue(results);
 
 		expect(await wished(await given())).toMatchObject({
 			imageUrl: null,
@@ -141,7 +141,7 @@ describe('wishing a reference without a picture', () => {
 	});
 
 	it('keeps the description of its owner', async () => {
-		kicksDb.byName.mockResolvedValue([RUNNER]);
+		source.byName.mockResolvedValue([RUNNER]);
 
 		expect(
 			await wished(await given({ description: 'Mine' }))
@@ -149,7 +149,7 @@ describe('wishing a reference without a picture', () => {
 	});
 
 	it('takes the picture but not the SKU of another reference', async () => {
-		kicksDb.byName.mockResolvedValue([RUNNER]);
+		source.byName.mockResolvedValue([RUNNER]);
 		await given({ model: 'Runner', sku: RUNNER.sku, imageUrl: PICTURE });
 
 		expect(await wished(await given())).toMatchObject({
@@ -165,13 +165,13 @@ describe('wishing a reference without a picture', () => {
 		await Promise.all([wish(id), wish(id, bob)]);
 		await wish(id);
 
-		expect(kicksDb.byName).toHaveBeenCalledTimes(1);
+		expect(source.byName).toHaveBeenCalledTimes(1);
 	});
 
 	it('is still wished when KicksDB fails, and asks again the next time', async () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-		kicksDb.byName.mockRejectedValueOnce(new Error('down'));
-		kicksDb.byName.mockResolvedValue([RUNNER]);
+		source.byName.mockRejectedValueOnce(new Error('down'));
+		source.byName.mockResolvedValue([RUNNER]);
 		const id = await given();
 
 		expect(await wished(id)).toMatchObject({ imageUrl: null });
@@ -181,17 +181,17 @@ describe('wishing a reference without a picture', () => {
 
 	it('does not ask for an account that searched too much today', async () => {
 		await wish(await given());
-		await database.update(rateLimits).set({ count: DAILY_CALLS.calls });
-		kicksDb.byName.mockClear();
+		await database.update(rateLimits).set({ count: DAILY_SEARCHES.calls });
+		source.byName.mockClear();
 
 		expect(await wish(await given({ model: 'Runner 2' }))).toBe(204);
 
-		expect(kicksDb.byName).not.toHaveBeenCalled();
+		expect(source.byName).not.toHaveBeenCalled();
 	});
 });
 
 it('does not ask for a reference that has a picture', async () => {
 	await wish(await given({ imageUrl: PICTURE }));
 
-	expect(kicksDb.byName).not.toHaveBeenCalled();
+	expect(source.byName).not.toHaveBeenCalled();
 });

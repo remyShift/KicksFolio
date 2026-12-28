@@ -5,7 +5,7 @@ import type { Database } from './database/database';
 import { createTestDatabase } from './database/test-database';
 import type { Route } from './http/route';
 import { BusinessError } from './kernel/business-error';
-import { noKicksDb } from './modules/catalog/kicksdb';
+import { noSource } from './modules/catalog/infra/kicksdb';
 import { openNoIssue } from './modules/support/infra/github-issues';
 import { createTestFiles, startApi } from './test-api';
 
@@ -17,7 +17,8 @@ beforeAll(async () => {
 	routes = createRoutes({
 		database,
 		files: createTestFiles(),
-		kicksDb: noKicksDb,
+		source: noSource,
+		countWithin: async () => true,
 		openIssue: openNoIssue,
 		sendPush: async () => [],
 	});

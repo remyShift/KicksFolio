@@ -9,7 +9,7 @@ server/src/
 ├── modules/<context>/
 │   ├── domain/              Rules and ports, plain functions
 │   ├── features/<slice>/    One user intent: use case, `route.ts`, tests
-│   ├── infra/               Adapters, and the tables in `schema.ts`
+│   ├── infra/               Adapters, tables (`schema.ts`), and what reads their rows
 │   └── index.ts             The only door into the context
 ├── composition/             Chooses the adapters and gives them to the contexts
 ├── http/                    Express, validation, and errors turned into statuses
@@ -27,7 +27,7 @@ A folder is created with the first file that needs it.
 - `domain/` and `kernel/` import no package. A domain imports only itself, the kernel, and the `domain/` and `kernel/` of the app.
 - A use case imports no package, no adapter and nothing from `http/`: it receives ports. `route.ts` reads the request, calls it and answers.
 - Only `infra/` and `database/` import Drizzle or `pg`. Only `http/` and `create-app.ts` import Express.
-- Only `composition/` and `main.ts` import `infra/`. An adapter may read the tables of another context, never write in them.
+- Only `composition/` and `main.ts` import `infra/`. An adapter may read the tables of another context (`schema.ts`, `rows.ts`), never write in them.
 - A context is imported through its `index.ts`. A slice never imports another slice.
 
 `NOT_LAYERED_YET`, in the same file, lists the files written before these rules. A file leaves it when its context is split. None is ever added.

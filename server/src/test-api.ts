@@ -3,13 +3,16 @@ import { afterEach } from 'vitest';
 
 import { createPages, createRoutes } from './composition/routes';
 import { createApp } from './create-app';
+import { createCountWithin } from './database/count-within';
 import type { Database } from './database/database';
 import type { SendEmail } from './email/send-email';
 import type { Files } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
 import type { Route } from './http/route';
+import type { CountWithin } from './kernel/limit';
 import { createAuth, type GoogleKeys } from './modules/account/auth';
-import { type KicksDb, noKicksDb } from './modules/catalog/kicksdb';
+import type { SneakerSource } from './modules/catalog';
+import { noSource } from './modules/catalog/infra/kicksdb';
 import type { SendPush } from './modules/notifications/expo-push';
 import type { OpenIssue } from './modules/support/domain/bug-report';
 import { openNoIssue } from './modules/support/infra/github-issues';
@@ -56,25 +59,28 @@ export async function startApi(
 	database: Database,
 	{
 		files = createTestFiles(),
-		kicksDb = noKicksDb,
+		source = noSource,
 		openIssue = openNoIssue,
 		sendPush = async () => [],
 		sendEmail = async () => {},
 		google,
+		countWithin = createCountWithin(database),
 		routes = createRoutes({
 			database,
 			files,
-			kicksDb,
+			source,
+			countWithin,
 			openIssue,
 			sendPush,
 		}),
 	}: {
 		files?: Files;
-		kicksDb?: KicksDb;
+		source?: SneakerSource;
 		openIssue?: OpenIssue;
 		sendPush?: SendPush;
 		sendEmail?: SendEmail;
 		google?: GoogleKeys;
+		countWithin?: CountWithin;
 		routes?: Route[];
 	} = {}
 ) {
@@ -89,7 +95,7 @@ export async function startApi(
 	});
 	const server = createApp({
 		auth,
-		database,
+		countWithin,
 		routes,
 		pages: createPages({ database, files }),
 	}).listen(0, '127.0.0.1');

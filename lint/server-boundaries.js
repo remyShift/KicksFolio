@@ -8,18 +8,12 @@ import { locate } from './module-boundaries.js';
  */
 export const NOT_LAYERED_YET = [
 	'files/remove-files-of.ts',
-	'http/rate-limit.ts',
 	'modules/account/auth.ts',
 	'modules/account/profile.ts',
 	'modules/account/routes.ts',
 	'modules/account/schema.ts',
 	'modules/catalog/complete-reference.ts',
 	'modules/catalog/find-or-create.ts',
-	'modules/catalog/kicksdb-limit.ts',
-	'modules/catalog/kicksdb.ts',
-	'modules/catalog/reference.ts',
-	'modules/catalog/routes.ts',
-	'modules/catalog/schema.ts',
 	'modules/collection/items.ts',
 	'modules/collection/photos.ts',
 	'modules/collection/routes.ts',
@@ -42,6 +36,8 @@ const SHARED_WITH_APP = /^@\/(kernel|modules\/[^/]+\/domain)\//;
 /** They know no context. Only the list of tables, in database/, names them all. */
 const WITHOUT_CONTEXT = ['http', 'files', 'email', 'database'];
 
+const SHARED_ADAPTERS = ['files', 'email'];
+
 const isRoute = (file) => path.posix.basename(file) === 'route.ts';
 const isTest = (file) =>
 	/\.test\.ts$/.test(file) || path.posix.basename(file).startsWith('test-');
@@ -60,8 +56,12 @@ function findPackageViolation({ file, source, from }) {
 	) {
 		return 'Only infra/ and database/ import a database package.';
 	}
-	if (source === 'express' && from.zone === 'modules') {
-		return 'Only http/ imports express.';
+	if (
+		source === 'express' &&
+		from.zone !== 'http' &&
+		file !== 'create-app.ts'
+	) {
+		return 'Only http/ and create-app.ts import express.';
 	}
 	return null;
 }
@@ -104,31 +104,43 @@ export function findViolation({ file, source }) {
 	if (inModules) {
 		const violation = findContextViolation({ from, to });
 		if (violation) return violation;
+		if (SHARED_ADAPTERS.includes(to.zone) && from.layer !== 'infra') {
+			return `Only infra/ imports ${to.zone}/: a use case receives ports.`;
+		}
 		if (to.zone === 'http' && !isRoute(file)) {
 			return 'Only a route imports http/.';
 		}
-		if (to.zone === 'database' && from.layer !== 'infra') {
-			return 'Only infra/ imports the database.';
-		}
+	}
+	if (
+		to.zone === 'database' &&
+		(from.zone === 'http' || (inModules && from.layer !== 'infra'))
+	) {
+		return 'Only infra/ and composition/ import the database.';
 	}
 	if (to.zone !== 'modules') return null;
 
 	// `modules/<context>/schema` is where the tables of NOT_LAYERED_YET still are.
 	const isTables =
-		['infra', 'schema'].includes(to.layer) && /\/schema$/.test(source);
+		['infra', 'schema'].includes(to.layer) &&
+		/\/(schema|rows)$/.test(source);
 	if (WITHOUT_CONTEXT.includes(from.zone)) {
 		return from.zone === 'database' && isTables
 			? null
 			: `${from.zone}/ knows no context.`;
 	}
-	if (!inModules) return null;
+	if (!inModules) {
+		// A file of NOT_LAYERED_YET has none of these layers.
+		return ['domain', 'features'].includes(to.layer)
+			? `Import the ${to.context} context through its index.ts.`
+			: null;
+	}
 
 	if (from.context !== to.context) {
 		if (to.layer === 'index') return null;
 		if (from.layer === 'infra') {
 			return isTables
 				? null
-				: 'From another context, infra/ reads the tables only.';
+				: 'From another context, infra/ reads the tables and rows only.';
 		}
 		return `Import the ${to.context} context through its index.ts.`;
 	}

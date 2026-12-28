@@ -1,7 +1,7 @@
 import type { Item } from '@/modules/collection/domain/item';
 
 import type { Database } from './database/database';
-import { products, sneakerDetails } from './modules/catalog/schema';
+import { products, sneakerDetails } from './modules/catalog/infra/schema';
 import {
 	collectionItems,
 	itemPhotos,

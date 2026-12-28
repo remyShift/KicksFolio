@@ -31,6 +31,11 @@ describe('server boundaries', () => {
 			'../modules/catalog/infra/schema',
 		],
 		[
+			'what reads the rows of another context in infra/',
+			adapter,
+			'../../catalog/infra/rows',
+		],
+		[
 			'the tables that are not in infra/ yet',
 			adapter,
 			'../../account/schema',
@@ -50,6 +55,9 @@ describe('server boundaries', () => {
 			'modules/collection/features/add-item/add-item.test.ts',
 			'../../infra/memory-items',
 		],
+		['express in create-app.ts', 'create-app.ts', 'express'],
+		['a shared adapter in infra/', adapter, '../../../files/files'],
+		['the index of a context in main.ts', 'main.ts', './modules/catalog'],
 		['express in http/', 'http/route.ts', 'express'],
 	])('allow %s', (_, file, source) => {
 		expect(findViolation({ file, source })).toBeNull();
@@ -113,6 +121,43 @@ describe('server boundaries', () => {
 			useCase,
 			'../../../../composition/routes',
 			/receives/,
+		],
+		['express in files/', 'files/picture.ts', 'express', /http\//],
+		[
+			'express in composition/',
+			'composition/routes.ts',
+			'express',
+			/http\//,
+		],
+		[
+			'a shared adapter in a use case',
+			useCase,
+			'../../../../files/files',
+			/ports/,
+		],
+		[
+			'a shared adapter in a route',
+			route,
+			'../../../../email/send-email',
+			/ports/,
+		],
+		[
+			'the inside of a context in composition/',
+			'composition/routes.ts',
+			'../modules/support/domain/bug-report',
+			/index\.ts/,
+		],
+		[
+			'a slice in composition/',
+			'composition/routes.ts',
+			'../modules/support/features/report-bug/route',
+			/index\.ts/,
+		],
+		[
+			'the database in http/',
+			'http/rate-limit.ts',
+			'../database/database',
+			/infra\//,
 		],
 		[
 			'a context in http/',
