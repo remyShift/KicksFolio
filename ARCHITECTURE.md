@@ -45,6 +45,11 @@ A folder is created with the first file that needs it.
 - Only `app/` imports `composition/`.
 - A slice holds 15 files at most. Beyond that, split it by intention.
 
+## Colors
+
+- A color is named by its role in `src/ui/theme/tokens.ts`, in light and in dark, and used as a class: `bg-surface`, `text-ink-muted`. `npm run lint` refuses a value written elsewhere (`lint/raw-colors.js`).
+- `lint/files-with-raw-colors.js` lists the files that still have to move. It only gets shorter.
+
 ## Ports
 
 - A port is a type written with business words, in the domain, created by the first slice that needs it.

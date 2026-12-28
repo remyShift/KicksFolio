@@ -1,30 +1,45 @@
-/** @type {import('tailwindcss').Config} */
+const plugin = require('tailwindcss/plugin');
 
+const { fonts, palettes } = require('./src/ui/theme/tokens');
+
+const mapValues = (object, change) =>
+	Object.fromEntries(
+		Object.entries(object).map(([name, value]) => [
+			name,
+			change(value, name),
+		])
+	);
+
+/** '#F27329' to '242 115 41', which Tailwind can give an opacity. */
+const toChannels = (hex) =>
+	[1, 3, 5]
+		.map((start) => parseInt(hex.slice(start, start + 2), 16))
+		.join(' ');
+
+const toVariables = (palette) =>
+	Object.fromEntries(
+		Object.entries(palette).map(([name, hex]) => [
+			`--color-${name}`,
+			toChannels(hex),
+		])
+	);
+
+/** @type {import('tailwindcss').Config} */
 module.exports = {
 	content: ['./src/styles/global.css', './src/**/*.{js,jsx,ts,tsx}'],
 	presets: [require('nativewind/preset')],
 	theme: {
 		extend: {
-			colors: {
-				primary: '#F27329',
-				background: '#ffeee3',
-			},
-			fontFamily: {
-				actonia: ['Actonia', 'sans-serif'],
-				'open-sans': ['OpenSans', 'sans-serif'],
-				'syne-extrabold': ['Syne-ExtraBold', 'sans-serif'],
-				'syne-semibold': ['Syne-SemiBold', 'sans-serif'],
-				'open-sans-bold': ['OpenSans-Bold', 'sans-serif'],
-				'open-sans-bold-italic': ['OpenSans-BoldItalic', 'sans-serif'],
-			},
-			boxShadow: {
-				card: '4px 6px 0px 0px #F27329',
-			},
-			backgroundColor: {
-				'condition-gradient':
-					'linear-gradient(to right, #FF8E4C, #F27329)',
-			},
+			colors: mapValues(
+				palettes.light,
+				(_, name) => `rgb(var(--color-${name}) / <alpha-value>)`
+			),
+			fontFamily: mapValues(fonts, (file) => [file, 'sans-serif']),
 		},
 	},
-	plugins: [],
+	plugins: [
+		plugin(({ addBase }) =>
+			addBase({ ':root': toVariables(palettes.light) })
+		),
+	],
 };
