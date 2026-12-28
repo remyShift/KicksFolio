@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Text, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import {
 	KeyboardAwareScrollView,
 	KeyboardStickyView,
@@ -9,12 +9,13 @@ import {
 
 import { Link } from 'expo-router';
 
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-
+import { AppText } from '@/ui/AppText';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { NextButton } from '@/ui/buttons/NextButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
 import { FIELD_MARGIN } from '@/ui/form/field-margin';
+import { Icon } from '@/ui/Icon';
+import { useColors } from '@/ui/theme/use-colors';
 
 import {
 	type FoundReference,
@@ -34,6 +35,7 @@ type SkuSearchProps = {
 };
 
 export function SkuSearch({ onFound, onUnavailable, onBack }: SkuSearchProps) {
+	const colors = useColors();
 	const { t } = useTranslation();
 	const { bySku } = useReferenceSearch();
 	const { mutate, data, isPending, reset } = useSearch(
@@ -69,18 +71,14 @@ export function SkuSearch({ onFound, onUnavailable, onBack }: SkuSearchProps) {
 			>
 				<View className="w-full justify-center items-center gap-12 mt-10">
 					<View className="flex-row items-center">
-						<Text className="font-open-sans-bold text-xl text-center px-6 text-gray-900">
+						<AppText variant="heading" className="text-center px-6">
 							{t('collection.modal.titles.skuStep')}
-						</Text>
+						</AppText>
 						<Link
 							href="https://www.wikihow.com/Find-Model-Numbers-on-Nike-Shoes"
 							className="flex-row justify-center items-center gap-2"
 						>
-							<FontAwesome6
-								name="lightbulb"
-								size={20}
-								color="#F27329"
-							/>
+							<Icon name="tip" size={20} tone="primary" />
 						</Link>
 					</View>
 
@@ -96,20 +94,20 @@ export function SkuSearch({ onFound, onUnavailable, onBack }: SkuSearchProps) {
 								onBlur={() => setIsFocused(false)}
 								onSubmitEditing={search}
 								placeholder="CJ5482-100"
-								placeholderTextColor="#9CA3AF"
+								placeholderTextColor={colors['ink-faint']}
 								autoCapitalize="characters"
 								autoComplete="off"
 								autoCorrect={false}
 								returnKeyType="search"
 								style={{ height: 40 }}
-								className={`bg-white rounded-md py-3 px-2 w-full font-open-sans-bold ${isFocused ? 'border-2 border-orange-500' : ''}`}
+								className={`bg-surface rounded-md py-3 px-2 w-full font-open-sans-bold ${isFocused ? 'border-2 border-primary' : ''}`}
 							/>
 						</View>
 					</View>
 
-					<Text className="font-open-sans-bold text-sm text-center px-6 text-gray-900">
+					<AppText variant="label-small" className="text-center px-6">
 						{t('collection.modal.descriptions.skuNote')}
-					</Text>
+					</AppText>
 				</View>
 			</KeyboardAwareScrollView>
 

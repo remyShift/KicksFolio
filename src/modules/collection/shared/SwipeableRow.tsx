@@ -8,6 +8,8 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 
+import { useColors } from '@/ui/theme/use-colors';
+
 const ACTION_WIDTH = 80;
 const ACTION_GAP = 8;
 const DURATION = 250;
@@ -26,6 +28,7 @@ export function SwipeableRow({
 	renderActions,
 	children,
 }: SwipeableRowProps) {
+	const colors = useColors();
 	const { width } = useWindowDimensions();
 	const openWidth =
 		actionCount * ACTION_WIDTH + (actionCount - 1) * ACTION_GAP;
@@ -57,7 +60,7 @@ export function SwipeableRow({
 			{renderActions(close)}
 			<GestureDetector gesture={swipe}>
 				<Animated.View
-					style={[{ width, backgroundColor: '#ffffff' }, style]}
+					style={[{ width, backgroundColor: colors.surface }, style]}
 				>
 					{children}
 				</Animated.View>

@@ -11,6 +11,7 @@ import { Text, type TextInput, View } from 'react-native';
 
 import type { SizeUnit } from '@/kernel/shoe-size';
 import { BRANDS, normalizeSku } from '@/modules/catalog';
+import { AppText } from '@/ui/AppText';
 import { CheckBox } from '@/ui/form/CheckBox';
 import { SelectField } from '@/ui/form/SelectField';
 import { TextField } from '@/ui/form/TextField';
@@ -53,9 +54,7 @@ type ItemFieldsProps = {
 };
 
 const FieldLabel = ({ children }: { children: ReactNode }) => (
-	<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
-		{children}
-	</Text>
+	<Text className="text-base mt-2 text-ink">{children}</Text>
 );
 
 export function ItemFields({
@@ -171,8 +170,8 @@ export function ItemFields({
 					))}
 				</View>
 
-				<View className="flex-row items-center w-full border-t-2 border-gray-200">
-					<View className="flex-1 flex-col items-center px-2 gap-1 border-r-2 border-gray-200">
+				<View className="flex-row items-center w-full border-t-2 border-line">
+					<View className="flex-1 flex-col items-center px-2 gap-1 border-r-2 border-line">
 						<FieldLabel>{t('collection.fields.size')}*</FieldLabel>
 						<TextField
 							{...textField('size')}
@@ -186,7 +185,7 @@ export function ItemFields({
 						/>
 					</View>
 
-					<View className="flex-1 flex-col items-center px-4 gap-1 border-r-2 border-gray-200">
+					<View className="flex-1 flex-col items-center px-4 gap-1 border-r-2 border-line">
 						<FieldLabel>
 							{t('collection.fields.condition')}*
 						</FieldLabel>
@@ -231,9 +230,9 @@ export function ItemFields({
 				testID="description"
 			/>
 			{!isDescriptionOpen && (
-				<Text className="font-open-sans text-sm text-gray-500">
+				<AppText tone="ink-muted">
 					{t('collection.modal.descriptions.sharedDescription')}
-				</Text>
+				</AppText>
 			)}
 		</>
 	);

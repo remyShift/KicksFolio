@@ -5,10 +5,10 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { type BarcodeType, Camera, CameraView } from 'expo-camera';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
-
+import { AppText } from '@/ui/AppText';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
+import { Icon } from '@/ui/Icon';
 
 import type { FoundReference } from '../../domain/reference-search';
 import { useReferenceSearch } from '../../shared/CatalogProvider';
@@ -65,15 +65,15 @@ function NoCamera({ isRefused }: { isRefused: boolean }) {
 
 	return (
 		<View className="flex-1 justify-center items-center gap-4">
-			<Text className="font-open-sans-bold text-lg text-center px-6 text-gray-900">
+			<AppText variant="title" className="text-center px-6">
 				{t(
 					`collection.modal.barcode.${isRefused ? 'noPermission' : 'requesting'}`
 				)}
-			</Text>
+			</AppText>
 			{isRefused && (
-				<Text className="font-open-sans-bold text-sm text-center px-6 text-gray-900">
+				<AppText variant="label-small" className="text-center px-6">
 					{t('collection.modal.barcode.enablePermission')}
-				</Text>
+				</AppText>
 			)}
 		</View>
 	);
@@ -106,9 +106,9 @@ function Scanner({
 	return (
 		<View className="flex-1 relative">
 			{isPending ? (
-				<View className="flex-1 bg-gray-200 items-center justify-center">
-					<Ionicons name="search" size={40} color="#6B7280" />
-					<Text className="font-open-sans-bold text-gray-600 mt-2 text-center">
+				<View className="flex-1 bg-fill items-center justify-center">
+					<Icon name="search" size={40} tone="ink-muted" />
+					<Text className="font-open-sans-bold text-ink-soft mt-2 text-center">
 						{t('collection.messages.searching.title')}
 					</Text>
 				</View>
@@ -123,13 +123,9 @@ function Scanner({
 			)}
 
 			<View className="absolute top-0 left-0 right-0 p-4 z-10">
-				<View className="bg-blue-50/90 p-2 rounded-lg border border-blue-200 flex-row items-center">
-					<Ionicons
-						name="information-circle"
-						size={20}
-						color="#3B82F6"
-					/>
-					<Text className="ml-2 text-sm text-blue-700 flex-1 text-center">
+				<View className="bg-info-surface/90 p-2 rounded-lg border border-info-line flex-row items-center">
+					<Icon name="info" size={20} tone="info" />
+					<Text className="ml-2 text-sm text-info-ink flex-1 text-center">
 						{t('collection.modal.barcode.description')}
 					</Text>
 				</View>
@@ -137,17 +133,17 @@ function Scanner({
 
 			<View className="absolute inset-0 items-center justify-center z-10">
 				<View
-					className="border-2 border-white rounded-lg"
+					className="border-2 border-on-primary rounded-lg"
 					style={{ width: 280, height: 160 }}
 				>
-					<View className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-white rounded-tl-lg" />
-					<View className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-white rounded-tr-lg" />
-					<View className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-white rounded-bl-lg" />
-					<View className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-white rounded-br-lg" />
+					<View className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-on-primary rounded-tl-lg" />
+					<View className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-on-primary rounded-tr-lg" />
+					<View className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-on-primary rounded-bl-lg" />
+					<View className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-on-primary rounded-br-lg" />
 				</View>
 
 				{isUnknown && (
-					<View className="absolute bottom-10 bg-black/50 px-4 py-2 rounded-lg">
+					<View className="absolute bottom-10 bg-overlay/50 px-4 py-2 rounded-lg">
 						<ErrorMessage
 							content={t(
 								'collection.modal.form.errors.barcode.notFound'

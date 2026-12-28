@@ -5,16 +5,16 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { usePreferences } from '@/platform/preferences/preferences';
+import { AppText } from '@/ui/AppText';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { NextButton } from '@/ui/buttons/NextButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
 import { FIELD_MARGIN, TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
 import { useVisibleField } from '@/ui/form/use-visible-field';
+import { Icon } from '@/ui/Icon';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
 import type { ItemDraft } from '../../domain/new-item';
@@ -140,10 +140,10 @@ export function ItemForm({
 			<View className="flex-1">
 				<View className="flex-1 p-4">
 					<View className="mb-6">
-						<Text className="font-open-sans-bold text-xl text-center mb-2 text-gray-900">
+						<AppText variant="heading" className="text-center mb-2">
 							{texts.photosTitle}
-						</Text>
-						<Text className="font-open-sans text-center text-gray-600">
+						</AppText>
+						<Text className="font-open-sans text-center text-ink-soft">
 							{texts.photosDescription}
 						</Text>
 					</View>
@@ -190,22 +190,18 @@ export function ItemForm({
 				<View className="flex-1 gap-4">
 					<View className="mb-4">
 						<View className="flex-row justify-between items-center mb-2">
-							<Text className="font-open-sans-bold text-base text-gray-900">
+							<AppText variant="label">
 								{t('collection.modal.titles.selectedImages')}
-							</Text>
+							</AppText>
 							<Pressable
 								onPress={() => setStep('photos')}
-								className="flex-row items-center gap-2 bg-gray-50 px-3 py-1 rounded-md border border-primary"
+								className="flex-row items-center gap-2 bg-surface-muted px-3 py-1 rounded-md border border-primary"
 								accessibilityRole="button"
 							>
-								<MaterialIcons
-									name="edit"
-									size={16}
-									color="#F27329"
-								/>
-								<Text className="font-open-sans-bold text-sm text-primary">
+								<Icon name="edit" size={16} tone="primary" />
+								<AppText variant="label-small" tone="primary">
 									{t('collection.modal.buttons.editImages')}
-								</Text>
+								</AppText>
 							</Pressable>
 						</View>
 						<View className="flex-row gap-2">
