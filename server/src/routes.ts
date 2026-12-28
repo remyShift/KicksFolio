@@ -6,6 +6,7 @@ import type { KicksDb } from './modules/catalog/kicksdb';
 import { catalogRoutes } from './modules/catalog/routes';
 import { collectionRoutes } from './modules/collection/routes';
 import { sharingRoutes } from './modules/sharing/routes';
+import { socialRoutes } from './modules/social/routes';
 import type { OpenIssue } from './modules/support/github-issues';
 import { supportRoutes } from './modules/support/routes';
 
@@ -32,6 +33,7 @@ export function createRoutes(dependencies: {
 		...catalogRoutes(dependencies),
 		...collectionRoutes(dependencies),
 		...sharingRoutes(dependencies),
+		...socialRoutes(dependencies),
 		...supportRoutes(dependencies.openIssue),
 	];
 }

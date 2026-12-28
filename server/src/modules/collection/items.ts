@@ -109,6 +109,12 @@ export async function readItems(
 	}));
 }
 
+/** What others see of an item. Names each field: a new one stays private until it is added here. */
+export function toPublicItem(item: Item) {
+	const { id, condition, status, photos, estimatedValue, details } = item;
+	return { id, condition, status, photos, estimatedValue, details };
+}
+
 /** Adds the item, or changes the one that has this id. Everything is saved, or nothing. */
 export async function writeItem(
 	{ database, files }: Dependencies,

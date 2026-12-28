@@ -54,6 +54,10 @@ An owner sends each photo with `POST /v1/photos`, then names its id in the item.
 
 `POST /v1/share-links` keeps the filters chosen by the owner and gives a token. Whoever has it reads the owner and the items the filters keep with `GET /v1/share-links/:token`, without an account and never with the price paid. The app builds the address of the page around the token.
 
+## Following people
+
+`/v1/collectors` searches the profiles, and gives one with its items. `/v1/follows` holds who I follow. An account reads the profile and the items of any other, never the price paid: `toPublicProfile` and `toPublicItem` name the fields that others see, here and in a share link.
+
 ## Bug reports
 
 `POST /v1/bug-reports` opens an issue in this repository, which everyone can read: nothing in it says who sent it. It needs `GITHUB_ISSUES_TOKEN`, a fine-grained token limited to the issues of the repository.
