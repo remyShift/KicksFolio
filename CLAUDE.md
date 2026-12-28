@@ -1,6 +1,6 @@
 # KicksFolio
 
-An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wishlist, and share them. Routes are in `src/app/` (Expo Router), styling is NativeWind. The backend is not in this repository, apart from one Supabase function in `supabase/functions/`.
+An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wishlist, and share them. Routes are in `src/app/` (Expo Router), styling is NativeWind. The app still talks to Supabase, whose backend is not in this repository apart from one function in `supabase/functions/`. `server/` is the Express API that will replace it: see `server/README.md`.
 
 ## Rules
 
@@ -11,7 +11,7 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 
 ## Working
 
-- Done means `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run knip` and `npm test` all pass. CI runs the same five, then bundles the app with `npx expo export`. `npm run format` applies Prettier.
+- Done means `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run knip` and `npm test` all pass. CI runs the same five, then bundles the app with `npx expo export`. knip needs `npm install` in `server/` too. A change in `server/` also passes `npm run typecheck`, `npm test` and `npm run build` there, whose tests run with Vitest. `npm run format` applies Prettier.
 - Jest runs every `*.test.ts(x)` file under `src/`. `src/__tests__/setup/` mocks the stores and some hooks for all of them: a test of one of those calls `jest.unmock` on it first.
 - A bug fix comes with the test that failed before it. Never skip a test to get a green run.
 - A mock only stands at a boundary the test cannot cross (network, native module, router). When a mocked file moves, its mocks move with it.

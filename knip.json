@@ -1,7 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/app/**/*.{ts,tsx}"],
-  "project": ["src/**/*.{ts,tsx}", "lint/**/*.js"],
   "include": ["files", "dependencies", "unlisted", "unresolved"],
-  "ignoreDependencies": ["babel-preset-expo"]
+  "workspaces": {
+    ".": {
+      "entry": ["src/app/**/*.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx}", "lint/**/*.js"],
+      "ignoreDependencies": ["babel-preset-expo"]
+    },
+    "server": {
+      "project": ["src/**/*.ts"]
+    }
+  }
 }

@@ -7,6 +7,7 @@ node_modules
 .expo
 dist
 build
+server/index.js
 ios
 android
 

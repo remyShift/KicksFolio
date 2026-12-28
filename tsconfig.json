@@ -18,5 +18,11 @@
     "nativewind-env.d.ts",
     "src/config/supabase/functions/sku-lookup/index.js"
   ],
+  "exclude": [
+    "node_modules",
+    "android",
+    "ios",
+    "server"
+  ],
   "extends": "expo/tsconfig.base"
 }
