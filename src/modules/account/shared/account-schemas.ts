@@ -50,20 +50,26 @@ export const identitySchema = z
 
 export type Identity = z.output<typeof identitySchema>;
 
+const size = (unit: SizeUnit) =>
+	z
+		.string()
+		.min(1, error('sneakerSize', 'required'))
+		.transform((text) => Number(text.replace(',', '.')))
+		.refine(
+			(size) => isInSizeRange(size, unit),
+			error('sneakerSize', unit === 'EU' ? 'eu' : 'us')
+		)
+		.refine(
+			(size) => (size * 2) % 1 === 0,
+			error('sneakerSize', 'multiple')
+		);
+
+export const newProfileSchema = (unit: SizeUnit) =>
+	z.object({ username, size: size(unit) });
+
 export const profileSchema = (unit: SizeUnit) =>
 	z.object({
-		size: z
-			.string()
-			.min(1, error('sneakerSize', 'required'))
-			.transform((text) => Number(text.replace(',', '.')))
-			.refine(
-				(size) => isInSizeRange(size, unit),
-				error('sneakerSize', unit === 'EU' ? 'eu' : 'us')
-			)
-			.refine(
-				(size) => (size * 2) % 1 === 0,
-				error('sneakerSize', 'multiple')
-			),
+		size: size(unit),
 		/** Empty without a picture. */
 		pictureUri: z.string(),
 	});

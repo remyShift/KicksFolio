@@ -21,7 +21,6 @@ export const ModalFooter = () => {
 
 	const isMine =
 		user &&
-		!user.is_anonymous &&
 		(currentSneaker?.owner?.id === user.id ||
 			currentSneaker?.user_id === user.id);
 

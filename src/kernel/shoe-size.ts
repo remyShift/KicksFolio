@@ -2,6 +2,8 @@ export type SizeUnit = 'US' | 'EU';
 
 export type Gender = 'men' | 'women';
 
+const GENDERS: Gender[] = ['men', 'women'];
+
 const SIZE_CHART = [
 	{ usMen: 3, usWomen: 4.5, eu: 35 },
 	{ usMen: 3.5, usWomen: 5, eu: 35.5 },
@@ -76,6 +78,20 @@ export function convertSize(
 	}
 
 	return readSize(row, to, gender);
+}
+
+/**
+ * For a size that does not say men or women: the men sizes come first, the
+ * others exist for women only. Null when the chart does not have it.
+ */
+export function convertAnySize(
+	size: number,
+	from: SizeUnit,
+	to: SizeUnit
+): number | null {
+	if (from === to) return size;
+	const gender = GENDERS.find((gender) => isSize(size, from, gender));
+	return gender ? convertSize(size, from, to, gender) : null;
 }
 
 /** The unit of a size stored without one. US and EU sizes do not overlap. */

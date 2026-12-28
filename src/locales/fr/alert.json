@@ -9,7 +9,8 @@
 		"deletingSneaker": "🔍 Suppression de la sneaker...",
 		"sneakerDeleted": "🗑️ Sneaker supprimée",
 		"sneakerDeletionFailed": "❌ La sneaker n'a pas pu être supprimée.",
-		"bugReport": "Quitter le rapport de bug"
+		"bugReport": "Quitter le rapport de bug",
+		"logoutFailed": "Tu es toujours connecté"
 	},
 	"descriptions": {
 		"deleteAccount": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.",
@@ -20,7 +21,8 @@
 		"deletingSneaker": "Veuillez patienter...",
 		"sneakerDeleted": "La sneaker a été supprimée avec succès.",
 		"sneakerDeletionFailed": "La sneaker n'a pas pu être supprimée.",
-		"bugReport": "Êtes-vous sûr de vouloir quitter le rapport de bug ?"
+		"bugReport": "Êtes-vous sûr de vouloir quitter le rapport de bug ?",
+		"logoutFailed": "Vérifie ta connexion, puis réessaie."
 	},
 	"choices": {
 		"cancel": "Annuler",

@@ -35,6 +35,11 @@ export function createMemoryAccounts(existing: MemoryAccount[] = []) {
 			state.signedIn = email;
 		},
 
+		signInWith: async (provider) => {
+			state.signedIn = provider;
+			return 'signedIn';
+		},
+
 		signUp: async (account) => {
 			if (accounts.has(account.email)) {
 				throw new AccountError('emailTaken');

@@ -23,12 +23,6 @@ export default function AuthLayout() {
 					}}
 				/>
 				<Stack.Screen
-					name="oauth-profile-completion"
-					options={{
-						animationTypeForReplace: 'push',
-					}}
-				/>
-				<Stack.Screen
 					name="forgot-password"
 					options={{
 						animationTypeForReplace: 'pop',

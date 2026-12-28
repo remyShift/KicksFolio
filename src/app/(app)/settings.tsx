@@ -18,7 +18,7 @@ export default function Settings() {
 	const { t } = useTranslation();
 	const { user } = useSession();
 	const { showSuccessToast, showErrorToast } = useToast();
-	const { logout, deleteAccount } = useAuth();
+	const { deleteAccount } = useAuth();
 	const signOut = useSignOut();
 
 	const handleDeleteAccount = () => {
@@ -37,7 +37,6 @@ export default function Settings() {
 						if (user) {
 							deleteAccount(user.id)
 								.then(() => {
-									logout();
 									showSuccessToast(
 										t(
 											'settings.deleteAccount.accountDeleted'
@@ -88,7 +87,7 @@ export default function Settings() {
 					<SettingsMenuItem
 						icon="log-out-outline"
 						label={t('settings.titles.logout')}
-						onPress={() => void signOut()}
+						onPress={signOut}
 						color="#6b7280"
 						textColor="#374151"
 						testID="logout-button"

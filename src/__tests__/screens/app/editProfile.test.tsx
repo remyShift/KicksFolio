@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { fillAndBlurInput } from '@/__tests__/setup';
 import EditProfileForm from '@/components/screens/app/settings/accountSettings/EditProfileForm';
 
-import { mockUseAuth, mockUser, mockUseValidation } from '../../setup/auth';
+import { mockUseAuth, mockUser } from '../../setup/auth';
 
 jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
@@ -16,7 +16,6 @@ describe('Edit Profile Form', () => {
 		mockUseAuth.updateUser.mockResolvedValue({
 			user: mockUser,
 		});
-		mockUseValidation.checkUsernameExists.mockResolvedValue(null);
 
 		await render(<EditProfileForm />);
 	});

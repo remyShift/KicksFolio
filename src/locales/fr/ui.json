@@ -11,7 +11,8 @@
 		"confirm": "Confirmer",
 		"close": "Fermer",
 		"follow": "Suivre",
-		"unfollow": "Se désabonner"
+		"unfollow": "Se désabonner",
+		"retry": "Réessayer"
 	},
 	"loading": "Chargement...",
 	"labels": {

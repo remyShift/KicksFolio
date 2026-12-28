@@ -1,21 +1,11 @@
-import { Sneaker } from './sneaker';
-
 export type User = {
 	id: string;
 	email: string;
-	password: string;
 	username: string;
 	sneaker_size: number;
-	created_at: string;
-	updated_at: string;
-	followers: User[];
-	sneakers: Sneaker[];
-	profile_picture: string;
+	profile_picture: string | null;
 	instagram_username?: string;
 	social_media_visibility?: boolean;
-	followers_count?: number;
-	following_count?: number;
-	is_anonymous?: boolean;
 };
 
 /** What the top of a profile needs. The counts are missing when they are not known. */

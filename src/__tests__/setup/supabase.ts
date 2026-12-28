@@ -72,6 +72,7 @@ const createSupabaseMock = () => ({
 });
 
 jest.mock('@supabase/supabase-js', () => ({
+	...jest.requireActual('@supabase/supabase-js'),
 	createClient: jest.fn().mockReturnValue(createSupabaseMock()),
 }));
 

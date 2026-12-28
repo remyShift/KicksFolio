@@ -16,10 +16,7 @@ export const ViewStep = () => {
 		<ItemDetails
 			item={item}
 			action={
-				user &&
-				!user.is_anonymous && (
-					<WishButton referenceId={item.details.reference.id} />
-				)
+				user && <WishButton referenceId={item.details.reference.id} />
 			}
 		/>
 	);

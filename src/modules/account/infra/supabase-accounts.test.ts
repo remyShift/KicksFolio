@@ -2,36 +2,30 @@ import { createFakeSupabase } from '@/__tests__/support/fake-supabase';
 
 import { ADA } from './accounts.contract';
 import { createSupabaseAccounts } from './supabase-accounts';
+import { ACCESS_TOKEN, SESSION, USER } from './supabase-session.fixtures';
 
 const FREE = { body: false };
 const TAKEN = { body: true };
-const USER = { id: 'ada', email: ADA.email };
 const refusal = (error_code: string, status = 422) => ({
 	status,
 	body: { error_code, msg: 'refused' },
 });
 
-const encode = (value: object) =>
-	Buffer.from(JSON.stringify(value)).toString('base64url');
-const ACCESS_TOKEN = [
-	encode({ alg: 'HS256', typ: 'JWT' }),
-	encode({ sub: 'ada', exp: 4_000_000_000 }),
-	'c2lnbmF0dXJl',
-].join('.');
-const SESSION = {
-	access_token: ACCESS_TOKEN,
-	refresh_token: 'refresh',
-	expires_in: 3600,
-	token_type: 'bearer',
-	user: USER,
-};
 const RESET_KEY = `access_token=${ACCESS_TOKEN}&refresh_token=refresh&type=recovery`;
+
+const askAppleToken = jest.fn<Promise<string | null>, []>();
+const openSignInPage = jest.fn<
+	Promise<string | null>,
+	[url: string, returnUrl: string]
+>();
 
 function setup(...replies: Parameters<typeof createFakeSupabase>) {
 	const { client, requests } = createFakeSupabase(...replies);
 	const accounts = createSupabaseAccounts(client, {
 		readPicture: async () => new ArrayBuffer(3),
 		openClient: () => client,
+		askAppleToken,
+		openSignInPage,
 	});
 	return { accounts, client, requests };
 }
@@ -60,6 +54,65 @@ describe('Supabase accounts', () => {
 			await expect(
 				down.accounts.signIn(ADA.email, 'nope')
 			).rejects.not.toHaveProperty('refusal');
+		});
+	});
+
+	describe('sign in with Google', () => {
+		const RETURN_URL = 'kicksfolio://auth';
+
+		it('opens the page of Google, then the session it comes back with', async () => {
+			const { accounts, client } = setup({ body: USER });
+			openSignInPage.mockResolvedValue(
+				`${RETURN_URL}#access_token=${ACCESS_TOKEN}&refresh_token=refresh`
+			);
+
+			expect(await accounts.signInWith('google')).toBe('signedIn');
+
+			const [url, returnUrl] = openSignInPage.mock.lastCall!;
+			expect(url).toContain('provider=google');
+			expect(returnUrl).toBe(RETURN_URL);
+			const { data } = await client.auth.getSession();
+			expect(data.session?.user.id).toBe('ada');
+		});
+
+		it('does nothing when the page is closed', async () => {
+			const { accounts, requests } = setup();
+			openSignInPage.mockResolvedValue(null);
+
+			expect(await accounts.signInWith('google')).toBe('cancelled');
+			expect(requests).toHaveLength(0);
+		});
+
+		it('fails with the words of Google', async () => {
+			const { accounts } = setup();
+			openSignInPage.mockResolvedValue(
+				`${RETURN_URL}?error=server_error&error_description=No+email`
+			);
+
+			await expect(accounts.signInWith('google')).rejects.toThrow(
+				'No email'
+			);
+		});
+	});
+
+	describe('sign in with Apple', () => {
+		it('opens the session with the token of the phone', async () => {
+			const { accounts, requests } = setup({ body: SESSION });
+			askAppleToken.mockResolvedValue('apple-token');
+
+			expect(await accounts.signInWith('apple')).toBe('signedIn');
+			expect(requests[0].body).toMatchObject({
+				provider: 'apple',
+				id_token: 'apple-token',
+			});
+		});
+
+		it('does nothing when it is refused', async () => {
+			const { accounts, requests } = setup();
+			askAppleToken.mockResolvedValue(null);
+
+			expect(await accounts.signInWith('apple')).toBe('cancelled');
+			expect(requests).toHaveLength(0);
 		});
 	});
 

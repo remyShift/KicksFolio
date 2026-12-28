@@ -7,7 +7,6 @@ import { router } from 'expo-router';
 
 import PageTitle from '@/components/ui/text/PageTitle';
 import Title from '@/components/ui/text/Title';
-import { useSession } from '@/contexts/authContext';
 import { pictureUrls, useItems } from '@/modules/collection';
 import { FollowedFeed } from '@/modules/social';
 import { useModalStore } from '@/store/useModalStore';
@@ -15,12 +14,11 @@ import { CollectionCard } from '@/ui/CollectionCard';
 
 export default function Index() {
 	const { t } = useTranslation();
-	const { user } = useSession();
 	const { data: items } = useItems();
 	const { setModalStep, setIsVisible } = useModalStore();
 
 	useEffect(() => {
-		if (user && items?.length === 0) {
+		if (items?.length === 0) {
 			const timeoutId = setTimeout(() => {
 				setModalStep('index');
 				setIsVisible(true);
@@ -28,7 +26,7 @@ export default function Index() {
 
 			return () => clearTimeout(timeoutId);
 		}
-	}, [user, items, setModalStep, setIsVisible]);
+	}, [items, setModalStep, setIsVisible]);
 
 	return (
 		<View className="flex-1 bg-background">

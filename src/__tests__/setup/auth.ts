@@ -10,22 +10,14 @@ export const mockUseAuth = {
 	errorMsg: '',
 	clearError: jest.fn(),
 	updateUser: jest.fn(),
-	logout: jest.fn().mockResolvedValue(true),
 	deleteAccount: jest.fn().mockResolvedValue(true),
-	getUser: jest.fn().mockResolvedValue(mockUser),
 };
-
-export const mockUseValidation = { checkUsernameExists: jest.fn() };
 
 export const mockUseSizeConversion = {
 	currentUnit: 'US',
 	convertToCurrentUnit: jest.fn().mockReturnValue(10),
 	getOriginalUnit: jest.fn().mockReturnValue('US'),
 };
-
-jest.mock('@/hooks/auth/useAuthValidation', () => ({
-	useAuthValidation: () => mockUseValidation,
-}));
 
 jest.mock('@/hooks/ui/useToast', () => ({
 	__esModule: true,
@@ -45,7 +37,6 @@ jest.mock('@/contexts/authContext', () => ({
 	useSession: jest.fn().mockReturnValue({
 		user: mockUser,
 		isLoading: false,
-		setUser: jest.fn(),
 		refreshUserData: jest.fn(),
 	}),
 }));

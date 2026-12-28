@@ -1,0 +1,40 @@
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import type { Profile } from '../domain/profiles';
+import { useAccountDependencies } from './AccountProvider';
+
+type MyAccount =
+	| { status: 'loading' | 'signedOut' | 'unreachable' }
+	/** Signed in with Google or Apple, without a profile yet. */
+	| { status: 'unfinished' }
+	| { status: 'signedIn'; profile: Profile };
+
+const profileKey = (accountId: string | null | undefined) => [
+	'my-profile',
+	accountId,
+];
+
+export function useMyAccount(): MyAccount {
+	const { accountId, profiles } = useAccountDependencies();
+	const { data: profile, isError } = useQuery({
+		queryKey: profileKey(accountId),
+		queryFn: accountId ? () => profiles.mine(accountId) : skipToken,
+		// Many screens show it, and only this phone changes it.
+		staleTime: 5 * 60 * 1000,
+		retry: 1,
+	});
+
+	if (accountId === null) return { status: 'signedOut' };
+	if (profile) return { status: 'signedIn', profile };
+	if (profile === null) return { status: 'unfinished' };
+	return { status: isError ? 'unreachable' : 'loading' };
+}
+
+/** Reads my profile again. */
+export function useRefreshMyAccount() {
+	const { accountId } = useAccountDependencies();
+	const queryClient = useQueryClient();
+
+	return () =>
+		queryClient.invalidateQueries({ queryKey: profileKey(accountId) });
+}

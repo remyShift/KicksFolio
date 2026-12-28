@@ -96,5 +96,23 @@ describe('Index', () => {
 
 			expect(useModalStore.getState().isVisible).toBe(isVisible);
 		});
+
+		it('stays closed once closed', async () => {
+			// A new object each time, as the real session gives.
+			(useSession as jest.Mock).mockImplementation(() => ({
+				user: { id: ACCOUNT_ID },
+			}));
+			await renderInApp(<Index />, { items: createMemoryItems([]) });
+			await act(async () => {
+				await jest.runAllTimersAsync();
+			});
+
+			await act(async () => useModalStore.setState({ isVisible: false }));
+			await act(async () => {
+				await jest.runAllTimersAsync();
+			});
+
+			expect(useModalStore.getState().isVisible).toBe(false);
+		});
 	});
 });
