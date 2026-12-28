@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { CollectorProfile } from '@/composition/CollectorProfile';
+import { CollectorProfile } from '@/composition/profile/CollectorProfile';
 import { CollectorView } from '@/modules/social';
 
 export default function UserProfileScreen() {

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { SharedCollectionProfile } from '@/composition/SharedCollectionProfile';
+import { SharedCollectionProfile } from '@/composition/profile/SharedCollectionProfile';
 import { SharedCollectionView } from '@/modules/sharing';
 
 export default function SharedCollectionScreen() {

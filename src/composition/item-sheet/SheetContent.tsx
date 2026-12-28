@@ -1,0 +1,129 @@
+import { View } from 'react-native';
+
+import { useMyProfile } from '@/modules/account';
+import {
+	BarcodeSearch,
+	type FoundReference,
+	SkuSearch,
+} from '@/modules/catalog';
+import {
+	AddItemForm,
+	EditItemForm,
+	ItemDetails,
+	useItems,
+	useRemoveItem,
+	WishButton,
+	WishDetails,
+} from '@/modules/collection';
+
+import { neighboursOf } from './neighbours';
+import { useSheet } from './sheet';
+import { SheetFooter } from './SheetFooter';
+import { WaysToAdd } from './WaysToAdd';
+
+export function SheetContent() {
+	const { step } = useSheet();
+
+	return (
+		step && (
+			<View className="flex-1" testID="item-sheet">
+				<Step />
+			</View>
+		)
+	);
+}
+
+function Step() {
+	const { step, open, close } = useSheet();
+	const profile = useMyProfile();
+	const { data: mine = [] } = useItems();
+	const removeItem = useRemoveItem();
+
+	const backToStart = () => open({ name: 'waysToAdd' });
+	const addFound = (found: FoundReference) => open({ name: 'add', found });
+	const wishButton = (referenceId: string) =>
+		profile && <WishButton referenceId={referenceId} />;
+
+	switch (step?.name) {
+		case 'waysToAdd':
+			return (
+				<WaysToAdd
+					onSku={() => open({ name: 'sku' })}
+					onBarcode={() => open({ name: 'barcode' })}
+					onManually={() => open({ name: 'add', found: null })}
+				/>
+			);
+		case 'sku':
+			return <SkuSearch onFound={addFound} onBack={backToStart} />;
+		case 'barcode':
+			return <BarcodeSearch onFound={addFound} onBack={backToStart} />;
+		case 'add':
+			return (
+				<AddItemForm
+					found={step.found}
+					onAdded={(item) => open({ name: 'item', item })}
+					onBack={backToStart}
+				/>
+			);
+		case 'edit':
+			return (
+				<EditItemForm
+					itemId={step.item.id}
+					onEdited={(item) => open({ ...step, name: 'item', item })}
+					onRemove={() => removeItem(step.item.id, close)}
+					onBack={() => open({ ...step, name: 'item' })}
+				/>
+			);
+		case 'item': {
+			// What the screen showed may have been edited since.
+			const shown = (step.shown ?? mine).map(
+				(item) => mine.find(({ id }) => id === item.id) ?? item
+			);
+			const { item } = step;
+			const around = neighboursOf(shown, ({ id }) => id === item.id);
+			return (
+				<>
+					<ItemDetails
+						item={item}
+						action={wishButton(item.details.reference.id)}
+					/>
+					<SheetFooter
+						onPrevious={() =>
+							around && open({ ...step, item: around.previous })
+						}
+						onNext={() =>
+							around && open({ ...step, item: around.next })
+						}
+						onEdit={
+							item.ownerId === profile?.id
+								? () => open({ ...step, name: 'edit' })
+								: undefined
+						}
+					/>
+				</>
+			);
+		}
+		case 'wish': {
+			const { id } = step.wish.reference;
+			const around = neighboursOf(
+				step.shown,
+				({ reference }) => reference.id === id
+			);
+			return (
+				<>
+					<WishDetails wish={step.wish} action={wishButton(id)} />
+					<SheetFooter
+						onPrevious={() =>
+							around && open({ ...step, wish: around.previous })
+						}
+						onNext={() =>
+							around && open({ ...step, wish: around.next })
+						}
+					/>
+				</>
+			);
+		}
+		default:
+			return null;
+	}
+}

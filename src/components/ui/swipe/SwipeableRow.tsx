@@ -10,7 +10,7 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 
-import { useSwipeOptimization } from '@/components/screens/app/profile/hooks/useSwipeOptimization';
+import { useSwipeOptimization } from './useSwipeOptimization';
 
 const { width: screenWidth } = Dimensions.get('window');
 const BUTTON_WIDTH = 80;

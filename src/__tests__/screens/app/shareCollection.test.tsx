@@ -8,27 +8,14 @@ import { act, screen } from '@testing-library/react-native';
 import SharedCollectionScreen from '@/app/share-collection/[shareToken]';
 import { RootStack } from '@/composition/RootStack';
 import { useMyAccount } from '@/modules/account';
-import { createMemoryProfiles } from '@/modules/account/infra/memory-profiles';
 import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
 
-import { appWrapper } from '../../support/render-in-app';
+import { appWrapper, ME } from '../../support/render-in-app';
 
-// The setup files replace them.
+// The setup file replaces it.
 jest.unmock('expo-router');
-jest.unmock('@/contexts/authContext');
 
 const page = (name: string) => () => <Text>{name}</Text>;
-
-const ME = {
-	id: 'me',
-	email: 'me@example.com',
-	username: 'me',
-	size: 42.5,
-	sizeUnit: 'EU',
-	pictureUrl: null,
-	instagram: null,
-	isInstagramVisible: true,
-} as const;
 
 /** Opens the link with the real routes around it. */
 async function openLink() {
@@ -49,10 +36,7 @@ async function openLink() {
 		},
 		{
 			initialUrl: '/share-collection/token',
-			wrapper: appWrapper({
-				sessions,
-				profiles: createMemoryProfiles([ME]),
-			}),
+			wrapper: appWrapper({ sessions }),
 		}
 	);
 	return { app, sessions };

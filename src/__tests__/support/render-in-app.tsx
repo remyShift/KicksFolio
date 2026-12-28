@@ -6,6 +6,8 @@ import { AccountProvider } from '@/modules/account';
 import { createMemoryAccounts } from '@/modules/account/infra/memory-accounts';
 import { createMemoryProfiles } from '@/modules/account/infra/memory-profiles';
 import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
+import { CatalogProvider } from '@/modules/catalog';
+import { createMemorySearch } from '@/modules/catalog/infra/memory-search';
 import type { createMemoryItems } from '@/modules/collection/infra/memory-items';
 import {
 	ACCOUNT_ID,
@@ -18,6 +20,18 @@ import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-sh
 import { SocialProvider } from '@/modules/social';
 import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
 
+/** Who is signed in, unless the test says otherwise. */
+export const ME = {
+	id: ACCOUNT_ID,
+	email: 'me@example.com',
+	username: 'me',
+	size: 42.5,
+	sizeUnit: 'EU',
+	pictureUrl: null,
+	instagram: null,
+	isInstagramVisible: true,
+} as const;
+
 type Dependencies = {
 	items?: ReturnType<typeof createMemoryItems>;
 	sharedCollections?: ReturnType<typeof createMemorySharedCollections>;
@@ -25,6 +39,7 @@ type Dependencies = {
 	notifications?: ReturnType<typeof createMemoryNotifications>;
 	sessions?: ReturnType<typeof createMemorySessions>;
 	profiles?: ReturnType<typeof createMemoryProfiles>;
+	search?: ReturnType<typeof createMemorySearch>;
 };
 
 /** For what joins several contexts, on their in-memory adapters. */
@@ -34,7 +49,8 @@ export function appWrapper({
 	collectors = createMemoryCollectors(),
 	notifications = createMemoryNotifications(),
 	sessions = createMemorySessions({ accountId: ACCOUNT_ID }),
-	profiles = createMemoryProfiles(),
+	profiles = createMemoryProfiles([ME]),
+	search = createMemorySearch([]),
 }: Dependencies = {}) {
 	const Collection = collectionWrapper({ items });
 	const accounts = createMemoryAccounts();
@@ -59,7 +75,9 @@ export function appWrapper({
 								accountId={ACCOUNT_ID}
 								notifications={notifications}
 							>
-								{children}
+								<CatalogProvider search={search}>
+									{children}
+								</CatalogProvider>
 							</NotificationsProvider>
 						</SocialProvider>
 					</SharingProvider>

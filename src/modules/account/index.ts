@@ -11,4 +11,8 @@ export { IdentityStep } from './features/sign-up/IdentityStep';
 export { ProfileStep } from './features/sign-up/ProfileStep';
 export { SignUpProvider } from './features/sign-up/SignUpProvider';
 export { AccountProvider, useEndSession } from './shared/AccountProvider';
-export { useMyAccount, useRefreshMyAccount } from './shared/my-account';
+export {
+	useMyAccount,
+	useMyProfile,
+	useRefreshMyAccount,
+} from './shared/my-account';

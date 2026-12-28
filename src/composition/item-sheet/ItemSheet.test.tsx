@@ -1,0 +1,231 @@
+import { Alert } from 'react-native';
+
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { fillAndBlurInput } from '@/__tests__/setup';
+import { ME, renderInApp } from '@/__tests__/support/render-in-app';
+import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
+import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
+import { createMemorySearch } from '@/modules/catalog/infra/memory-search';
+import type { Item, Wish } from '@/modules/collection';
+import {
+	AIR_MAX,
+	JORDAN,
+	PEGASUS,
+} from '@/modules/collection/domain/item.fixtures';
+import { createMemoryItems } from '@/modules/collection/infra/memory-items';
+import {
+	KAYANO,
+	SAMBA,
+} from '@/modules/collection/infra/wish-repository.contract';
+
+import { ItemSheet } from './ItemSheet';
+import { useSheet } from './sheet';
+
+jest.mock('expo-camera', () => ({
+	Camera: {
+		requestCameraPermissionsAsync: async () => ({ granted: true }),
+	},
+	CameraView: jest.requireActual('react-native').View,
+}));
+
+type Step = Parameters<ReturnType<typeof useSheet.getState>['open']>[0];
+
+async function setup(
+	step: Step,
+	{
+		mine = [],
+		isVisitor = false,
+	}: { mine?: Item[]; isVisitor?: boolean } = {}
+) {
+	const items = createMemoryItems(mine);
+	await renderInApp(<ItemSheet />, {
+		items,
+		search: createMemorySearch([RUNNER]),
+		sessions: isVisitor ? createMemorySessions('nobody') : undefined,
+	});
+	await act(async () => useSheet.getState().open(step));
+	// Who I am and what I own come after the first render.
+	await act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 0));
+	});
+	return items;
+}
+
+const wishOf = (reference: Wish['reference']): Wish => ({
+	reference,
+	addedAt: '2026-01-01T00:00:00Z',
+});
+
+describe('ItemSheet', () => {
+	beforeEach(() => useSheet.getState().close());
+
+	describe('adding', () => {
+		it.each([
+			['Search', () => screen.getByPlaceholderText('CJ5482-100')],
+			['Barcode', () => screen.findByTestId('camera')],
+			['Manually', () => screen.getByText('Add a photo')],
+		])('offers "%s"', async (way, findStep) => {
+			await setup({ name: 'waysToAdd' });
+
+			await fireEvent(screen.getByText(way), 'touchEnd');
+
+			expect(await findStep()).toBeOnTheScreen();
+		});
+
+		async function findRunner() {
+			const items = await setup({ name: 'sku' });
+			await fireEvent.changeText(
+				screen.getByPlaceholderText('CJ5482-100'),
+				'test01-001'
+			);
+			await fireEvent.press(screen.getByTestId('search-button'));
+			await screen.findByTestId('next-to-details-button');
+			return items;
+		}
+
+		it('goes from the search to the added item', async () => {
+			const items = await findRunner();
+
+			await fireEvent.press(screen.getByTestId('next-to-details-button'));
+			await fillAndBlurInput(screen.getByTestId('size-input'), '9.5');
+			await fillAndBlurInput(screen.getByTestId('condition-input'), '8');
+			await fireEvent.press(screen.getByTestId('add-button'));
+
+			expect(await screen.findByText('8/10')).toBeOnTheScreen();
+			expect(screen.getByText(RUNNER.model)).toBeOnTheScreen();
+			expect(await items.ownedBy(ME.id)).toHaveLength(1);
+		});
+
+		it('forgets what was found when going back', async () => {
+			await findRunner();
+
+			await fireEvent.press(screen.getByTestId('back-button'));
+
+			expect(useSheet.getState().step).toEqual({ name: 'waysToAdd' });
+		});
+	});
+
+	describe('an item', () => {
+		const next = () =>
+			fireEvent.press(screen.getByTestId('next-sneaker-button'));
+		const previous = () =>
+			fireEvent.press(screen.getByTestId('back-button'));
+
+		it('goes to the ones around it, in the order of the screen', async () => {
+			await setup({
+				name: 'item',
+				item: JORDAN,
+				shown: [PEGASUS, JORDAN, AIR_MAX],
+			});
+
+			await next();
+			expect(screen.getByText('Air Max 90')).toBeOnTheScreen();
+
+			await previous();
+			await previous();
+			expect(screen.getByText('Pegasus 40')).toBeOnTheScreen();
+		});
+
+		it('shows mine as they are now, not as the screen showed them', async () => {
+			await setup(
+				{ name: 'item', item: JORDAN, shown: [JORDAN, AIR_MAX] },
+				{ mine: [{ ...AIR_MAX, condition: 2 }] }
+			);
+
+			await next();
+
+			expect(screen.getByText('2/10')).toBeOnTheScreen();
+		});
+
+		it('goes through my collection after an addition', async () => {
+			await setup(
+				{ name: 'item', item: JORDAN },
+				{ mine: [JORDAN, AIR_MAX] }
+			);
+
+			await next();
+
+			expect(screen.getByText('Air Max 90')).toBeOnTheScreen();
+		});
+
+		it('has a heart, and no pencil when it is not mine', async () => {
+			await setup({
+				name: 'item',
+				item: { ...JORDAN, ownerId: 'someone' },
+			});
+
+			expect(
+				await screen.findByRole('button', { name: 'Wishlist' })
+			).toBeOnTheScreen();
+			expect(screen.queryByTestId('edit-button')).toBeNull();
+		});
+
+		it('is read-only for a visitor', async () => {
+			await setup({ name: 'item', item: JORDAN }, { isVisitor: true });
+
+			expect(screen.getByText('Air Jordan 1')).toBeOnTheScreen();
+			expect(
+				screen.queryByRole('button', { name: 'Wishlist' })
+			).toBeNull();
+			expect(screen.queryByTestId('edit-button')).toBeNull();
+		});
+	});
+
+	describe('editing', () => {
+		it('shows the item once it is edited', async () => {
+			await setup({ name: 'item', item: JORDAN }, { mine: [JORDAN] });
+			await fireEvent.press(await screen.findByTestId('edit-button'));
+
+			await fillAndBlurInput(
+				await screen.findByTestId('condition-input'),
+				'3'
+			);
+			await fireEvent.press(screen.getByTestId('edit-button'));
+
+			expect(await screen.findByText('3/10')).toBeOnTheScreen();
+		});
+
+		it('keeps the price paid when a shared link opened my item without it', async () => {
+			const items = await setup(
+				{ name: 'edit', item: { ...JORDAN, pricePaid: null } },
+				{ mine: [JORDAN] }
+			);
+
+			await fireEvent.press(await screen.findByTestId('edit-button'));
+
+			await waitFor(() =>
+				expect(useSheet.getState().step?.name).toBe('item')
+			);
+			expect(await items.ownedBy(ME.id)).toMatchObject([
+				{ pricePaid: JORDAN.pricePaid },
+			]);
+		});
+
+		it('closes once the item is deleted', async () => {
+			const alert = jest.spyOn(Alert, 'alert').mockImplementation();
+			await setup({ name: 'edit', item: JORDAN }, { mine: [JORDAN] });
+
+			await fireEvent.press(await screen.findByTestId('delete-button'));
+			expect(screen.getByTestId('item-sheet')).toBeOnTheScreen();
+
+			const [, confirm] = alert.mock.lastCall?.[2] ?? [];
+			await act(async () => confirm.onPress?.());
+
+			await waitFor(() =>
+				expect(screen.queryByTestId('item-sheet')).toBeNull()
+			);
+		});
+	});
+
+	it('goes from a wish to the next', async () => {
+		const [samba, kayano] = [SAMBA, KAYANO].map(wishOf);
+		await setup({ name: 'wish', wish: samba, shown: [samba, kayano] });
+		expect(screen.getByText('Samba OG')).toBeOnTheScreen();
+
+		await fireEvent.press(screen.getByTestId('next-sneaker-button'));
+
+		expect(screen.getByText('Gel-Kayano 14 - WMNS')).toBeOnTheScreen();
+		expect(screen.queryByTestId('edit-button')).toBeNull();
+	});
+});

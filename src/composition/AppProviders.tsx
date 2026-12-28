@@ -15,8 +15,7 @@ import {
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 
 import { openClient, supabase } from '@/config/supabase/supabase';
-import { useSession } from '@/contexts/authContext';
-import { AccountProvider } from '@/modules/account';
+import { AccountProvider, useMyProfile } from '@/modules/account';
 import { createSupabaseAccounts } from '@/modules/account/infra/supabase-accounts';
 import { createSupabaseProfiles } from '@/modules/account/infra/supabase-profiles';
 import { createSupabaseSessions } from '@/modules/account/infra/supabase-sessions';
@@ -118,8 +117,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
 /** The contexts that work for the account. */
 function SignedInProviders({ children }: { children: ReactNode }) {
-	const { user } = useSession();
-	const accountId = user?.id ?? null;
+	const accountId = useMyProfile()?.id ?? null;
 	useForgetOnSignOut(accountId);
 
 	return (

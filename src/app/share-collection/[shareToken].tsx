@@ -7,17 +7,17 @@ import {
 	useSegments,
 } from 'expo-router';
 
-import SneakersModalWrapper from '@/components/screens/app/SneakersModalWrapper';
-import { SharedCollectionProfile } from '@/composition/SharedCollectionProfile';
-import { useSession } from '@/contexts/authContext';
+import { ItemSheet } from '@/composition/item-sheet/ItemSheet';
+import { SharedCollectionProfile } from '@/composition/profile/SharedCollectionProfile';
+import { useMyProfile } from '@/modules/account';
 import { SharedCollectionView } from '@/modules/sharing';
 
 export default function SharedCollectionScreen() {
 	const { shareToken } = useLocalSearchParams<{ shareToken: string }>();
-	const { user } = useSession();
+	const profile = useMyProfile();
 	const isOnTop = useSegments()[0] === 'share-collection';
 
-	if (user) {
+	if (profile) {
 		// A redirect shown while the login still covers this screen is never followed.
 		if (!isOnTop) return null;
 		return (
@@ -40,7 +40,7 @@ export default function SharedCollectionScreen() {
 					/>
 				)}
 			/>
-			<SneakersModalWrapper />
+			<ItemSheet />
 		</View>
 	);
 }

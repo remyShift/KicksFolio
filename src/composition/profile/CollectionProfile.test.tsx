@@ -1,0 +1,86 @@
+import { Alert, Share } from 'react-native';
+
+import { act, fireEvent, screen } from '@testing-library/react-native';
+
+import { ME, renderInApp } from '@/__tests__/support/render-in-app';
+import { JORDAN, PEGASUS } from '@/modules/collection/domain/item.fixtures';
+import { createMemoryItems } from '@/modules/collection/infra/memory-items';
+import { useDisplayMode } from '@/modules/collection/shared/display-mode';
+import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-shared-collections';
+import { ALICE } from '@/modules/social/domain/collector.fixtures';
+import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
+
+import { CollectionProfile } from './CollectionProfile';
+import type { ProfileOwner } from './profile-owner';
+
+async function setup(owner: ProfileOwner = ME) {
+	const items = createMemoryItems([]);
+	const remove = jest.spyOn(items, 'remove');
+	const sharedCollections = createMemorySharedCollections();
+	const share = jest.spyOn(sharedCollections, 'share');
+	await renderInApp(
+		<CollectionProfile
+			owner={owner}
+			items={[JORDAN, PEGASUS]}
+			refreshing={false}
+			onRefresh={jest.fn()}
+		/>,
+		{
+			items,
+			sharedCollections,
+			collectors: createMemoryCollectors([ALICE]),
+		}
+	);
+	return { remove, share };
+}
+
+describe('CollectionProfile', () => {
+	let alert: jest.SpyInstance;
+
+	const pressAlertButton = (index: number) =>
+		act(async () => alert.mock.lastCall[2][index].onPress());
+
+	beforeEach(() => {
+		useDisplayMode.setState({ mode: 'list' });
+		alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+		jest.spyOn(Share, 'share').mockResolvedValue({
+			action: 'sharedAction',
+			activityType: undefined,
+		});
+	});
+
+	it('shares the items that the filters keep', async () => {
+		const { share } = await setup();
+		await fireEvent.press(await screen.findByText('Filters'));
+		await fireEvent.press(screen.getByRole('button', { name: 'SELLING' }));
+
+		await fireEvent.press(await screen.findByTestId('share-button'));
+		await pressAlertButton(1);
+
+		expect(share).toHaveBeenCalledWith(ME.id, {
+			brands: [],
+			sizes: [],
+			conditions: [],
+			statuses: ['selling'],
+		});
+	});
+
+	it('deletes one of my items once confirmed', async () => {
+		const { remove } = await setup();
+
+		await fireEvent.press((await screen.findAllByText('Delete'))[0]);
+		expect(remove).not.toHaveBeenCalled();
+		await pressAlertButton(1);
+
+		expect(remove).toHaveBeenCalledWith(ME.id, JORDAN.id);
+	});
+
+	it("does not let me share or delete someone else's items", async () => {
+		await setup(ALICE);
+
+		expect(await screen.findByText('Follow')).toBeOnTheScreen();
+		expect(screen.queryByTestId('share-button')).toBeNull();
+		expect(screen.queryByText('Delete')).toBeNull();
+		expect(screen.getAllByText('View')).toHaveLength(2);
+	});
+});

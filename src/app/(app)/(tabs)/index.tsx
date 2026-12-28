@@ -7,26 +7,26 @@ import { router } from 'expo-router';
 
 import PageTitle from '@/components/ui/text/PageTitle';
 import Title from '@/components/ui/text/Title';
+import { useSheet } from '@/composition/item-sheet/sheet';
 import { pictureUrls, useItems } from '@/modules/collection';
 import { FollowedFeed } from '@/modules/social';
-import { useModalStore } from '@/store/useModalStore';
 import { CollectionCard } from '@/ui/CollectionCard';
 
 export default function Index() {
 	const { t } = useTranslation();
 	const { data: items } = useItems();
-	const { setModalStep, setIsVisible } = useModalStore();
+	const openSheet = useSheet(({ open }) => open);
 
 	useEffect(() => {
 		if (items?.length === 0) {
-			const timeoutId = setTimeout(() => {
-				setModalStep('index');
-				setIsVisible(true);
-			}, 1000);
+			const timeoutId = setTimeout(
+				() => openSheet({ name: 'waysToAdd' }),
+				1000
+			);
 
 			return () => clearTimeout(timeoutId);
 		}
-	}, [items, setModalStep, setIsVisible]);
+	}, [items, openSheet]);
 
 	return (
 		<View className="flex-1 bg-background">

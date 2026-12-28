@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import SneakersModalWrapper from '@/components/screens/app/SneakersModalWrapper';
+import { ItemSheet } from '@/composition/item-sheet/ItemSheet';
 import { ChangelogOnUpdate } from '@/support/changelog/ChangelogOnUpdate';
 
 export const unstable_settings = {
@@ -35,7 +35,7 @@ export default function AppLayout() {
 					}}
 				/>
 			</Stack>
-			<SneakersModalWrapper />
+			<ItemSheet />
 			<ChangelogOnUpdate />
 		</>
 	);
