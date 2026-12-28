@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { FollowingUserWithSneakers } from '@/types/auth';
 import { User } from '@/types/user';
 
 /** What the screens show before the first answer of the backend. */
@@ -8,7 +7,6 @@ export const QUERY_CACHE_KEY = 'queries';
 
 interface AppState {
 	user: User | null;
-	followingUsers: FollowingUserWithSneakers[] | null;
 }
 
 class StorageProvider {
@@ -63,12 +61,6 @@ class StorageProvider {
 
 	async setUserData(user: User): Promise<void> {
 		return this.setItem('user', user);
-	}
-
-	async setFollowingUsersData(
-		followingUsers: FollowingUserWithSneakers[]
-	): Promise<void> {
-		return this.setItem('followingUsers', followingUsers);
 	}
 
 	async saveAppState(data: AppState): Promise<void> {

@@ -5,12 +5,12 @@ import { Image } from 'expo-image';
 import { useSession } from '@/contexts/authContext';
 import { deviceLanguage } from '@/locales/i18n';
 import { pictureUrls, useItems } from '@/modules/collection';
+import { useFollowed } from '@/modules/social';
 import { storageProvider } from '@/services/StorageService';
 import { useCurrencyStore } from '@/store/useCurrencyStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { useSplashScreenStore } from '@/store/useSplashScreenStore';
-import { FollowingUserWithSneakers } from '@/types/auth';
 import { User } from '@/types/user';
 
 const MIN_SPLASH_DURATION = 1500;
@@ -106,15 +106,14 @@ async function prefetchImagesInBackground(
 }
 
 export function useAppInitialization(fontsLoaded: boolean) {
-	const {
-		setUser,
-		setFollowingUsers,
-		isLoading: sessionLoading,
-	} = useSession();
-	// Read once the stored user is set, which gives the stored items.
+	const { setUser, isLoading: sessionLoading } = useSession();
+	// Read once the stored user is set, which gives what was stored for them.
 	const { data: items } = useItems();
 	const itemsRef = useRef(items);
 	itemsRef.current = items;
+	const { data: followed } = useFollowed();
+	const followedRef = useRef(followed);
+	followedRef.current = followed;
 	const { initializeLanguage } = useLanguageStore();
 	const { initializeUnit } = useSizeUnitStore();
 	const { initializeCurrency } = useCurrencyStore();
@@ -170,14 +169,9 @@ export function useAppInitialization(fontsLoaded: boolean) {
 				console.log('[AppInit] Loading stored data in parallel...');
 				const dataStart = Date.now();
 				setLoadingStatus('Chargement de vos données...');
-				const dataPromise = Promise.all([
-					storageProvider.getItem<User>('user'),
-					storageProvider.getItem<FollowingUserWithSneakers[]>(
-						'followingUsers'
-					),
-				]);
+				const dataPromise = storageProvider.getItem<User>('user');
 				await animateProgress(30, 50, setLoadingProgress, 12);
-				const [storedUser, storedFollowingUsers] = await dataPromise;
+				const storedUser = await dataPromise;
 				console.log(
 					'[AppInit] ✅ Data loaded in',
 					Date.now() - dataStart,
@@ -190,15 +184,6 @@ export function useAppInitialization(fontsLoaded: boolean) {
 					setUser(storedUser);
 				} else {
 					console.log('[AppInit] ⚠️  No user in storage');
-				}
-
-				if (storedFollowingUsers && storedFollowingUsers.length > 0) {
-					console.log(
-						`[AppInit] ✅ ${storedFollowingUsers.length} following users found in storage`
-					);
-					setFollowingUsers(storedFollowingUsers);
-				} else {
-					console.log('[AppInit] ⚠️  No following users in storage');
 				}
 
 				const animStart = Date.now();
@@ -222,18 +207,14 @@ export function useAppInitialization(fontsLoaded: boolean) {
 					allImageUris.push(storedUser.profile_picture);
 				}
 
-				if (storedFollowingUsers && storedFollowingUsers.length > 0) {
-					const followingProfilePics = storedFollowingUsers
-						.filter((user: any) => user.profile_picture)
-						.map((user: any) => user.profile_picture);
-					allImageUris.push(...followingProfilePics);
-
-					const followingSneakerImages = storedFollowingUsers
-						.flatMap((user: any) => user.sneakers || [])
-						.filter((sneaker: any) => sneaker.images?.length > 0)
-						.map((sneaker: any) => sneaker.images[0].uri);
-					allImageUris.push(...followingSneakerImages);
-				}
+				allImageUris.push(
+					...(followedRef.current ?? []).flatMap(
+						({ pictureUrl, latestPictureUrls }) =>
+							[pictureUrl, ...latestPictureUrls].filter(
+								(url) => url !== null
+							)
+					)
+				);
 
 				if (allImageUris.length > 0) {
 					console.log(

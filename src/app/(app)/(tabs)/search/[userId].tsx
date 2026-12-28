@@ -1,78 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
-
-import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { router, useLocalSearchParams } from 'expo-router';
 
-import ProfileDisplayContainer from '@/components/screens/app/profile/ProfileDisplayContainer';
-import { useUserProfile } from '@/hooks/useUserProfile';
-import { toItem } from '@/modules/collection';
+import { CollectorProfile } from '@/composition/CollectorProfile';
+import { CollectorView } from '@/modules/social';
 
 export default function UserProfileScreen() {
 	const { userId } = useLocalSearchParams<{ userId: string }>();
-	const { t } = useTranslation();
-	const [refreshing, setRefreshing] = useState(false);
 
-	const { userProfile, hasError, refreshUserProfile } =
-		useUserProfile(userId);
-
-	const items = useMemo(
-		() => userProfile?.sneakers.map(toItem),
-		[userProfile?.sneakers]
+	return (
+		<View className="flex-1 bg-background">
+			<CollectorView
+				collectorId={userId}
+				onLeave={router.back}
+				renderVisit={(visit) => <CollectorProfile {...visit} />}
+			/>
+		</View>
 	);
-
-	useEffect(() => {
-		if (hasError && !userProfile) {
-			const timer = setTimeout(() => {
-				router.back();
-			}, 100);
-
-			return () => clearTimeout(timer);
-		}
-	}, [hasError, userProfile]);
-
-	if (hasError && !userProfile) {
-		return (
-			<View className="flex-1 bg-background pt-32 items-center justify-center">
-				<Text className="font-open-sans text-gray-500">
-					{t('userProfile.error.notFound')}
-				</Text>
-			</View>
-		);
-	}
-
-	if (!userProfile && !hasError) {
-		return (
-			<View className="flex-1 bg-background pt-32 items-center justify-center">
-				<Text className="font-open-sans text-gray-500">
-					{t('ui.loading')}
-				</Text>
-			</View>
-		);
-	}
-
-	if (userProfile) {
-		const onRefresh = async () => {
-			setRefreshing(true);
-			await refreshUserProfile();
-			setRefreshing(false);
-		};
-
-		const { userSearch } = userProfile;
-
-		return (
-			<View className="flex-1 bg-background">
-				<ProfileDisplayContainer
-					user={userSearch}
-					items={items}
-					refreshing={refreshing}
-					onRefresh={onRefresh}
-					showBackButton={true}
-				/>
-			</View>
-		);
-	}
-
-	return null;
 }

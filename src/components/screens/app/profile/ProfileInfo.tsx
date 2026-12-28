@@ -1,8 +1,9 @@
 import { Text, View } from 'react-native';
 
 import { useSession } from '@/contexts/authContext';
-import { useUserProfile } from '@/hooks/useUserProfile';
+import { useCollector } from '@/modules/social';
 import { ProfileUser } from '@/types/user';
+import { toProfileUser } from '@/utils/profileUtils';
 
 import ProfileAvatar from './ProfileAvatar';
 import ProfileStats from './ProfileStats';
@@ -20,13 +21,17 @@ export default function ProfileInfo(props: ProfileInfoProps) {
 	const { user: currentUser } = useSession();
 
 	const isOwnProfile = currentUser?.id === user.id;
-	// The counts and the follow button of someone else, for who has an account.
-	const { userProfile, handleFollowToggle, isFollowLoading } = useUserProfile(
-		isOwnProfile || isAnonymousUser ? undefined : user.id
-	);
-	const displayUser: ProfileUser = isOwnProfile
-		? user
-		: (userProfile?.userSearch ?? user);
+	const canFollow = !isOwnProfile && !isAnonymousUser;
+	const { data: collector } = useCollector(canFollow ? user.id : null);
+	// A shared link does not give the counts: mine come from the session, and
+	// the ones of someone else are read by who has an account.
+	const mine = isOwnProfile && {
+		followers_count: currentUser?.followers_count,
+		following_count: currentUser?.following_count,
+	};
+	const displayUser = collector
+		? toProfileUser(collector)
+		: { ...user, ...mine };
 
 	return (
 		<View
@@ -53,12 +58,7 @@ export default function ProfileInfo(props: ProfileInfoProps) {
 				sneakersCount={sneakersCount}
 				totalValue={totalValue}
 				user={displayUser}
-				isOwnProfile={isOwnProfile}
-				handleFollowToggle={
-					userProfile ? handleFollowToggle : undefined
-				}
-				isFollowLoading={isFollowLoading}
-				isAnonymousUser={isAnonymousUser}
+				canFollow={canFollow}
 			/>
 		</View>
 	);

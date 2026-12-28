@@ -13,15 +13,11 @@ import { router } from 'expo-router';
 
 import { supabase } from '@/config/supabase/supabase';
 import { Auth } from '@/domain/Auth';
-import { FollowerHandler } from '@/domain/FollowerHandler';
-import { UserLookup } from '@/domain/UserLookup';
 import { useNotifications } from '@/hooks/notifications/useNotifications';
 import { usePushNotifications } from '@/hooks/notifications/usePushNotifications';
 import { storageProvider } from '@/services/StorageService';
 import { authProxy } from '@/tech/proxy/AuthProxy';
-import { followerProxy } from '@/tech/proxy/FollowerProxy';
-import { userLookupProxy } from '@/tech/proxy/UserLookupProxy';
-import { AuthContextType, FollowingUserWithSneakers } from '@/types/auth';
+import { AuthContextType } from '@/types/auth';
 import { User } from '@/types/user';
 import { extractOAuthData, isProfileComplete } from '@/utils/profileUtils';
 
@@ -32,9 +28,6 @@ const AuthContext = createContext<AuthContextType>({
 	refreshUserData: async () => {},
 	clearUserData: () => {},
 	resetTokens: null,
-	followingUsers: null,
-	setFollowingUsers: () => {},
-	refreshFollowingUsers: async () => {},
 	unreadNotificationCount: 0,
 	refreshNotifications: async () => {},
 	updateNotificationPreferences: () => {},
@@ -76,13 +69,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	const [notificationPolling, setNotificationPolling] = useState<ReturnType<
 		typeof setInterval
 	> | null>(null);
-	const [followingUsers, setFollowingUsers] = useState<
-		FollowingUserWithSneakers[] | null
-	>(null);
 
 	const auth = new Auth(authProxy);
-	const followerHandler = new FollowerHandler(followerProxy);
-	const userLookup = new UserLookup(userLookupProxy);
 
 	useEffect(() => {
 		const handleDeepLink = (url: string) => {
@@ -303,7 +291,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 										);
 										const bgLoadStart = Date.now();
 										Promise.all([
-											loadFollowingUsers(linkedUserId),
 											initializeNotifications(),
 										]).then(() => {
 											console.log(
@@ -458,7 +445,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 									);
 									const bgLoadStart2 = Date.now();
 									Promise.all([
-										loadFollowingUsers(linkedUserId),
 										initializeNotifications(),
 									]).then(() => {
 										console.log(
@@ -678,52 +664,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 		}
 	}, [unreadCount, user, hasPermission, setBadgeCount]);
 
-	const loadFollowingUsers = async (userId: string) => {
-		return followerHandler
-			.getFollowing(userId)
-			.then(async (followingUsers) => {
-				const followingWithSneakers = await Promise.all(
-					followingUsers.map(async (followingUser) => {
-						try {
-							const sneakers = await userLookup.getSneakers(
-								followingUser.id
-							);
-							return {
-								...followingUser,
-								sneakers: sneakers || [],
-							};
-						} catch (error) {
-							console.warn(
-								`Error loading sneakers for user ${followingUser.id}:`,
-								error
-							);
-							return {
-								...followingUser,
-								sneakers: [],
-							};
-						}
-					})
-				);
-
-				setFollowingUsers(followingWithSneakers);
-				storageProvider.setItem(
-					'followingUsers',
-					followingWithSneakers
-				);
-
-				return followingWithSneakers;
-			})
-			.catch((error) => {
-				console.error(
-					'❌ AuthContext.loadFollowingUsers - Error loading following users:',
-					error
-				);
-				setFollowingUsers([]);
-				storageProvider.setItem('followingUsers', []);
-				return [];
-			});
-	};
-
 	const initializeUserData = async (userId: string) => {
 		console.log('[Auth] 🔄 initializeUserData called');
 		const initStart = Date.now();
@@ -745,21 +685,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
 						setUser(userWithUrl as User);
 						storageProvider.setUserData(userWithUrl as User);
 
-						console.log(
-							'[Auth] 🔄 Loading sneakers/following/notifications...'
-						);
+						console.log('[Auth] 🔄 Loading notifications...');
 						const loadingStart = Date.now();
-						return Promise.all([
-							loadFollowingUsers(userWithUrl.id),
-							initializeNotifications(),
-						]).then((results) => {
-							console.log(
-								'[Auth] ✅ All data loaded in',
-								Date.now() - loadingStart,
-								'ms'
-							);
-							return results;
-						});
+						return Promise.all([initializeNotifications()]).then(
+							(results) => {
+								console.log(
+									'[Auth] ✅ All data loaded in',
+									Date.now() - loadingStart,
+									'ms'
+								);
+								return results;
+							}
+						);
 					} else if (attempt < maxRetries) {
 						return new Promise((resolve) => {
 							setTimeout(() => {
@@ -833,7 +770,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
 				setUser(userWithUrl);
 				storageProvider.setUserData(userWithUrl);
-				await loadFollowingUsers(userWithUrl.id);
 			})
 			.catch((error) => {
 				if (
@@ -849,19 +785,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
 			});
 	};
 
-	const refreshFollowingUsers = async () => {
-		if (!user?.id) {
-			setFollowingUsers([]);
-			storageProvider.setItem('followingUsers', []);
-			return;
-		}
-
-		await loadFollowingUsers(user.id);
-	};
-
 	const clearUserData = () => {
 		setUser(null);
-		setFollowingUsers(null);
 		setResetTokens(null);
 
 		setBadgeCount(0);
@@ -879,7 +804,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 			await flushPendingNotifications();
 			await storageProvider.saveAppState({
 				user,
-				followingUsers: followingUsers,
 			});
 		} else if (appState === 'active' && user) {
 			try {
@@ -927,9 +851,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 				refreshUserData,
 				clearUserData,
 				resetTokens,
-				followingUsers,
-				setFollowingUsers,
-				refreshFollowingUsers,
 				unreadNotificationCount: unreadCount,
 				refreshNotifications: fetchUnreadCount,
 				updateNotificationPreferences,

@@ -14,7 +14,8 @@
 		}
 	},
 	"stats": {
-		"sneakers": "Sneakers"
+		"sneakers": "Sneakers",
+		"total": "{{total}} shoes"
 	},
 	"actions": {
 		"add": "Add",

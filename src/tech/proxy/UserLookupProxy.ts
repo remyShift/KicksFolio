@@ -1,13 +1,8 @@
 import { supabase } from '@/config/supabase/supabase';
 import { UserLookupInterface } from '@/domain/UserLookup';
-import { DbCollectionWithSneaker, DbUser } from '@/types/database';
-import { Sneaker } from '@/types/sneaker';
-import { SearchUser, SearchUsersResponse } from '@/types/user';
-import {
-	mapDbCollectionToSneaker,
-	mapDbUserToSearchUser,
-	mapSupabaseCount,
-} from '@/utils/mappers';
+import { DbUser } from '@/types/database';
+import { SearchUsersResponse } from '@/types/user';
+import { mapDbUserToSearchUser, mapSupabaseCount } from '@/utils/mappers';
 
 export class UserLookupProxy implements UserLookupInterface {
 	private static readonly PAGE_SIZE = 20;
@@ -123,131 +118,6 @@ export class UserLookupProxy implements UserLookupInterface {
 			hasMore,
 			totalCount: enrichedUsers.length,
 		};
-	}
-
-	async getProfile(
-		userId: string,
-		currentUserId: string
-	): Promise<SearchUser | null> {
-		try {
-			const { data: dbUser, error } = await supabase
-				.from('users')
-				.select(
-					`
-					id,
-					username,
-					profile_picture,
-					social_media_visibility,
-					instagram_username
-				`
-				)
-				.eq('id', userId)
-				.single();
-
-			if (error || !dbUser) {
-				console.warn('[UserLookupProxy] getProfile:not-found', error);
-				return null;
-			}
-
-			const [followersResult, followingResult, isFollowingResult] =
-				await Promise.all([
-					supabase
-						.from('followers')
-						.select('*', {
-							count: 'exact',
-							head: true,
-						})
-						.eq('following_id', userId),
-					supabase
-						.from('followers')
-						.select('*', {
-							count: 'exact',
-							head: true,
-						})
-						.eq('follower_id', userId),
-					supabase
-						.from('followers')
-						.select('id')
-						.eq('follower_id', currentUserId)
-						.eq('following_id', userId)
-						.single(),
-				]);
-
-			const result = mapDbUserToSearchUser(
-				dbUser as DbUser,
-				mapSupabaseCount(followersResult),
-				mapSupabaseCount(followingResult),
-				!isFollowingResult.error && !!isFollowingResult.data
-			);
-
-			return result;
-		} catch (error) {
-			console.warn(`Error getting user profile ${userId}:`, error);
-			return null;
-		}
-	}
-
-	async getSneakers(userId: string): Promise<Sneaker[]> {
-		try {
-			const { data: collections, error } = await supabase
-				.from('collections')
-				.select(
-					`
-					id,
-					sneaker_id,
-					size_eu,
-					size_us,
-					og_box,
-					ds,
-					purchase_date,
-					price_paid,
-					condition,
-					estimated_value,
-					images,
-					wishlist,
-					created_at,
-					updated_at,
-					status_id,
-					sneakers (
-						id,
-						model,
-						gender,
-						sku,
-						description,
-						image,
-						brands (
-							id,
-							name
-						)
-					)
-				`
-				)
-				.eq('user_id', userId)
-				.order('created_at', {
-					ascending: false,
-				});
-
-			if (error) {
-				console.error(
-					`Error fetching sneakers for user ${userId}:`,
-					error
-				);
-				return [];
-			}
-
-			const result =
-				collections?.map((dbCollection: any) =>
-					mapDbCollectionToSneaker(dbCollection)
-				) || [];
-
-			return result;
-		} catch (error) {
-			console.error(
-				`Exception getting user sneakers for ${userId}:`,
-				error
-			);
-			return [];
-		}
 	}
 }
 

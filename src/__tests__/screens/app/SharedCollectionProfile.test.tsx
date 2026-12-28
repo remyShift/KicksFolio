@@ -2,36 +2,31 @@ import { screen } from '@testing-library/react-native';
 
 import { SharedCollectionProfile } from '@/composition/SharedCollectionProfile';
 import { useSession } from '@/contexts/authContext';
-import { renderInCollection } from '@/modules/collection/shared/render-in-collection';
-import { type SharedCollection, SharingProvider } from '@/modules/sharing';
+import type { SharedCollection } from '@/modules/sharing';
 import {
 	DUNK,
 	OWNER,
 } from '@/modules/sharing/domain/shared-collection.fixtures';
-import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-shared-collections';
 import {
 	useViewDisplayStateStore,
 	ViewDisplayState,
 } from '@/store/useViewDisplayStateStore';
+
+import { renderInApp } from '../../support/render-in-app';
 
 // The setup file replaces it.
 jest.unmock('@/store/useViewDisplayStateStore');
 
 const COLLECTION: SharedCollection = { owner: OWNER, items: [DUNK] };
 
-const show = () =>
-	renderInCollection(
-		<SharingProvider
-			accountId={null}
-			sharedCollections={createMemorySharedCollections()}
-		>
-			<SharedCollectionProfile
-				collection={COLLECTION}
-				isVisitor={true}
-				refreshing={false}
-				onRefresh={async () => {}}
-			/>
-		</SharingProvider>
+const show = ({ isVisitor }: { isVisitor: boolean }) =>
+	renderInApp(
+		<SharedCollectionProfile
+			collection={COLLECTION}
+			isVisitor={isVisitor}
+			refreshing={false}
+			onRefresh={async () => {}}
+		/>
 	);
 
 describe('SharedCollectionProfile', () => {
@@ -43,7 +38,7 @@ describe('SharedCollectionProfile', () => {
 	});
 
 	it('shows the owner and the items to a visitor, read-only', async () => {
-		await show();
+		await show({ isVisitor: true });
 
 		expect(screen.getByText('@collector')).toBeOnTheScreen();
 		expect(screen.getByText('Dunk Low')).toBeOnTheScreen();
@@ -54,8 +49,19 @@ describe('SharedCollectionProfile', () => {
 	});
 
 	it('shows no follower count, since the link does not say', async () => {
-		await show();
+		await show({ isVisitor: true });
 
 		expect(screen.queryByText('Followers')).toBeNull();
+	});
+
+	it('keeps my counts when I open my own link', async () => {
+		(useSession as jest.Mock).mockReturnValue({
+			user: { id: OWNER.id, followers_count: 12, following_count: 34 },
+		});
+
+		await show({ isVisitor: false });
+
+		expect(screen.getByText('12')).toBeOnTheScreen();
+		expect(screen.getByText('34')).toBeOnTheScreen();
 	});
 });

@@ -40,7 +40,6 @@ export type ProfileUser = {
 	id: string;
 	username: string;
 	profile_picture: string | null;
-	is_following?: boolean;
 	followers_count?: number;
 	following_count?: number;
 	instagram_username?: string;
@@ -63,8 +62,4 @@ export interface UserInfo {
 	updated_at: string;
 	instagram_username?: string;
 	social_media_visibility?: boolean;
-}
-
-export interface FollowingUser extends SearchUser {
-	followed_at: string;
 }

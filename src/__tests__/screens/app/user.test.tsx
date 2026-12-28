@@ -9,15 +9,11 @@ import UserPage from '@/app/(app)/(tabs)/profile';
 import { useSession } from '@/contexts/authContext';
 import { type Item, toItem } from '@/modules/collection';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
-import {
-	ACCOUNT_ID,
-	renderInCollection,
-} from '@/modules/collection/shared/render-in-collection';
-import { SharingProvider } from '@/modules/sharing';
-import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-shared-collections';
+import { ACCOUNT_ID } from '@/modules/collection/shared/render-in-collection';
 import { useModalStore } from '@/store/useModalStore';
 
 import { mockUseAuth } from '../../setup/auth';
+import { renderInApp } from '../../support/render-in-app';
 import { mockSneakers } from './appSetup';
 
 jest.mock('@/hooks/auth/useAuth', () => ({
@@ -34,15 +30,7 @@ const MINE = mockSneakers.map((sneaker) =>
 async function setup(items: Item[] = []) {
 	const repository = createMemoryItems(items);
 	const ownedBy = jest.spyOn(repository, 'ownedBy');
-	await renderInCollection(
-		<SharingProvider
-			accountId={ACCOUNT_ID}
-			sharedCollections={createMemorySharedCollections()}
-		>
-			<UserPage />
-		</SharingProvider>,
-		{ items: repository }
-	);
+	await renderInApp(<UserPage />, { items: repository });
 	return { ownedBy };
 }
 

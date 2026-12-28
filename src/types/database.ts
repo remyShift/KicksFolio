@@ -72,12 +72,6 @@ export interface DbSharedCollection {
 	updated_at: string;
 }
 
-export interface DbCollectionWithSneaker extends DbCollection {
-	sneakers: DbSneaker & {
-		brands: DbBrand | null;
-	};
-}
-
 export interface DbSneakerWithBrand extends DbSneaker {
 	brands: DbBrand | null;
 }

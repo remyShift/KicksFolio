@@ -1,11 +1,6 @@
 import { Dispatch, SetStateAction } from 'react';
 
-import { Sneaker } from '@/types/sneaker';
-import { FollowingUser, User } from '@/types/user';
-
-export interface FollowingUserWithSneakers extends FollowingUser {
-	sneakers: Sneaker[];
-}
+import { User } from '@/types/user';
 
 export interface AuthContextType {
 	isLoading: boolean;
@@ -14,11 +9,6 @@ export interface AuthContextType {
 	refreshUserData: () => Promise<void>;
 	clearUserData: () => void;
 	resetTokens: { access_token: string; refresh_token: string } | null;
-	followingUsers: FollowingUserWithSneakers[] | null;
-	setFollowingUsers: Dispatch<
-		SetStateAction<FollowingUserWithSneakers[] | null>
-	>;
-	refreshFollowingUsers: () => Promise<void>;
 	unreadNotificationCount: number;
 	refreshNotifications: () => Promise<void>;
 	updateNotificationPreferences: (

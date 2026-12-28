@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import FollowButton from '@/components/ui/buttons/FollowButton';
+import { FollowButton } from '@/modules/social';
 import { useCurrencyStore } from '@/store/useCurrencyStore';
 import { ProfileUser } from '@/types/user';
 
@@ -9,27 +9,17 @@ interface ProfileStatsProps {
 	sneakersCount: number;
 	totalValue: number;
 	user: ProfileUser;
-	isOwnProfile: boolean;
-	handleFollowToggle?: () => Promise<void>;
-	isFollowLoading: boolean;
-	isAnonymousUser?: boolean;
+	canFollow: boolean;
 }
 
-export default function ProfileStats(props: ProfileStatsProps) {
-	const {
-		sneakersCount,
-		totalValue,
-		user,
-		isOwnProfile = false,
-		handleFollowToggle,
-		isFollowLoading = false,
-		isAnonymousUser = false,
-	} = props;
+export default function ProfileStats({
+	sneakersCount,
+	totalValue,
+	user,
+	canFollow,
+}: ProfileStatsProps) {
 	const { t } = useTranslation();
 	const { convertAndFormatdPrice } = useCurrencyStore();
-
-	const isFollowing = !isOwnProfile && (user.is_following ?? false);
-	const buttonColor = isFollowing ? 'bg-gray-300' : 'bg-primary';
 
 	return (
 		<View className="flex justify-center">
@@ -78,15 +68,7 @@ export default function ProfileStats(props: ProfileStatsProps) {
 				</Text>
 			</View>
 
-			{!isOwnProfile && handleFollowToggle && !isAnonymousUser && (
-				<FollowButton
-					onPressAction={handleFollowToggle}
-					backgroundColor={buttonColor}
-					isDisabled={isFollowLoading}
-					testID="follow-button"
-					isFollowing={isFollowing}
-				/>
-			)}
+			{canFollow && <FollowButton collectorId={user.id} />}
 		</View>
 	);
 }

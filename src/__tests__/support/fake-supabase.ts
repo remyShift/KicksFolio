@@ -5,7 +5,7 @@ const { createClient } = jest.requireActual<typeof Supabase>(
 	'@supabase/supabase-js'
 );
 
-type Reply = { status?: number; body?: unknown };
+type Reply = { status?: number; body?: unknown; count?: number };
 
 /**
  * For tests: a client that gives these replies in order, and the requests it sent.
@@ -22,10 +22,13 @@ export function createFakeSupabase(...replies: (Reply | Promise<Reply>)[]) {
 					? JSON.parse(init.body)
 					: init?.body,
 		});
-		const { status = 200, body } = (await replies.shift()) ?? {};
+		const { status = 200, body, count } = (await replies.shift()) ?? {};
 		return new Response(body === undefined ? null : JSON.stringify(body), {
 			status,
-			headers: { 'Content-Type': 'application/json' },
+			headers: {
+				'Content-Type': 'application/json',
+				...(count !== undefined && { 'Content-Range': `*/${count}` }),
+			},
 		});
 	};
 	const client = createClient('https://backend.test', 'key', {

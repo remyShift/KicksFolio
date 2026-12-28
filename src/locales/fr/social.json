@@ -12,7 +12,9 @@
 	"unfollowedDesc": "Vous ne suivez plus @{{username}}.",
 	"error": {
 		"followFailed": "Erreur de suivi",
-		"followFailedDesc": "Impossible de suivre/se désabonner de cet utilisateur pour le moment"
+		"followFailedDesc": "Impossible de suivre/se désabonner de cet utilisateur pour le moment",
+		"loadFailed": "Ce profil n'a pas pu être chargé",
+		"feedFailed": "Les collections que vous suivez n'ont pas pu être chargées"
 	},
 	"wishlist": {
 		"title": "Wishlist",
