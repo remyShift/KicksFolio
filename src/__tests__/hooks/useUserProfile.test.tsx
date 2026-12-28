@@ -1,22 +1,19 @@
-import { act } from 'react';
-
-import { renderHook } from '@testing-library/react';
-import { vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react-native';
 
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { SearchUser } from '@/types/user';
 
-vi.mock('@/tech/proxy/UserLookupProxy', () => ({
+jest.mock('@/tech/proxy/UserLookupProxy', () => ({
 	userLookupProxy: {
-		getProfile: vi.fn(),
-		getSneakers: vi.fn(),
+		getProfile: jest.fn(),
+		getSneakers: jest.fn(),
 	},
 }));
 
-vi.mock('@/tech/proxy/FollowerProxy', () => ({
+jest.mock('@/tech/proxy/FollowerProxy', () => ({
 	followerProxy: {
-		follow: vi.fn(),
-		unfollow: vi.fn(),
+		follow: jest.fn(),
+		unfollow: jest.fn(),
 	},
 }));
 
@@ -26,10 +23,10 @@ const mockUser = {
 	email: 'current@example.com',
 };
 
-const mockRefreshFollowingUsers = vi.fn();
-const mockRefreshUserData = vi.fn();
+const mockRefreshFollowingUsers = jest.fn();
+const mockRefreshUserData = jest.fn();
 
-vi.mock('@/contexts/authContext', () => ({
+jest.mock('@/contexts/authContext', () => ({
 	useSession: () => ({
 		user: mockUser,
 		refreshFollowingUsers: mockRefreshFollowingUsers,
@@ -38,22 +35,22 @@ vi.mock('@/contexts/authContext', () => ({
 }));
 
 const mockToast = {
-	showSuccessToast: vi.fn(),
-	showErrorToast: vi.fn(),
+	showSuccessToast: jest.fn(),
+	showErrorToast: jest.fn(),
 };
 
-vi.mock('@/hooks/ui/useToast', () => ({
+jest.mock('@/hooks/ui/useToast', () => ({
 	__esModule: true,
 	default: () => mockToast,
 }));
 
-vi.mock('expo-router', () => ({
+jest.mock('expo-router', () => ({
 	router: {
-		back: vi.fn(),
+		back: jest.fn(),
 	},
 }));
 
-vi.mock('react-i18next', () => ({
+jest.mock('react-i18next', () => ({
 	useTranslation: () => ({
 		t: (key: string, options?: any) => {
 			const translations: Record<string, string> = {
@@ -77,15 +74,22 @@ describe('useUserProfile', () => {
 	let followerProxy: any;
 
 	beforeEach(async () => {
-		vi.clearAllMocks();
-		userLookupProxy = (await import('@/tech/proxy/UserLookupProxy'))
-			.userLookupProxy;
-		followerProxy = (await import('@/tech/proxy/FollowerProxy'))
-			.followerProxy;
+		jest.clearAllMocks();
+		userLookupProxy = jest.requireMock(
+			'@/tech/proxy/UserLookupProxy'
+		).userLookupProxy;
+		followerProxy = jest.requireMock(
+			'@/tech/proxy/FollowerProxy'
+		).followerProxy;
 	});
 
-	it('should initialize with correct default values', () => {
-		const { result } = renderHook(() => useUserProfile('test-user-id'));
+	it('should have correct values while the profile loads', async () => {
+		userLookupProxy.getProfile.mockReturnValueOnce(new Promise(() => {}));
+		userLookupProxy.getSneakers.mockResolvedValueOnce([]);
+
+		const { result } = await renderHook(() =>
+			useUserProfile('test-user-id')
+		);
 
 		expect(result.current.userProfile).toBeNull();
 		expect(result.current.isFollowLoading).toBe(false);
@@ -119,7 +123,9 @@ describe('useUserProfile', () => {
 			userLookupProxy.getProfile.mockResolvedValue(mockUserProfile);
 			userLookupProxy.getSneakers.mockResolvedValue(mockSneakers);
 
-			const { result } = renderHook(() => useUserProfile('test-user-id'));
+			const { result } = await renderHook(() =>
+				useUserProfile('test-user-id')
+			);
 
 			await act(async () => {
 				await new Promise((resolve) => setTimeout(resolve, 0));
@@ -136,7 +142,7 @@ describe('useUserProfile', () => {
 			userLookupProxy.getProfile.mockResolvedValue(null);
 			userLookupProxy.getSneakers.mockResolvedValue([]);
 
-			const { result } = renderHook(() =>
+			const { result } = await renderHook(() =>
 				useUserProfile('nonexistent-user-id')
 			);
 
@@ -153,11 +159,13 @@ describe('useUserProfile', () => {
 			userLookupProxy.getProfile.mockRejectedValue(mockError);
 			userLookupProxy.getSneakers.mockRejectedValue(mockError);
 
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { result } = renderHook(() => useUserProfile('test-user-id'));
+			const { result } = await renderHook(() =>
+				useUserProfile('test-user-id')
+			);
 
 			await act(async () => {
 				await new Promise((resolve) => setTimeout(resolve, 0));
@@ -192,7 +200,9 @@ describe('useUserProfile', () => {
 			mockRefreshFollowingUsers.mockResolvedValue(undefined);
 			mockRefreshUserData.mockResolvedValue(undefined);
 
-			const { result } = renderHook(() => useUserProfile('test-user-id'));
+			const { result } = await renderHook(() =>
+				useUserProfile('test-user-id')
+			);
 
 			await act(async () => {
 				await new Promise((resolve) => setTimeout(resolve, 0));
@@ -232,7 +242,9 @@ describe('useUserProfile', () => {
 			mockRefreshFollowingUsers.mockResolvedValue(undefined);
 			mockRefreshUserData.mockResolvedValue(undefined);
 
-			const { result } = renderHook(() => useUserProfile('test-user-id'));
+			const { result } = await renderHook(() =>
+				useUserProfile('test-user-id')
+			);
 
 			await act(async () => {
 				await new Promise((resolve) => setTimeout(resolve, 0));
@@ -271,11 +283,13 @@ describe('useUserProfile', () => {
 			userLookupProxy.getSneakers.mockResolvedValue([]);
 			followerProxy.follow.mockRejectedValue(mockError);
 
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { result } = renderHook(() => useUserProfile('test-user-id'));
+			const { result } = await renderHook(() =>
+				useUserProfile('test-user-id')
+			);
 
 			await act(async () => {
 				await new Promise((resolve) => setTimeout(resolve, 0));
@@ -298,7 +312,9 @@ describe('useUserProfile', () => {
 		});
 
 		it('should not execute if user profile is null', async () => {
-			const { result } = renderHook(() => useUserProfile(undefined));
+			const { result } = await renderHook(() =>
+				useUserProfile(undefined)
+			);
 
 			await act(async () => {
 				await result.current.handleFollowToggle();
@@ -324,7 +340,9 @@ describe('useUserProfile', () => {
 			userLookupProxy.getProfile.mockResolvedValue(mockUserProfile);
 			userLookupProxy.getSneakers.mockResolvedValue([]);
 
-			const { result } = renderHook(() => useUserProfile('test-user-id'));
+			const { result } = await renderHook(() =>
+				useUserProfile('test-user-id')
+			);
 
 			await act(async () => {
 				await result.current.refreshUserProfile();
@@ -340,11 +358,13 @@ describe('useUserProfile', () => {
 			userLookupProxy.getProfile.mockRejectedValue(mockError);
 			userLookupProxy.getSneakers.mockRejectedValue(mockError);
 
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { result } = renderHook(() => useUserProfile('test-user-id'));
+			const { result } = await renderHook(() =>
+				useUserProfile('test-user-id')
+			);
 
 			await act(async () => {
 				await result.current.refreshUserProfile();
@@ -360,8 +380,8 @@ describe('useUserProfile', () => {
 	});
 
 	describe('edge cases', () => {
-		it('should not load profile if userId is undefined', () => {
-			renderHook(() => useUserProfile(undefined));
+		it('should not load profile if userId is undefined', async () => {
+			await renderHook(() => useUserProfile(undefined));
 
 			expect(userLookupProxy.getProfile).not.toHaveBeenCalled();
 			expect(userLookupProxy.getSneakers).not.toHaveBeenCalled();

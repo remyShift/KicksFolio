@@ -1,109 +1,106 @@
-import { act } from 'react';
-
 import { router } from 'expo-router';
 
-import { renderHook } from '@testing-library/react';
-import { vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react-native';
 
 import { useAuth } from '@/hooks/auth/useAuth';
 import { UpdateUserData, UserData } from '@/types/auth';
 
 import { createMockError } from '../domain/authSetup';
 
-vi.mock('@/contexts/authContext', () => ({
+jest.mock('@/contexts/authContext', () => ({
 	useSession: () => ({
-		setUser: vi.fn(),
-		refreshUserData: vi.fn(),
-		clearUserData: vi.fn(),
+		setUser: jest.fn(),
+		refreshUserData: jest.fn(),
+		clearUserData: jest.fn(),
 		resetTokens: null,
 	}),
 }));
 
-vi.mock('@/hooks/auth/useAuthValidation', () => ({
+jest.mock('@/hooks/auth/useAuthValidation', () => ({
 	useAuthValidation: () => ({
-		validateSignUpStep1Async: vi.fn().mockResolvedValue({
+		validateSignUpStep1Async: jest.fn().mockResolvedValue({
 			isValid: true,
 			errorMsg: '',
 		}),
 	}),
 }));
 
-vi.mock('@/tech/proxy/ImageProxy', () => ({
+jest.mock('@/tech/proxy/ImageProxy', () => ({
 	imageStorageProxy: {
-		uploadProfileImage: vi.fn().mockResolvedValue({
+		uploadProfileImage: jest.fn().mockResolvedValue({
 			success: true,
 			url: 'https://example.com/uploaded-image.jpg',
 		}),
-		extractFilePathFromUrl: vi.fn().mockReturnValue('old-file-path'),
-		deleteImage: vi.fn().mockResolvedValue(true),
-		deleteAllUserFiles: vi.fn().mockResolvedValue(true),
+		extractFilePathFromUrl: jest.fn().mockReturnValue('old-file-path'),
+		deleteImage: jest.fn().mockResolvedValue(true),
+		deleteAllUserFiles: jest.fn().mockResolvedValue(true),
 	},
 }));
 
-vi.mock('@/tech/proxy/AuthProxy', () => ({
+jest.mock('@/tech/proxy/AuthProxy', () => ({
 	authProxy: {
-		signIn: vi.fn(),
-		signUp: vi.fn(),
-		signOut: vi.fn(),
-		getCurrentUser: vi.fn(),
-		updateProfile: vi.fn(),
-		deleteUser: vi.fn(),
-		forgotPassword: vi.fn(),
-		resetPassword: vi.fn(),
-		resetPasswordWithTokens: vi.fn(),
-		cleanupOrphanedSessions: vi.fn(),
+		signIn: jest.fn(),
+		signUp: jest.fn(),
+		signOut: jest.fn(),
+		getCurrentUser: jest.fn(),
+		updateProfile: jest.fn(),
+		deleteUser: jest.fn(),
+		forgotPassword: jest.fn(),
+		resetPassword: jest.fn(),
+		resetPasswordWithTokens: jest.fn(),
+		cleanupOrphanedSessions: jest.fn(),
 	},
 }));
 
-vi.mock('@/domain/Auth', () => ({
-	Auth: vi.fn().mockImplementation(() => ({
-		signUp: vi.fn(),
-		signIn: vi.fn(),
-		signOut: vi.fn(),
-		getCurrentUser: vi.fn(),
-		updateProfile: vi.fn(),
-		deleteUser: vi.fn(),
-		forgotPassword: vi.fn(),
-		resetPassword: vi.fn(),
-		resetPasswordWithTokens: vi.fn(),
-		cleanupOrphanedSessions: vi.fn(),
+jest.mock('@/domain/Auth', () => ({
+	Auth: jest.fn().mockImplementation(() => ({
+		signUp: jest.fn(),
+		signIn: jest.fn(),
+		signOut: jest.fn(),
+		getCurrentUser: jest.fn(),
+		updateProfile: jest.fn(),
+		deleteUser: jest.fn(),
+		forgotPassword: jest.fn(),
+		resetPassword: jest.fn(),
+		resetPasswordWithTokens: jest.fn(),
+		cleanupOrphanedSessions: jest.fn(),
 	})),
 }));
 
-vi.mock('@/domain/ImageStorage', () => ({
-	ImageStorage: vi.fn().mockImplementation(() => ({
-		uploadProfile: vi.fn(),
-		extractFilePathFromUrl: vi.fn(),
-		deleteImage: vi.fn(),
-		deleteAllUserFiles: vi.fn(),
+jest.mock('@/domain/ImageStorage', () => ({
+	ImageStorage: jest.fn().mockImplementation(() => ({
+		uploadProfile: jest.fn(),
+		extractFilePathFromUrl: jest.fn(),
+		deleteImage: jest.fn(),
+		deleteAllUserFiles: jest.fn(),
 	})),
 }));
 
-const { authProxy: MockedAuthProvider } = (await vi.importMock(
+const { authProxy: MockedAuthProvider } = jest.requireMock(
 	'@/tech/proxy/AuthProxy'
-)) as {
+) as {
 	authProxy: {
-		signIn: ReturnType<typeof vi.fn>;
-		signUp: ReturnType<typeof vi.fn>;
-		signOut: ReturnType<typeof vi.fn>;
-		getCurrentUser: ReturnType<typeof vi.fn>;
-		updateProfile: ReturnType<typeof vi.fn>;
-		deleteUser: ReturnType<typeof vi.fn>;
-		forgotPassword: ReturnType<typeof vi.fn>;
-		resetPassword: ReturnType<typeof vi.fn>;
-		resetPasswordWithTokens: ReturnType<typeof vi.fn>;
-		cleanupOrphanedSessions: ReturnType<typeof vi.fn>;
+		signIn: ReturnType<typeof jest.fn>;
+		signUp: ReturnType<typeof jest.fn>;
+		signOut: ReturnType<typeof jest.fn>;
+		getCurrentUser: ReturnType<typeof jest.fn>;
+		updateProfile: ReturnType<typeof jest.fn>;
+		deleteUser: ReturnType<typeof jest.fn>;
+		forgotPassword: ReturnType<typeof jest.fn>;
+		resetPassword: ReturnType<typeof jest.fn>;
+		resetPasswordWithTokens: ReturnType<typeof jest.fn>;
+		cleanupOrphanedSessions: ReturnType<typeof jest.fn>;
 	};
 };
 
-const { Auth: MockAuth } = (await vi.importMock('@/domain/Auth')) as {
-	Auth: ReturnType<typeof vi.fn>;
+const { Auth: MockAuth } = jest.requireMock('@/domain/Auth') as {
+	Auth: ReturnType<typeof jest.fn>;
 };
 
-const { ImageStorage: MockImageStorage } = (await vi.importMock(
+const { ImageStorage: MockImageStorage } = jest.requireMock(
 	'@/domain/ImageStorage'
-)) as {
-	ImageStorage: ReturnType<typeof vi.fn>;
+) as {
+	ImageStorage: ReturnType<typeof jest.fn>;
 };
 
 describe('useAuth', () => {
@@ -111,29 +108,29 @@ describe('useAuth', () => {
 	let mockImageHandlerInstance: any;
 
 	beforeEach(() => {
-		vi.clearAllMocks();
+		jest.clearAllMocks();
 
 		MockAuth.mockClear();
 		MockImageStorage.mockClear();
 
 		mockAuthInstance = {
-			signUp: vi.fn(),
-			signIn: vi.fn(),
-			signOut: vi.fn(),
-			getCurrentUser: vi.fn(),
-			updateProfile: vi.fn(),
-			deleteUser: vi.fn(),
-			forgotPassword: vi.fn(),
-			resetPassword: vi.fn(),
-			resetPasswordWithTokens: vi.fn(),
-			cleanupOrphanedSessions: vi.fn(),
+			signUp: jest.fn(),
+			signIn: jest.fn(),
+			signOut: jest.fn(),
+			getCurrentUser: jest.fn(),
+			updateProfile: jest.fn(),
+			deleteUser: jest.fn(),
+			forgotPassword: jest.fn(),
+			resetPassword: jest.fn(),
+			resetPasswordWithTokens: jest.fn(),
+			cleanupOrphanedSessions: jest.fn(),
 		};
 
 		mockImageHandlerInstance = {
-			uploadProfile: vi.fn(),
-			extractFilePathFromUrl: vi.fn(),
-			deleteImage: vi.fn(),
-			deleteAllUserFiles: vi.fn(),
+			uploadProfile: jest.fn(),
+			extractFilePathFromUrl: jest.fn(),
+			deleteImage: jest.fn(),
+			deleteAllUserFiles: jest.fn(),
 		};
 
 		MockAuth.mockReturnValue(mockAuthInstance);
@@ -189,7 +186,7 @@ describe('useAuth', () => {
 				},
 			});
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			const user = await act(async () => {
 				return result.current.login('test@example.com', 'password123');
@@ -207,7 +204,7 @@ describe('useAuth', () => {
 				createMockError('Invalid credentials')
 			);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			await act(async () => {
 				await result.current.login('test@example.com', 'wrongpassword');
@@ -242,7 +239,7 @@ describe('useAuth', () => {
 				session: {} as any,
 			});
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			const success = await act(async () => {
 				return result.current.signUp(userDataWithoutPhoto);
@@ -272,7 +269,7 @@ describe('useAuth', () => {
 				profile_picture: 'https://example.com/uploaded-image.jpg',
 			} as any);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			const success = await act(async () => {
 				return result.current.signUp(userData);
@@ -286,7 +283,7 @@ describe('useAuth', () => {
 		});
 
 		it('should handle sign up errors', async () => {
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			expect(result.current.signUp).toBeDefined();
 			expect(typeof result.current.signUp).toBe('function');
@@ -297,7 +294,7 @@ describe('useAuth', () => {
 		it('should send reset email with success', async () => {
 			mockAuthInstance.forgotPassword.mockResolvedValueOnce(undefined);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			const success = await act(async () => {
 				return result.current.forgotPassword('test@example.com');
@@ -320,7 +317,7 @@ describe('useAuth', () => {
 				createMockError('Email not found')
 			);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			await act(async () => {
 				try {
@@ -338,7 +335,7 @@ describe('useAuth', () => {
 		it('should reset password with success', async () => {
 			mockAuthInstance.resetPassword.mockResolvedValueOnce(undefined);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			const success = await act(async () => {
 				return result.current.resetPassword(
@@ -360,7 +357,7 @@ describe('useAuth', () => {
 		});
 
 		it('should reject if passwords do not match', async () => {
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			await act(async () => {
 				const success = await result.current.resetPassword(
@@ -380,7 +377,7 @@ describe('useAuth', () => {
 				createMockError('Password must be at least 8 characters long.')
 			);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			await act(async () => {
 				try {
@@ -400,7 +397,7 @@ describe('useAuth', () => {
 		it('should logout with success', async () => {
 			mockAuthInstance.signOut.mockResolvedValueOnce(undefined);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			const success = await act(async () => {
 				return result.current.logout();
@@ -416,7 +413,7 @@ describe('useAuth', () => {
 				createMockError('Logout failed')
 			);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			const success = await act(async () => {
 				return result.current.logout();
@@ -438,7 +435,7 @@ describe('useAuth', () => {
 				username: 'UpdatedUser',
 			} as any);
 
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			const response = await act(async () => {
 				return result.current.updateUser('test-user-id', updateData);
@@ -456,7 +453,7 @@ describe('useAuth', () => {
 		});
 
 		it('should handle update errors', async () => {
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			expect(result.current.updateUser).toBeDefined();
 			expect(typeof result.current.updateUser).toBe('function');
@@ -465,7 +462,7 @@ describe('useAuth', () => {
 
 	describe('clearError', () => {
 		it('should clear error message', async () => {
-			const { result } = renderHook(() => useAuth());
+			const { result } = await renderHook(() => useAuth());
 
 			await act(async () => {
 				mockAuthInstance.signIn.mockRejectedValueOnce(
@@ -478,7 +475,7 @@ describe('useAuth', () => {
 				'An error occurred during login.'
 			);
 
-			act(() => {
+			await act(() => {
 				result.current.clearError();
 			});
 

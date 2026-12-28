@@ -1,12 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
-
 import { SneakerSizeConverterInterface } from '@/domain/SneakerSizeConverterInterface';
 import { SizeUnit } from '@/types/sneaker';
 
 describe('SneakerSizeConverterInterface', () => {
 	describe('convertSize', () => {
 		it('should convert size between units successfully', async () => {
-			const mockConvertSize = vi.fn().mockReturnValue(42);
+			const mockConvertSize = jest.fn().mockReturnValue(42);
 
 			const result = await SneakerSizeConverterInterface.convertSize(
 				8.5,
@@ -27,10 +25,10 @@ describe('SneakerSizeConverterInterface', () => {
 
 		it('should handle convert size errors gracefully', async () => {
 			const mockError = new Error('Invalid size conversion');
-			const mockConvertSize = vi.fn().mockImplementation(() => {
+			const mockConvertSize = jest.fn().mockImplementation(() => {
 				throw mockError;
 			});
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
@@ -55,7 +53,7 @@ describe('SneakerSizeConverterInterface', () => {
 
 	describe('formatSize', () => {
 		it('should format size successfully', async () => {
-			const mockFormatSize = vi.fn().mockReturnValue('42 EU');
+			const mockFormatSize = jest.fn().mockReturnValue('42 EU');
 
 			const result = await SneakerSizeConverterInterface.formatSize(
 				42,
@@ -69,10 +67,10 @@ describe('SneakerSizeConverterInterface', () => {
 
 		it('should handle format size errors gracefully', async () => {
 			const mockError = new Error('Format error');
-			const mockFormatSize = vi.fn().mockImplementation(() => {
+			const mockFormatSize = jest.fn().mockImplementation(() => {
 				throw mockError;
 			});
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
@@ -95,7 +93,7 @@ describe('SneakerSizeConverterInterface', () => {
 
 	describe('convertAndFormat', () => {
 		it('should convert and format size successfully', async () => {
-			const mockConvertAndFormat = vi.fn().mockReturnValue('42 EU');
+			const mockConvertAndFormat = jest.fn().mockReturnValue('42 EU');
 
 			const result = await SneakerSizeConverterInterface.convertAndFormat(
 				8.5,
@@ -116,10 +114,10 @@ describe('SneakerSizeConverterInterface', () => {
 
 		it('should handle convert and format errors gracefully', async () => {
 			const mockError = new Error('Convert and format error');
-			const mockConvertAndFormat = vi.fn().mockImplementation(() => {
+			const mockConvertAndFormat = jest.fn().mockImplementation(() => {
 				throw mockError;
 			});
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
@@ -145,7 +143,7 @@ describe('SneakerSizeConverterInterface', () => {
 	describe('getAvailableSizes', () => {
 		it('should return available sizes successfully', async () => {
 			const mockSizes = [35, 35.5, 36, 36.5, 37.5];
-			const mockGetAvailableSizes = vi.fn().mockReturnValue(mockSizes);
+			const mockGetAvailableSizes = jest.fn().mockReturnValue(mockSizes);
 
 			const result =
 				await SneakerSizeConverterInterface.getAvailableSizes(
@@ -160,10 +158,10 @@ describe('SneakerSizeConverterInterface', () => {
 
 		it('should handle get available sizes errors gracefully', async () => {
 			const mockError = new Error('Get available sizes error');
-			const mockGetAvailableSizes = vi.fn().mockImplementation(() => {
+			const mockGetAvailableSizes = jest.fn().mockImplementation(() => {
 				throw mockError;
 			});
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
@@ -186,7 +184,7 @@ describe('SneakerSizeConverterInterface', () => {
 
 	describe('isValidSize', () => {
 		it('should return true for valid size', async () => {
-			const mockIsValidSize = vi.fn().mockReturnValue(true);
+			const mockIsValidSize = jest.fn().mockReturnValue(true);
 
 			const result = await SneakerSizeConverterInterface.isValidSize(
 				42,
@@ -200,7 +198,7 @@ describe('SneakerSizeConverterInterface', () => {
 		});
 
 		it('should return false for invalid size', async () => {
-			const mockIsValidSize = vi.fn().mockReturnValue(false);
+			const mockIsValidSize = jest.fn().mockReturnValue(false);
 
 			const result = await SneakerSizeConverterInterface.isValidSize(
 				999,
@@ -215,10 +213,10 @@ describe('SneakerSizeConverterInterface', () => {
 
 		it('should handle is valid size errors gracefully', async () => {
 			const mockError = new Error('Is valid size error');
-			const mockIsValidSize = vi.fn().mockImplementation(() => {
+			const mockIsValidSize = jest.fn().mockImplementation(() => {
 				throw mockError;
 			});
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
@@ -242,7 +240,7 @@ describe('SneakerSizeConverterInterface', () => {
 
 	describe('detectSizeUnit', () => {
 		it('should detect US unit for small sizes', async () => {
-			const mockDetectSizeUnit = vi
+			const mockDetectSizeUnit = jest
 				.fn()
 				.mockReturnValue('US' as SizeUnit);
 
@@ -256,7 +254,7 @@ describe('SneakerSizeConverterInterface', () => {
 		});
 
 		it('should detect EU unit for large sizes', async () => {
-			const mockDetectSizeUnit = vi
+			const mockDetectSizeUnit = jest
 				.fn()
 				.mockReturnValue('EU' as SizeUnit);
 
@@ -271,10 +269,10 @@ describe('SneakerSizeConverterInterface', () => {
 
 		it('should handle detect size unit errors gracefully', async () => {
 			const mockError = new Error('Detect size unit error');
-			const mockDetectSizeUnit = vi.fn().mockImplementation(() => {
+			const mockDetectSizeUnit = jest.fn().mockImplementation(() => {
 				throw mockError;
 			});
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
@@ -300,7 +298,7 @@ describe('SneakerSizeConverterInterface', () => {
 				size_eu: 42,
 				size_us: 8.5,
 			};
-			const mockGenerateBothSizes = vi.fn().mockReturnValue(mockSizes);
+			const mockGenerateBothSizes = jest.fn().mockReturnValue(mockSizes);
 
 			const result =
 				await SneakerSizeConverterInterface.generateBothSizes(
@@ -320,10 +318,10 @@ describe('SneakerSizeConverterInterface', () => {
 
 		it('should handle generate both sizes errors gracefully', async () => {
 			const mockError = new Error('Generate both sizes error');
-			const mockGenerateBothSizes = vi.fn().mockImplementation(() => {
+			const mockGenerateBothSizes = jest.fn().mockImplementation(() => {
 				throw mockError;
 			});
-			const consoleSpy = vi
+			const consoleSpy = jest
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 

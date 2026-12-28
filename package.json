@@ -13,12 +13,8 @@
     "build:all:dev": "eas build --platform all --profile development --clear-cache",
     "build:ios:dev": "eas build --platform ios --profile development --clear-cache",
     "build:android:dev": "eas build --platform android --profile development --clear-cache",
-    "test": "npm run test:jest && npm run test:vitest",
-    "test:jest": "jest --verbose",
-    "test:vitest": "NODE_ENV=test vitest run",
-    "test:hooks": "vitest run __tests__/hooks",
-    "test:components": "jest --verbose __tests__/screens",
-    "test:coverage": "jest --coverage --verbose && vitest run --coverage",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:staged": "prettier --write",
@@ -97,25 +93,21 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@react-native/jest-preset": "0.88.2",
-    "@testing-library/react": "^16.3.0",
     "@testing-library/react-native": "^14.1.1",
     "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.4",
-    "@vitejs/plugin-react": "^4.7.0",
     "babel-plugin-module-resolver": "^5.0.3",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.18",
-    "jsdom": "^26.1.0",
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "test-renderer": "^1.0.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.39.0",
-    "vitest": "^3.2.4"
+    "typescript-eslint": "^8.39.0"
   },
   "type": "module",
   "private": true,
@@ -136,14 +128,8 @@
       "./src/__tests__/setup.ts"
     ],
     "testMatch": [
-      "**/__tests__/screens/**/*.(test|spec).(js|jsx|ts|tsx)",
-      "**/__tests__/components/**/*.(test|spec).(js|jsx|ts|tsx)"
-    ],
-    "testPathIgnorePatterns": [
-      "__tests__/setup.ts",
-      "__tests__/vitest-setup.ts",
-      "__tests__/interfaces/",
-      "__tests__/hooks/"
+      "<rootDir>/src/**/*.test.(ts|tsx)",
+      "<rootDir>/.claude/hooks/**/*.test.ts"
     ],
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|native-base|react-native-svg|@supabase/.*|isows|ws)"

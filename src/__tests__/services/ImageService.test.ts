@@ -1,31 +1,31 @@
 import { Alert } from 'react-native';
-
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ImageCropPicker from 'react-native-image-crop-picker';
 
 import { ImageService } from '@/services/ImageService';
 
-const mockImagePicker = vi.hoisted(() => ({
-	openPicker: vi.fn(),
-	openCamera: vi.fn(),
-	clean: vi.fn(),
-}));
-
-vi.mock('react-native-image-crop-picker', () => ({
-	default: mockImagePicker,
-}));
-
-vi.mock('react-native', () => ({
-	Alert: {
-		alert: vi.fn(),
+jest.mock('react-native-image-crop-picker', () => ({
+	__esModule: true,
+	default: {
+		openPicker: jest.fn(),
+		openCamera: jest.fn(),
+		clean: jest.fn(),
 	},
 }));
+
+jest.mock('react-native', () => ({
+	Alert: {
+		alert: jest.fn(),
+	},
+}));
+
+const mockImagePicker = jest.mocked(ImageCropPicker);
 
 describe('ImageService', () => {
 	let imageService: ImageService;
 
 	beforeEach(() => {
 		imageService = new ImageService();
-		vi.clearAllMocks();
+		jest.clearAllMocks();
 	});
 
 	describe('pickSneakerImage', () => {
@@ -322,7 +322,7 @@ describe('ImageService', () => {
 
 	describe('cleanupTempImages', () => {
 		it('should clean up temporary images successfully', async () => {
-			const consoleLogSpy = vi
+			const consoleLogSpy = jest
 				.spyOn(console, 'log')
 				.mockImplementation(() => {});
 			mockImagePicker.clean.mockResolvedValue(undefined);
@@ -336,7 +336,7 @@ describe('ImageService', () => {
 		});
 
 		it('should handle cleanup errors', async () => {
-			const consoleLogSpy = vi
+			const consoleLogSpy = jest
 				.spyOn(console, 'log')
 				.mockImplementation(() => {});
 			const cleanupError = new Error('Cleanup failed');
