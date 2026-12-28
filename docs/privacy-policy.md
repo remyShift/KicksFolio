@@ -12,7 +12,7 @@ Last update : 28/12/2026
 
 ### Collection
 
--   The sneakers of your collection and your wishlist: model, size, condition, status, price paid, estimated value
+-   The sneakers of your collection and your wishlist: model, description, size, condition, status, price paid, estimated value
 -   The photos you add
 -   The links you create to share your collection
 -   The collectors you follow, and those who follow you
@@ -31,7 +31,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 ## 3. Who sees your data
 
 -   **Everyone with an account** can find your profile and see your collection, with its photos and estimated values, but never the price you paid. Your Instagram username shows only if you allow it
--   **Everyone who has a link you created** sees the items it shares, even without an account. A link works as long as your account. Write to contact@kicksfolio.com to disable one
+-   **Everyone who has a link you created** sees the items it shares, your username, your profile picture, and your Instagram username if you allow it, even without an account. A link works as long as your account. Write to contact@kicksfolio.com to disable one
 -   **Nobody else** sees your wishlist
 
 ## 4. Storage and security
@@ -41,6 +41,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 -   The app and our server only talk over HTTPS, and the server checks every request, so that an account can only change its own data
 -   A session ends when you sign out, or after a year without using the app
 -   We keep the data of your account as long as your account. Your bug reports stay public after that, and the usage statistics are not deleted with it: write to contact@kicksfolio.com to have them removed
+-   When you are the first to add a sneaker, its model and the description you write join a catalogue shared by everyone. They stay there without your name after you delete your account, so do not write personal information in a description
 
 ## 5. Service providers
 
@@ -57,11 +58,11 @@ Some of these companies are outside the European Union, or may process data ther
 
 ## 6. Your rights and controls
 
-You can see and change your data in the app. Write to contact@kicksfolio.com to receive a copy of it.
+You can see and change your profile and your collection in the app. Write to contact@kicksfolio.com to change your email address, or to receive a copy of your data.
 
 ### How to Delete Your Account and Data
 
-You can delete your KicksFolio account and all associated data at any time:
+You can delete your KicksFolio account and its data at any time. Section 4 says what stays:
 
 1. Open the KicksFolio app
 2. Go to **Settings** > **Account Settings**
