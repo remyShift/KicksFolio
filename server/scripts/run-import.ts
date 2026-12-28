@@ -8,8 +8,6 @@ const settings = z
 	.object({
 		SOURCE_DATABASE_URL: z.url(),
 		KICKSFOLIO_DATABASE_URL: z.url(),
-		SOURCE_EMAIL: z.email(),
-		TARGET_EMAIL: z.email(),
 	})
 	.parse(process.env);
 
@@ -21,10 +19,7 @@ const source = new Pool({
 const target = openDatabase(settings.KICKSFOLIO_DATABASE_URL);
 
 try {
-	const imported = await importFromSupabase(source, target, {
-		from: settings.SOURCE_EMAIL,
-		to: settings.TARGET_EMAIL,
-	});
+	const imported = await importFromSupabase(source, target);
 	console.log('Imported:', imported);
 } finally {
 	await source.end();
