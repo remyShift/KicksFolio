@@ -92,7 +92,8 @@
 			"placeholders": {
 				"status": "Rocking",
 				"brand": "Nike",
-				"description": "Décris ce modèle..."
+				"description": "Décris ce modèle...",
+				"sku": "SKU (facultatif)"
 			},
 			"success": {
 				"added": "ajoutée !",
@@ -124,7 +125,11 @@
 				},
 				"sku": {
 					"required": "Veuillez entrer un SKU.",
-					"notFound": "Aucune donnée trouvée pour ce SKU."
+					"notFound": "Aucune donnée trouvée pour ce SKU.",
+					"notFoundOptional": "Aucune paire trouvée pour ce SKU. Corrige-le ou laisse-le vide.",
+					"unavailable": "La recherche du SKU ne répond pas. Réessaie ou laisse-le vide.",
+					"women": "Ce SKU est un modèle femme. Coche « WMNS ? ».",
+					"men": "Ce SKU est un modèle homme. Décoche « WMNS ? »."
 				},
 				"barcode": {
 					"notFound": "Aucune donnée trouvée pour ce code-barres."

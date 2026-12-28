@@ -8,6 +8,7 @@ export function initialValues(found: FoundReference | null): ItemValues {
 	return {
 		photos: found?.imageUrl ? [{ id: 'found', uri: found.imageUrl }] : [],
 		model: found?.model ?? '',
+		sku: '',
 		brandId: found?.brand?.id.toString() ?? '',
 		status: found ? 'stocking' : 'rocking',
 		size: '',

@@ -13,6 +13,7 @@ export function aDraft(overrides: Partial<ItemDraft> = {}): ItemDraft {
 		pricePaid: null,
 		hasOriginalBox: false,
 		isDeadstock: false,
+		typedSku: null,
 		pictures: ['file:///side.jpg'],
 		found: null,
 		...overrides,

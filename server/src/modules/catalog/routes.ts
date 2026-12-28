@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
 	type FoundReference,
+	isSku,
 	normalizeSku,
 } from '@/modules/catalog/domain/reference-search';
 
@@ -19,10 +20,7 @@ import { brands, products, sneakerDetails } from './schema';
 // Both end up in a filter of KicksDB: nothing that could change its meaning.
 const searchSchema = z.union([
 	z.strictObject({
-		sku: z
-			.string()
-			.transform(normalizeSku)
-			.pipe(z.string().regex(/^[A-Z0-9][A-Z0-9 ./-]{1,49}$/)),
+		sku: z.string().transform(normalizeSku).refine(isSku),
 	}),
 	z.strictObject({ barcode: z.string().regex(/^\d{8,14}$/) }),
 ]);

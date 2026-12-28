@@ -7,7 +7,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
 import { assureFocusedInputVisible } from '@/__tests__/support/KeyboardAwareScrollView';
-import type { FoundReference } from '@/modules/catalog';
+import { CatalogProvider, type FoundReference } from '@/modules/catalog';
 
 import { createMemoryItems } from '../../infra/memory-items';
 import {
@@ -30,13 +30,19 @@ const FOUND: FoundReference = {
 	estimatedValue: 120,
 };
 
+const bySku = jest.fn<Promise<FoundReference | null>, [string]>();
+
+beforeEach(() => bySku.mockReset().mockResolvedValue(null));
+
 async function setup(found: FoundReference | null = FOUND) {
 	const items = createMemoryItems([]);
 	const add = jest.spyOn(items, 'add');
 	const onAdded = jest.fn();
 	const onBack = jest.fn();
 	await renderInCollection(
-		<AddItemForm found={found} onAdded={onAdded} onBack={onBack} />,
+		<CatalogProvider search={{ bySku, byBarcode: async () => null }}>
+			<AddItemForm found={found} onAdded={onAdded} onBack={onBack} />
+		</CatalogProvider>,
 		{ items }
 	);
 	return { items, add, onAdded, onBack };
@@ -53,6 +59,18 @@ const next = async (testID: string) => {
 	return focus.mock.contexts.map(({ props }) => props.testID);
 };
 const error = () => screen.queryByTestId('error-message')?.props.children;
+
+async function takePhoto() {
+	const alert = jest.spyOn(Alert, 'alert').mockImplementation();
+	(Permissions.requestCameraPermissionsAsync as jest.Mock).mockResolvedValue({
+		granted: true,
+	});
+	(ImagePicker.openCamera as jest.Mock).mockResolvedValue({
+		path: 'file:///side.jpg',
+	});
+	await fireEvent.press(screen.getByText('Add a photo'));
+	await act(async () => alert.mock.calls.at(-1)?.[2]?.[1].onPress?.());
+}
 
 describe('AddItemForm', () => {
 	it('adds a sneaker that a search found', async () => {
@@ -84,13 +102,6 @@ describe('AddItemForm', () => {
 	});
 
 	it('asks for a photo first, and takes one from the camera', async () => {
-		const alert = jest.spyOn(Alert, 'alert').mockImplementation();
-		(
-			Permissions.requestCameraPermissionsAsync as jest.Mock
-		).mockResolvedValue({ granted: true });
-		(ImagePicker.openCamera as jest.Mock).mockResolvedValue({
-			path: 'file:///side.jpg',
-		});
 		await setup(null);
 
 		await press('next-to-details-button');
@@ -98,8 +109,7 @@ describe('AddItemForm', () => {
 			'Please add at least one image before continuing.'
 		);
 
-		await fireEvent.press(screen.getByText('Add a photo'));
-		await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+		await takePhoto();
 		expect(error()).toBeUndefined();
 		await press('next-to-details-button');
 
@@ -231,4 +241,101 @@ describe('AddItemForm', () => {
 
 		expect(onBack).toHaveBeenCalled();
 	});
+});
+
+describe('AddItemForm, when the owner fills everything', () => {
+	async function fillAll(sku: string) {
+		const context = await setup(null);
+		await takePhoto();
+		await press('next-to-details-button');
+		await fill('model-input', 'My runner');
+		await fill('sku-input', sku);
+		await fill('size-input', '9.5');
+		await fill('condition-input', '8');
+		return context;
+	}
+	const added = async ({
+		items,
+		onAdded,
+	}: Awaited<ReturnType<typeof setup>>) => {
+		await waitFor(() => expect(onAdded).toHaveBeenCalled());
+		return (await items.ownedBy(ACCOUNT_ID))[0];
+	};
+
+	it('adds the model that the SKU names, with the photo of the owner', async () => {
+		bySku.mockResolvedValue(FOUND);
+		const context = await fillAll(' test01-001 ');
+
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({
+			estimatedValue: 120,
+			photos: [{ url: 'file:///side.jpg' }],
+			details: { reference: { sku: 'TEST01-001' } },
+		});
+		expect(bySku).toHaveBeenCalledWith('TEST01-001');
+	});
+
+	it('searches nothing without a SKU', async () => {
+		const context = await fillAll('');
+
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({
+			details: { reference: { model: 'My runner', sku: null } },
+		});
+		expect(bySku).not.toHaveBeenCalled();
+	});
+
+	it.each<[string, () => Promise<FoundReference | null>, string]>([
+		[
+			'is unknown',
+			async () => null,
+			'No sneaker found for this SKU. Correct it or leave it empty.',
+		],
+		[
+			'cannot be searched',
+			async () => {
+				throw new Error('offline');
+			},
+			'The search of the SKU does not answer. Try again or leave it empty.',
+		],
+		[
+			'is a model for women',
+			async () => ({ ...FOUND, gender: 'women' }),
+			'This SKU is a model for women. Tick "WMNS ?".',
+		],
+	])(
+		'says that the SKU %s, and adds without it once it is empty',
+		async (_, search, message) => {
+			bySku.mockImplementation(search);
+			const context = await fillAll('TEST01-001');
+
+			await press('add-button');
+
+			await waitFor(() => expect(error()).toBe(message));
+			expect(context.add).not.toHaveBeenCalled();
+
+			await fill('sku-input', '');
+			await press('add-button');
+
+			expect(await added(context)).toMatchObject({
+				details: { reference: { model: 'My runner', sku: null } },
+			});
+		}
+	);
+
+	it('goes from the model to the SKU with the keyboard, then to the size', async () => {
+		await fillAll('');
+
+		expect(await next('model-input')).toEqual(['sku-input']);
+		expect(await next('sku-input')).toEqual(['size-input']);
+	});
+});
+
+it('does not ask for the SKU of a sneaker that a search found', async () => {
+	await setup();
+	await press('next-to-details-button');
+
+	expect(screen.queryByTestId('sku-input')).toBeNull();
 });

@@ -33,6 +33,8 @@ export type ItemDraft = {
 	pricePaid: number | null;
 	hasOriginalBox: boolean;
 	isDeadstock: boolean;
+	/** The SKU that the owner typed, to search before adding. */
+	typedSku: string | null;
 	/** The photos of the owner, and the picture of the search when they kept it. */
 	pictures: string[];
 	/** Null when the owner typed everything. */

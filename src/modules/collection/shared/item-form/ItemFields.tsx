@@ -42,6 +42,8 @@ export type ModelDraft = Pick<ItemDraft, 'brand' | 'model' | 'isForWomen'>;
 type ItemFieldsProps = {
 	form: UseFormReturn<ItemValues, unknown, ItemDraft>;
 	unit: SizeUnit;
+	/** Whether the owner can name the exact model with its SKU. */
+	asksSku: boolean;
 	/** False when someone may have described this model already. */
 	canDescribe: (model: ModelDraft) => boolean;
 	/** The field that takes the keyboard, null when it closes. */
@@ -51,6 +53,7 @@ type ItemFieldsProps = {
 export function ItemFields({
 	form,
 	unit,
+	asksSku,
 	canDescribe,
 	onTyping,
 }: ItemFieldsProps) {
@@ -66,6 +69,7 @@ export function ItemFields({
 		model,
 		isForWomen,
 	});
+	const skuRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const conditionRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const pricePaidRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -99,10 +103,20 @@ export function ItemFields({
 			<TextField
 				{...textField('model')}
 				placeholder="Air Max 1 x Patta"
-				nextInputRef={sizeRef}
+				nextInputRef={asksSku ? skuRef : sizeRef}
 				autoCapitalize="words"
 				testID="model"
 			/>
+			{asksSku && (
+				<TextField
+					{...textField('sku')}
+					placeholder={t('collection.modal.form.placeholders.sku')}
+					ref={skuRef}
+					nextInputRef={sizeRef}
+					autoCapitalize="characters"
+					testID="sku"
+				/>
+			)}
 
 			<View className="flex flex-row gap-1">
 				<SelectField
