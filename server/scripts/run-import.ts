@@ -7,7 +7,7 @@ import { importFromSupabase } from './import-supabase';
 const settings = z
 	.object({
 		SOURCE_DATABASE_URL: z.url(),
-		DATABASE_URL: z.url(),
+		KICKSFOLIO_DATABASE_URL: z.url(),
 		SOURCE_EMAIL: z.email(),
 		TARGET_EMAIL: z.email(),
 	})
@@ -18,7 +18,7 @@ const source = new Pool({
 	// The old database is only read, whatever this script becomes.
 	options: '-c default_transaction_read_only=on',
 });
-const target = openDatabase(settings.DATABASE_URL);
+const target = openDatabase(settings.KICKSFOLIO_DATABASE_URL);
 
 try {
 	const imported = await importFromSupabase(source, target, {

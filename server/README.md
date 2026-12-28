@@ -8,7 +8,7 @@ docker compose up -d --wait   # Postgres, for the tests and for local developmen
 npm test
 
 cp .env.example .env          # then fill in BETTER_AUTH_SECRET
-export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54331/postgres
+export KICKSFOLIO_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54331/postgres
 npm run db:migrate
 npm run dev                   # http://localhost:3000/v1/health
 ```
@@ -32,7 +32,7 @@ An error meant for the caller is thrown as an `HttpError`, and every error leave
 
 ## Database
 
-The tables are in `src/modules/*/schema.ts`, gathered in `src/database/schema.ts`. After a change, `npm run db:generate` writes the migration to commit, and `npm run db:migrate` applies the migrations to `DATABASE_URL`. A migration already on `master` is never edited.
+The tables are in `src/modules/*/schema.ts`, gathered in `src/database/schema.ts`. After a change, `npm run db:generate` writes the migration to commit, and `npm run db:migrate` applies the migrations to `KICKSFOLIO_DATABASE_URL`. A migration already on `master` is never edited.
 
 Each test file that needs a database gets its own from `src/database/test-database.ts`. `TEST_DATABASE_URL` replaces the server of `compose.yaml`.
 
@@ -78,12 +78,12 @@ Resend sends the link to reset a password, and the one to confirm an address aft
 
 `npm run db:import` copies the catalogue and the collection of one account, in one transaction, and checks the number of rows. It runs on a migrated database whose catalogue is empty, once the new account exists.
 
-| Variable              | Value                                               |
-| --------------------- | --------------------------------------------------- |
-| `SOURCE_DATABASE_URL` | A restored copy of the Supabase database, only read |
-| `DATABASE_URL`        | The new database                                    |
-| `SOURCE_EMAIL`        | The email of the account in Supabase                |
-| `TARGET_EMAIL`        | The email of the new account                        |
+| Variable                  | Value                                               |
+| ------------------------- | --------------------------------------------------- |
+| `SOURCE_DATABASE_URL`     | A restored copy of the Supabase database, only read |
+| `KICKSFOLIO_DATABASE_URL` | The new database                                    |
+| `SOURCE_EMAIL`            | The email of the account in Supabase                |
+| `TARGET_EMAIL`            | The email of the new account                        |
 
 It does not copy the files: a stored path is `<bucket>/<name>` in the old storage.
 
@@ -93,7 +93,7 @@ It does not copy the files: a stored path is `<bucket>/<name>` in the old storag
 
 ## Deployment
 
-Each push on `master` deploys the server on Vercel, after applying the new migrations to `DATABASE_URL`. If one fails, the previous version stays online. For a moment, the previous version runs on the new tables: remove or rename a column in two deployments. Pull requests are not deployed.
+Each push on `master` deploys the server on Vercel, after applying the new migrations to `KICKSFOLIO_DATABASE_URL`. If one fails, the previous version stays online. For a moment, the previous version runs on the new tables: remove or rename a column in two deployments. Pull requests are not deployed.
 
 The variables are those of `.env.example`, with `BLOB_STORE_ID` instead of `FILES_FOLDER`.
 

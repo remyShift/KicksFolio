@@ -3,7 +3,7 @@ import { z } from 'zod';
 const variables = z
 	.object({
 		PORT: z.coerce.number().default(3000),
-		DATABASE_URL: z.url(),
+		KICKSFOLIO_DATABASE_URL: z.url(),
 		/** Where the app reaches this server. */
 		BETTER_AUTH_URL: z.url(),
 		/** Where our pictures are served, without a slash at the end. */
