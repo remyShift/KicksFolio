@@ -83,6 +83,18 @@ describe('toNewItem', () => {
 		});
 	});
 
+	it('keeps the SKU of a search that gave no gender', () => {
+		const draft = aDraft({
+			found: { ...FOUND, gender: null },
+			isForWomen: true,
+		});
+
+		expect(toNewItem(draft)).toMatchObject({
+			estimatedValue: 120,
+			details: { reference: { sku: 'CN8490-100', gender: 'women' } },
+		});
+	});
+
 	it('forgets the picture of the search when the owner removed it', () => {
 		const draft = aDraft({ found: FOUND });
 

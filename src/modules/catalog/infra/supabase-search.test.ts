@@ -85,11 +85,10 @@ describe('Supabase search by SKU', () => {
 		expect(await search.bySku('TEST01-001')).toEqual(RUNNER);
 	});
 
-	it('reads a result with almost nothing in it', async () => {
+	it('reads a result with almost nothing in it, but does not save it', async () => {
 		const { search, requests } = setup(
 			NOT_IN_CATALOGUE,
-			answer({ title: 'Salomon XT-6', gender: 'unisex' }),
-			{ status: 201 }
+			answer({ title: 'Salomon XT-6', gender: 'unisex' })
 		);
 
 		expect(await search.bySku('L41086600')).toEqual({
@@ -101,11 +100,7 @@ describe('Supabase search by SKU', () => {
 			imageUrl: null,
 			estimatedValue: null,
 		});
-		expect(requests[2].body).toMatchObject({
-			brand_id: 10,
-			gender: 'men',
-			image: null,
-		});
+		expect(requests).toHaveLength(2);
 	});
 
 	it.each([

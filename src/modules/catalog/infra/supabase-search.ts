@@ -84,14 +84,15 @@ export function createSupabaseSearch(
 	/** So that the next search for this SKU stays in our catalogue. */
 	async function save(result: LookupResult) {
 		const { brand, model, sku, gender, description } = fromLookup(result);
-		if (!model) return;
+		// The table needs a gender. Without one, the reference is saved with the
+		// item, once its owner said if it is for men or for women.
+		if (!model || !gender) return;
 
 		// The search has its answer: a failure here changes nothing for the user.
 		await supabase.from('sneakers').insert({
 			brand_id: brand?.id ?? OTHER_BRAND_ID,
 			model,
-			// The table takes nothing else.
-			gender: gender ?? 'men',
+			gender,
 			sku,
 			description,
 			image: result.image

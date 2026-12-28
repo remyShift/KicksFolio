@@ -59,8 +59,7 @@ export function toNewItem(draft: ItemDraft): NewItem {
 		pictures.find((picture) => picture === found?.imageUrl) ?? null;
 	// A SKU names a model for men or for women: with the other one ticked, the
 	// owner talks about another sneaker, and gets a reference of its own.
-	const sameModel =
-		(found?.gender === 'women') === draft.isForWomen ? found : null;
+	const sameModel = !found?.gender || found.gender === gender ? found : null;
 
 	return {
 		condition: draft.condition,
