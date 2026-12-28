@@ -1,8 +1,10 @@
 import { act } from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 
 import { SneakersModal } from '@/components/ui/modals/SneakersModal';
+import { createMemoryWishes } from '@/modules/collection/infra/memory-wishes';
+import { renderInCollection } from '@/modules/collection/shared/render-in-collection';
 
 import { fillAndBlurInput } from '../../setup';
 import { mockSneaker } from './modalSetup';
@@ -15,8 +17,6 @@ jest.mock('@/store/useModalStore', () => ({
 		return selector ? selector(state) : state;
 	},
 }));
-
-jest.mock('@/modules/collection', () => ({ WishButton: () => null }));
 
 const setup = async (overrides = {}) => {
 	const mockSetModalStep = jest.fn();
@@ -56,7 +56,7 @@ const setup = async (overrides = {}) => {
 	});
 
 	mockUseModalStoreFn.mockReturnValue(mockStore);
-	return await render(<SneakersModal />);
+	return await renderInCollection(<SneakersModal />, createMemoryWishes([]));
 };
 
 describe('SneakersModal', () => {
@@ -441,6 +441,12 @@ describe('SneakersModal', () => {
 			expect(screen.getByText('Air Max 1')).toBeOnTheScreen();
 			expect(screen.getByText('NIKE')).toBeOnTheScreen();
 			expect(screen.getByText('ROCKING')).toBeOnTheScreen();
+		});
+
+		it('should have the heart of the wishlist', async () => {
+			expect(
+				await screen.findByRole('button', { name: 'Wishlist' })
+			).toBeOnTheScreen();
 		});
 
 		it('should have edit button', () => {
