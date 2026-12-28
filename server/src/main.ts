@@ -12,7 +12,7 @@ import { openIssuesWith, openNoIssue } from './modules/support/github-issues';
 import { createRoutes } from './routes';
 
 const config = readConfig(process.env);
-const database = openDatabase(config.DATABASE_URL);
+const database = openDatabase(config.KICKSFOLIO_DATABASE_URL);
 const { FILES_URL, FILES_FOLDER, BLOB_STORE_ID } = config;
 const files = FILES_FOLDER
 	? createFolderFiles(FILES_URL, FILES_FOLDER)

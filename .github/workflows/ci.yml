@@ -61,7 +61,7 @@ jobs:
             - name: Start the server bundle
               working-directory: server
               env:
-                  DATABASE_URL: postgres://postgres:postgres@127.0.0.1:54331/postgres
+                  KICKSFOLIO_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:54331/postgres
                   BETTER_AUTH_URL: http://127.0.0.1:3000
                   FILES_URL: http://127.0.0.1:3000/files
                   FILES_FOLDER: .files
