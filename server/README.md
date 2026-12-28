@@ -40,7 +40,7 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 ## Searching a sneaker
 
-`GET /v1/references/search` looks in the catalogue, then in KicksDB, whose answer joins the catalogue. A SKU or an outside picture gets in this way, or the one below: the app then names the SKU in the item it adds, and what it says of a picture is ignored. Without `KICKSDB_API_KEY`, only the catalogue is searched. The free plan of KicksDB gives 1,000 calls a month: the server stops at 900 over any 31 days (`search-quota.ts`), and then only the catalogue answers. Another source is another adapter: a `SneakerSource` beside `infra/kicksdb.ts`, chosen in `main.ts`.
+`GET /v1/references/search` looks in the catalogue, then in [pckt.sh](https://pckt.sh/docs/catalog/stockx), whose answer joins the catalogue. A SKU or an outside picture gets in this way, or the one below: the app then names the SKU in the item it adds, and what it says of a picture is ignored. Without `PCKT_API_KEY`, only the catalogue is searched. The free plan of pckt.sh gives 500 credits a month, and a search costs 0.8: the server stops at 600 searches over any 31 days (`search-quota.ts`), and then only the catalogue answers. The plan also gives one call a second, for everyone at once: a search makes two, so it takes a little over a second. Another source is another adapter: a `SneakerSource` beside `infra/pckt.ts`, chosen in `main.ts`.
 
 A reference described by hand has no picture. When someone wishes one, `complete-reference.ts` asks the source for it by its SKU, or else by its name, once for each reference. A name only counts when a single result has the same brand, model and gender: everyone sees the picture.
 

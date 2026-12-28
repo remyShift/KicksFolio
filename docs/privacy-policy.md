@@ -50,7 +50,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 -   **Resend** sends the account emails: it receives your address and the content of the email
 -   **Google and Apple** only if you sign in with them. They give us your email address, and Google also your name and picture
 -   **Expo** delivers the push notifications and the updates of the app: it receives the token of your phone, an identifier of the installation, and the text of the notification
--   **KicksDB** finds a sneaker from the reference or the barcode you search, and the picture of a sneaker you wish, from its name. It does not receive who you are
+-   **pckt.sh** finds a sneaker from the reference or the barcode you search, and the picture of a sneaker you wish, from its name. It does not receive who you are
 -   **Other sites** host some pictures of the catalogue. They see the IP address of whoever opens one, in the app or from a link
 -   **Vexo** measures how the app is used: the screens you open, what you tap, a blurred picture of each screen to show the taps on it, errors and crashes, the messages of the app, the addresses it calls, its speed, and technical information about your phone
 -   **GitHub** receives your bug reports: the title and the text you write, the model of your phone and the version of the app. **Everyone can read them**, so do not write personal information in one. We do not add your username nor your email address

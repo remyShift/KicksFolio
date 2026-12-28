@@ -1,0 +1,119 @@
+import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
+
+import { PCKT_KEY, RUNNER_IN_PCKT, startFakePckt } from './fake-pckt';
+import { createPckt } from './pckt';
+
+let pckt: Awaited<ReturnType<typeof startFakePckt>>;
+
+beforeAll(async () => {
+	pckt = await startFakePckt();
+});
+
+afterAll(() => pckt.close());
+
+beforeEach(() => {
+	vi.restoreAllMocks();
+	pckt.sneakers = [RUNNER_IN_PCKT];
+	pckt.requests = [];
+	pckt.replies = [];
+});
+
+const create = (pause = 1) => createPckt(PCKT_KEY, { url: pckt.url, pause });
+
+describe('pckt.sh', () => {
+	it('finds a SKU, then reads the whole sneaker', async () => {
+		expect(await create().bySku('TEST01-001')).toEqual(RUNNER);
+
+		expect(pckt.requests).toEqual([
+			'/search?filter=sku+IN+["TEST01-001"]',
+			'/product?id=runner-id',
+		]);
+	});
+
+	it.each(['123456789012', '0123456789012', '00123456789012'])(
+		'finds the barcode %s, with or without the zeros in front',
+		async (barcode) => {
+			expect(await create().byBarcode(barcode)).toEqual(RUNNER);
+		}
+	);
+
+	it('finds a barcode of 8 digits', async () => {
+		pckt.sneakers = [
+			{ ...RUNNER_IN_PCKT, variants: [{ barcodes: ['01234565'] }] },
+		];
+
+		expect(await create().byBarcode('01234565')).toEqual(RUNNER);
+	});
+
+	it('gives null when nothing matches, for a single call', async () => {
+		expect(await create().bySku('NOPE-000')).toBeNull();
+		expect(await create().byBarcode('9999999999999')).toBeNull();
+
+		expect(pckt.requests).toHaveLength(2);
+	});
+
+	it('gives null when the sneaker is gone in between', async () => {
+		pckt.replies = [{ body: [RUNNER_IN_PCKT] }, { status: 404, body: {} }];
+
+		expect(await create().bySku('TEST01-001')).toBeNull();
+	});
+
+	it('waits between its two calls, since the plan gives one a second', async () => {
+		const start = Date.now();
+
+		await create(100).bySku('TEST01-001');
+
+		expect(Date.now() - start).toBeGreaterThanOrEqual(95);
+	});
+
+	it('asks again when someone else took the call of this second', async () => {
+		pckt.replies = [
+			{ status: 429, body: {} },
+			{ status: 429, body: {} },
+		];
+
+		expect(await create().bySku('TEST01-001')).toEqual(RUNNER);
+	});
+
+	it.each([
+		['a refused key', { status: 401, body: {} }],
+		['no more credits', { status: 426, body: {} }],
+		['another shape', { body: { products: [] } }],
+	])('says that it cannot answer, on %s', async (_, reply) => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		pckt.replies = [reply];
+
+		await expect(create().bySku('TEST01-001')).rejects.toMatchObject({
+			reason: 'search_unavailable',
+		});
+		expect(JSON.stringify(error.mock.calls.map(String))).not.toContain(
+			PCKT_KEY
+		);
+		// Neither will be fixed by asking again.
+		expect(pckt.requests).toHaveLength(1);
+	});
+
+	it('gives every result of a name for a single call, in its order', async () => {
+		pckt.sneakers = [
+			RUNNER_IN_PCKT,
+			{
+				...RUNNER_IN_PCKT,
+				id: 'women-id',
+				sku: 'TEST01-002',
+				title: "Nike Test Runner 1 (Women's)",
+				gender: 'women',
+			},
+		];
+
+		expect(await create().byName('Nike Test Runner 1')).toMatchObject([
+			{
+				model: 'Test Runner 1',
+				sku: 'TEST01-001',
+				imageUrl: 'https://images.test/small.jpg',
+			},
+			{ model: "Test Runner 1 (Women's)", gender: 'women' },
+		]);
+		expect(pckt.requests).toHaveLength(1);
+		expect(await create().byName('Unknown & co')).toEqual([]);
+	});
+});

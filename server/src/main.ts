@@ -9,7 +9,8 @@ import { removeFilesOf } from './files/remove-files-of';
 import { createAuth } from './modules/account/auth';
 import { withinMonthlyQuota } from './modules/catalog';
 import { createDrizzleSearchCount } from './modules/catalog/infra/drizzle-search-count';
-import { createKicksDb, noSource } from './modules/catalog/infra/kicksdb';
+import { noSource } from './modules/catalog/infra/no-source';
+import { createPckt } from './modules/catalog/infra/pckt';
 import { createExpoPush } from './modules/notifications/expo-push';
 import {
 	openIssuesWith,
@@ -22,9 +23,9 @@ const { FILES_URL, FILES_FOLDER, BLOB_STORE_ID } = config;
 const files = FILES_FOLDER
 	? createFolderFiles(FILES_URL, FILES_FOLDER)
 	: createBlobFiles(FILES_URL, BLOB_STORE_ID!);
-const source = config.KICKSDB_API_KEY
+const source = config.PCKT_API_KEY
 	? withinMonthlyQuota(
-			createKicksDb(config.KICKSDB_API_KEY),
+			createPckt(config.PCKT_API_KEY),
 			createDrizzleSearchCount(database)
 		)
 	: noSource;
