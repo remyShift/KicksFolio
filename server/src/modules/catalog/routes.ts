@@ -9,10 +9,10 @@ import {
 import { type Database, violatedConstraint } from '../../database/database';
 import type { Files } from '../../files/files';
 import { HttpError } from '../../http/errors';
-import { countIn } from '../../http/rate-limit';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import type { KicksDb } from './kicksdb';
+import { mayAskKicksDb } from './kicksdb-limit';
 import { DEFAULT_GENDER, OTHER_BRAND_ID, toReference } from './reference';
 import { brands, products, sneakerDetails } from './schema';
 
@@ -26,9 +26,6 @@ const searchSchema = z.union([
 	}),
 	z.strictObject({ barcode: z.string().regex(/^\d{8,14}$/) }),
 ]);
-
-/** For one account, since everyone shares the calls of the month. */
-export const KICKSDB_LIMIT = { calls: 100, seconds: 86_400 };
 
 type Dependencies = { database: Database; files: Files; kicksDb: KicksDb };
 
@@ -59,13 +56,7 @@ export function catalogRoutes({
 					}
 				}
 
-				if (
-					!(await countIn(
-						database,
-						`${account.id}|kicksdb`,
-						KICKSDB_LIMIT
-					))
-				) {
+				if (!(await mayAskKicksDb(database, account.id))) {
 					throw new HttpError(
 						'too_many_requests',
 						'Too many new references today. Try again tomorrow.'

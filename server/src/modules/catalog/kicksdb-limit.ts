@@ -1,11 +1,19 @@
 import { gt, sql } from 'drizzle-orm';
 
 import type { Database } from '../../database/database';
+import { countIn } from '../../http/rate-limit';
 import { type KicksDb, unavailable } from './kicksdb';
 import { kicksDbCalls } from './schema';
 
 /** The free plan gives 1,000. The rest covers simultaneous calls. */
 export const MONTHLY_CALLS = 900;
+
+/** For one account, since everyone shares the calls of the month. */
+export const DAILY_CALLS = { calls: 100, seconds: 86_400 };
+
+/** Counts this search, and says whether the account still had the right to it. */
+export const mayAskKicksDb = (database: Database, accountId: string) =>
+	countIn(database, `${accountId}|kicksdb`, DAILY_CALLS);
 
 /**
  * Stops asking KicksDB before its quota ends. It counts the last 31 days rather than the
@@ -47,6 +55,10 @@ export function withMonthlyLimit(
 		byBarcode: async (barcode) => {
 			await countCall();
 			return kicksDb.byBarcode(barcode);
+		},
+		byName: async (name) => {
+			await countCall();
+			return kicksDb.byName(name);
 		},
 	};
 }

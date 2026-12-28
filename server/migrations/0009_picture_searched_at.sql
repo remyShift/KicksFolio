@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "picture_searched_at" timestamp with time zone;

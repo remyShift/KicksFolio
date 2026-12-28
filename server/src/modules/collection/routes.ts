@@ -6,6 +6,8 @@ import type { Files } from '../../files/files';
 import { HttpError } from '../../http/errors';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
+import { completeReference } from '../catalog/complete-reference';
+import type { KicksDb } from '../catalog/kicksdb';
 import { toReference } from '../catalog/reference';
 import { brands, products, sneakerDetails } from '../catalog/schema';
 import type { Notifier } from '../notifications/notifier';
@@ -20,6 +22,7 @@ const itemAddress = z.object({ itemId: z.uuid() });
 export function collectionRoutes(dependencies: {
 	database: Database;
 	files: Files;
+	kicksDb: KicksDb;
 	notifier: Notifier;
 }): Route[] {
 	const { database, files, notifier } = dependencies;
@@ -137,6 +140,7 @@ export function collectionRoutes(dependencies: {
 					}
 					throw error;
 				}
+				await completeReference(dependencies, account.id, referenceId);
 				res.status(204).end();
 			},
 		},

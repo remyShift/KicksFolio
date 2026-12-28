@@ -23,8 +23,8 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
 import { rateLimits, users } from '../account/schema';
-import { createKicksDb } from './kicksdb';
-import { KICKSDB_LIMIT } from './routes';
+import { createKicksDb, type KicksDb } from './kicksdb';
+import { DAILY_CALLS } from './kicksdb-limit';
 import { products } from './schema';
 
 const KEY = 'kicksdb-key';
@@ -44,9 +44,8 @@ const RUNNER_IN_KICKSDB = {
 let answer: (filter: string) => { status?: number; body: unknown };
 let filters: string[];
 const kicksDbServer = createHttpServer((req, res) => {
-	const filter = new URL(req.url!, 'http://kicksdb').searchParams.get(
-		'filters'
-	)!;
+	const { searchParams } = new URL(req.url!, 'http://kicksdb');
+	const filter = searchParams.get('filters') ?? searchParams.get('query')!;
 	filters.push(filter);
 	const { status = 200, body } =
 		req.headers.authorization === `Bearer ${KEY}`
@@ -56,6 +55,7 @@ const kicksDbServer = createHttpServer((req, res) => {
 });
 
 let database: Database;
+let kicksDb: KicksDb;
 let api: Awaited<ReturnType<typeof startApi>>;
 let ada: string;
 
@@ -79,9 +79,8 @@ beforeEach(async () => {
 	await database.delete(users);
 	await database.delete(products);
 	const { port } = kicksDbServer.address() as AddressInfo;
-	api = await startApi(database, {
-		kicksDb: createKicksDb(KEY, `http://127.0.0.1:${port}/products`),
-	});
+	kicksDb = createKicksDb(KEY, `http://127.0.0.1:${port}/products`);
+	api = await startApi(database, { kicksDb });
 	ada = await api.signUp('ada@example.com');
 });
 
@@ -127,7 +126,7 @@ describe('the search', () => {
 		await search('sku=TEST01-001');
 		await database
 			.update(rateLimits)
-			.set({ count: KICKSDB_LIMIT.calls })
+			.set({ count: DAILY_CALLS.calls })
 			.where(like(rateLimits.key, '%kicksdb'));
 
 		expect((await search('sku=TEST02-002')).status).toBe(429);
@@ -142,7 +141,7 @@ describe('the search', () => {
 		await search('sku=TEST01-001');
 		await database
 			.update(rateLimits)
-			.set({ count: KICKSDB_LIMIT.calls })
+			.set({ count: DAILY_CALLS.calls })
 			.where(like(rateLimits.key, '%kicksdb'));
 
 		// Two minutes later: the next sign-in deletes the counters that are too old.
@@ -259,5 +258,30 @@ describe('the search', () => {
 	])('refuses "%s"', async (query) => {
 		expect((await search(query)).status).toBe(400);
 		expect(filters).toEqual([]);
+	});
+});
+
+describe('the search by name', () => {
+	it('gives every result, in the order of KicksDB', async () => {
+		answer = (name) => ({
+			body: {
+				data:
+					name === 'Nike Runner & co'
+						? [
+								RUNNER_IN_KICKSDB,
+								{
+									...RUNNER_IN_KICKSDB,
+									title: 'Nike Runner 2',
+								},
+							]
+						: [],
+			},
+		});
+
+		expect(await kicksDb.byName('Nike Runner & co')).toMatchObject([
+			{ model: 'Test Runner 1', sku: 'TEST01-001' },
+			{ model: 'Runner 2' },
+		]);
+		expect(await kicksDb.byName('Unknown')).toEqual([]);
 	});
 });
