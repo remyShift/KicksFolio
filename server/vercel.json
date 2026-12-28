@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "express",
-  "regions": ["fra1"]
+  "regions": ["fra1"],
+  "buildCommand": "npm run build && npm run db:migrate"
 }

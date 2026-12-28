@@ -30,8 +30,6 @@ An error meant for the caller is thrown as an `HttpError`, and every error leave
 
 [Better Auth](https://better-auth.com/docs) answers under `/api/auth`, with its own error shape: signing up, in and out, changing the password, deleting the account. `/v1/me` gives the account of the session and its profile, which is `null` until a username is chosen.
 
-Nothing sends emails yet, so an address is not verified and a forgotten password cannot be reset.
-
 ## Database
 
 The tables are in `src/modules/*/schema.ts`, gathered in `src/database/schema.ts`. After a change, `npm run db:generate` writes the migration to commit, and `npm run db:migrate` applies the migrations to `DATABASE_URL`. A migration already on `master` is never edited.
@@ -94,6 +92,10 @@ It does not copy the files: a stored path is `<bucket>/<name>` in the old storag
 `@/` points to the app's `src/`. Import only `modules/*/domain` and `kernel/` from it: the rest pulls in React Native.
 
 ## Deployment
+
+Each push on `master` deploys the server on Vercel, after applying the new migrations to `DATABASE_URL`. If one fails, the previous version stays online. For a moment, the previous version runs on the new tables: remove or rename a column in two deployments. Pull requests are not deployed.
+
+The variables are those of `.env.example`, with `BLOB_READ_WRITE_TOKEN` instead of `FILES_FOLDER`.
 
 Vercel compiles each file without resolving `@/` or adding the extensions Node requires, so the deployment succeeds and the server crashes when it starts. `npm run build` bundles everything into `index.js`, which Vercel picks up as the entry point.
 
