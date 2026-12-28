@@ -5,7 +5,7 @@ import { FlatList, RefreshControl, Text, View } from 'react-native';
 
 import MainButton from '@/components/ui/buttons/MainButton';
 import Title from '@/components/ui/text/Title';
-import { formatSize } from '@/kernel/shoe-size';
+import { formatSize, type SizeUnit } from '@/kernel/shoe-size';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import {
 	useViewDisplayStateStore,
@@ -58,7 +58,19 @@ export function ItemsView({
 	const { currentUnit } = useSizeUnitStore();
 	const { viewDisplayState } = useViewDisplayStateStore();
 	const [sort, setSort] = useState(BY_NAME);
-	const [filters, setFilters] = useState<ItemFilters>({});
+	const [chosen, setChosen] = useState<{
+		filters: ItemFilters;
+		unit: SizeUnit;
+	}>({ filters: {}, unit: currentUnit });
+
+	// A size means nothing in another unit.
+	const filters = useMemo(
+		() =>
+			chosen.unit === currentUnit
+				? chosen.filters
+				: { ...chosen.filters, size: undefined },
+		[chosen, currentUnit]
+	);
 
 	const isList = viewDisplayState === ViewDisplayState.List;
 
@@ -131,7 +143,9 @@ export function ItemsView({
 							sort={sort}
 							onSort={setSort}
 							filters={filters}
-							onFilter={setFilters}
+							onFilter={(filters) =>
+								setChosen({ filters, unit: currentUnit })
+							}
 							options={filterOptions(items, currentUnit)}
 						/>
 					)}

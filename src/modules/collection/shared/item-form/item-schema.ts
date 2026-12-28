@@ -1,22 +1,17 @@
 import { z } from 'zod';
 
-import { isSize, type SizeUnit } from '@/kernel/shoe-size';
+import { isInSizeRange, isSize, type SizeUnit } from '@/kernel/shoe-size';
 import { type Brand, BRANDS, type FoundReference } from '@/modules/catalog';
 
 import { isSizeOf } from '../../domain/changed-item';
 import { type Item, ITEM_STATUSES } from '../../domain/item';
 import {
-	draftGender,
+	genderOf,
 	type ItemDraft,
 	plainDescription,
 } from '../../domain/new-item';
 
 export const MAX_PHOTOS = 3;
-
-const SIZE_RANGE: Record<SizeUnit, [min: number, max: number]> = {
-	EU: [35, 50],
-	US: [3, 15.5],
-};
 
 const error = (key: string) => `collection.modal.form.errors.${key}`;
 const toNumber = (text: string) => Number(text.replace(',', '.'));
@@ -43,7 +38,6 @@ export function itemSchema(
 	{ found = null, item = null }: FormSubject
 ) {
 	const reference = item?.details.reference;
-	const [minSize, maxSize] = SIZE_RANGE[unit];
 
 	return z
 		.object({
@@ -67,7 +61,7 @@ export function itemSchema(
 				.min(1, error('size.min'))
 				.transform(toNumber)
 				.refine(
-					(size) => size >= minSize && size <= maxSize,
+					(size) => isInSizeRange(size, unit),
 					error(unit === 'EU' ? 'size.eu' : 'size.us')
 				)
 				.refine((size) => (size * 2) % 1 === 0, error('size.multiple')),
@@ -90,7 +84,7 @@ export function itemSchema(
 		})
 		.refine(
 			({ size, isForWomen }) =>
-				isSize(size, unit, draftGender({ found, isForWomen })) ||
+				isSize(size, unit, genderOf(isForWomen)) ||
 				(item !== null && isSizeOf(item, { size, unit, isForWomen })),
 			{ path: ['size'], error: error('size.unknown') }
 		)

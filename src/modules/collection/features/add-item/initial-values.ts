@@ -15,6 +15,6 @@ export function initialValues(found: FoundReference | null): ItemValues {
 		description: found?.description ?? '',
 		hasOriginalBox: false,
 		isDeadstock: false,
-		isForWomen: false,
+		isForWomen: found?.gender === 'women',
 	};
 }

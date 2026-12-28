@@ -35,6 +35,16 @@ describe('useSizeConversion', () => {
 
 			expect(convertedSize).toBe(42);
 		});
+
+		it('should have no answer for a size out of the chart', async () => {
+			useSizeUnitStore.mockReturnValue({
+				currentUnit: 'US',
+			});
+
+			const { result } = await renderHook(() => useSizeConversion());
+
+			expect(result.current.convertToCurrentUnit(41.5, 'EU')).toBeNull();
+		});
 	});
 
 	describe('getOriginalUnit', () => {

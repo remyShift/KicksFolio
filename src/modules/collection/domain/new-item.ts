@@ -36,10 +36,7 @@ export type ItemDraft = {
 	/** The photos of the owner, and the picture of the search when they kept it. */
 	pictures: string[];
 	/** Null when the owner typed everything. */
-	found: Pick<
-		FoundReference,
-		'sku' | 'gender' | 'imageUrl' | 'estimatedValue'
-	> | null;
+	found: Pick<FoundReference, 'sku' | 'imageUrl' | 'estimatedValue'> | null;
 };
 
 /** The descriptions of the search come with HTML tags. Null when nothing is left. */
@@ -47,18 +44,13 @@ export function plainDescription(description: string | null): string | null {
 	return description?.replace(/<[^>]*>/g, '').trim() || null;
 }
 
-/** What the search says wins over what the owner says. */
-export function draftGender({
-	found,
-	isForWomen,
-}: Pick<ItemDraft, 'found' | 'isForWomen'>): Gender {
-	return found?.gender ?? (isForWomen ? 'women' : 'men');
-}
+export const genderOf = (isForWomen: boolean): Gender =>
+	isForWomen ? 'women' : 'men';
 
 /** Throws when the size does not exist. */
 export function toNewItem(draft: ItemDraft): NewItem {
 	const { found, pictures } = draft;
-	const gender = draftGender(draft);
+	const gender = genderOf(draft.isForWomen);
 	const size = toBothUnits(draft.size.value, gender, draft.size.unit);
 	const imageUrl =
 		pictures.find((picture) => picture === found?.imageUrl) ?? null;

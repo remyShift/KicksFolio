@@ -3,7 +3,6 @@ import { aDraft } from './new-item.fixtures';
 
 const FOUND = {
 	sku: 'CN8490-100',
-	gender: 'women',
 	imageUrl: 'https://images.test/found.png',
 	estimatedValue: 120,
 } as const;
@@ -39,11 +38,11 @@ describe('toNewItem', () => {
 		});
 	});
 
-	it.each([
-		['the owner', { isForWomen: true, found: null }],
-		['the search', { isForWomen: false, found: FOUND }],
-	])('converts the size for women when %s says so', (_, who) => {
-		const draft = aDraft({ ...who, size: { value: 10, unit: 'US' } });
+	it('converts the size for women when the owner says so', () => {
+		const draft = aDraft({
+			isForWomen: true,
+			size: { value: 10, unit: 'US' },
+		});
 
 		expect(toNewItem(draft).details).toMatchObject({
 			size: { EU: 42, US: 10 },

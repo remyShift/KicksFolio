@@ -38,6 +38,20 @@ function readSize(row: SizeChartRow, unit: SizeUnit, gender: Gender): number {
 	return gender === 'men' ? row.usMen : row.usWomen;
 }
 
+/** The smallest and the largest size of the chart, men and women together. */
+export function sizeRange(unit: SizeUnit): [min: number, max: number] {
+	const sizes = SIZE_CHART.flatMap((row) => [
+		readSize(row, unit, 'men'),
+		readSize(row, unit, 'women'),
+	]);
+	return [Math.min(...sizes), Math.max(...sizes)];
+}
+
+export function isInSizeRange(size: number, unit: SizeUnit): boolean {
+	const [min, max] = sizeRange(unit);
+	return size >= min && size <= max;
+}
+
 export function isSize(size: number, unit: SizeUnit, gender: Gender): boolean {
 	return SIZE_CHART.some((row) => readSize(row, unit, gender) === size);
 }
@@ -66,7 +80,7 @@ export function convertSize(
 
 /** The unit of a size stored without one. US and EU sizes do not overlap. */
 export function guessSizeUnit(size: number): SizeUnit {
-	return size >= 3.5 && size <= 17 ? 'US' : 'EU';
+	return isInSizeRange(size, 'US') ? 'US' : 'EU';
 }
 
 /** Throws when the size is not in the chart. */

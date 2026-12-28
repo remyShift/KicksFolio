@@ -6,7 +6,7 @@ describe('initialValues', () => {
 			brand: { id: 1, name: 'Nike' },
 			model: 'Test Runner 1',
 			sku: 'TEST01-001',
-			gender: 'men',
+			gender: 'women',
 			description: 'Made up',
 			imageUrl: 'https://images.test/runner.jpg',
 			estimatedValue: 120,
@@ -18,6 +18,7 @@ describe('initialValues', () => {
 			brandId: '1',
 			status: 'stocking',
 			description: 'Made up',
+			isForWomen: true,
 		});
 	});
 });

@@ -113,7 +113,6 @@ describe('Supabase items', () => {
 		const draft = aDraft({
 			found: {
 				sku: 'CN8490-100',
-				gender: 'men',
 				imageUrl: 'https://images.test/found.png',
 				estimatedValue: 120,
 			},
