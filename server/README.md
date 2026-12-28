@@ -85,7 +85,9 @@ Resend sends the link to reset a password, and the one to confirm an address aft
 | `SOURCE_EMAIL`            | The email of the account in Supabase                |
 | `TARGET_EMAIL`            | The email of the new account                        |
 
-It does not copy the files: a stored path is `<bucket>/<name>` in the old storage.
+Then `npm run db:import-files` copies the pictures that the new database names. `SOURCE_FILES` is the folder of the backup, where each is at `<bucket>/<name>`, and `KICKSFOLIO_DATABASE_URL`, `FILES_URL` and `BLOB_STORE_ID` or `FILES_FOLDER` are those of the server. Outside Vercel, Blob also asks for `BLOB_READ_WRITE_TOKEN`, or the `VERCEL_OIDC_TOKEN` that `vercel env pull` gives.
+
+An upload counts in the 2,000 a month of the free plan of Vercel Blob, and going over it blocks the store for 30 days. The catalogue needs about 730. Rehearse with `FILES_FOLDER` and a running server, then send to Blob once.
 
 ## Code shared with the app
 
