@@ -102,6 +102,7 @@
         {
           "android": {
             "minSdkVersion": 26,
+            "extraProguardRules": "-dontwarn com.google.firebase.ktx.Firebase",
             "packagingOptions": {
               "jniLibs": {
                 "useLegacyPackaging": false
