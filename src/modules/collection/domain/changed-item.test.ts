@@ -69,6 +69,23 @@ describe('changeItem', () => {
 		expect(photos).toEqual(['https://images.test/air-max.png', PHOTO]);
 	});
 
+	it('gives the new reference nothing of the previous one', () => {
+		const item = anItem({
+			...ITEM,
+			details: {
+				reference: { model: 'Air Max 90', description: 'Infrared<br>' },
+			},
+		});
+
+		const changed = changeItem(
+			item,
+			aDraft({ model: 'Air Max 95', description: 'Infrared' })
+		);
+
+		expect(changed.details.reference.description).toBeNull();
+		expect(changed.estimatedValue).toBeNull();
+	});
+
 	it('reads the size again when the gender changes', () => {
 		const draft = aDraft({
 			isForWomen: true,

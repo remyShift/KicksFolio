@@ -42,6 +42,11 @@ export type ItemDraft = {
 	> | null;
 };
 
+/** The descriptions of the search come with HTML tags. Null when nothing is left. */
+export function plainDescription(description: string | null): string | null {
+	return description?.replace(/<[^>]*>/g, '').trim() || null;
+}
+
 /** What the search says wins over what the owner says. */
 export function draftGender({
 	found,

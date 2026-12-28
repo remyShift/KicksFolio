@@ -5,7 +5,11 @@ import { type Brand, BRANDS, type FoundReference } from '@/modules/catalog';
 
 import { isSizeOf } from '../../domain/changed-item';
 import { type Item, ITEM_STATUSES } from '../../domain/item';
-import { draftGender, type ItemDraft } from '../../domain/new-item';
+import {
+	draftGender,
+	type ItemDraft,
+	plainDescription,
+} from '../../domain/new-item';
 
 export const MAX_PHOTOS = 3;
 
@@ -96,8 +100,7 @@ export function itemSchema(
 			size: { value: size, unit },
 			condition: Math.trunc(values.condition),
 			pricePaid: values.pricePaid || null,
-			description:
-				values.description.replace(/<[^>]*>/g, '').trim() || null,
+			description: plainDescription(values.description),
 			pictures: photos.map(({ uri }) => uri),
 			found,
 		}));
