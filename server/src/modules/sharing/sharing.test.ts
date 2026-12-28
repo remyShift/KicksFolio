@@ -14,6 +14,7 @@ import { createTestDatabase } from '../../database/test-database';
 import { createTestFiles, startApi } from '../../test-api';
 import { insertItem } from '../../test-items';
 import { profiles, users } from '../account/schema';
+import { OTHER_BRAND_ID } from '../catalog/reference';
 import { products } from '../catalog/schema';
 
 /** Where the pictures of the fixtures are. */
@@ -131,4 +132,110 @@ describe('a share link', () => {
 
 		expect((await share(filters)).status).toBe(400);
 	});
+});
+
+describe('the page of a share link', () => {
+	const openPage = async (
+		{ api, share }: Awaited<ReturnType<typeof start>>,
+		{ filters = EVERYTHING, language = 'en' } = {}
+	) => {
+		const { token } = await (await share(filters)).json();
+		const response = await api.call(`/shared.html?token=${token}`, {
+			headers: { 'accept-language': language },
+		});
+		return { token, response, text: await response.text() };
+	};
+
+	it('shows the owner and their items to anyone', async () => {
+		const { response, text, token } = await openPage(await start());
+
+		expect(response.status).toBe(200);
+		expect(response.headers.get('content-type')).toContain('text/html');
+		expect(text).toContain('collector’s collection');
+		expect(text).toContain('2 pairs');
+		expect(text).toContain('@collector.kicks');
+		expect(text).toContain('Nike Dunk Low');
+		expect(text).toContain('43 EU · 9.5 US');
+		expect(text).toContain('https://images.test/dunk.png');
+		expect(text).toContain('https://images.test/gazelle-side.jpg');
+		expect(text).toContain(`href="kicksfolio://share-collection/${token}"`);
+	});
+
+	it('only shows what the filters keep, and never the price paid', async () => {
+		const { text } = await openPage(await start(), {
+			filters: { ...EVERYTHING, brands: ['Nike'] },
+		});
+
+		expect(text).toContain('Dunk Low');
+		expect(text).toMatch(/1 pair\b/);
+		expect(text).not.toContain('Gazelle');
+		// The style has no such number either.
+		expect(text).not.toMatch(/\b80\b/);
+	});
+
+	it('hides the Instagram account of an owner who keeps it private', async () => {
+		const started = await start();
+		await database.update(profiles).set({ isInstagramVisible: false });
+
+		expect((await openPage(started)).text).not.toContain('collector.kicks');
+	});
+
+	it.each([
+		['Nike', 1, 'Air Max 90', 'Nike Air Max 90'],
+		['Nike', 1, 'NIKE Air Max 90', 'NIKE Air Max 90'],
+		['Other', OTHER_BRAND_ID, 'Salomon XT-6', 'Salomon XT-6'],
+	])(
+		'names a pair of %s (%i) called "%s"',
+		async (_, brandId, model, name) => {
+			const started = await start();
+			await database.update(products).set({ brandId, model });
+
+			expect((await openPage(started)).text).toContain(
+				`<h2>${name}</h2>`
+			);
+		}
+	);
+
+	it('is in the language of the browser', async () => {
+		const { text } = await openPage(await start(), {
+			language: 'fr-FR,en',
+		});
+
+		expect(text).toContain('<html lang="fr">');
+		expect(text).toContain('La collection de collector');
+	});
+
+	it('shows what people wrote as text, not as HTML', async () => {
+		const started = await start();
+		await database
+			.update(products)
+			.set({ model: '"><script>alert(1)</script>' });
+
+		const { text } = await openPage(started);
+
+		expect(text).not.toContain('<script');
+		expect(text).toContain('&quot;&gt;&lt;script&gt;');
+	});
+
+	it('keeps its address, which holds the token, to itself', async () => {
+		const { headers } = (await openPage(await start())).response;
+
+		expect(headers.get('referrer-policy')).toBe('no-referrer');
+		expect(headers.get('x-robots-tag')).toBe('noindex');
+		expect(headers.get('content-security-policy')).toContain(
+			"default-src 'none'"
+		);
+	});
+
+	it.each(['', '?token=unknown', '?token=a&token=b'])(
+		'says that the link does not work for "%s"',
+		async (query) => {
+			const { api } = await start();
+
+			const response = await api.call(`/shared.html${query}`);
+
+			expect(response.status).toBe(404);
+			expect(await response.text()).toContain('This link does not work');
+		}
+	);
 });

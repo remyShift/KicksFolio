@@ -505,7 +505,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
 To run the app on [our own server](server/README.md) instead of Supabase, add its address, without a slash at the end:
 ```env
-EXPO_PUBLIC_SERVER_URL=https://kicksfolio-api.vercel.app
+EXPO_PUBLIC_SERVER_URL=https://api.kicksfolio.com
 ```
 
 4. **Start the development server**

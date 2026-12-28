@@ -10,7 +10,7 @@ export type ReadAccount = (req: Request) => Promise<Account | null>;
 
 type Address = {
 	method: 'get' | 'post' | 'put' | 'patch' | 'delete';
-	/** Starts after /v1. */
+	/** Starts after /v1, except for a page. */
 	path: string;
 	/** How often one address may call it. */
 	limit?: Limit;

@@ -8,7 +8,7 @@ import { collectionRoutes } from './modules/collection/routes';
 import type { SendPush } from './modules/notifications/expo-push';
 import { createNotifier } from './modules/notifications/notifier';
 import { notificationRoutes } from './modules/notifications/routes';
-import { sharingRoutes } from './modules/sharing/routes';
+import { sharePageRoute, sharingRoutes } from './modules/sharing/routes';
 import { socialRoutes } from './modules/social/routes';
 import type { OpenIssue } from './modules/support/github-issues';
 import { supportRoutes } from './modules/support/routes';
@@ -44,3 +44,9 @@ export function createRoutes(dependencies: {
 		...supportRoutes(dependencies.openIssue),
 	];
 }
+
+/** What a browser opens, outside /v1. Everyone can read them. */
+export const createPages = (dependencies: {
+	database: Database;
+	files: Files;
+}): Route[] => [sharePageRoute(dependencies)];
