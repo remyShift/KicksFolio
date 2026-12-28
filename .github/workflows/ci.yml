@@ -60,6 +60,10 @@ jobs:
             # An import the bundle cannot resolve only fails when Node loads it.
             - name: Start the server bundle
               working-directory: server
+              env:
+                  DATABASE_URL: postgres://postgres:postgres@127.0.0.1:54331/postgres
+                  BETTER_AUTH_URL: http://127.0.0.1:3000
+                  BETTER_AUTH_SECRET: only-for-this-check-51e8d24b06a17f3a9c
               run: |
                   npm start &
                   curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/v1/health

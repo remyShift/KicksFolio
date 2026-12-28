@@ -1,6 +1,7 @@
 import { type Request, type Response, Router } from 'express';
 
 import { HttpError } from './errors';
+import type { CountCall, Limit } from './rate-limit';
 
 export type Account = { id: string };
 
@@ -11,6 +12,8 @@ type Address = {
 	method: 'get' | 'post' | 'put' | 'patch' | 'delete';
 	/** Starts after /v1. */
 	path: string;
+	/** How often one address may call it. */
+	limit?: Limit;
 };
 
 /**
@@ -33,11 +36,23 @@ export type Route = Address &
 		  }
 	);
 
-export function createRouter(routes: Route[], readAccount: ReadAccount) {
+type Dependencies = { readAccount: ReadAccount; countCall: CountCall };
+
+export function createRouter(
+	routes: Route[],
+	{ readAccount, countCall }: Dependencies
+) {
 	const router = Router();
 
 	for (const route of routes) {
 		router[route.method](route.path, async (req, res) => {
+			if (route.limit && !(await countCall(req, route.limit))) {
+				throw new HttpError(
+					'too_many_requests',
+					'Too many calls. Try again later.'
+				);
+			}
+
 			if (route.access === 'public') {
 				await route.handle(req, res);
 				return;

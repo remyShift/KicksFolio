@@ -4,11 +4,16 @@ An Express 5 server that will replace Supabase. The app does not call it yet.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000/v1/health
-docker compose up -d --wait   # the Postgres of the tests
+docker compose up -d --wait   # Postgres, for the tests and for local development
 npm test
-npm run build && npm start
+
+cp .env.example .env          # then fill in BETTER_AUTH_SECRET
+export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54331/postgres
+npm run db:migrate
+npm run dev                   # http://localhost:3000/v1/health
 ```
+
+`npm run build && npm start` runs what is deployed.
 
 ## Adding a route
 
@@ -17,7 +22,15 @@ Add it to `src/routes.ts`. Its `access` is required:
 - `public`: anyone can call it. Also list it in the test `opens only these routes to anyone`.
 - `account`: refused with a 401 without a session. The handler receives the account, and never reads an account id from the request.
 
+A public route that reads the database also has a `limit`, counted for each address.
+
 An error meant for the caller is thrown as an `HttpError`, and every error leaves as `{ "error": { "code", "message" } }`. Data that belongs to another account answers 404, not 403, so as not to reveal that it exists.
+
+## Accounts
+
+[Better Auth](https://better-auth.com/docs) answers under `/api/auth`, with its own error shape: signing up, in and out, changing the password, deleting the account. `/v1/me` gives the account of the session and its profile, which is `null` until a username is chosen.
+
+Nothing sends emails yet, so an address is not verified and a forgotten password cannot be reset.
 
 ## Database
 

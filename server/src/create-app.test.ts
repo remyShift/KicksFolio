@@ -1,33 +1,27 @@
-import type { AddressInfo } from 'node:net';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createApp } from './create-app';
+import type { Database } from './database/database';
+import { createTestDatabase } from './database/test-database';
 import { HttpError } from './http/errors';
-import type { ReadAccount, Route } from './http/route';
-import { routes } from './routes';
+import type { Route } from './http/route';
+import { createRoutes } from './routes';
+import { startApi } from './test-api';
 
-const nobody: ReadAccount = async () => null;
+let database: Database;
+let routes: Route[];
 
-const servers: { close: () => void }[] = [];
+beforeAll(async () => {
+	database = await createTestDatabase();
+	routes = createRoutes(database);
+});
 
-afterEach(() => {
-	servers.splice(0).forEach((server) => server.close());
+beforeEach(() => {
 	vi.restoreAllMocks();
 });
 
-async function start(routes: Route[], readAccount = nobody) {
-	const server = createApp({ routes, readAccount }).listen(0, '127.0.0.1');
-	servers.push(server);
-	await new Promise((resolve) => server.once('listening', resolve));
-	const { port } = server.address() as AddressInfo;
-
-	return (path: string, init?: RequestInit) =>
-		fetch(`http://127.0.0.1:${port}${path}`, init);
-}
-
 describe('the API', () => {
 	it('says it is up', async () => {
-		const call = await start(routes);
+		const { call } = await startApi(database);
 
 		const response = await call('/v1/health');
 
@@ -36,7 +30,7 @@ describe('the API', () => {
 	});
 
 	it('answers an unknown address with the common error shape', async () => {
-		const call = await start(routes);
+		const { call } = await startApi(database);
 
 		const response = await call('/v1/nowhere');
 
@@ -51,7 +45,7 @@ describe('the API', () => {
 
 	// Grows with the list: a new account route is covered without a new test.
 	it('refuses every account route without a session', async () => {
-		const call = await start(routes);
+		const { call } = await startApi(database);
 
 		for (const { method, path, access } of routes) {
 			if (access === 'public') continue;
@@ -67,43 +61,87 @@ describe('the API', () => {
 			.filter((route) => route.access === 'public')
 			.map((route) => `${route.method} ${route.path}`);
 
-		expect(open).toEqual(['get /health']);
+		expect(open).toEqual(['get /health', 'get /usernames/:username']);
 	});
 });
 
 describe('an account route', () => {
-	const handle = vi.fn<Extract<Route, { access: 'account' }>['handle']>(
-		(_req, res, account) => {
-			res.json(account);
-		}
-	);
 	const mine: Route = {
 		method: 'get',
 		path: '/mine',
 		access: 'account',
-		handle,
+		handle: (_req, res, account) => {
+			res.json(account);
+		},
 	};
 
-	afterEach(() => handle.mockClear());
+	it('refuses a session that does not exist', async () => {
+		const { call } = await startApi(database, [mine]);
 
-	it('does not run without a session', async () => {
-		const call = await start([mine]);
-
-		const response = await call('/v1/mine');
+		const response = await call('/v1/mine', {
+			cookie: 'better-auth.session_token=invented.signature',
+		});
 
 		expect(response.status).toBe(401);
 		expect(await response.json()).toMatchObject({
 			error: { code: 'unauthenticated' },
 		});
-		expect(handle).not.toHaveBeenCalled();
 	});
 
-	it('gets the account of the session', async () => {
-		const call = await start([mine], async () => ({ id: 'remy' }));
+	it('gets the account of the session, whatever the request says', async () => {
+		const { call, signUp } = await startApi(database, [mine]);
+		const [ada, bob] = [
+			await signUp('ada@example.com'),
+			await signUp('bob@example.com'),
+		];
 
-		const response = await call('/v1/mine');
+		const { id: adaId } = await (
+			await call('/v1/mine', { cookie: ada })
+		).json();
+		const { id: bobId } = await (
+			await call(`/v1/mine?id=${adaId}&accountId=${adaId}`, {
+				cookie: bob,
+			})
+		).json();
 
-		expect(await response.json()).toEqual({ id: 'remy' });
+		expect(adaId).toBeTruthy();
+		expect(bobId).toBeTruthy();
+		expect(bobId).not.toBe(adaId);
+	});
+});
+
+describe('a limited route', () => {
+	const limited: Route = {
+		method: 'get',
+		path: '/limited',
+		access: 'public',
+		limit: { calls: 2, seconds: 1 },
+		handle: (_req, res) => {
+			res.json({});
+		},
+	};
+	const statuses = (responses: Response[]) =>
+		responses.map((response) => response.status).sort();
+
+	it('counts simultaneous calls, one address at a time', async () => {
+		const { call } = await startApi(database, [limited]);
+
+		const mine = await Promise.all(
+			[1, 2, 3].map(() => call('/v1/limited'))
+		);
+		const theirs = await call('/v1/limited', { ip: '192.0.2.1' });
+
+		expect(statuses(mine)).toEqual([200, 200, 429]);
+		expect(theirs.status).toBe(200);
+	});
+
+	it('opens again once the time has passed', async () => {
+		const { call } = await startApi(database, [limited]);
+		for (let calls = 0; calls < 3; calls += 1) await call('/v1/limited');
+
+		await new Promise((resolve) => setTimeout(resolve, 1100));
+
+		expect((await call('/v1/limited')).status).toBe(200);
 	});
 });
 
@@ -118,7 +156,7 @@ describe('an error', () => {
 	});
 
 	it('keeps its code and message when it is meant for the caller', async () => {
-		const call = await start([
+		const { call } = await startApi(database, [
 			failing(new HttpError('not_found', 'No such item.')),
 		]);
 
@@ -133,7 +171,7 @@ describe('an error', () => {
 	it('is logged and hidden when nobody expected it', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const error = new Error('password=hunter2');
-		const call = await start([failing(error)]);
+		const { call } = await startApi(database, [failing(error)]);
 
 		const response = await call('/v1/fail', { method: 'POST' });
 
@@ -145,7 +183,7 @@ describe('an error', () => {
 	it('is ours when a failure on our side has a status', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const error = Object.assign(new Error('No such file'), { status: 404 });
-		const call = await start([failing(error)]);
+		const { call } = await startApi(database, [failing(error)]);
 
 		const response = await call('/v1/fail', { method: 'POST' });
 
@@ -154,16 +192,9 @@ describe('an error', () => {
 	});
 
 	it('is the caller’s when the address is malformed', async () => {
-		const call = await start([
-			{
-				method: 'get',
-				path: '/items/:id',
-				access: 'public',
-				handle: () => {},
-			},
-		]);
+		const { call } = await startApi(database);
 
-		const response = await call('/v1/items/%zz');
+		const response = await call('/v1/usernames/%zz');
 
 		expect(response.status).toBe(400);
 	});
@@ -177,13 +208,11 @@ describe('an error', () => {
 			'payload_too_large',
 		],
 	])('answers %s without quoting it', async (_, body, status, code) => {
-		const call = await start([failing(new Error('not reached'))]);
+		const { call } = await startApi(database, [
+			failing(new Error('not reached')),
+		]);
 
-		const response = await call('/v1/fail', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body,
-		});
+		const response = await call('/v1/fail', { method: 'POST', body });
 
 		const text = await response.text();
 		expect(response.status).toBe(status);
