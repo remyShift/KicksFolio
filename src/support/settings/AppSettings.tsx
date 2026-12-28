@@ -56,21 +56,21 @@ export default function AppSettings({ username }: AppSettingsProps) {
 	return (
 		<SettingsCategory title={t('settings.titles.app')}>
 			<SettingsMenuItem
-				icon="mail-outline"
+				icon="mail"
 				label={t('settings.titles.contactSupport')}
 				onPress={contactSupport}
 				testID="contact-support"
 			/>
 			<Spacer />
 			<SettingsMenuItem
-				icon="bug-outline"
+				icon="bug"
 				label={t('settings.titles.reportBug')}
 				onPress={() => setIsReportingBug(true)}
 				testID="report-bug"
 			/>
 			<Spacer />
 			<SettingsMenuItem
-				icon="language-outline"
+				icon="language"
 				label={t('settings.titles.language')}
 				rightElement={
 					<Toggle
@@ -85,7 +85,7 @@ export default function AppSettings({ username }: AppSettingsProps) {
 			/>
 			<Spacer />
 			<SettingsMenuItem
-				icon="resize-outline"
+				icon="size"
 				label={t('settings.titles.sizeUnit')}
 				rightElement={
 					<Toggle
@@ -100,7 +100,7 @@ export default function AppSettings({ username }: AppSettingsProps) {
 			/>
 			<Spacer />
 			<SettingsMenuItem
-				icon="cash-outline"
+				icon="currency"
 				label={t('settings.titles.currency')}
 				rightElement={
 					<Toggle
@@ -116,14 +116,14 @@ export default function AppSettings({ username }: AppSettingsProps) {
 			/>
 			<Spacer />
 			<SettingsMenuItem
-				icon="document-text-outline"
+				icon="document"
 				label={t('auth.data-privacy.privacyPolicy')}
 				onPress={() => Linking.openURL(PRIVACY_POLICY)}
 				testID="privacy-policy"
 			/>
 			<Spacer />
 			<SettingsMenuItem
-				icon="document-text-outline"
+				icon="document"
 				label={t('auth.data-privacy.termsOfUse')}
 				onPress={() => Linking.openURL(TERMS_OF_USE)}
 				testID="terms-of-use"

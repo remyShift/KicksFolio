@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-
+import { AppText } from '../AppText';
+import { Icon } from '../Icon';
 import { AddPhotoSlide } from './AddPhotoSlide';
 import { PageDot } from './PageDot';
 import { PhotoSlide } from './PhotoSlide';
@@ -59,10 +59,10 @@ export function PhotoCarousel({ photos, height, edition }: PhotoCarouselProps) {
 		return (
 			<View
 				style={{ height }}
-				className="bg-gray-200 rounded-md flex items-center justify-center"
+				className="bg-fill rounded-md flex items-center justify-center"
 			>
-				<MaterialIcons name="image" size={48} color="gray" />
-				<Text className="text-gray-500 mt-2">
+				<Icon name="picture" size={48} tone="ink-muted" />
+				<Text className="text-ink-muted mt-2">
 					{t('ui.labels.noPicture')}
 				</Text>
 			</View>
@@ -122,10 +122,10 @@ export function PhotoCarousel({ photos, height, edition }: PhotoCarouselProps) {
 			)}
 
 			{edition && photos.length > 0 && (
-				<View className="absolute top-2 right-2 bg-black/50 rounded-full px-2 py-1">
-					<Text className="text-white text-xs font-open-sans">
+				<View className="absolute top-2 right-2 bg-overlay/50 rounded-full px-2 py-1">
+					<AppText variant="caption" tone="on-primary">
 						{Math.min(page + 1, photos.length)}/{edition.max}
-					</Text>
+					</AppText>
 				</View>
 			)}
 		</View>

@@ -2,8 +2,7 @@ import type { ComponentProps } from 'react';
 
 import { useTranslation } from 'react-i18next';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
-
+import { Icon } from '../Icon';
 import { IconButton } from './IconButton';
 
 type BackButtonProps = Pick<
@@ -21,7 +20,7 @@ export function BackButton({ hasBorder = true, ...props }: BackButtonProps) {
 			testID="back-button"
 			{...props}
 		>
-			<Ionicons name="arrow-back" size={24} color="black" />
+			<Icon name="back" />
 		</IconButton>
 	);
 }

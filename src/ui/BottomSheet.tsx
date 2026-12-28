@@ -97,7 +97,7 @@ export function BottomSheet({
 			statusBarTranslucent={true}
 		>
 			<GestureHandlerRootView className="flex-1">
-				<Animated.View className="flex-1 bg-black" style={shadeStyle}>
+				<Animated.View className="flex-1 bg-overlay" style={shadeStyle}>
 					<Pressable
 						className="flex-1"
 						onPress={slideDown}
@@ -114,7 +114,7 @@ export function BottomSheet({
 							className="w-full items-center pb-2"
 							style={{ paddingTop: GRIP + 10 }}
 						>
-							<View className="w-24 h-1 bg-gray-300 rounded-full" />
+							<View className="w-24 h-1 bg-fill-strong rounded-full" />
 						</Animated.View>
 					</GestureDetector>
 					<View className="flex-1 bg-background rounded-t-3xl px-4 py-3">

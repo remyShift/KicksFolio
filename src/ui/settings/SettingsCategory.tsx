@@ -1,4 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+
+import { AppText } from '../AppText';
 
 interface SettingsCategoryProps {
 	children: React.ReactNode;
@@ -11,9 +13,7 @@ export default function SettingsCategory({
 }: SettingsCategoryProps) {
 	return (
 		<View className="gap-1">
-			<Text className="text-base font-open-sans-bold text-gray-900">
-				{title}
-			</Text>
+			<AppText variant="label">{title}</AppText>
 			<View className="justify-center items-center rounded-xl bg-background/100">
 				{children}
 			</View>

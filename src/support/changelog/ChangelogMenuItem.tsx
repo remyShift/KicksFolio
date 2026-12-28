@@ -19,11 +19,10 @@ export function ChangelogMenuItem() {
 	return (
 		<View className="mb-4">
 			<SettingsMenuItem
-				icon="sparkles"
+				icon="news"
 				label={t('changelog.title')}
 				onPress={() => setIsOpen(true)}
-				color="#F27329"
-				textColor="#F27329"
+				tone="primary"
 				testID="changelog-button"
 			/>
 			{isOpen && (

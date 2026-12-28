@@ -2,10 +2,10 @@ import { useState } from 'react';
 
 import type { FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
-
+import { AppText } from '../AppText';
+import { Icon } from '../Icon';
 import { type TypingProps, useTyping } from './use-typing';
 
 type PasswordFieldProps<Values extends FieldValues> = TypingProps<Values> & {
@@ -26,14 +26,8 @@ export function PasswordField<Values extends FieldValues>({
 
 	return (
 		<View className="w-full flex flex-col gap-2">
-			<Text className="font-open-sans-bold text-lg text-gray-900">
-				{label}
-			</Text>
-			{description && (
-				<Text className="font-open-sans text-sm text-gray-500">
-					{description}
-				</Text>
-			)}
+			<AppText variant="title">{label}</AppText>
+			{description && <AppText tone="ink-muted">{description}</AppText>}
 			<View className="relative">
 				<TextInput
 					ref={ref}
@@ -43,7 +37,7 @@ export function PasswordField<Values extends FieldValues>({
 					secureTextEntry={!isVisible}
 					autoCapitalize="none"
 					autoComplete="password"
-					className={`bg-white border-2 rounded-md p-3 w-full font-open-sans-bold text-gray-900 ${borderColor}`}
+					className={`bg-surface border-2 rounded-md p-3 w-full font-open-sans-bold text-ink ${borderColor}`}
 				/>
 				<TouchableOpacity
 					onPress={() => setIsVisible(!isVisible)}
@@ -53,11 +47,7 @@ export function PasswordField<Values extends FieldValues>({
 						`ui.buttons.${isVisible ? 'hidePassword' : 'showPassword'}`
 					)}
 				>
-					<Ionicons
-						name={isVisible ? 'eye-off' : 'eye'}
-						size={24}
-						color="#9CA3AF"
-					/>
+					<Icon name={isVisible ? 'hide' : 'show'} tone="ink-faint" />
 				</TouchableOpacity>
 			</View>
 		</View>

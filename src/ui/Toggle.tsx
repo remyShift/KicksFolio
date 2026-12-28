@@ -1,8 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, {
 	useAnimatedStyle,
 	withSpring,
 } from 'react-native-reanimated';
+
+import { AppText } from './AppText';
 
 interface ToggleProps<T extends string> {
 	leftValue: T;
@@ -46,19 +48,23 @@ export default function Toggle<T extends string>({
 	return (
 		<View className="flex-row items-center" testID={testID}>
 			<Pressable
-				className={`w-24 h-8 rounded-full bg-gray-200 relative flex-row items-center justify-between ${px ? `px-${px}` : 'px-4'}`}
+				className={`w-24 h-8 rounded-full bg-fill relative flex-row items-center justify-between ${px ? `px-${px}` : 'px-4'}`}
 				onPress={handlePress}
 			>
-				<Text
-					className={`text-xs font-open-sans-bold z-10 ${isLeftSelected ? 'text-white' : 'text-gray-600'}`}
+				<AppText
+					variant="label-tiny"
+					tone={isLeftSelected ? 'on-primary' : 'ink-soft'}
+					className="z-10"
 				>
 					{leftValue.toUpperCase()}
-				</Text>
-				<Text
-					className={`text-xs font-open-sans-bold z-10 ${!isLeftSelected ? 'text-white' : 'text-gray-600'}`}
+				</AppText>
+				<AppText
+					variant="label-tiny"
+					tone={isLeftSelected ? 'ink-soft' : 'on-primary'}
+					className="z-10"
 				>
 					{rightValue.toUpperCase()}
-				</Text>
+				</AppText>
 				<Animated.View
 					className="w-10 h-7 rounded-full bg-primary absolute top-0.5"
 					style={animatedStyle}

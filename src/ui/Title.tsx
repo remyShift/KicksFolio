@@ -18,7 +18,7 @@ export function Title({ content, isCentered = false, logo }: TitleProps) {
 			</Text>
 			<View className="flex-row justify-between items-center">
 				<Text
-					className={`flex-1 font-syne-extrabold text-lg text-gray-900 ${isCentered ? 'text-center' : ''}`}
+					className={`flex-1 font-syne-extrabold text-lg text-ink ${isCentered ? 'text-center' : ''}`}
 				>
 					{content}
 				</Text>

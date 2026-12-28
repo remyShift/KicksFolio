@@ -38,19 +38,17 @@ export default function AnonymousSettings() {
 				<AppSettings />
 
 				<SettingsMenuItem
-					icon="log-in-outline"
+					icon="log-in"
 					label={t('auth.buttons.login')}
 					onPress={handleLogin}
-					color="#F27329"
-					textColor="#F27329"
+					tone="primary"
 					testID="login-button"
 				/>
 				<SettingsMenuItem
-					icon="log-in-outline"
+					icon="log-in"
 					label={t('auth.buttons.signUp')}
 					onPress={handleSignUp}
-					color="#F27329"
-					textColor="#F27329"
+					tone="primary"
 					testID="login-button"
 				/>
 			</View>

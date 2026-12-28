@@ -1,14 +1,16 @@
-import { Text } from 'react-native';
+import { AppText } from './AppText';
 
 export function ErrorMessage({ content }: { content?: string | null }) {
 	if (!content) return null;
 
 	return (
-		<Text
-			className="text-red-500 font-open-sans-bold text-sm text-center"
+		<AppText
+			variant="label-small"
+			tone="danger"
+			className="text-center"
 			testID="error-message"
 		>
 			{content}
-		</Text>
+		</AppText>
 	);
 }

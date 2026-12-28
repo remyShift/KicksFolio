@@ -8,7 +8,8 @@ import {
 } from 'react-hook-form';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { AppText } from '../AppText';
+import { Icon } from '../Icon';
 
 type SelectFieldProps<Values extends FieldValues> = {
 	name: FieldPath<Values>;
@@ -44,31 +45,28 @@ export function SelectField<Values extends FieldValues>({
 	};
 
 	const border = error
-		? 'rounded-md border-red-500'
+		? 'rounded-md border-danger'
 		: isOpen
 			? 'rounded-t-md border-primary'
-			: 'rounded-md border-gray-200';
+			: 'rounded-md border-line';
 
 	return (
 		<View className="w-[49.5%]">
 			<Pressable
 				onPress={toggle}
-				className={`bg-white p-2 border-2 flex-row justify-between items-center ${border}`}
+				className={`bg-surface p-2 border-2 flex-row justify-between items-center ${border}`}
 				accessibilityRole="button"
 				accessibilityState={{ expanded: isOpen }}
 				testID={`${testID}-input`}
 			>
-				<Text
-					className={`font-open-sans-bold-italic text-base ${chosen ? 'text-gray-900' : 'text-gray-400'}`}
+				<AppText
+					variant="choice"
+					tone={chosen ? 'ink' : 'ink-faint'}
 					testID={`${testID}-input-value`}
 				>
 					{chosen ? chosen.label.toUpperCase() : placeholder}
-				</Text>
-				<MaterialIcons
-					name={isOpen ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-					size={24}
-					color="black"
-				/>
+				</AppText>
+				<Icon name={isOpen ? 'collapse' : 'expand'} />
 			</Pressable>
 
 			{/* Pushes what follows: Android would give the touches of a list
@@ -77,15 +75,15 @@ export function SelectField<Values extends FieldValues>({
 				<ScrollView
 					nestedScrollEnabled
 					keyboardShouldPersistTaps="handled"
-					className="max-h-48 bg-white rounded-b-md border-x-2 border-b-2 border-primary"
+					className="max-h-48 bg-surface rounded-b-md border-x-2 border-b-2 border-primary"
 				>
 					{options.map(({ label, value }) => (
 						<Pressable
 							key={value}
-							className="p-3 border-b border-gray-200"
+							className="p-3 border-b border-line"
 							onPress={() => choose(value)}
 						>
-							<Text className="font-open-sans-bold-italic text-gray-900">
+							<Text className="font-open-sans-bold-italic text-ink">
 								{label.toUpperCase()}
 							</Text>
 						</Pressable>

@@ -6,6 +6,8 @@ import Animated, {
 	useAnimatedStyle,
 } from 'react-native-reanimated';
 
+import { useColors } from '../theme/use-colors';
+
 type PageDotProps = {
 	index: number;
 	scrollX: SharedValue<number>;
@@ -14,6 +16,7 @@ type PageDotProps = {
 
 /** Grows as its page comes in. */
 export function PageDot({ index, scrollX, pageWidth }: PageDotProps) {
+	const { primary } = useColors();
 	const style = useAnimatedStyle(() => {
 		const around = [index - 1, index, index + 1].map(
 			(page) => page * pageWidth
@@ -23,9 +26,9 @@ export function PageDot({ index, scrollX, pageWidth }: PageDotProps) {
 			width: interpolate(x, around, [8, 40, 8], Extrapolation.CLAMP),
 			opacity: interpolate(x, around, [0.8, 1, 0.8], Extrapolation.CLAMP),
 			backgroundColor: interpolateColor(x, around, [
-				'#FF6B3580',
-				'#FF6B35',
-				'#FF6B3580',
+				`${primary}80`,
+				primary,
+				`${primary}80`,
 			]),
 		};
 	});
