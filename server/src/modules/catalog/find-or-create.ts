@@ -4,17 +4,19 @@ import { z } from 'zod';
 import { isSameModel } from '@/modules/catalog/domain/reference';
 
 import type { Transaction } from '../../database/database';
+import { DEFAULT_GENDER, MAX_LENGTH, OTHER_BRAND_ID } from './reference';
 import { products, sneakerDetails } from './schema';
-
-const OTHER_BRAND_ID = 10;
 
 /** What someone says of a sneaker. Its picture is not read: the catalogue is shared by everyone. */
 export const describedReference = z.object({
 	brand: z.object({ id: z.int() }).nullable(),
-	model: z.string().trim().min(1).max(100),
-	sku: z.string().trim().toUpperCase().max(50).nullable(),
-	gender: z.enum(['men', 'women']),
-	description: z.string().trim().max(1000).nullable(),
+	model: z.string().trim().min(1).max(MAX_LENGTH.model),
+	sku: z.string().trim().toUpperCase().max(MAX_LENGTH.sku).nullable(),
+	gender: z
+		.enum(['men', 'women'])
+		.nullable()
+		.transform((gender) => gender ?? DEFAULT_GENDER),
+	description: z.string().trim().max(MAX_LENGTH.description).nullable(),
 });
 
 type DescribedReference = z.output<typeof describedReference>;

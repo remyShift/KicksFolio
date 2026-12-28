@@ -10,6 +10,8 @@ const variables = z
 		FILES_URL: z.url().regex(/[^/]$/),
 		/** Signs the sessions: changing it signs everyone out. */
 		BETTER_AUTH_SECRET: z.string().min(32),
+		/** Without it, only the catalogue is searched. */
+		KICKSDB_API_KEY: z.string().optional(),
 		/** Keeps the pictures in Vercel Blob. */
 		BLOB_READ_WRITE_TOKEN: z.string().optional(),
 		/** Or in a folder, to work locally: this server then serves it under /files. */

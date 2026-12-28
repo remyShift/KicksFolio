@@ -6,6 +6,7 @@ import type { Database } from './database/database';
 import type { Files } from './files/files';
 import type { Route } from './http/route';
 import { createAuth } from './modules/account/auth';
+import { type KicksDb, noKicksDb } from './modules/catalog/kicksdb';
 import { removePhotosOf } from './modules/collection/photos';
 import { createRoutes } from './routes';
 
@@ -50,8 +51,9 @@ export async function startApi(
 	database: Database,
 	{
 		files = createTestFiles(),
-		routes = createRoutes({ database, files }),
-	}: { files?: Files; routes?: Route[] } = {}
+		kicksDb = noKicksDb,
+		routes = createRoutes({ database, files, kicksDb }),
+	}: { files?: Files; kicksDb?: KicksDb; routes?: Route[] } = {}
 ) {
 	const auth = createAuth({
 		database,

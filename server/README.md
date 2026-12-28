@@ -40,6 +40,10 @@ Each test file that needs a database gets its own from `src/database/test-databa
 
 The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, against the real server and a real database, with the same suite as the in-memory ones: see `src/modules/collection/*.contract.test.ts`.
 
+## Searching a sneaker
+
+`GET /v1/references/search` looks in the catalogue, then in KicksDB, whose answer joins the catalogue. It is the only way a SKU or an outside picture gets in: the app then names the SKU in the item it adds, and what it says of a picture is ignored. Without `KICKSDB_API_KEY`, only the catalogue is searched.
+
 ## Pictures
 
 `src/files/files.ts` keeps them in Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, or in `FILES_FOLDER` to work locally. `FILES_URL` is their public address. The database only holds their path.
