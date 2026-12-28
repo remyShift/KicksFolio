@@ -3,6 +3,7 @@ import { afterEach } from 'vitest';
 
 import { createApp } from './create-app';
 import type { Database } from './database/database';
+import type { SendEmail } from './email/send-email';
 import type { Files } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
 import type { Route } from './http/route';
@@ -40,6 +41,7 @@ afterEach(() => servers.splice(0).forEach((server) => server.close()));
 type Call = {
 	method?: string;
 	body?: unknown;
+	headers?: Record<string, string>;
 	/** What `signUp` or a sign-in returned. */
 	cookie?: string;
 	/** Each address has its own rate limits. */
@@ -56,6 +58,7 @@ export async function startApi(
 		kicksDb = noKicksDb,
 		openIssue = openNoIssue,
 		sendPush = async () => [],
+		sendEmail = async () => {},
 		routes = createRoutes({
 			database,
 			files,
@@ -68,6 +71,7 @@ export async function startApi(
 		kicksDb?: KicksDb;
 		openIssue?: OpenIssue;
 		sendPush?: SendPush;
+		sendEmail?: SendEmail;
 		routes?: Route[];
 	} = {}
 ) {
@@ -77,6 +81,7 @@ export async function startApi(
 		secret: 'only-for-tests-7f3a9c51e8d24b06a1',
 		beforeDelete: (accountId) =>
 			removeFilesOf({ database, files }, accountId),
+		sendEmail,
 	});
 	const server = createApp({ auth, database, routes }).listen(0, '127.0.0.1');
 	servers.push(server);
@@ -88,7 +93,7 @@ export async function startApi(
 
 	const call = (
 		path: string,
-		{ method = 'GET', body, cookie, ip = testAddress }: Call = {}
+		{ method = 'GET', body, headers, cookie, ip = testAddress }: Call = {}
 	) =>
 		fetch(`http://127.0.0.1:${port}${path}`, {
 			method,
@@ -101,6 +106,7 @@ export async function startApi(
 						: 'application/json',
 				}),
 				...(cookie && { cookie }),
+				...headers,
 			},
 			body:
 				typeof body === 'string' || Buffer.isBuffer(body)
