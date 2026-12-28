@@ -5,6 +5,8 @@ import { accountRoutes } from './modules/account/routes';
 import type { KicksDb } from './modules/catalog/kicksdb';
 import { catalogRoutes } from './modules/catalog/routes';
 import { collectionRoutes } from './modules/collection/routes';
+import type { OpenIssue } from './modules/support/github-issues';
+import { supportRoutes } from './modules/support/routes';
 
 const health: Route = {
 	method: 'get',
@@ -21,11 +23,13 @@ export function createRoutes(dependencies: {
 	database: Database;
 	files: Files;
 	kicksDb: KicksDb;
+	openIssue: OpenIssue;
 }): Route[] {
 	return [
 		health,
 		...accountRoutes(dependencies),
 		...catalogRoutes(dependencies),
 		...collectionRoutes(dependencies),
+		...supportRoutes(dependencies.openIssue),
 	];
 }

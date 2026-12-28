@@ -8,6 +8,7 @@ import { removeFilesOf } from './files/remove-files-of';
 import type { Route } from './http/route';
 import { createAuth } from './modules/account/auth';
 import { type KicksDb, noKicksDb } from './modules/catalog/kicksdb';
+import { type OpenIssue, openNoIssue } from './modules/support/github-issues';
 import { createRoutes } from './routes';
 
 export const FILES_URL = 'https://files.example.com';
@@ -52,8 +53,14 @@ export async function startApi(
 	{
 		files = createTestFiles(),
 		kicksDb = noKicksDb,
-		routes = createRoutes({ database, files, kicksDb }),
-	}: { files?: Files; kicksDb?: KicksDb; routes?: Route[] } = {}
+		openIssue = openNoIssue,
+		routes = createRoutes({ database, files, kicksDb, openIssue }),
+	}: {
+		files?: Files;
+		kicksDb?: KicksDb;
+		openIssue?: OpenIssue;
+		routes?: Route[];
+	} = {}
 ) {
 	const auth = createAuth({
 		database,

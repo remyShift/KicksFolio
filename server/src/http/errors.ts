@@ -9,6 +9,7 @@ const STATUS_BY_CODE = {
 	too_many_requests: 429,
 	internal: 500,
 	search_unavailable: 503,
+	reports_unavailable: 503,
 } as const;
 
 export type ErrorCode = keyof typeof STATUS_BY_CODE;

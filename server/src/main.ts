@@ -5,6 +5,7 @@ import { createBlobFiles, createFolderFiles } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
 import { createAuth } from './modules/account/auth';
 import { createKicksDb, noKicksDb } from './modules/catalog/kicksdb';
+import { openIssuesWith, openNoIssue } from './modules/support/github-issues';
 import { createRoutes } from './routes';
 
 const config = readConfig(process.env);
@@ -16,6 +17,9 @@ const files = FILES_FOLDER
 const kicksDb = config.KICKSDB_API_KEY
 	? createKicksDb(config.KICKSDB_API_KEY)
 	: noKicksDb;
+const openIssue = config.GITHUB_ISSUES_TOKEN
+	? openIssuesWith(config.GITHUB_ISSUES_TOKEN)
+	: openNoIssue;
 const auth = createAuth({
 	database,
 	url: config.BETTER_AUTH_URL,
@@ -26,6 +30,6 @@ const auth = createAuth({
 createApp({
 	auth,
 	database,
-	routes: createRoutes({ database, files, kicksDb }),
+	routes: createRoutes({ database, files, kicksDb, openIssue }),
 	filesFolder: FILES_FOLDER,
 }).listen(config.PORT);

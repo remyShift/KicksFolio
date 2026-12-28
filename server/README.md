@@ -50,6 +50,10 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later, at the next photo of its owner. `PUT /v1/me/picture` replaces the picture of the profile. A file is removed after its row: if that fails, it stays in the storage and the error is logged.
 
+## Bug reports
+
+`POST /v1/bug-reports` opens an issue in this repository, which everyone can read: nothing in it says who sent it. It needs `GITHUB_ISSUES_TOKEN`, a fine-grained token limited to the issues of the repository.
+
 ## Import from Supabase
 
 `npm run db:import` copies the catalogue and the collection of one account, in one transaction, and checks the number of rows. It runs on a migrated database whose catalogue is empty, once the new account exists.

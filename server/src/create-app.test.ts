@@ -5,6 +5,7 @@ import { createTestDatabase } from './database/test-database';
 import { HttpError } from './http/errors';
 import type { Route } from './http/route';
 import { noKicksDb } from './modules/catalog/kicksdb';
+import { openNoIssue } from './modules/support/github-issues';
 import { createRoutes } from './routes';
 import { createTestFiles, startApi } from './test-api';
 
@@ -17,6 +18,7 @@ beforeAll(async () => {
 		database,
 		files: createTestFiles(),
 		kicksDb: noKicksDb,
+		openIssue: openNoIssue,
 	});
 });
 
@@ -66,7 +68,11 @@ describe('the API', () => {
 			.filter((route) => route.access === 'public')
 			.map((route) => `${route.method} ${route.path}`);
 
-		expect(open).toEqual(['get /health', 'get /usernames/:username']);
+		expect(open).toEqual([
+			'get /health',
+			'get /usernames/:username',
+			'post /bug-reports',
+		]);
 	});
 });
 
