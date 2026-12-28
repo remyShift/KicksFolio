@@ -1,5 +1,6 @@
 import { count, eq } from 'drizzle-orm';
 import type { Pool } from 'pg';
+import { z } from 'zod';
 
 import type { Database } from '../src/database/database';
 import {
@@ -255,16 +256,18 @@ function toAmount(amount: string | null) {
 
 const STORAGE = '/storage/v1/object/public/';
 
-/** An image is `{ uri }`, sometimes encoded in JSON a second time. */
+/**
+ * An image is `{ uri }`, sometimes encoded in JSON a second time. The app also reads
+ * older shapes, but a count over the whole database found none of them. If one is
+ * there on the day of the import, it stops rather than losing a photo.
+ */
 function toImage(image: unknown): {
 	imagePath: string | null;
 	imageUrl: string | null;
 } {
 	if (image === null) return { imagePath: null, imageUrl: null };
 
-	const { uri } = (typeof image === 'string' ? JSON.parse(image) : image) as {
-		uri: string;
-	};
+	const { uri } = readImage(image);
 	const url = new URL(uri);
 	return url.pathname.startsWith(STORAGE)
 		? {
@@ -274,4 +277,16 @@ function toImage(image: unknown): {
 				imageUrl: null,
 			}
 		: { imagePath: null, imageUrl: uri };
+}
+
+const imageSchema = z.object({ uri: z.url() });
+
+function readImage(image: unknown) {
+	try {
+		return imageSchema.parse(
+			typeof image === 'string' ? JSON.parse(image) : image
+		);
+	} catch (cause) {
+		throw new Error('An image has an unknown shape.', { cause });
+	}
 }

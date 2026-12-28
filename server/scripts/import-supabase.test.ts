@@ -268,6 +268,16 @@ describe('the import stops, and writes nothing,', () => {
 		);
 	});
 
+	it.each([
+		'https://old.supabase.co/a.jpg',
+		'{"url":"https://old.supabase.co/a.jpg"}',
+		'',
+	])('when a photo is written as "%s"', async (photo) => {
+		await givenItem(1, { images: [photo] });
+
+		await expect(run()).rejects.toThrow('An image has an unknown shape.');
+	});
+
 	it('when a row of the old database was not read', async () => {
 		// Without a status, the item is missing from what the import reads.
 		await givenItem(1, { status_id: null });
