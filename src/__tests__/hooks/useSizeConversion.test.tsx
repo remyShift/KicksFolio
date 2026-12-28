@@ -29,11 +29,34 @@ describe('useSizeConversion', () => {
 			const { result } = await renderHook(() => useSizeConversion());
 			const convertedSize = result.current.convertToCurrentUnit(
 				8.5,
-				'US',
-				'men'
+				'US'
 			);
 
 			expect(convertedSize).toBe(42);
+		});
+
+		it.each([
+			[41.5, 'EU'],
+			[17, 'US'],
+		] as const)(
+			'should keep %d %s as it is in its own unit',
+			async (size, unit) => {
+				useSizeUnitStore.mockReturnValue({ currentUnit: unit });
+
+				const { result } = await renderHook(() => useSizeConversion());
+
+				expect(result.current.convertToCurrentUnit(size, unit)).toBe(
+					size
+				);
+			}
+		);
+
+		it('should convert a size that exists for women only', async () => {
+			useSizeUnitStore.mockReturnValue({ currentUnit: 'EU' });
+
+			const { result } = await renderHook(() => useSizeConversion());
+
+			expect(result.current.convertToCurrentUnit(17, 'US')).toBe(50);
 		});
 
 		it('should have no answer for a size out of the chart', async () => {
