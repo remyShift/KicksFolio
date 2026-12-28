@@ -41,7 +41,7 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 			renderActions={(closeRow) => (
 				<View className="flex-row absolute top-0 left-0 right-0 bottom-0 justify-end items-center bg-[#f8f9fa] gap-1">
 					<TouchableOpacity
-						className="w-20 h-full items-center justify-center bg-red-600"
+						className="w-[80px] h-full items-center justify-center bg-red-600"
 						onPress={() => {
 							closeRow();
 							confirmRemoval();
@@ -55,7 +55,7 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 					</TouchableOpacity>
 
 					<TouchableOpacity
-						className="w-20 h-full items-center justify-center bg-blue-500"
+						className="w-[80px] h-full items-center justify-center bg-blue-500"
 						onPress={() => {
 							closeRow();
 							onView();

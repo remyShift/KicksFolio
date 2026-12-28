@@ -39,7 +39,7 @@ export function ItemRow({ item, onOpen, onRemove }: ItemRowProps) {
 				<View className="flex-row absolute top-0 left-0 right-0 bottom-0 justify-end items-center bg-[#f8f9fa] gap-1">
 					{onRemove && (
 						<TouchableOpacity
-							className="w-20 h-full items-center justify-center bg-red-500"
+							className="w-[80px] h-full items-center justify-center bg-red-500"
 							onPress={() => {
 								closeRow();
 								onRemove();
@@ -54,7 +54,7 @@ export function ItemRow({ item, onOpen, onRemove }: ItemRowProps) {
 					)}
 
 					<TouchableOpacity
-						className="w-20 h-full items-center justify-center bg-blue-500"
+						className="w-[80px] h-full items-center justify-center bg-blue-500"
 						onPress={() => {
 							closeRow();
 							onOpen();

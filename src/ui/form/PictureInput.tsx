@@ -47,7 +47,7 @@ export function PictureInput<Values extends FieldValues>({
 			</Text>
 			<Pressable
 				onPress={ask}
-				className="w-32 h-32 rounded-full bg-primary flex-row items-center justify-center overflow-hidden"
+				className="w-[128px] h-[128px] rounded-full bg-primary flex-row items-center justify-center overflow-hidden"
 				accessibilityRole="button"
 				accessibilityLabel={t('collection.photos.choose')}
 			>
