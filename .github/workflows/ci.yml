@@ -22,6 +22,9 @@ jobs:
               with:
                   node-version: 22
                   cache: npm
+                  cache-dependency-path: |
+                      package-lock.json
+                      server/package-lock.json
             - run: npm ci
             - run: npm run format:check
             - run: npm run typecheck
@@ -30,3 +33,17 @@ jobs:
             - run: npm test
             # Metro resolves every import of the app, which neither tsc nor the tests do. No native build here.
             - run: npx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"
+            - run: npm ci
+              working-directory: server
+            - run: npm run typecheck
+              working-directory: server
+            - run: npm test
+              working-directory: server
+            - run: npm run build
+              working-directory: server
+            # An import the bundle cannot resolve only fails when Node loads it.
+            - name: Start the server bundle
+              working-directory: server
+              run: |
+                  npm start &
+                  curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/v1/health
