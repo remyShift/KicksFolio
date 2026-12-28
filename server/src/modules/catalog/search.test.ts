@@ -1,3 +1,4 @@
+import { like } from 'drizzle-orm';
 import { createServer as createHttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
@@ -21,8 +22,9 @@ import { createServer } from '@/platform/server';
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
-import { users } from '../account/schema';
+import { rateLimits, users } from '../account/schema';
 import { createKicksDb } from './kicksdb';
+import { KICKSDB_LIMIT } from './routes';
 import { brands, products } from './schema';
 
 const KEY = 'kicksdb-key';
@@ -123,6 +125,21 @@ describe('the search', () => {
 		// The catalogue does not keep prices.
 		expect(second).toEqual({ ...first, estimatedValue: null });
 		expect(filters).toEqual(['sku = "TEST01-001"']);
+	});
+
+	it('stops one account that asks KicksDB too often, but not the others', async () => {
+		await search('sku=TEST01-001');
+		await database
+			.update(rateLimits)
+			.set({ count: KICKSDB_LIMIT.calls })
+			.where(like(rateLimits.key, '%kicksdb'));
+
+		expect((await search('sku=TEST02-002')).status).toBe(429);
+		// Already in the catalogue.
+		expect((await search('sku=TEST01-001')).status).toBe(200);
+
+		ada = await api.signUp('bob@example.com');
+		expect((await search('sku=TEST02-002')).status).toBe(200);
 	});
 
 	it('keeps one reference, however many people look for it', async () => {
