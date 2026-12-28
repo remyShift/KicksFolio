@@ -1,0 +1,9 @@
+# The Postgres of the tests and of local development. Data is lost when it stops.
+services:
+    database:
+        image: postgres:17
+        environment:
+            POSTGRES_PASSWORD: postgres
+        ports:
+            - 127.0.0.1:54331:5432
+        tmpfs: /var/lib/postgresql/data

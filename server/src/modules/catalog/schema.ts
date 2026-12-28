@@ -1,0 +1,65 @@
+import { sql } from 'drizzle-orm';
+import {
+	check,
+	index,
+	integer,
+	pgTable,
+	text,
+	timestamp,
+	uuid,
+} from 'drizzle-orm/pg-core';
+
+import { users } from '../account/schema';
+
+export const brands = pgTable('brands', {
+	id: integer().primaryKey(),
+	name: text().notNull().unique(),
+});
+
+/** What the catalogue says of any product. What only a sneaker has is in sneakerDetails. */
+export const products = pgTable(
+	'products',
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		brandId: integer()
+			.notNull()
+			.references(() => brands.id),
+		model: text().notNull(),
+		description: text(),
+		/** A picture we store. */
+		imagePath: text(),
+		/** A picture hosted by someone else. */
+		imageUrl: text(),
+		/** Null once the account is deleted, or when the product was imported. */
+		createdBy: uuid().references(() => users.id, { onDelete: 'set null' }),
+		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+	(table) => [
+		index().on(table.brandId),
+		check(
+			'products_single_image',
+			sql`num_nonnulls(${table.imagePath}, ${table.imageUrl}) <= 1`
+		),
+	]
+);
+
+export const sneakerDetails = pgTable(
+	'sneaker_details',
+	{
+		productId: uuid()
+			.primaryKey()
+			.references(() => products.id, { onDelete: 'cascade' }),
+		sku: text().unique(),
+		gender: text({ enum: ['men', 'women'] }).notNull(),
+	},
+	(table) => [
+		check(
+			'sneaker_details_sku_normalized',
+			sql`${table.sku} = upper(trim(${table.sku})) and ${table.sku} <> ''`
+		),
+		check(
+			'sneaker_details_gender_known',
+			sql`${table.gender} in ('men', 'women')`
+		),
+	]
+);

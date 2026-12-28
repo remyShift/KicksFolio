@@ -23,16 +23,19 @@ export class HttpError extends Error {
 	}
 }
 
-/** What express.json() throws has a status, and a message that quotes the body. */
-function fromBodyParser(error: unknown): HttpError | null {
-	if (!(error instanceof Error) || !('status' in error)) return null;
-	if (error.status === 413) {
-		return new HttpError('payload_too_large', 'The body is too large.');
-	}
-	if (typeof error.status === 'number' && error.status < 500) {
-		return new HttpError('invalid_request', 'The request is malformed.');
-	}
-	return null;
+/** What Express refuses before a route runs. Its messages quote the request. */
+function fromExpress(error: unknown): HttpError | null {
+	const malformed = new HttpError(
+		'invalid_request',
+		'The request is malformed.'
+	);
+	// An address it cannot decode, such as /items/%zz.
+	if (error instanceof URIError) return malformed;
+	// Only the errors of express.json() have a `type`.
+	if (!(error instanceof Error) || !('type' in error)) return null;
+	return error.type === 'entity.too.large'
+		? new HttpError('payload_too_large', 'The body is too large.')
+		: malformed;
 }
 
 export const routeNotFound: RequestHandler = () => {
@@ -45,7 +48,7 @@ export const sendError: ErrorRequestHandler = (error, _req, res, next) => {
 		return;
 	}
 
-	let known = error instanceof HttpError ? error : fromBodyParser(error);
+	let known = error instanceof HttpError ? error : fromExpress(error);
 	if (!known) {
 		console.error(error);
 		known = new HttpError('internal', 'Something went wrong on our side.');
