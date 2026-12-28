@@ -11,9 +11,9 @@ export type Reference = {
 	imageUrl: string | null;
 };
 
-/** "Air Max 90" is "air  max 90", however its owner types it. */
+/** "Air Force 1 '07" is "air  force 1 ’07", however its owner, or their phone, types it. */
 export function isSameModel(one: string, other: string): boolean {
 	const normalize = (model: string) =>
-		model.trim().toLowerCase().replace(/\s+/g, ' ');
+		model.trim().toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ');
 	return normalize(one) === normalize(other);
 }

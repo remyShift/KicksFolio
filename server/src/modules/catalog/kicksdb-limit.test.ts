@@ -12,6 +12,7 @@ import { kicksDbCalls } from './schema';
 const answering: KicksDb = {
 	bySku: async () => RUNNER,
 	byBarcode: async () => RUNNER,
+	byName: async () => [RUNNER],
 };
 
 let database: Database;
@@ -34,11 +35,12 @@ const givenCalls = (calls: number, daysAgo: number) =>
 	});
 
 describe('the monthly limit of KicksDB', () => {
-	it('counts both searches, up to the limit', async () => {
-		await givenCalls(MONTHLY_CALLS - 2, 30);
+	it('counts every search, up to the limit', async () => {
+		await givenCalls(MONTHLY_CALLS - 3, 30);
 
 		expect(await kicksDb.bySku('TEST01-001')).toEqual(RUNNER);
 		expect(await kicksDb.byBarcode('0123456789012')).toEqual(RUNNER);
+		expect(await kicksDb.byName('Nike Test Runner 1')).toEqual([RUNNER]);
 
 		const refused = { code: 'search_unavailable' };
 		await expect(kicksDb.bySku('TEST01-001')).rejects.toMatchObject(
@@ -47,6 +49,9 @@ describe('the monthly limit of KicksDB', () => {
 		await expect(kicksDb.byBarcode('0123456789012')).rejects.toMatchObject(
 			refused
 		);
+		await expect(
+			kicksDb.byName('Nike Test Runner 1')
+		).rejects.toMatchObject(refused);
 	});
 
 	it('forgets the calls of more than 31 days ago', async () => {

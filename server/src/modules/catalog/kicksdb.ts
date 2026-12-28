@@ -13,6 +13,8 @@ export type KicksDb = {
 	/** Both give null when nothing matches. */
 	bySku(sku: string): Promise<FoundReference | null>;
 	byBarcode(barcode: string): Promise<FoundReference | null>;
+	/** What looks like this name, the closest first. */
+	byName(name: string): Promise<FoundReference[]>;
 };
 
 const text = z.string().trim().nullish().catch(null);
@@ -59,31 +61,40 @@ function toFoundReference(result: Result): FoundReference {
 const STOCKX_PRODUCTS = 'https://api.kicks.dev/v3/stockx/products';
 
 export function createKicksDb(apiKey: string, url = STOCKX_PRODUCTS): KicksDb {
-	async function findFirst(filter: string) {
+	async function find(
+		parameter: 'filters' | 'query',
+		value: string,
+		patience: number
+	): Promise<FoundReference[]> {
 		try {
 			const response = await fetch(
-				`${url}?filters=${encodeURIComponent(filter)}`,
+				`${url}?${parameter}=${encodeURIComponent(value)}`,
 				{
 					headers: { authorization: `Bearer ${apiKey}` },
-					signal: AbortSignal.timeout(10_000),
+					signal: AbortSignal.timeout(patience),
 				}
 			);
-			if (response.status === 404) return null;
+			if (response.status === 404) return [];
 			if (!response.ok) {
 				throw new Error(`KicksDB answered ${response.status}`);
 			}
 			const { data } = answerSchema.parse(await response.json());
-			return data[0] ? toFoundReference(data[0]) : null;
+			return data.map(toFoundReference);
 		} catch (error) {
 			console.error(error);
 			throw unavailable();
 		}
 	}
 
+	const findFirst = async (filter: string) =>
+		(await find('filters', filter, 10_000))[0] ?? null;
+
 	// A value in quotes can hold a space, and matches in any case.
 	return {
 		bySku: (sku) => findFirst(`sku = "${sku}"`),
 		byBarcode: (barcode) => findFirst(`barcodes IN ["${barcode}"]`),
+		// Someone waits for their wish to be saved, not for a search.
+		byName: (name) => find('query', name, 4_000),
 	};
 }
 
@@ -93,6 +104,9 @@ export const noKicksDb: KicksDb = {
 		throw unavailable();
 	},
 	byBarcode: async () => {
+		throw unavailable();
+	},
+	byName: async () => {
 		throw unavailable();
 	},
 };

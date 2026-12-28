@@ -31,6 +31,8 @@ export const products = pgTable(
 		imagePath: text(),
 		/** A picture hosted by someone else. */
 		imageUrl: text(),
+		/** When KicksDB was asked for a picture. Null when it was not, or did not answer. */
+		pictureSearchedAt: timestamp({ withTimezone: true }),
 		/** Null once the account is deleted, or when the product was imported. */
 		createdBy: uuid().references(() => users.id, { onDelete: 'set null' }),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

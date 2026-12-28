@@ -14,10 +14,12 @@ describe('findBrand', () => {
 });
 
 describe('modelFromTitle', () => {
-	it('takes the brand out of the title', () => {
-		expect(modelFromTitle('Nike Air Max 90', findBrand('Nike'))).toBe(
-			'Air Max 90'
-		);
+	it.each([
+		['Nike Air Max 90', 'Nike', 'Air Max 90'],
+		['adidas Samba OG', 'Adidas', 'Samba OG'],
+		['ASICS Gel-1130', 'Asics', 'Gel-1130'],
+	])('takes the brand out of "%s"', (title, brand, model) => {
+		expect(modelFromTitle(title, findBrand(brand))).toBe(model);
 	});
 
 	it('keeps the whole title when the brand is unknown', () => {
