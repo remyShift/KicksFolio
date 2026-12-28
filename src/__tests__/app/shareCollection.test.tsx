@@ -10,19 +10,21 @@ import { RootStack } from '@/composition/RootStack';
 import { useMyAccount } from '@/modules/account';
 import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
 
-import { appWrapper, ME } from '../../support/render-in-app';
+import { appWrapper, ME } from '../support/render-in-app';
 
 // The setup file replaces it.
 jest.unmock('expo-router');
 
 const page = (name: string) => () => <Text>{name}</Text>;
 
+const Layout = () => <RootStack status={useMyAccount().status} />;
+
 /** Opens the link with the real routes around it. */
 async function openLink() {
 	const sessions = createMemorySessions('nobody');
 	const app = await renderRouter(
 		{
-			_layout: () => <RootStack status={useMyAccount().status} />,
+			_layout: Layout,
 			'(auth)/_layout': () => <Stack />,
 			'(auth)/login': page('login'),
 			'finish-sign-up': page('finish'),

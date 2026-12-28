@@ -6,8 +6,7 @@
 			"theirs": "Collection"
 		},
 		"empty": {
-			"title": "Aucune sneaker !",
-			"description": "Commence à construire ta collection en ajoutant ta première sneaker !"
+			"title": "Aucune sneaker !"
 		},
 		"loadFailed": {
 			"title": "Impossible de charger ta collection",
@@ -20,14 +19,9 @@
 	},
 	"actions": {
 		"add": "Ajouter",
-		"edit": "Modifier",
 		"delete": "Supprimer",
-		"search": "Chercher",
 		"view": "Voir",
-		"save": "Enregistrer",
-		"cancel": "Annuler",
-		"next": "Suivant",
-		"back": "Retour"
+		"next": "Suivant"
 	},
 	"messages": {
 		"searching": {
@@ -42,17 +36,9 @@
 			"title": "🔍 Ajout de la sneaker à ta collection...",
 			"description": "La sneaker est en cours d'ajout à ta collection."
 		},
-		"added": {
-			"title": "✅ Sneaker ajoutée !",
-			"description": "La sneaker a été ajoutée avec succès à ta collection."
-		},
 		"updating": {
 			"title": "🔍 Mise à jour de la sneaker...",
 			"description": "La sneaker est en cours de mise à jour."
-		},
-		"updated": {
-			"title": "✅ Sneaker mise à jour !",
-			"description": "La sneaker a été mise à jour avec succès."
 		},
 		"deleting": {
 			"title": "🗑️ Suppression de la sneaker...",
@@ -74,7 +60,6 @@
 	"modal": {
 		"titles": {
 			"add": "Ajouter une sneaker",
-			"edit": "Modifier une sneaker",
 			"skuStep": "Entres le SKU ou le modèle de ta sneaker ci-dessous",
 			"addImages": "Ajouter des photos",
 			"editImages": "Modifier les photos",
@@ -84,9 +69,7 @@
 			"requesting": "Demande de permission pour la caméra...",
 			"noPermission": "Accès à la caméra refusé.",
 			"enablePermission": "Veuillez activer l'accès à la caméra dans les paramètres de l'application.",
-			"instruction": "Pointez la caméra vers le code-barres de votre sneaker.",
-			"description": "Assurez-vous que le code-barres est bien visible et éclairé.",
-			"noData": "Aucune donnée trouvée pour ce code-barres."
+			"description": "Assurez-vous que le code-barres est bien visible et éclairé."
 		},
 		"descriptions": {
 			"howProceed": "Comment veux-tu procéder ?",
@@ -96,8 +79,7 @@
 			"skuNote": "NB : Pour les SKU de Nike, n'oublie pas le '-' et les 3 chiffres qui suivent.",
 			"addImages": "Ajoutes 1 à 3 photos de ta sneaker pour commencer.",
 			"editImages": "Modifies ou remplaces les photos de ta sneaker.",
-			"sharedDescription": "Description commune à tous ceux qui ont ce modèle.",
-			"noImages": "Aucune image sélectionnée"
+			"sharedDescription": "Description commune à tous ceux qui ont ce modèle."
 		},
 		"buttons": {
 			"bySearch": "Recherche",
@@ -107,11 +89,6 @@
 			"editImages": "Modifier"
 		},
 		"form": {
-			"labels": {
-				"size": "Taille",
-				"condition": "État",
-				"pricePaid": "Prix payé"
-			},
 			"placeholders": {
 				"status": "Rocking",
 				"brand": "Nike",
@@ -125,19 +102,11 @@
 			},
 			"errors": {
 				"images": {
-					"min": "Veuillez télécharger au moins une image.",
-					"max": "Vous ne pouvez télécharger qu'un maximum de 3 images.",
 					"required": "Veuillez ajouter au moins une image avant de continuer."
 				},
 				"model": {
 					"min": "Le modèle de la sneaker doit contenir au moins 2 caractères.",
 					"brandInModel": "Le modèle ne peut pas contenir la marque."
-				},
-				"brand": {
-					"required": "Veuillez sélectionner une marque."
-				},
-				"status": {
-					"required": "Veuillez sélectionner un statut."
 				},
 				"size": {
 					"min": "Veuillez entrer la taille.",
@@ -158,11 +127,7 @@
 					"notFound": "Aucune donnée trouvée pour ce SKU."
 				},
 				"barcode": {
-					"required": "Veuillez scanner un code-barres.",
 					"notFound": "Aucune donnée trouvée pour ce code-barres."
-				},
-				"user": {
-					"required": "Aucun utilisateur authentifié"
 				},
 				"sneaker": {
 					"error": "Une erreur est survenue lors de l'enregistrement de la sneaker",
@@ -177,11 +142,9 @@
 		"size": "Taille",
 		"condition": "État",
 		"value": "Valeur",
-		"sku": "SKU",
 		"status": "Statut",
 		"description": "Description",
-		"price_paid": "Prix payé",
-		"images": "Images"
+		"price_paid": "Prix payé"
 	},
 	"filters": {
 		"title": "Filtres",

@@ -62,7 +62,7 @@ i18n.use(initReactI18next).init({
 	resources,
 	lng: 'en',
 	fallbackLng: 'en',
-	debug: __DEV__,
+	debug: false,
 
 	interpolation: {
 		escapeValue: false,

@@ -3,7 +3,7 @@ import { act, screen } from '@testing-library/react-native';
 import Profile from '@/app/(app)/(tabs)/profile';
 import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
 
-import { ME, renderInApp } from '../../support/render-in-app';
+import { ME, renderInApp } from '../support/render-in-app';
 
 describe('my profile', () => {
 	it('shows a new follower once pulled down', async () => {

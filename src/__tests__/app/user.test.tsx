@@ -11,7 +11,7 @@ import type { Item } from '@/modules/collection';
 import { JORDAN } from '@/modules/collection/domain/item.fixtures';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
 
-import { ME, renderInApp } from '../../support/render-in-app';
+import { ME, renderInApp } from '../support/render-in-app';
 
 async function setup(mine: Item[] = []) {
 	const items = createMemoryItems(mine);

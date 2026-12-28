@@ -12,13 +12,14 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 ## Working
 
 - Done means `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run knip` and `npm test` all pass. CI runs the same five, then bundles the app with `npx expo export`. knip needs `npm install` in `server/` too. A change in `server/` also passes `npm run typecheck`, `npm test` and `npm run build` there, whose tests run with Vitest. `npm run format` applies Prettier.
-- Jest runs every `*.test.ts(x)` file under `src/`. `src/__tests__/setup/` mocks the stores and some hooks for all of them: a test of one of those calls `jest.unmock` on it first.
+- Jest runs every `*.test.ts(x)` file under `src/`. `src/__tests__/setup/` mocks the native modules for all of them, `src/__tests__/app/` tests the routes, and `renderInApp` gives a screen every context on in-memory adapters.
 - A bug fix comes with the test that failed before it. Never skip a test to get a green run.
 - A mock only stands at a boundary the test cannot cross (network, native module, router). When a mocked file moves, its mocks move with it.
 - Code, tests and docs are in English.
 
 ## Pull requests
 
+- A branch is named like a commit: its type, then what changes, such as `feat/outfits`, `fix/lost-session` or `refactor/shared-components`.
 - `master` takes pull requests only, squashed, with `checks` and `claude-review` green. The review runs when the pull request opens; after a push, the `claude-review` label asks for a new pass.
 - The body follows `.github/PULL_REQUEST_TEMPLATE.md`, written to a file and passed with `--body-file`: a hook refuses anything else.
 - The Visuals section shows the change with real captures, on iOS and on Android when the two can differ: screenshots for a static change, a recording for anything that moves (gesture, modal, navigation, animation). For a change to an existing screen, show before and after. Text goes there only when nothing changes on screen, in one line.

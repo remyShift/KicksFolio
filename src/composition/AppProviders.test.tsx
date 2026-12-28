@@ -28,14 +28,15 @@ const ONE_AIR_MAX = {
 };
 
 // The real client on a fake network.
-jest.mock('@/config/supabase/supabase', () => {
+jest.mock('./supabase', () => {
 	const backend = jest
 		.requireActual('@/__tests__/support/fake-supabase')
 		.createFakeSupabase();
 	return { supabase: backend.client, backend };
 });
-const { client, routes } = jest.requireMock('@/config/supabase/supabase')
-	.backend as ReturnType<typeof createFakeSupabase>;
+const { client, routes } = jest.requireMock('./supabase').backend as ReturnType<
+	typeof createFakeSupabase
+>;
 
 function Models() {
 	const { data = [] } = useItems();

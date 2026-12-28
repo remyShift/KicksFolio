@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react-native';
 
 import Settings from '@/app/(app)/settings';
 
-import { renderInApp } from '../../support/render-in-app';
+import { renderInApp } from '../support/render-in-app';
 
 const VERSION_WITH_CHANGELOG = '1.0.5';
 const VERSION_WITHOUT_CHANGELOG = '0.0.0';
