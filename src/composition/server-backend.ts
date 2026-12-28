@@ -14,6 +14,7 @@ import { readPicture } from '@/platform/read-picture';
 import { createServer } from '@/platform/server';
 import { createSessionCookie } from '@/platform/session-cookie';
 import { askAppleToken, openSignInPage } from '@/platform/sign-in-with';
+import type { OpenIssue } from '@/support/bug-report/open-issue';
 
 const SHARE_PAGE_URL = 'https://share.kicksfolio.com/shared.html';
 
@@ -27,7 +28,15 @@ export function createServerBackend(url: string) {
 		readLanguage: () => i18n.language,
 	});
 
+	/** One line for the device, as the server asks. */
+	const openIssue: OpenIssue = ({ device, ...report }) =>
+		server.call('POST', '/v1/bug-reports', {
+			...report,
+			device: device.replaceAll('\n', ', '),
+		});
+
 	return {
+		openIssue,
 		accounts: createHttpAccounts(server, {
 			readPicture,
 			askAppleToken,

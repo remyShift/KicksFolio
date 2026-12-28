@@ -12,6 +12,7 @@ import {
 import { fillAndBlurInput } from '@/__tests__/setup';
 import { usePreferences } from '@/platform/preferences/preferences';
 
+import { OpenIssueProvider } from '../bug-report/open-issue';
 import AppSettings from './AppSettings';
 
 // The setup file replaces it.
@@ -94,6 +95,67 @@ describe('AppSettings', () => {
 				expect.stringContaining('contact@kicksfolio.com')
 			)
 		);
+	});
+
+	describe('the bug report, when it can open an issue', () => {
+		const openIssue = jest.fn();
+
+		beforeEach(async () => {
+			openIssue.mockReset().mockResolvedValue(undefined);
+			await render(
+				<OpenIssueProvider value={openIssue}>
+					<AppSettings username="collector" />
+				</OpenIssueProvider>
+			);
+			await press('report-bug');
+			await fill('title', 'Photos upside down');
+			await fill('description', 'It happens after a rotation.');
+		});
+
+		const isClosed = () =>
+			waitFor(() =>
+				expect(screen.queryByText('Report a Bug')).toBeNull()
+			);
+
+		it('says that it is public, and never names the account', async () => {
+			expect(screen.getByText(/will be public/)).toBeOnTheScreen();
+			await send();
+			await isClosed();
+
+			expect(openIssue).toHaveBeenCalledWith({
+				title: 'Photos upside down',
+				description: 'It happens after a rotation.',
+				device: 'iPhone 17, iOS 26.0\nKicksFolio 1.1.0 (42)',
+			});
+			expect(draft().subject).toBe('[Bug] Photos upside down');
+		});
+
+		it('is done with the issue alone when no mail app opens', async () => {
+			openUrl.mockRejectedValue(new Error('no mail app'));
+			await send();
+			await isClosed();
+			expect(openIssue).toHaveBeenCalledTimes(1);
+		});
+
+		it('is done with the email alone when the issue fails', async () => {
+			openIssue.mockRejectedValue(new Error('no network'));
+			await send();
+			await isClosed();
+			expect(openUrl).toHaveBeenCalledTimes(1);
+		});
+
+		it('keeps the text when both fail', async () => {
+			openIssue.mockRejectedValue(new Error('no network'));
+			openUrl.mockRejectedValue(new Error('no mail app'));
+			await send();
+
+			expect(
+				await screen.findByText(/contact@kicksfolio\.com/)
+			).toBeOnTheScreen();
+			expect(screen.getByTestId('bug-title-input').props.value).toBe(
+				'Photos upside down'
+			);
+		});
 	});
 
 	describe('the bug report', () => {

@@ -1,6 +1,6 @@
 # KicksFolio API
 
-An Express 5 server that will replace Supabase. The app does not call it yet.
+An Express 5 server that will replace Supabase. The app calls it when `EXPO_PUBLIC_SERVER_URL` holds its address.
 
 ```bash
 npm install

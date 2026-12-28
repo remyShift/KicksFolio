@@ -16,12 +16,14 @@ import ErrorMsg from '@/components/ui/text/ErrorMsg';
 
 import { SUPPORT_EMAIL, writeToSupport } from '../support-email';
 import { type BugReport, bugReportSchema, describeDevice } from './bug-report';
+import { useOpenIssue } from './open-issue';
 
 const MODAL_HEIGHT = Dimensions.get('window').height * 0.75;
 
-/** Prepares an email: the user sees all that leaves the phone, and sends it. */
+/** Prepares an email, and opens an issue when it can. One of them is enough. */
 export function BugReportForm({ onClose }: { onClose: () => void }) {
 	const { t } = useTranslation();
+	const openIssue = useOpenIssue();
 	const descriptionRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const form = useForm<BugReport>({
 		resolver: zodResolver(bugReportSchema),
@@ -34,15 +36,26 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 	const error = errors.title ?? errors.description ?? errors.root;
 
 	const submit = form.handleSubmit(async ({ title, description }) => {
+		const device = describeDevice();
+		const isIssueOpen = openIssue
+			? await openIssue({ title, description, device }).then(
+					() => true,
+					() => false
+				)
+			: false;
 		try {
 			await writeToSupport(
 				`[Bug] ${title}`,
-				`${description}\n\n${describeDevice()}`
+				`${description}\n\n${device}`
 			);
-			onClose();
 		} catch {
-			form.setError('root', { message: 'settings.mailError' });
+			// Sending again would open a second issue.
+			if (!isIssueOpen) {
+				form.setError('root', { message: 'settings.mailError' });
+				return;
+			}
 		}
+		onClose();
 	});
 
 	const leave = () => {
@@ -96,7 +109,11 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 							color="#3B82F6"
 						/>
 						<Text className="ml-2 text-sm text-blue-700 flex-1">
-							{t('settings.bugReport.modal.infoText')}
+							{t(
+								openIssue
+									? 'settings.bugReport.modal.publicInfoText'
+									: 'settings.bugReport.modal.infoText'
+							)}
 						</Text>
 					</View>
 
