@@ -28,7 +28,7 @@ With a `.env` file at the root:
 | ------------------------------- | ---------------------------------------- |
 | `EXPO_PUBLIC_SUPABASE_URL`      | The backend, required                    |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | The backend, required                    |
-| `EXPO_PUBLIC_SERVER_URL`        | Our own server instead of Supabase, without a slash at the end, such as `https://kicksfolio-api.vercel.app` |
+| `EXPO_PUBLIC_SERVER_URL`        | Our own server instead of Supabase, without a slash at the end, such as `https://api.kicksfolio.com` |
 | `EXPO_PUBLIC_PROJECT_ID`        | Push notifications: the EAS project      |
 | `EXPO_PUBLIC_VEXO_API_KEY`      | Usage statistics of a release build         |
 

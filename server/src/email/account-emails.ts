@@ -1,3 +1,5 @@
+import { languageFrom } from '../http/language';
+
 type Text = { subject: string; text: string };
 
 const RESET_PASSWORD = {
@@ -22,11 +24,8 @@ const CONFIRM_ADDRESS = {
 	}),
 };
 
-/** The phone sends its languages with each request, the preferred one first. */
 const languageOf = (request?: Request) =>
-	request?.headers.get('accept-language')?.toLowerCase().startsWith('fr')
-		? 'fr'
-		: 'en';
+	languageFrom(request?.headers.get('accept-language'));
 
 export const resetPasswordEmail = (url: string, request?: Request) =>
 	RESET_PASSWORD[languageOf(request)](url);
