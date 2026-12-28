@@ -59,8 +59,7 @@
 		"modal": {
 			"title": "Report a Bug",
 			"submitButton": "Send",
-			"infoText": "Sending opens an email with your text and the model of your device. You can read it before it leaves.",
-			"publicInfoText": "Your text and the model of your device will be public, on the GitHub page of the app, without your name. Leave out anything personal. An email to the support also opens."
+			"infoText": "Your text and the model of your device will be public, on the GitHub page of the app, without your name. Leave out anything personal. An email to the support also opens."
 		},
 		"fields": {
 			"title": {

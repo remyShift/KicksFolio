@@ -11,5 +11,8 @@ const OpenIssueContext = createContext<OpenIssue | null>(null);
 
 export const OpenIssueProvider = OpenIssueContext.Provider;
 
-/** Null when nothing can open one: a report is then only an email. */
-export const useOpenIssue = () => useContext(OpenIssueContext);
+export function useOpenIssue(): OpenIssue {
+	const openIssue = useContext(OpenIssueContext);
+	if (!openIssue) throw new Error('OpenIssueProvider is missing');
+	return openIssue;
+}

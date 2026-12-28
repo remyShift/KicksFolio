@@ -109,7 +109,7 @@ describe('AppSettings', () => {
 		);
 	});
 
-	describe('the bug report, when it can open an issue', () => {
+	describe('the bug report', () => {
 		const openIssue = jest.fn();
 
 		beforeEach(async () => {
@@ -121,7 +121,7 @@ describe('AppSettings', () => {
 			);
 			await press('report-bug');
 			await fill('title', 'Photos upside down');
-			await fill('description', 'It happens after a rotation.');
+			await fill('description', 'It happens after a rotation & a crop.');
 		});
 
 		const isClosed = () =>
@@ -136,10 +136,14 @@ describe('AppSettings', () => {
 
 			expect(openIssue).toHaveBeenCalledWith({
 				title: 'Photos upside down',
-				description: 'It happens after a rotation.',
+				description: 'It happens after a rotation & a crop.',
 				device: 'iPhone 17, iOS 26.0\nKicksFolio 1.1.0 (42)',
 			});
-			expect(draft().subject).toBe('[Bug] Photos upside down');
+			expect(draft()).toEqual({
+				to: 'contact@kicksfolio.com',
+				subject: '[Bug] Photos upside down',
+				body: 'It happens after a rotation & a crop.\n\niPhone 17, iOS 26.0\nKicksFolio 1.1.0 (42)',
+			});
 		});
 
 		it('is done with the issue alone when no mail app opens', async () => {
@@ -175,28 +179,6 @@ describe('AppSettings', () => {
 				'Photos upside down'
 			);
 		});
-	});
-
-	describe('the bug report', () => {
-		beforeEach(async () => {
-			await render(<AppSettings username="collector" />);
-			await press('report-bug');
-		});
-
-		it('prepares an email with the text and the device', async () => {
-			await fill('title', 'Photos upside down');
-			await fill('description', 'It happens after a rotation & a crop.');
-			await send();
-
-			await waitFor(() =>
-				expect(screen.queryByText('Report a Bug')).toBeNull()
-			);
-			expect(draft()).toEqual({
-				to: 'contact@kicksfolio.com',
-				subject: '[Bug] Photos upside down',
-				body: 'It happens after a rotation & a crop.\n\niPhone 17, iOS 26.0\nKicksFolio 1.1.0 (42)',
-			});
-		});
 
 		it('says what is missing', async () => {
 			await fill('title', 'Bug');
@@ -205,31 +187,18 @@ describe('AppSettings', () => {
 			expect(
 				await screen.findByText('Title must be at least 5 characters.')
 			).toBeOnTheScreen();
+			expect(openIssue).not.toHaveBeenCalled();
 			expect(openUrl).not.toHaveBeenCalled();
-		});
-
-		it('keeps the text and gives the address when no mail app opens', async () => {
-			openUrl.mockRejectedValue(new Error('no mail app'));
-			await fill('title', 'Photos upside down');
-			await fill('description', 'It happens after a rotation.');
-			await send();
-
-			expect(
-				await screen.findByText(/contact@kicksfolio\.com/)
-			).toBeOnTheScreen();
-			expect(screen.getByTestId('bug-title-input').props.value).toBe(
-				'Photos upside down'
-			);
 		});
 
 		it('asks before it throws a text away, and only then', async () => {
 			const alert = jest.spyOn(Alert, 'alert').mockImplementation();
-			await fill('title', 'Photos upside down');
 			await fireEvent.press(screen.getByTestId('back-button'));
 			expect(alert).toHaveBeenCalled();
 			expect(screen.getByText('Report a Bug')).toBeOnTheScreen();
 
 			await fill('title', '');
+			await fill('description', '');
 			await fireEvent.press(screen.getByTestId('back-button'));
 			expect(alert).toHaveBeenCalledTimes(1);
 			expect(screen.queryByText('Report a Bug')).toBeNull();

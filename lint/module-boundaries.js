@@ -3,9 +3,10 @@ import path from 'node:path';
 
 const READS_CATALOG = ['collection', 'sharing', 'social'];
 const MAX_SLICE_FILES = 15;
-const BACKEND_PACKAGE = /^@supabase\//;
+/** What calls the server. */
+const SERVER_CLIENT = 'platform/server';
+const WITHOUT_SERVER = ['modules', 'ui', 'support'];
 const JOINS_CONTEXTS = ['app', 'composition'];
-const WITHOUT_BACKEND = ['modules', 'ui', 'platform', 'support'];
 
 /** Where a path relative to `src/` sits: its zone and, in a context, its layer and slice. */
 export function locate(file) {
@@ -35,13 +36,6 @@ export function findViolation({ file, source }) {
 	const imported = resolveImport(source, file);
 	const inModules = from.zone === 'modules';
 
-	if (
-		BACKEND_PACKAGE.test(source) &&
-		WITHOUT_BACKEND.includes(from.zone) &&
-		from.layer !== 'infra'
-	) {
-		return 'Only infra/ talks to the backend.';
-	}
 	if (imported === null) {
 		const isPure = from.layer === 'domain' || from.zone === 'kernel';
 		return isPure && !isTest
@@ -49,6 +43,13 @@ export function findViolation({ file, source }) {
 			: null;
 	}
 
+	if (
+		imported === SERVER_CLIENT &&
+		WITHOUT_SERVER.includes(from.zone) &&
+		from.layer !== 'infra'
+	) {
+		return 'Only infra/ talks to the server.';
+	}
 	const to = locate(imported);
 
 	// Tests of what joins several contexts build each from its in-memory adapters.

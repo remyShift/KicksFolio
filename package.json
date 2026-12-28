@@ -34,7 +34,6 @@
     "@hookform/resolvers": "^7.0.37",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@shopify/flash-list": "~2.3.2",
-    "@supabase/supabase-js": "^2.121.0",
     "@tanstack/query-async-storage-persister": "^5.109.0",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-query-persist-client": "^5.109.0",
@@ -132,7 +131,7 @@
       "<rootDir>/lint/**/*.test.js"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|native-base|react-native-svg|@supabase/.*|isows|ws|standard-navigation)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|native-base|react-native-svg|standard-navigation)"
     ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/$1"

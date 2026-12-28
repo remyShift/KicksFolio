@@ -6,8 +6,7 @@ import path from 'node:path';
 export type Files = {
 	/** The public address of a file. */
 	urlOf(path: string): string;
-	/** `type` is only for a file whose extension lies. */
-	save(path: string, content: Buffer, type?: string): Promise<void>;
+	save(path: string, content: Buffer): Promise<void>;
 	/** Fine when a file is already gone. */
 	remove(paths: string[]): Promise<void>;
 };
@@ -30,11 +29,10 @@ function addressIn(url: string) {
 export function createBlobFiles(url: string, storeId: string): Files {
 	return {
 		urlOf: addressIn(url),
-		async save(filePath, content, type) {
+		async save(filePath, content) {
 			await put(filePath, content, {
 				access: 'public',
 				storeId,
-				contentType: type,
 			});
 		},
 		async remove(paths) {

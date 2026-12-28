@@ -11,7 +11,7 @@ A mobile app, for iOS and Android, to keep a sneaker collection.
 
 ## Stack
 
-Expo and React Native, Expo Router, NativeWind, TanStack Query, React Hook Form with Zod, Jest. The backend is Supabase, about to be replaced by the Express API of [`server/`](server/README.md).
+Expo and React Native, Expo Router, NativeWind, TanStack Query, React Hook Form with Zod, Jest. The backend is the Express API of [`server/`](server/README.md).
 
 ## Run it
 
@@ -26,9 +26,7 @@ With a `.env` file at the root:
 
 | Variable                        | For                                      |
 | ------------------------------- | ---------------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`      | The backend, required                    |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | The backend, required                    |
-| `EXPO_PUBLIC_SERVER_URL`        | Our own server instead of Supabase, without a slash at the end, such as `https://api.kicksfolio.com` |
+| `EXPO_PUBLIC_SERVER_URL` | The server, required, without a slash at the end: `https://api.kicksfolio.com` |
 | `EXPO_PUBLIC_PROJECT_ID`        | Push notifications: the EAS project      |
 | `EXPO_PUBLIC_VEXO_API_KEY`      | Usage statistics of a release build         |
 

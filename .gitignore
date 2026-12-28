@@ -58,8 +58,6 @@ web-build/
 
 .jest-cache/
 
-# Supabase CLI local state
-supabase/.temp/
 
 # Server bundle, built by server/package.json
 /server/index.js

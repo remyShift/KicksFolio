@@ -36,9 +36,9 @@ describe('module boundaries', () => {
 		],
 		['its own index', '@/modules/collection', /file itself/],
 		[
-			'the backend package',
-			'@supabase/supabase-js',
-			/talks to the backend/,
+			'the client of the server',
+			'@/platform/server',
+			/talks to the server/,
 		],
 	])('stops a slice from importing %s', (_, source, reason) => {
 		expect(findViolation({ file: addItem, source })).toMatch(reason);
@@ -99,7 +99,7 @@ describe('module boundaries', () => {
 	});
 
 	it('lets only composition import infra', () => {
-		const source = '@/modules/collection/infra/supabase-items';
+		const source = '@/modules/collection/infra/http-items';
 
 		expect(
 			findViolation({ file: 'composition/repositories.ts', source })
@@ -118,25 +118,23 @@ describe('module boundaries', () => {
 		).toBeNull();
 	});
 
-	it('lets infra import the backend package but no slice', () => {
-		const file = 'modules/collection/infra/supabase-items.ts';
+	it('lets infra import the client of the server but no slice', () => {
+		const file = 'modules/collection/infra/http-items.ts';
 
-		expect(
-			findViolation({ file, source: '@supabase/supabase-js' })
-		).toBeNull();
+		expect(findViolation({ file, source: '@/platform/server' })).toBeNull();
 		expect(
 			findViolation({ file, source: '../features/add-item/add-item' })
 		).toMatch(/cannot import a slice/);
 	});
 
-	it.each(['ui/Button.tsx', 'platform/storage.ts', 'support/BugReport.tsx'])(
-		'keeps the backend out of %s',
+	it.each(['ui/Button.tsx', 'support/BugReport.tsx'])(
+		'keeps the server out of %s',
 		(file) => {
 			expect(
-				findViolation({ file, source: '@supabase/supabase-js' })
-			).toMatch(/talks to the backend/);
+				findViolation({ file, source: '@/platform/server' })
+			).toMatch(/talks to the server/);
 			expect(
-				findViolation({ file, source: '@/composition/supabase' })
+				findViolation({ file, source: '@/composition/server-backend' })
 			).toMatch(/Only app/);
 		}
 	);

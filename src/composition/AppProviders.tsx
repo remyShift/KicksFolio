@@ -27,7 +27,6 @@ import { OpenIssueProvider } from '@/support/bug-report/open-issue';
 import { askForReviewFromTimeToTime } from '@/support/store-review';
 
 import { createServerBackend } from './server-backend';
-import { createSupabaseBackend } from './supabase-backend';
 
 // The one place where a failed read or write is logged.
 function logError(error: Error) {
@@ -59,8 +58,8 @@ const persistOptions = {
 	},
 };
 
-// Our own server when its address is given, until it replaces Supabase.
 const serverUrl = process.env.EXPO_PUBLIC_SERVER_URL;
+if (!serverUrl) throw new Error('EXPO_PUBLIC_SERVER_URL is required');
 const {
 	openIssue,
 	accounts,
@@ -72,10 +71,7 @@ const {
 	sharedCollections,
 	collectors,
 	notifications,
-} = serverUrl ? createServerBackend(serverUrl) : createSupabaseBackend();
-
-/** Copies of personal data that the versions up to 1.1.0 left on the phone. */
-const OLD_KEYS = ['user', 'sneakers', 'wishlistSneakers', 'followingUsers'];
+} = createServerBackend(serverUrl);
 
 /** Forgets everything when the account signs out. */
 function useForgetOnSignOut(accountId: string | null) {
@@ -90,10 +86,6 @@ function useForgetOnSignOut(accountId: string | null) {
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
-	useEffect(() => {
-		AsyncStorage.multiRemove(OLD_KEYS).catch(logError);
-	}, []);
-
 	return (
 		<PersistQueryClientProvider
 			client={queryClient}

@@ -22,7 +22,7 @@ afterAll(async () => {
 	}
 });
 
-export async function createEmptyDatabase() {
+async function createEmptyDatabase() {
 	const name = `test_${randomUUID().replaceAll('-', '')}`;
 	await runOnServer(`create database ${name}`);
 

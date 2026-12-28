@@ -26,7 +26,7 @@ const MODAL_HEIGHT = Math.max(
 	Math.min(SCREEN_HEIGHT * 0.9, 600)
 );
 
-/** Prepares an email, and opens an issue when it can. One of them is enough. */
+/** Opens an issue and prepares an email. One of them is enough. */
 export function BugReportForm({ onClose }: { onClose: () => void }) {
 	const { t } = useTranslation();
 	const openIssue = useOpenIssue();
@@ -44,7 +44,7 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 	const submit = form.handleSubmit(async ({ title, description }) => {
 		const device = describeDevice();
 		// The email does not wait for it: the network can be slow.
-		const isIssueOpen = openIssue?.({ title, description, device }).then(
+		const isIssueOpen = openIssue({ title, description, device }).then(
 			() => true,
 			() => false
 		);
@@ -120,11 +120,7 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 								color="#3B82F6"
 							/>
 							<Text className="ml-2 text-sm text-blue-700 flex-1">
-								{t(
-									openIssue
-										? 'settings.bugReport.modal.publicInfoText'
-										: 'settings.bugReport.modal.infoText'
-								)}
+								{t('settings.bugReport.modal.infoText')}
 							</Text>
 						</View>
 						<View className="gap-6 px-6 py-2">
