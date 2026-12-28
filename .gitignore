@@ -14,7 +14,9 @@ github-pages-share/
 # Environment variables
 .env
 
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 
 db/
 

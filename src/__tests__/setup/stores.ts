@@ -20,8 +20,8 @@ jest.mock('@/store/useSizeUnitStore', () => ({
 	),
 }));
 
-jest.mock('@/store/useModalStore', () => ({
-	useModalStore: () => ({
+jest.mock('@/store/useModalStore', () => {
+	const mockState = {
 		modalStep: 'index',
 		isVisible: false,
 		currentSneaker: null,
@@ -39,6 +39,8 @@ jest.mock('@/store/useModalStore', () => ({
 		setModalStep: jest.fn(),
 		setIsVisible: jest.fn(),
 		setCurrentSneaker: jest.fn(),
+		contextSneakers: null,
+		setContextSneakers: jest.fn(),
 		setNextSneaker: jest.fn(),
 		setPrevSneaker: jest.fn(),
 		setSneakerSKU: jest.fn(),
@@ -52,8 +54,13 @@ jest.mock('@/store/useModalStore', () => ({
 		setGender: jest.fn(),
 		setSku: jest.fn(),
 		setIsLoading: jest.fn(),
-	}),
-}));
+	};
+
+	return {
+		useModalStore: (selector?: (state: typeof mockState) => unknown) =>
+			selector ? selector(mockState) : mockState,
+	};
+});
 
 jest.mock('@/store/useCurrencyStore', () => ({
 	useCurrencyStore: () => ({

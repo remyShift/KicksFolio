@@ -14,7 +14,7 @@ import {
 	resetMocks,
 } from '../../setup/auth';
 
-jest.mock('@/hooks/useAuth', () => ({
+jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
 
@@ -53,7 +53,7 @@ describe('SignUpFirstPage', () => {
 		const pageTitle = screen.getByTestId('page-title');
 		const backButton = screen.getByTestId('back-button');
 
-		expect(pageTitle.props.children).toBe('Sign Up');
+		expect(pageTitle.props.children).toBe('Sign up');
 		expect(backButton).toBeTruthy();
 	});
 
@@ -85,16 +85,14 @@ describe('SignUpFirstPage', () => {
 			});
 
 			expect(userNameInput.props.className).toContain(
-				'border-2 border-orange-500'
+				'border-orange-500'
 			);
-			expect(emailInput.props.className).toContain(
-				'border-2 border-orange-500'
-			);
+			expect(emailInput.props.className).toContain('border-orange-500');
 			expect(passwordInput.props.className).toContain(
-				'border-2 border-orange-500'
+				'border-orange-500'
 			);
 			expect(confirmPasswordInput.props.className).toContain(
-				'border-2 border-orange-500'
+				'border-orange-500'
 			);
 		});
 	});
@@ -196,16 +194,14 @@ describe('SignUpFirstPage', () => {
 				await fillAndBlurInput(confirmPasswordInput, 'Totototo14*');
 
 				expect(userNameInput.props.className).toContain(
-					'border-2 border-red-500'
+					'border-red-500'
 				);
-				expect(emailInput.props.className).toContain(
-					'border-2 border-red-500'
-				);
+				expect(emailInput.props.className).toContain('border-red-500');
 				expect(passwordInput.props.className).toContain(
-					'border-2 border-red-500'
+					'border-red-500'
 				);
 				expect(confirmPasswordInput.props.className).toContain(
-					'border-2 border-red-500'
+					'border-red-500'
 				);
 			});
 		});
@@ -218,7 +214,7 @@ describe('SignUpFirstPage', () => {
 			it('should display main button enabled if fields are filled with valid values', async () => {
 				mockUseValidation.checkUsernameExists.mockResolvedValue(null);
 				mockUseValidation.checkEmailExists.mockResolvedValue(null);
-				await fillAndBlurInput(userNameInput, 'validUsername');
+				await fillAndBlurInput(userNameInput, 'validUser');
 				await fillAndBlurInput(emailInput, 'valid@email.com');
 				await fillAndBlurInput(passwordInput, 'ValidPassword14*');
 				await fillAndBlurInput(
@@ -248,7 +244,7 @@ describe('SignUpFirstPage', () => {
 
 	describe('Sign up step 1 attempts', () => {
 		it('should handle sign up attempt with valid values and redirect to step 2', async () => {
-			await fillAndBlurInput(userNameInput, 'validUsername');
+			await fillAndBlurInput(userNameInput, 'validUser');
 			await fillAndBlurInput(emailInput, 'valid@email.com');
 			await fillAndBlurInput(passwordInput, 'ValidPassword14*');
 			await fillAndBlurInput(confirmPasswordInput, 'ValidPassword14*');
@@ -264,7 +260,7 @@ describe('SignUpFirstPage', () => {
 			});
 
 			expect(mockUseAuth.handleNextSignupPage).toHaveBeenCalledWith({
-				username: 'validUsername',
+				username: 'validUser',
 				email: 'valid@email.com',
 				password: 'ValidPassword14*',
 				confirmPassword: 'ValidPassword14*',

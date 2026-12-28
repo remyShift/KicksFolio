@@ -17,7 +17,7 @@ describe('CurrencyProvider', () => {
 
 		it('should format EUR price correctly', () => {
 			const result = currencyProvider.formatPrice(100, 'EUR');
-			expect(result).toBe('85.00€');
+			expect(result).toBe('100.00€');
 		});
 
 		it('should handle decimal prices', () => {

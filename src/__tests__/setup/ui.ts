@@ -31,6 +31,8 @@ jest.mock('react-native-gesture-handler', () => {
 				shouldCancelWhenOutside: jest.fn().mockReturnThis(),
 			}),
 			Pan: () => ({
+				activeOffsetX: jest.fn().mockReturnThis(),
+				failOffsetY: jest.fn().mockReturnThis(),
 				onBegin: jest.fn().mockReturnThis(),
 				onUpdate: jest.fn().mockReturnThis(),
 				onEnd: jest.fn().mockReturnThis(),
@@ -38,6 +40,7 @@ jest.mock('react-native-gesture-handler', () => {
 			}),
 		},
 		GestureDetector: View,
+		GestureHandlerRootView: View,
 		gestureHandlerRootHOC: (Component: React.ComponentType<unknown>) =>
 			Component,
 	};

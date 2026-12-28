@@ -130,7 +130,7 @@ jest.mock('@/contexts/signUpPropsContext', () => ({
 	useSignUpProps: () => mockUseSignUpProps,
 }));
 
-jest.mock('@/hooks/useAuthValidation', () => ({
+jest.mock('@/hooks/auth/useAuthValidation', () => ({
 	useAuthValidation: () => mockUseValidation,
 }));
 

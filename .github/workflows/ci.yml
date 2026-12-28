@@ -1,0 +1,31 @@
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [master]
+
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.sha }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    checks:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run format:check
+            - run: npm run typecheck
+            - run: npm run test:vitest
+            - run: npm run test:jest
+            # Metro resolves every import of the app, which neither tsc nor the tests do. No native build here.
+            - run: npx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"

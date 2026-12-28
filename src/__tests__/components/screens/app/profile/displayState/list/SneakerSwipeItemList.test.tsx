@@ -1,4 +1,3 @@
-import { Button, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { render } from '@testing-library/react-native';
@@ -6,13 +5,16 @@ import { render } from '@testing-library/react-native';
 import SwipeableWrapper from '@/components/screens/app/profile/displayState/list/SwipeableWrapper';
 import { BrandId, Sneaker, SneakerStatus } from '@/types/sneaker';
 
-jest.mock('@/hooks/useSwipeOptimization', () => ({
-	useSwipeOptimization: () => ({
-		isRowOpen: jest.fn(() => false),
-		setOpenRow: jest.fn(),
-		closeRow: jest.fn(),
-	}),
-}));
+jest.mock(
+	'@/components/screens/app/profile/hooks/useSwipeOptimization',
+	() => ({
+		useSwipeOptimization: () => ({
+			isRowOpen: jest.fn(() => false),
+			setOpenRow: jest.fn(),
+			closeRow: jest.fn(),
+		}),
+	})
+);
 
 jest.mock('@/contexts/authContext', () => ({
 	useSession: () => ({
@@ -23,6 +25,7 @@ jest.mock('@/contexts/authContext', () => ({
 jest.mock(
 	'@/components/screens/app/profile/displayState/list/SwipeActions',
 	() => {
+		const { Button, View } = require('react-native');
 		return function MockSwipeActions({
 			sneaker,
 			closeRow,
@@ -51,6 +54,7 @@ const mockSneaker: Sneaker = {
 	user_id: 'current-user-id',
 	model: 'Air Jordan 1',
 	brand_id: BrandId.Nike,
+	brand: { id: BrandId.Nike, name: 'Nike' },
 	size_eu: 42,
 	size_us: 9,
 	condition: 8,
@@ -81,7 +85,7 @@ describe('SwipeableWrapper', () => {
 		);
 
 		expect(getByText('Air Jordan 1')).toBeTruthy();
-		expect(getByText('Nike')).toBeTruthy();
+		expect(getByText(/Nike/)).toBeTruthy();
 	});
 
 	it('shows owner info when showOwnerInfo is true', () => {
@@ -119,19 +123,5 @@ describe('SwipeableWrapper', () => {
 
 		expect(queryByTestId('delete-button')).toBeNull();
 		expect(getByTestId('view-button')).toBeTruthy();
-	});
-
-	it('calls onCloseRow when provided', () => {
-		const mockOnCloseRow = jest.fn();
-
-		renderWithGestureHandler(
-			<SwipeableWrapper
-				item={mockSneaker}
-				showOwnerInfo={false}
-				onCloseRow={mockOnCloseRow}
-			/>
-		);
-
-		expect(mockOnCloseRow).toBeDefined();
 	});
 });

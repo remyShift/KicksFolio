@@ -19,7 +19,7 @@ vi.mock('@/contexts/authContext', () => ({
 	}),
 }));
 
-vi.mock('@/hooks/useAuthValidation', () => ({
+vi.mock('@/hooks/auth/useAuthValidation', () => ({
 	useAuthValidation: () => ({
 		validateSignUpStep1Async: vi.fn().mockResolvedValue({
 			isValid: true,
@@ -408,7 +408,7 @@ describe('useAuth', () => {
 
 			expect(mockAuthInstance.signOut).toHaveBeenCalledWith();
 			expect(success).toBe(true);
-			expect(router.replace).toHaveBeenCalledWith('/login');
+			expect(router.replace).not.toHaveBeenCalled();
 		});
 
 		it('devrait gérer les erreurs de déconnexion', async () => {

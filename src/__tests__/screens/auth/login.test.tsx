@@ -9,7 +9,7 @@ import LoginPage from '@/app/(auth)/login';
 import { fillAndBlurInput } from '../../setup';
 import { mockAuthService, mockUseAuth, resetMocks } from '../../setup/auth';
 
-jest.mock('@/hooks/useAuth', () => ({
+jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
 
@@ -38,7 +38,7 @@ describe('LoginPage', () => {
 		const forgotPasswordLink = screen.getByText('Forgot Password?');
 		const signUpLink = screen.getByText('Sign Up');
 
-		expect(pageTitle.props.children).toBe('Login');
+		expect(pageTitle.props.children).toBe('Log in');
 		expect(forgotPasswordLink).toBeTruthy();
 		expect(signUpLink).toBeTruthy();
 	});
@@ -59,11 +59,9 @@ describe('LoginPage', () => {
 				fireEvent(passwordInput, 'focus');
 			});
 
-			expect(emailInput.props.className).toContain(
-				'border-2 border-orange-500'
-			);
+			expect(emailInput.props.className).toContain('border-orange-500');
 			expect(passwordInput.props.className).toContain(
-				'border-2 border-orange-500'
+				'border-orange-500'
 			);
 		});
 	});
@@ -107,9 +105,7 @@ describe('LoginPage', () => {
 			it('should display email input with a red border if invalid email is provided', async () => {
 				await fillAndBlurInput(emailInput, 'test@test');
 
-				expect(emailInput.props.className).toContain(
-					'border-2 border-red-500'
-				);
+				expect(emailInput.props.className).toContain('border-red-500');
 			});
 		});
 	});

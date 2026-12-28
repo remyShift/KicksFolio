@@ -36,6 +36,7 @@ vi.mock('expo-asset', () => ({
 vi.mock('expo-modules-core', () => ({
 	NativeModule: vi.fn(),
 	requireNativeModule: vi.fn(),
+	requireOptionalNativeModule: vi.fn(),
 	ensureNativeModulesAreInstalled: vi.fn(),
 	Platform: {
 		OS: 'ios',

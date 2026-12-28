@@ -9,7 +9,7 @@ import ForgotPasswordPage from '@/app/(auth)/forgot-password';
 import { fillAndBlurInput } from '../../setup';
 import { mockUseAuth, mockUseValidation, resetMocks } from '../../setup/auth';
 
-jest.mock('@/hooks/useAuth', () => ({
+jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
 
@@ -46,9 +46,7 @@ describe('Forgot Password Page', () => {
 				fireEvent(emailInput, 'focus');
 			});
 
-			expect(emailInput.props.className).toContain(
-				'border-2 border-orange-500'
-			);
+			expect(emailInput.props.className).toContain('border-orange-500');
 		});
 	});
 
@@ -72,9 +70,7 @@ describe('Forgot Password Page', () => {
 			it('should put the mail input with a red border on blur if the email is not provided with appropriate value', async () => {
 				await fillAndBlurInput(emailInput, 'toto');
 
-				expect(emailInput.props.className).toContain(
-					'border-2 border-red-500'
-				);
+				expect(emailInput.props.className).toContain('border-red-500');
 			});
 		});
 

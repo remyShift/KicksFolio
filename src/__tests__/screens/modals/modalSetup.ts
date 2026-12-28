@@ -8,6 +8,7 @@ export const mockSneaker: Sneaker = {
 	status_id: SneakerStatus.ROCKING,
 	model: 'Air Max 1',
 	brand_id: BrandId.Nike,
+	brand: { id: BrandId.Nike, name: 'Nike' },
 	size_eu: 45,
 	size_us: 10.5,
 	images: [

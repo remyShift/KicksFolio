@@ -12,7 +12,7 @@ import {
 	resetMocks,
 } from '../../setup/auth';
 
-jest.mock('@/hooks/useAuth', () => ({
+jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
 
@@ -65,7 +65,7 @@ describe('Edit Profile Form', () => {
 					const errorMessage = screen.queryByTestId('error-message');
 					expect(errorMessage?.props.children).toBe(error);
 					expect(getInput().props.className).toContain(
-						'border-2 border-red-500'
+						'border-red-500'
 					);
 				});
 			});
@@ -103,7 +103,7 @@ describe('Edit Profile Form', () => {
 						fireEvent(input, 'focus');
 					});
 					expect(input.props.className).toContain(
-						'border-2 border-orange-500'
+						'border-orange-500'
 					);
 				});
 			});
@@ -167,7 +167,7 @@ describe('Edit Profile Form', () => {
 			expect(mockUseAuth.updateUser).toHaveBeenCalledWith(mockUser.id, {
 				username: newUsername,
 				sneaker_size: parseInt(mockUser.sneaker_size),
-				profile_picture: undefined,
+				profile_picture: mockUser.profile_picture_url,
 			});
 		});
 

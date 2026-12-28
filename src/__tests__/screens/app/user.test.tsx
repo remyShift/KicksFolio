@@ -12,9 +12,24 @@ import { useSession } from '@/contexts/authContext';
 import { mockUseAuth } from '../../setup/auth';
 import { mockSneakers } from './appSetup';
 
-jest.mock('@/hooks/useAuth', () => ({
+jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
+
+const mockSessionWith = (refreshUserData: () => Promise<void>) => {
+	(useSession as jest.Mock).mockReturnValue({
+		user: {
+			id: '1',
+			username: 'testuser',
+		},
+		userSneakers: [],
+		refreshUserData,
+		isLoading: false,
+		setUserSneakers: jest.fn(),
+		setUser: jest.fn(),
+		refreshUserSneakers: jest.fn(),
+	});
+};
 
 describe('User', () => {
 	describe('User page render', () => {
@@ -73,18 +88,26 @@ describe('User', () => {
 			const setIsVisible = jest.fn();
 			const setCurrentSneaker = jest.fn();
 
-			jest.spyOn(
-				require('@/store/useModalStore'),
-				'useModalStore'
-			).mockImplementation(() => ({
+			const modalState = {
 				modalStep: 'index',
 				isVisible: false,
 				currentSneaker: null,
 				setModalStep,
 				setIsVisible,
 				setCurrentSneaker,
+				setContextSneakers: jest.fn(),
 				resetModalData: jest.fn(),
-			}));
+			};
+
+			jest.spyOn(
+				require('@/store/useModalStore'),
+				'useModalStore'
+			).mockImplementation((...args: unknown[]) => {
+				const [selector] = args as [
+					((state: unknown) => unknown) | undefined,
+				];
+				return selector ? selector(modalState) : modalState;
+			});
 
 			(useSession as jest.Mock).mockReturnValue({
 				user: {
@@ -129,77 +152,50 @@ describe('User', () => {
 	});
 
 	describe('Pull to refresh functionality', () => {
+		const getRefreshControl = () =>
+			screen.getByTestId('scroll-view').props.refreshControl;
+
 		it('should refresh user data when pull-to-refresh is triggered', async () => {
 			const refreshUserData = jest.fn().mockResolvedValue(undefined);
-			(useSession as jest.Mock).mockImplementation(() => ({
-				user: {
-					id: '1',
-					username: 'testuser',
-				},
-				userSneakers: [],
-				refreshUserData,
-				isLoading: false,
-				setUserSneakers: jest.fn(),
-				setUser: jest.fn(),
-				refreshUserSneakers: jest.fn(),
-			}));
-
+			mockSessionWith(refreshUserData);
 			render(<UserPage />);
 
-			const scrollView = screen.getByTestId('scroll-view');
-			const refreshControl = scrollView.props.refreshControl;
+			await act(async () => {
+				await getRefreshControl().props.onRefresh();
+			});
 
-			expect(refreshControl).toBeTruthy();
-			expect(typeof refreshControl.props.onRefresh).toBe('function');
-
-			expect(refreshUserData).toBeDefined();
-		}, 10000);
-
-		it('should show refreshing indicator during refresh', () => {
-			render(<UserPage />);
-
-			const scrollView = screen.getByTestId('scroll-view');
-			const refreshControl = scrollView.props.refreshControl;
-
-			expect(refreshControl.props.refreshing).toBe(false);
+			expect(refreshUserData).toHaveBeenCalledTimes(1);
+			expect(getRefreshControl().props.refreshing).toBe(false);
 		});
 
-		it('should set refreshing state correctly during refresh', async () => {
-			const refreshUserData = jest.fn().mockResolvedValue(undefined);
-
-			(useSession as jest.Mock).mockImplementation(() => ({
-				user: {
-					id: '1',
-					username: 'testuser',
-				},
-				userSneakers: [],
-				refreshUserData,
-				isLoading: false,
-				setUserSneakers: jest.fn(),
-				setUser: jest.fn(),
-				refreshUserSneakers: jest.fn(),
-			}));
-
+		it('should show the refreshing indicator until the refresh ends', async () => {
+			let endRefresh = () => {};
+			mockSessionWith(
+				() =>
+					new Promise<void>((resolve) => {
+						endRefresh = resolve;
+					})
+			);
 			render(<UserPage />);
+			expect(getRefreshControl().props.refreshing).toBe(false);
 
-			const scrollView = screen.getByTestId('scroll-view');
-			const refreshControl = scrollView.props.refreshControl;
+			await act(async () => {
+				getRefreshControl().props.onRefresh();
+			});
+			expect(getRefreshControl().props.refreshing).toBe(true);
 
-			expect(refreshControl.props.refreshing).toBe(false);
-			expect(typeof refreshControl.props.onRefresh).toBe('function');
-			expect(refreshUserData).toBeDefined();
-		}, 10000);
+			await act(async () => {
+				endRefresh();
+			});
+			expect(getRefreshControl().props.refreshing).toBe(false);
+		});
 
 		it('should have correct refresh control properties', () => {
+			mockSessionWith(jest.fn());
 			render(<UserPage />);
 
-			const scrollView = screen.getByTestId('scroll-view');
-			const refreshControl = scrollView.props.refreshControl;
-
-			expect(refreshControl).toBeTruthy();
-			expect(refreshControl.props.tintColor).toBe('#FF6B6B');
-			expect(refreshControl.props.progressViewOffset).toBe(60);
-			expect(typeof refreshControl.props.onRefresh).toBe('function');
+			expect(getRefreshControl().props.tintColor).toBe('#FF6B6B');
+			expect(getRefreshControl().props.progressViewOffset).toBe(60);
 		});
 	});
 });

@@ -1,0 +1,29 @@
+# KicksFolio
+
+An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wishlist, and share them. Routes are in `src/app/` (Expo Router), styling is NativeWind. The backend is not in this repository, apart from one Supabase function in `supabase/functions/`.
+
+## Rules
+
+- Every string the app shows is in `src/locales/fr/` and `src/locales/en/`: a key added to one is added to the other.
+- An `EXPO_PUBLIC_` variable is compiled into the app, where anyone can read it: never put a secret in one.
+- Sizes exist in US and EU: a change that reads or writes one is checked in both units.
+
+## Working
+
+- Done means `npm run format:check`, `npm run typecheck`, `npm run test:vitest` and `npm run test:jest` all pass. CI runs the same four, then bundles the app with `npx expo export`. `npm run format` applies Prettier.
+- Tests are in `src/__tests__/`. Jest runs `screens/` and `components/`, which render React Native. Vitest runs `domain/`, `hooks/`, `interfaces/`, `services/`, `store/` and `tech/`. A test in any other folder never runs: add the folder to the `include` of `vitest.config.ts` or to `testMatch` in `package.json`.
+- A bug fix comes with the test that failed before it. Never skip a test to get a green run.
+- A mock only stands at a boundary the test cannot cross (network, native module, router). When a mocked file moves, its mocks move with it.
+- Code, tests and docs are in English.
+
+## Pull requests
+
+- `master` takes pull requests only, squashed, with `checks` and `claude-review` green. The review runs when the pull request opens; after a push, the `claude-review` label asks for a new pass.
+- The body follows `.github/PULL_REQUEST_TEMPLATE.md`, written to a file and passed with `--body-file`: a hook refuses anything else.
+- The Visuals section shows the change with real captures, on iOS and on Android when the two can differ: screenshots for a static change, a recording for anything that moves (gesture, modal, navigation, animation). For a change to an existing screen, show before and after. Text goes there only when nothing changes on screen, in one line.
+- Take captures with a test account, never with a real user's data.
+- If a capture is impossible in the session (a cloud session has no simulator), say so to the owner and in the Visuals section, instead of describing the screen.
+- Save captures next to the body file, outside the repository:
+    - iOS simulator: `xcrun simctl io booted screenshot wishlist.png`, and `xcrun simctl io booted recordVideo --codec=h264 swipe.mp4`, stopped with Ctrl+C.
+    - Android emulator: `adb exec-out screencap -p > wishlist.png`, and `adb shell screenrecord /sdcard/swipe.mp4`, stopped with Ctrl+C, then `adb pull /sdcard/swipe.mp4`.
+- Captures reach the pull request through `gh`'s `--attach` (2.99 and later), on `gh pr create`, `edit` and `comment`. Reference each one in the body as `![what it shows](./wishlist.png)`, alone in its paragraph for a video and with no alt text (`![](./swipe.mp4)`), and pass `--attach <path>` once per file: `gh` swaps the path for the uploaded URL. Images, GIFs and, on a free plan, videos stop at 10 MB.

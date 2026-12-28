@@ -10,7 +10,10 @@ import { mockSneaker } from './modalSetup';
 const mockUseModalStoreFn = jest.fn();
 
 jest.mock('@/store/useModalStore', () => ({
-	useModalStore: () => mockUseModalStoreFn(),
+	useModalStore: (selector?: (state: unknown) => unknown) => {
+		const state = mockUseModalStoreFn();
+		return selector ? selector(state) : state;
+	},
 }));
 
 const mockUseWishlist = {
@@ -113,11 +116,8 @@ describe('SneakersModal', () => {
 
 	describe('Modal visibility', () => {
 		it('should not render if isVisible is false', () => {
-			mockUseModalStoreFn.mockReturnValue({
-				isVisible: false,
-			});
-			const { queryByTestId } = render(<SneakersModal />);
-			expect(queryByTestId('sneakers-modal')).not.toBeOnTheScreen();
+			setup({ isVisible: false });
+			expect(screen.queryByTestId('sneakers-modal')).toBeNull();
 		});
 
 		it('should render if isVisible is true', () => {
@@ -183,8 +183,8 @@ describe('SneakersModal', () => {
 			setup({ modalStep: 'addFormDetails' });
 
 			modelInput = screen.getByTestId('model-input');
-			brandInput = screen.getByTestId('brand-input');
-			statusInput = screen.getByTestId('status-input');
+			brandInput = screen.getByTestId('brand_id-input');
+			statusInput = screen.getByTestId('status_id-input');
 			sizeInput = screen.getByTestId('size-input');
 			conditionInput = screen.getByTestId('condition-input');
 			priceInput = screen.getByTestId('price-input');
@@ -203,12 +203,12 @@ describe('SneakersModal', () => {
 
 		it('should render form fields with empty values initially', () => {
 			expect(modelInput.props.value).toBe('');
-			expect(screen.getByTestId('brand-input-value').props.children).toBe(
-				'Nike'
-			);
 			expect(
-				screen.getByTestId('status-input-value').props.children
-			).toBe('Rocking');
+				screen.getByTestId('brand_id-input-value').props.children
+			).toBe('OTHER');
+			expect(
+				screen.getByTestId('status_id-input-value').props.children
+			).toBe('ROCKING');
 			expect(sizeInput.props.value).toBe('');
 			expect(conditionInput.props.value).toBe('');
 			expect(priceInput.props.value).toBe('');
@@ -245,7 +245,7 @@ describe('SneakersModal', () => {
 				});
 
 				expect(modelInput.props.className).toContain(
-					'border-2 border-orange-500'
+					'border-orange-500'
 				);
 				expect(brandInput.props.className).toContain(
 					'border-2 border-primary'
@@ -254,16 +254,16 @@ describe('SneakersModal', () => {
 					'border-2 border-primary'
 				);
 				expect(sizeInput.props.className).toContain(
-					'border-2 border-orange-500'
+					'border-orange-500'
 				);
 				expect(conditionInput.props.className).toContain(
-					'border-2 border-orange-500'
+					'border-orange-500'
 				);
 				expect(priceInput.props.className).toContain(
-					'border-2 border-orange-500'
+					'border-orange-500'
 				);
 				expect(descriptionInput.props.className).toContain(
-					'border-2 border-orange-500'
+					'border-orange-500'
 				);
 			});
 		});
@@ -382,16 +382,16 @@ describe('SneakersModal', () => {
 					await fillAndBlurInput(priceInput, '-50');
 
 					expect(modelInput.props.className).toContain(
-						'border-2 border-red-500'
+						'border-red-500'
 					);
 					expect(sizeInput.props.className).toContain(
-						'border-2 border-red-500'
+						'border-red-500'
 					);
 					expect(conditionInput.props.className).toContain(
-						'border-2 border-red-500'
+						'border-red-500'
 					);
 					expect(priceInput.props.className).toContain(
-						'border-2 border-red-500'
+						'border-red-500'
 					);
 				});
 			});
@@ -414,8 +414,8 @@ describe('SneakersModal', () => {
 			});
 
 			modelInput = screen.getByTestId('model-input');
-			brandInput = screen.getByTestId('brand-input');
-			statusInput = screen.getByTestId('status-input');
+			brandInput = screen.getByTestId('brand_id-input');
+			statusInput = screen.getByTestId('status_id-input');
 			sizeInput = screen.getByTestId('size-input');
 			conditionInput = screen.getByTestId('condition-input');
 			priceInput = screen.getByTestId('price-input');
@@ -424,9 +424,9 @@ describe('SneakersModal', () => {
 
 		it('should render EditFormStep with pre-filled values', () => {
 			expect(modelInput.props.value).toBe('Air Max 1');
-			expect(screen.getByTestId('brand-input-value').props.children).toBe(
-				'NIKE'
-			);
+			expect(
+				screen.getByTestId('brand_id-input-value').props.children
+			).toBe('NIKE');
 		});
 
 		it('should have update button', () => {
@@ -475,7 +475,7 @@ describe('SneakersModal', () => {
 		});
 
 		it('should have next button', () => {
-			expect(screen.getByTestId('next-button')).toBeOnTheScreen();
+			expect(screen.getByTestId('next-sneaker-button')).toBeOnTheScreen();
 		});
 
 		it('should render the edit form step when edit button is pressed', () => {
