@@ -1,15 +1,15 @@
 import { toNodeHandler } from 'better-auth/node';
 import express from 'express';
 
-import type { Database } from './database/database';
 import { routeNotFound, sendError } from './http/errors';
-import { countCallsIn } from './http/rate-limit';
+import { countCallsWith } from './http/rate-limit';
 import { createRouter, type Route } from './http/route';
+import type { CountWithin } from './kernel/limit';
 import { type Auth, readAccountWith } from './modules/account/auth';
 
 type Dependencies = {
 	auth: Auth;
-	database: Database;
+	countWithin: CountWithin;
 	/** Under /v1. */
 	routes: Route[];
 	pages: Route[];
@@ -19,7 +19,7 @@ type Dependencies = {
 
 export function createApp({
 	auth,
-	database,
+	countWithin,
 	routes,
 	pages,
 	filesFolder,
@@ -32,7 +32,7 @@ export function createApp({
 	app.use(express.json());
 	const access = {
 		readAccount: readAccountWith(auth),
-		countCall: countCallsIn(database),
+		countCall: countCallsWith(countWithin),
 	};
 	app.use('/v1', createRouter(routes, access));
 	app.use(createRouter(pages, access));

@@ -1,7 +1,8 @@
 import { type Request, type Response, Router } from 'express';
 
+import type { Limit } from '../kernel/limit';
 import { HttpError } from './errors';
-import type { CountCall, Limit } from './rate-limit';
+import type { CountCall } from './rate-limit';
 
 export type Account = { id: string };
 

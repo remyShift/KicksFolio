@@ -7,7 +7,7 @@ import type {
 
 import { type Html, html } from '../../http/html';
 import type { Language } from '../../http/language';
-import { OTHER_BRAND_ID } from '../catalog/reference';
+import { OTHER_BRAND_ID } from '../catalog';
 
 const TEXTS = {
 	en: {

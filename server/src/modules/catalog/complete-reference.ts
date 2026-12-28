@@ -5,19 +5,23 @@ import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
 import type { Database } from '../../database/database';
 import { BusinessError } from '../../kernel/business-error';
-import type { KicksDb } from './kicksdb';
-import { mayAskKicksDb } from './kicksdb-limit';
-import { DEFAULT_GENDER, OTHER_BRAND_ID } from './reference';
-import { brands, products, sneakerDetails } from './schema';
+import { DEFAULT_GENDER, OTHER_BRAND_ID } from './domain/references';
+import type { MaySearch } from './domain/search-quota';
+import type { SneakerSource } from './domain/sneaker-source';
+import { brands, products, sneakerDetails } from './infra/schema';
 
-type Dependencies = { database: Database; kicksDb: KicksDb };
+type Dependencies = {
+	database: Database;
+	source: SneakerSource;
+	maySearch: MaySearch;
+};
 
 /**
  * Looks for the picture of a reference that has none, such as one described by hand. Asks
- * KicksDB once for each reference. Never throws: the reference then stays as it is.
+ * the source once for each reference. Never throws: the reference then stays as it is.
  */
 export async function completeReference(
-	{ database, kicksDb }: Dependencies,
+	{ database, source, maySearch }: Dependencies,
 	accountId: string,
 	referenceId: string
 ) {
@@ -38,13 +42,13 @@ export async function completeReference(
 	if (!claimed) return;
 
 	try {
-		if (!(await mayAskKicksDb(database, accountId))) {
+		if (!(await maySearch(accountId))) {
 			throw new BusinessError('limit_reached', 'No more search today.');
 		}
-		const found = await findOnKicksDb(database, kicksDb, referenceId);
+		const found = await findInSource(database, source, referenceId);
 		if (found) await complete(database, referenceId, found);
 	} catch (error) {
-		// KicksDB already logs its own.
+		// The source already logs its own.
 		if (!(error instanceof BusinessError)) console.error(error);
 		// Nobody knows yet: the next wish asks again.
 		await database
@@ -55,9 +59,9 @@ export async function completeReference(
 }
 
 /** Only what is surely the same sneaker: everyone will see the picture. */
-async function findOnKicksDb(
+async function findInSource(
 	database: Database,
-	kicksDb: KicksDb,
+	source: SneakerSource,
 	referenceId: string
 ): Promise<FoundReference | null> {
 	const [reference] = await database
@@ -72,10 +76,10 @@ async function findOnKicksDb(
 		.innerJoin(sneakerDetails, eq(sneakerDetails.productId, products.id))
 		.where(eq(products.id, referenceId));
 	const { brand, model, sku, gender } = reference!;
-	if (sku) return kicksDb.bySku(sku);
+	if (sku) return source.bySku(sku);
 
 	const isKnownBrand = brand.id !== OTHER_BRAND_ID;
-	const results = await kicksDb.byName(
+	const results = await source.byName(
 		isKnownBrand ? `${brand.name} ${model}` : model
 	);
 	const matches = results.filter(

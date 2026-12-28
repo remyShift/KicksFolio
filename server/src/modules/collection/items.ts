@@ -14,8 +14,8 @@ import {
 	describedReference,
 	findOrCreateReference,
 } from '../catalog/find-or-create';
-import { toReference } from '../catalog/reference';
-import { brands, products, sneakerDetails } from '../catalog/schema';
+import { toReference } from '../catalog/infra/rows';
+import { brands, products, sneakerDetails } from '../catalog/infra/schema';
 import { setPhotos } from './photos';
 import { collectionItems, itemPhotos, sneakerItemDetails } from './schema';
 

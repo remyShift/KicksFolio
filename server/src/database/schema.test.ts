@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { BRANDS } from '@/modules/catalog/domain/brand';
 
-import { OTHER_BRAND_ID } from '../modules/catalog/reference';
+import { OTHER_BRAND_ID } from '../modules/catalog';
 import type { Database } from './database';
 import {
 	brands,

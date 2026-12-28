@@ -7,9 +7,10 @@ import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { BusinessError } from '../../kernel/business-error';
 import { completeReference } from '../catalog/complete-reference';
-import type { KicksDb } from '../catalog/kicksdb';
-import { toReference } from '../catalog/reference';
-import { brands, products, sneakerDetails } from '../catalog/schema';
+import type { MaySearch } from '../catalog/domain/search-quota';
+import type { SneakerSource } from '../catalog/domain/sneaker-source';
+import { toReference } from '../catalog/infra/rows';
+import { brands, products, sneakerDetails } from '../catalog/infra/schema';
 import type { Notifier } from '../notifications/notifier';
 import { itemSchema, readItems, removeItem, writeItem } from './items';
 import { receivePhoto } from './photos';
@@ -22,7 +23,8 @@ const itemAddress = z.object({ itemId: z.uuid() });
 export function collectionRoutes(dependencies: {
 	database: Database;
 	files: Files;
-	kicksDb: KicksDb;
+	source: SneakerSource;
+	maySearch: MaySearch;
 	notifier: Notifier;
 }): Route[] {
 	const { database, files, notifier } = dependencies;

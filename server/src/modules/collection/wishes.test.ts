@@ -5,7 +5,7 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { FILES_URL, startApi } from '../../test-api';
 import { users } from '../account/schema';
-import { products, sneakerDetails } from '../catalog/schema';
+import { products, sneakerDetails } from '../catalog/infra/schema';
 
 const SAMBA = randomUUID();
 const KAYANO = randomUUID();

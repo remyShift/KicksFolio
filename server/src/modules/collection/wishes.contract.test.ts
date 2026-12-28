@@ -12,7 +12,7 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
 import { users } from '../account/schema';
-import { products, sneakerDetails } from '../catalog/schema';
+import { products, sneakerDetails } from '../catalog/infra/schema';
 
 let database: Database;
 

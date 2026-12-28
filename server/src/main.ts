@@ -1,13 +1,15 @@
 import { createPages, createRoutes } from './composition/routes';
 import { readConfig } from './config';
 import { createApp } from './create-app';
+import { createCountWithin } from './database/count-within';
 import { openDatabase } from './database/database';
 import { printEmail, sendNoEmail, sendWithResend } from './email/send-email';
 import { createBlobFiles, createFolderFiles } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
 import { createAuth } from './modules/account/auth';
-import { createKicksDb, noKicksDb } from './modules/catalog/kicksdb';
-import { withMonthlyLimit } from './modules/catalog/kicksdb-limit';
+import { withinMonthlyQuota } from './modules/catalog';
+import { createDrizzleSearchCount } from './modules/catalog/infra/drizzle-search-count';
+import { createKicksDb, noSource } from './modules/catalog/infra/kicksdb';
 import { createExpoPush } from './modules/notifications/expo-push';
 import {
 	openIssuesWith,
@@ -20,9 +22,13 @@ const { FILES_URL, FILES_FOLDER, BLOB_STORE_ID } = config;
 const files = FILES_FOLDER
 	? createFolderFiles(FILES_URL, FILES_FOLDER)
 	: createBlobFiles(FILES_URL, BLOB_STORE_ID!);
-const kicksDb = config.KICKSDB_API_KEY
-	? withMonthlyLimit(createKicksDb(config.KICKSDB_API_KEY), database)
-	: noKicksDb;
+const source = config.KICKSDB_API_KEY
+	? withinMonthlyQuota(
+			createKicksDb(config.KICKSDB_API_KEY),
+			createDrizzleSearchCount(database)
+		)
+	: noSource;
+const countWithin = createCountWithin(database);
 const openIssue = config.GITHUB_ISSUES_TOKEN
 	? openIssuesWith(config.GITHUB_ISSUES_TOKEN)
 	: openNoIssue;
@@ -50,11 +56,12 @@ const auth = createAuth({
 
 createApp({
 	auth,
-	database,
+	countWithin,
 	routes: createRoutes({
 		database,
 		files,
-		kicksDb,
+		source,
+		countWithin,
 		openIssue,
 		sendPush: createExpoPush(),
 	}),

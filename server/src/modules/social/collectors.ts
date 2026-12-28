@@ -11,7 +11,7 @@ import type { Database } from '../../database/database';
 import type { Files } from '../../files/files';
 import { toPublicProfile } from '../account/profile';
 import { profiles } from '../account/schema';
-import { products } from '../catalog/schema';
+import { products } from '../catalog/infra/schema';
 import { collectionItems, itemPhotos } from '../collection/schema';
 import { follows } from './schema';
 

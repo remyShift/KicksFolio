@@ -6,16 +6,11 @@ import {
 	normalizeSku,
 } from '@/modules/catalog/domain/reference-search';
 
-import { BusinessError } from '../../kernel/business-error';
-import { MAX_LENGTH } from './reference';
-
-export type KicksDb = {
-	/** Both give null when nothing matches. */
-	bySku(sku: string): Promise<FoundReference | null>;
-	byBarcode(barcode: string): Promise<FoundReference | null>;
-	/** What looks like this name, the closest first. */
-	byName(name: string): Promise<FoundReference[]>;
-};
+import { MAX_LENGTH } from '../domain/references';
+import {
+	searchUnavailable,
+	type SneakerSource,
+} from '../domain/sneaker-source';
 
 const text = z.string().trim().nullish().catch(null);
 const picture = z
@@ -60,7 +55,10 @@ function toFoundReference(result: Result): FoundReference {
 
 const STOCKX_PRODUCTS = 'https://api.kicks.dev/v3/stockx/products';
 
-export function createKicksDb(apiKey: string, url = STOCKX_PRODUCTS): KicksDb {
+export function createKicksDb(
+	apiKey: string,
+	url = STOCKX_PRODUCTS
+): SneakerSource {
 	async function find(
 		parameter: 'filters' | 'query',
 		value: string,
@@ -82,7 +80,7 @@ export function createKicksDb(apiKey: string, url = STOCKX_PRODUCTS): KicksDb {
 			return data.map(toFoundReference);
 		} catch (error) {
 			console.error(error);
-			throw unavailable();
+			throw searchUnavailable();
 		}
 	}
 
@@ -99,21 +97,14 @@ export function createKicksDb(apiKey: string, url = STOCKX_PRODUCTS): KicksDb {
 }
 
 /** Without a key, only the sneakers already in the catalogue are found. */
-export const noKicksDb: KicksDb = {
+export const noSource: SneakerSource = {
 	bySku: async () => {
-		throw unavailable();
+		throw searchUnavailable();
 	},
 	byBarcode: async () => {
-		throw unavailable();
+		throw searchUnavailable();
 	},
 	byName: async () => {
-		throw unavailable();
+		throw searchUnavailable();
 	},
 };
-
-export function unavailable() {
-	return new BusinessError(
-		'search_unavailable',
-		'The search does not answer. Try again later.'
-	);
-}

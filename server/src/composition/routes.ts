@@ -1,17 +1,21 @@
 import type { Database } from '../database/database';
 import type { Files } from '../files/files';
 import type { Route } from '../http/route';
+import type { CountWithin } from '../kernel/limit';
 import { accountRoutes } from '../modules/account/routes';
-import type { KicksDb } from '../modules/catalog/kicksdb';
-import { catalogRoutes } from '../modules/catalog/routes';
+import {
+	dailyQuota,
+	searchReferenceRoute,
+	type SneakerSource,
+} from '../modules/catalog';
+import { createDrizzleReferences } from '../modules/catalog/infra/drizzle-references';
 import { collectionRoutes } from '../modules/collection/routes';
 import type { SendPush } from '../modules/notifications/expo-push';
 import { createNotifier } from '../modules/notifications/notifier';
 import { notificationRoutes } from '../modules/notifications/routes';
 import { sharePageRoute, sharingRoutes } from '../modules/sharing/routes';
 import { socialRoutes } from '../modules/social/routes';
-import { supportRoutes } from '../modules/support';
-import type { OpenIssue } from '../modules/support/domain/bug-report';
+import { type OpenIssue, supportRoutes } from '../modules/support';
 
 const health: Route = {
 	method: 'get',
@@ -27,17 +31,21 @@ const health: Route = {
 export function createRoutes(dependencies: {
 	database: Database;
 	files: Files;
-	kicksDb: KicksDb;
+	source: SneakerSource;
+	countWithin: CountWithin;
 	openIssue: OpenIssue;
 	sendPush: SendPush;
 }): Route[] {
+	const { source, countWithin } = dependencies;
 	const notifier = createNotifier(dependencies);
+	const references = createDrizzleReferences(dependencies);
+	const maySearch = dailyQuota(countWithin);
 
 	return [
 		health,
 		...accountRoutes(dependencies),
-		...catalogRoutes(dependencies),
-		...collectionRoutes({ ...dependencies, notifier }),
+		searchReferenceRoute({ references, source, maySearch }),
+		...collectionRoutes({ ...dependencies, notifier, maySearch }),
 		...sharingRoutes(dependencies),
 		...socialRoutes({ ...dependencies, notifier }),
 		...notificationRoutes(dependencies),
