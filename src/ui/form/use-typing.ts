@@ -63,6 +63,9 @@ export function useTyping<Values extends FieldValues>({
 				void check();
 			},
 			onSubmitEditing: submit,
+			// Otherwise the keyboard starts to close before the next field takes
+			// it, and the form scrolls back.
+			submitBehavior: nextInputRef ? ('submit' as const) : undefined,
 			returnKeyType: onSubmitEditing
 				? ('done' as const)
 				: ('next' as const),

@@ -205,7 +205,9 @@ export function ItemFields({
 							{...textField('pricePaid')}
 							placeholder="150€"
 							ref={pricePaidRef}
-							nextInputRef={descriptionRef}
+							nextInputRef={
+								isDescriptionOpen ? descriptionRef : undefined
+							}
 							keyboardType="numeric"
 							testID="price"
 						/>

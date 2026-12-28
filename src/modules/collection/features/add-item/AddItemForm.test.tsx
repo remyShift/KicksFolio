@@ -389,6 +389,21 @@ describe('AddItemForm, when the owner fills everything', () => {
 		);
 	});
 
+	it('keeps the keyboard open from one field to the next', async () => {
+		await fillAll('');
+		const behavior = (testID: string) =>
+			screen.getByTestId(testID).props.submitBehavior;
+
+		for (const name of ['model', 'sku', 'size', 'condition', 'price']) {
+			expect(behavior(`${name}-input`)).toBe('submit');
+		}
+
+		// The description is closed: nothing takes the keyboard after the price.
+		await fill('sku-input', 'TEST01-001');
+		expect(behavior('price-input')).toBeUndefined();
+		expect(await next('price-input')).toEqual([]);
+	});
+
 	it('leaves the SKU as it is typed', async () => {
 		await fillAll('');
 
