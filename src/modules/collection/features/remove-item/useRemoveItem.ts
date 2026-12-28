@@ -1,0 +1,55 @@
+import { useTranslation } from 'react-i18next';
+import { Alert } from 'react-native';
+
+import { useMutation } from '@tanstack/react-query';
+
+import useToast from '@/hooks/ui/useToast';
+
+import { useCollectionDependencies } from '../../shared/CollectionProvider';
+import { useRefreshItems } from '../../shared/use-items';
+
+/** Asks for confirmation, then removes the item. */
+export function useRemoveItem() {
+	const { t } = useTranslation();
+	const { accountId, items } = useCollectionDependencies();
+	const refreshItems = useRefreshItems();
+	const { showInfoToast, showSuccessToast, showErrorToast } = useToast();
+
+	const { mutate } = useMutation({
+		mutationFn: async (itemId: string) => {
+			if (!accountId) throw new Error('No account to remove from');
+			await items.remove(accountId, itemId);
+		},
+		onMutate: () =>
+			showInfoToast(
+				t('collection.messages.deleting.title'),
+				t('collection.messages.deleting.description')
+			),
+		onSuccess: async () => {
+			await refreshItems();
+			showSuccessToast(
+				t('collection.messages.deleted.title'),
+				t('collection.messages.deleted.description')
+			);
+		},
+		onError: () =>
+			showErrorToast(
+				t('collection.messages.deletionFailed.title'),
+				t('collection.messages.deletionFailed.description')
+			),
+	});
+
+	return (itemId: string, onRemoved?: () => void) =>
+		Alert.alert(
+			t('alert.titles.deleteSneaker'),
+			t('alert.descriptions.deleteSneaker'),
+			[
+				{ text: t('alert.choices.cancel'), style: 'cancel' },
+				{
+					text: t('alert.choices.delete'),
+					style: 'destructive',
+					onPress: () => mutate(itemId, { onSuccess: onRemoved }),
+				},
+			]
+		);
+}

@@ -49,8 +49,6 @@ export interface ImageStorageInterface {
 
 	deleteAllUserFiles(userId: string): Promise<boolean>;
 
-	deleteSneaker(userId: string, sneakerId: string): Promise<boolean>;
-
 	processAndUploadSneaker(
 		images: Array<{ uri: string; id?: string }>,
 		userId: string,
@@ -325,31 +323,6 @@ export class ImageStorage {
 					error
 				);
 				throw new Error(`User files deletion failed: ${error.message}`);
-			});
-	};
-
-	deleteSneaker = async (
-		userId: string,
-		sneakerId: string
-	): Promise<boolean> => {
-		return Promise.resolve()
-			.then(() => this.imageStorageProxy.deleteSneaker(userId, sneakerId))
-			.then((success: boolean) => {
-				if (!success) {
-					console.error(
-						'⚠️ imageStorageProxy.deleteSneakerImages: Failed to delete sneaker images'
-					);
-				}
-				return success;
-			})
-			.catch((error: Error) => {
-				console.error(
-					'❌ imageStorageProxy.deleteSneakerImages: Error occurred:',
-					error
-				);
-				throw new Error(
-					`Sneaker images deletion failed: ${error.message}`
-				);
 			});
 	};
 

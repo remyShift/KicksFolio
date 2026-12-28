@@ -99,4 +99,50 @@ describe('Supabase items', () => {
 			createSupabaseItems(client).ownedBy('me')
 		).rejects.toMatchObject({ message: 'refused' });
 	});
+
+	describe('remove', () => {
+		it('removes my item, then its photos', async () => {
+			const { client, requests } = createFakeSupabase(
+				{ status: 204 },
+				{ body: [{ name: 'side.jpg' }, { name: 'sole.jpg' }] },
+				{ body: [] }
+			);
+
+			await createSupabaseItems(client).remove('me', 'jordan');
+
+			const [item, list, photos] = requests;
+			expect(item.method).toBe('DELETE');
+			expect(item.url.pathname).toBe('/rest/v1/collections');
+			expect(item.url.searchParams.get('id')).toBe('eq.jordan');
+			expect(item.url.searchParams.get('user_id')).toBe('eq.me');
+			expect(list.body).toMatchObject({ prefix: 'me/jordan' });
+			expect(photos.method).toBe('DELETE');
+			expect(photos.body).toEqual({
+				prefixes: ['me/jordan/side.jpg', 'me/jordan/sole.jpg'],
+			});
+		});
+
+		it('keeps the photos when the item could not be removed', async () => {
+			const { client, requests } = createFakeSupabase({
+				status: 403,
+				body: { message: 'refused' },
+			});
+
+			await expect(
+				createSupabaseItems(client).remove('me', 'jordan')
+			).rejects.toMatchObject({ message: 'refused' });
+			expect(requests).toHaveLength(1);
+		});
+
+		it('succeeds even when the photos stay behind', async () => {
+			const { client } = createFakeSupabase(
+				{ status: 204 },
+				{ status: 500, body: { message: 'storage is down' } }
+			);
+
+			await expect(
+				createSupabaseItems(client).remove('me', 'jordan')
+			).resolves.toBeUndefined();
+		});
+	});
 });

@@ -9,6 +9,7 @@ import {
 	ItemsView,
 	toLegacySneaker,
 	totalValue,
+	useRemoveItem,
 } from '@/modules/collection';
 import { useModalStore } from '@/store/useModalStore';
 import { FilterState } from '@/types/filter';
@@ -17,7 +18,6 @@ import { SearchUser, User } from '@/types/user';
 
 import { AnonymousUserMessage } from '../../share-collection/AnonymousUserMessage';
 import ProfileHeader from './ProfileHeader';
-import { useSneakerDeletion } from './useSneakerDeletion';
 
 interface ProfileDisplayContainerProps {
 	user: User | SearchUser;
@@ -64,7 +64,7 @@ export default function ProfileDisplayContainer({
 	const { user: currentUser } = useSession();
 	const { createShareLink } = useShareCollection(user.id);
 	const { openSneakerModal } = useModalContext();
-	const confirmDeletion = useSneakerDeletion();
+	const removeItem = useRemoveItem();
 
 	const isOwner = user.id === currentUser?.id;
 
@@ -136,7 +136,7 @@ export default function ProfileDisplayContainer({
 				)
 			}
 			onAdd={isOwner ? addSneaker : undefined}
-			onRemove={isOwner ? ({ id }) => confirmDeletion(id) : undefined}
+			onRemove={isOwner ? ({ id }) => removeItem(id) : undefined}
 		/>
 	);
 }

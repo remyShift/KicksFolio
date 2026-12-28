@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
 
 import { useSession } from '@/contexts/authContext';
 import useToast from '@/hooks/ui/useToast';
+import { useRemoveItem } from '@/modules/collection';
 import { useModalStore } from '@/store/useModalStore';
-import { Sneaker } from '@/types/sneaker';
 import { SneakerFormData } from '@/validation/sneaker';
 
 import { useSneakerAPI } from './useSneakerAPI';
@@ -13,7 +12,7 @@ import { useSneakerNeighbours } from './useSneakerNeighbours';
 export const useModalFooterActions = () => {
 	const { t } = useTranslation();
 	const { showSuccessToast, showErrorToast, showInfoToast } = useToast();
-	const { user, refreshUserData } = useSession();
+	const { user } = useSession();
 
 	const {
 		modalStep,
@@ -38,12 +37,9 @@ export const useModalFooterActions = () => {
 
 	const isAnonymous = !user || user.is_anonymous === true;
 
-	const {
-		handleSkuSearch,
-		handleAddSneaker,
-		handleFormUpdate,
-		handleSneakerDelete,
-	} = useSneakerAPI();
+	const { handleSkuSearch, handleAddSneaker, handleFormUpdate } =
+		useSneakerAPI();
+	const removeItem = useRemoveItem();
 
 	const handleEditAction = () => {
 		if (isAnonymous) {
@@ -56,72 +52,15 @@ export const useModalFooterActions = () => {
 		setModalStep('editForm');
 	};
 
-	const handleDeleteAction = (sneakerToDelete: Sneaker | null = null) => {
-		if (isAnonymous) {
-			showErrorToast(
-				'Action non autorisée',
-				'Connectez-vous pour supprimer des sneakers'
-			);
-			return;
-		}
-		if (sneakerToDelete?.id || currentSneaker?.id) {
-			Alert.alert(
-				t('alert.titles.deleteSneaker'),
-				t('alert.descriptions.deleteSneaker'),
-				[
-					{
-						text: t('alert.choices.cancel'),
-						style: 'cancel',
-					},
-					{
-						text: t('alert.choices.delete'),
-						style: 'destructive',
-						onPress: () => {
-							showInfoToast(
-								t('collection.messages.deleting.title'),
-								t('collection.messages.deleting.description')
-							);
-							const idToDelete =
-								sneakerToDelete?.id || currentSneaker?.id;
-							if (!idToDelete) {
-								throw new Error('Sneaker ID is required');
-							}
-							handleSneakerDelete(idToDelete)
-								.then(() => {
-									refreshUserData();
-									resetModalData();
-									setModalStep('index');
-									setIsVisible(false);
-									setCurrentSneaker(null);
-								})
-								.then(() => {
-									showSuccessToast(
-										t('collection.messages.deleted.title'),
-										t(
-											'collection.messages.deleted.description'
-										)
-									);
-								})
-								.catch(() => {
-									showErrorToast(
-										t(
-											'collection.messages.deletionFailed.title'
-										),
-										t(
-											'collection.messages.deletionFailed.description'
-										)
-									);
-									setErrorMsg(
-										t(
-											'collection.messages.deletionFailed.description'
-										)
-									);
-								});
-						},
-					},
-				]
-			);
-		}
+	const handleDeleteAction = () => {
+		if (!currentSneaker) return;
+
+		removeItem(currentSneaker.id, () => {
+			resetModalData();
+			setModalStep('index');
+			setIsVisible(false);
+			setCurrentSneaker(null);
+		});
 	};
 
 	const handleNextAction = () => {

@@ -364,49 +364,6 @@ class ImageStorageProxy implements ImageStorageInterface {
 		}
 	}
 
-	async deleteSneaker(userId: string, sneakerId: string): Promise<boolean> {
-		const folderPath = `${userId}/${sneakerId}`;
-
-		return supabase.storage
-			.from('sneakers')
-			.list(folderPath)
-			.then(({ data: files, error: listError }) => {
-				if (listError) {
-					console.error(
-						'❌ Error listing sneaker images:',
-						listError
-					);
-					return false;
-				}
-
-				if (!files || files.length === 0) {
-					return true;
-				}
-
-				const filePaths = files.map(
-					(file) => `${folderPath}/${file.name}`
-				);
-
-				return supabase.storage
-					.from('sneakers')
-					.remove(filePaths)
-					.then(({ error: deleteError }) => {
-						if (deleteError) {
-							console.error(
-								'❌ Error deleting sneaker images:',
-								deleteError
-							);
-							return false;
-						}
-						return true;
-					});
-			})
-			.catch((error) => {
-				console.error('❌ Error in deleteSneakerImages:', error);
-				return false;
-			});
-	}
-
 	async processAndUploadSneaker(
 		images: Array<{ uri: string; id?: string }>,
 		userId: string,

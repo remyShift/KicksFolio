@@ -19,7 +19,6 @@ describe('SneakerHandler', () => {
 		mockSneakerProvider = {
 			create: jest.fn(),
 			update: jest.fn(),
-			delete: jest.fn(),
 			searchBySku: jest.fn(),
 			searchByBarcode: jest.fn(),
 			getReferenceImage: jest.fn(),
@@ -167,32 +166,6 @@ describe('SneakerHandler', () => {
 			);
 			expect(consoleErrorSpy).toHaveBeenCalledWith(
 				'❌ SneakerHandler.update: Error occurred:',
-				mockError
-			);
-		});
-	});
-
-	describe('deleteSneaker', () => {
-		it('should successfully delete a sneaker', async () => {
-			(mockSneakerProvider.delete as any).mockResolvedValue(undefined);
-
-			await sneakerHandler.delete('123');
-
-			expect(mockSneakerProvider.delete).toHaveBeenCalledWith('123');
-			expect(consoleErrorSpy).not.toHaveBeenCalled();
-		});
-
-		it('should handle errors and rethrow them', async () => {
-			const mockError = new Error('Deletion failed');
-			(mockSneakerProvider.delete as any).mockRejectedValue(mockError);
-
-			await expect(sneakerHandler.delete('123')).rejects.toThrow(
-				'Deletion failed'
-			);
-
-			expect(mockSneakerProvider.delete).toHaveBeenCalledWith('123');
-			expect(consoleErrorSpy).toHaveBeenCalledWith(
-				'❌ SneakerHandler.delete: Error occurred:',
 				mockError
 			);
 		});

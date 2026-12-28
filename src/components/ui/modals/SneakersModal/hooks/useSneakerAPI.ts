@@ -485,25 +485,6 @@ export const useSneakerAPI = () => {
 			});
 	};
 
-	const handleSneakerDelete = async (collectionId: string) => {
-		if (!user) {
-			return Promise.reject('No session token');
-		}
-
-		return sneakerHandler
-			.delete(collectionId)
-			.then(async () => {
-				await imageHandler.deleteSneaker(user.id, collectionId);
-				return refreshItems();
-			})
-			.then(() => {
-				return { success: true };
-			})
-			.catch((error: Error) => {
-				throw error;
-			});
-	};
-
 	const handleBarcodeSearch = async (
 		barcode: string,
 		callbacks: Callbacks
@@ -597,6 +578,5 @@ export const useSneakerAPI = () => {
 		handleBarcodeSearch,
 		handleAddSneaker,
 		handleFormUpdate,
-		handleSneakerDelete,
 	};
 };

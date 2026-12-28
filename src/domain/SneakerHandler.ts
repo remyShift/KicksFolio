@@ -26,7 +26,6 @@ export interface SneakerHandlerInterface {
 		updates: Partial<Sneaker & { size?: number }>,
 		currentUnit?: SizeUnit
 	) => Promise<Sneaker>;
-	delete: (collectionId: string) => Promise<void>;
 	getReferenceImage: (collectionId: string) => Promise<string | null>;
 	searchBySku: (sku: string) => Promise<SkuSearchResponse>;
 	searchByBarcode: (barcode: string) => Promise<SkuSearchResponse>;
@@ -69,21 +68,6 @@ export class SneakerHandler {
 			.catch((error) => {
 				console.error(
 					'❌ SneakerHandler.update: Error occurred:',
-					error
-				);
-				throw error;
-			});
-	};
-
-	delete = async (collectionId: string) => {
-		return this.sneakerProxy
-			.delete(collectionId)
-			.then(() => {
-				return;
-			})
-			.catch((error) => {
-				console.error(
-					'❌ SneakerHandler.delete: Error occurred:',
 					error
 				);
 				throw error;
