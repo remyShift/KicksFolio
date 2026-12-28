@@ -1,3 +1,4 @@
+import { createPages, createRoutes } from './composition/routes';
 import { readConfig } from './config';
 import { createApp } from './create-app';
 import { openDatabase } from './database/database';
@@ -8,8 +9,10 @@ import { createAuth } from './modules/account/auth';
 import { createKicksDb, noKicksDb } from './modules/catalog/kicksdb';
 import { withMonthlyLimit } from './modules/catalog/kicksdb-limit';
 import { createExpoPush } from './modules/notifications/expo-push';
-import { openIssuesWith, openNoIssue } from './modules/support/github-issues';
-import { createPages, createRoutes } from './routes';
+import {
+	openIssuesWith,
+	openNoIssue,
+} from './modules/support/infra/github-issues';
 
 const config = readConfig(process.env);
 const database = openDatabase(config.KICKSFOLIO_DATABASE_URL);

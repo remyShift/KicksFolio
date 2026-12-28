@@ -42,7 +42,7 @@ describe('the monthly limit of KicksDB', () => {
 		expect(await kicksDb.byBarcode('0123456789012')).toEqual(RUNNER);
 		expect(await kicksDb.byName('Nike Test Runner 1')).toEqual([RUNNER]);
 
-		const refused = { code: 'search_unavailable' };
+		const refused = { reason: 'search_unavailable' };
 		await expect(kicksDb.bySku('TEST01-001')).rejects.toMatchObject(
 			refused
 		);

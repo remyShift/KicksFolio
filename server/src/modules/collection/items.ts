@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { type Item, ITEM_STATUSES } from '@/modules/collection/domain/item';
@@ -9,7 +9,7 @@ import {
 	violatedConstraint,
 } from '../../database/database';
 import { type Files, forgetFiles } from '../../files/files';
-import { HttpError } from '../../http/errors';
+import { BusinessError } from '../../kernel/business-error';
 import {
 	describedReference,
 	findOrCreateReference,
@@ -177,10 +177,10 @@ export async function writeItem(
 	} catch (error) {
 		const constraint = violatedConstraint(error);
 		if (constraint === 'products_brand_id_brands_id_fk') {
-			throw new HttpError('invalid_request', 'Unknown brand.');
+			throw new BusinessError('invalid', 'Unknown brand.');
 		}
 		if (constraint === 'collection_items_product_id_products_id_fk') {
-			throw new HttpError('invalid_request', 'Unknown reference.');
+			throw new BusinessError('invalid', 'Unknown reference.');
 		}
 		throw error;
 	}
@@ -200,7 +200,7 @@ async function lockItem(
 			)
 		)
 		.for('update');
-	if (!mine) throw new HttpError('not_found', 'No such item.');
+	if (!mine) throw new BusinessError('not_found', 'No such item.');
 }
 
 /** Fine when it is already gone. */

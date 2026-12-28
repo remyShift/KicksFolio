@@ -1,17 +1,17 @@
-import type { Database } from './database/database';
-import type { Files } from './files/files';
-import type { Route } from './http/route';
-import { accountRoutes } from './modules/account/routes';
-import type { KicksDb } from './modules/catalog/kicksdb';
-import { catalogRoutes } from './modules/catalog/routes';
-import { collectionRoutes } from './modules/collection/routes';
-import type { SendPush } from './modules/notifications/expo-push';
-import { createNotifier } from './modules/notifications/notifier';
-import { notificationRoutes } from './modules/notifications/routes';
-import { sharePageRoute, sharingRoutes } from './modules/sharing/routes';
-import { socialRoutes } from './modules/social/routes';
-import type { OpenIssue } from './modules/support/github-issues';
-import { supportRoutes } from './modules/support/routes';
+import type { Database } from '../database/database';
+import type { Files } from '../files/files';
+import type { Route } from '../http/route';
+import { accountRoutes } from '../modules/account/routes';
+import type { KicksDb } from '../modules/catalog/kicksdb';
+import { catalogRoutes } from '../modules/catalog/routes';
+import { collectionRoutes } from '../modules/collection/routes';
+import type { SendPush } from '../modules/notifications/expo-push';
+import { createNotifier } from '../modules/notifications/notifier';
+import { notificationRoutes } from '../modules/notifications/routes';
+import { sharePageRoute, sharingRoutes } from '../modules/sharing/routes';
+import { socialRoutes } from '../modules/social/routes';
+import { supportRoutes } from '../modules/support';
+import type { OpenIssue } from '../modules/support/domain/bug-report';
 
 const health: Route = {
 	method: 'get',

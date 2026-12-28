@@ -1,12 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createRoutes } from './composition/routes';
 import type { Database } from './database/database';
 import { createTestDatabase } from './database/test-database';
-import { HttpError } from './http/errors';
 import type { Route } from './http/route';
+import { BusinessError } from './kernel/business-error';
 import { noKicksDb } from './modules/catalog/kicksdb';
-import { openNoIssue } from './modules/support/github-issues';
-import { createRoutes } from './routes';
+import { openNoIssue } from './modules/support/infra/github-issues';
 import { createTestFiles, startApi } from './test-api';
 
 let database: Database;
@@ -208,18 +208,28 @@ describe('an error', () => {
 		},
 	});
 
-	it('keeps its code and message when it is meant for the caller', async () => {
-		const { call } = await startApi(database, {
-			routes: [failing(new HttpError('not_found', 'No such item.'))],
-		});
+	it.each([
+		['not_found', 404, 'not_found'],
+		['invalid', 400, 'invalid_request'],
+		['username_taken', 409, 'username_taken'],
+		['limit_reached', 429, 'too_many_requests'],
+		['search_unavailable', 503, 'search_unavailable'],
+		['reports_unavailable', 503, 'reports_unavailable'],
+	] as const)(
+		'of the business, such as %s, answers %i with its message',
+		async (reason, status, code) => {
+			const { call } = await startApi(database, {
+				routes: [failing(new BusinessError(reason, 'Not this one.'))],
+			});
 
-		const response = await call('/v1/fail', { method: 'POST' });
+			const response = await call('/v1/fail', { method: 'POST' });
 
-		expect(response.status).toBe(404);
-		expect(await response.json()).toEqual({
-			error: { code: 'not_found', message: 'No such item.' },
-		});
-	});
+			expect(response.status).toBe(status);
+			expect(await response.json()).toEqual({
+				error: { code, message: 'Not this one.' },
+			});
+		}
+	);
 
 	it('is logged and hidden when nobody expected it', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});

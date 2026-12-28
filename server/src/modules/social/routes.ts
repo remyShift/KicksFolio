@@ -5,9 +5,9 @@ import type { VisitedItem } from '@/modules/social/domain/collector';
 
 import { type Database, violatedConstraint } from '../../database/database';
 import type { Files } from '../../files/files';
-import { HttpError } from '../../http/errors';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
+import { BusinessError } from '../../kernel/business-error';
 import { readItems, toPublicItem } from '../collection/items';
 import type { Notifier } from '../notifications/notifier';
 import { findCollector, readFollowed, searchCollectors } from './collectors';
@@ -20,7 +20,8 @@ const searchSchema = z.object({
 	page: z.coerce.number().int().min(0).max(1000).default(0),
 });
 
-const noSuchCollector = () => new HttpError('not_found', 'No such collector.');
+const noSuchCollector = () =>
+	new BusinessError('not_found', 'No such collector.');
 
 export function socialRoutes(dependencies: {
 	database: Database;
@@ -113,14 +114,14 @@ export function socialRoutes(dependencies: {
 					if (
 						constraint === 'follows_follower_id_profiles_user_id_fk'
 					) {
-						throw new HttpError(
+						throw new BusinessError(
 							'not_found',
 							'Choose a username first.'
 						);
 					}
 					if (constraint === 'follows_not_oneself') {
-						throw new HttpError(
-							'invalid_request',
+						throw new BusinessError(
+							'invalid',
 							'Nobody follows themselves.'
 						);
 					}

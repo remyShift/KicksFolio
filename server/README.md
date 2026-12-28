@@ -17,14 +17,14 @@ npm run dev                   # http://localhost:3000/v1/health
 
 ## Adding a route
 
-Add it to `src/routes.ts`. Its `access` is required:
+Write it in the slice of its use case, as [ARCHITECTURE.md](ARCHITECTURE.md) says, and list it in `src/composition/routes.ts`. Its `access` is required:
 
 - `public`: anyone can call it. Also list it in the test `opens only these routes to anyone`.
 - `account`: refused with a 401 without a session. The handler receives the account, and never reads an account id from the request.
 
 A public route that reads the database also has a `limit`, counted for each address (each /64 in IPv6). A `totalLimit` counts everyone together.
 
-An error meant for the caller is thrown as an `HttpError`, and every error leaves as `{ "error": { "code", "message" } }`. Data that belongs to another account answers 404, not 403, so as not to reveal that it exists.
+A refusal of the business is thrown as a `BusinessError`, which `src/http/errors.ts` turns into a status. A malformed request is an `HttpError`. Both send their message to the caller, and every error leaves as `{ "error": { "code", "message" } }`. Data that belongs to another account answers 404, not 403, so as not to reveal that it exists.
 
 ## Accounts
 

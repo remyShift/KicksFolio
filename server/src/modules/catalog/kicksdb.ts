@@ -6,7 +6,7 @@ import {
 	normalizeSku,
 } from '@/modules/catalog/domain/reference-search';
 
-import { HttpError } from '../../http/errors';
+import { BusinessError } from '../../kernel/business-error';
 import { MAX_LENGTH } from './reference';
 
 export type KicksDb = {
@@ -112,7 +112,7 @@ export const noKicksDb: KicksDb = {
 };
 
 export function unavailable() {
-	return new HttpError(
+	return new BusinessError(
 		'search_unavailable',
 		'The search does not answer. Try again later.'
 	);
