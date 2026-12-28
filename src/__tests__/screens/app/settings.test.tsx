@@ -1,18 +1,23 @@
 import { render, screen } from '@testing-library/react-native';
 
 import Settings from '@/app/(app)/settings';
-import { getCurrentVersionChangelog } from '@/config/changelogs';
 
-jest.mock('@/config/changelogs', () => ({
-	getCurrentVersionChangelog: jest.fn(),
-}));
+const VERSION_WITH_CHANGELOG = '1.0.5';
+const VERSION_WITHOUT_CHANGELOG = '0.0.0';
 
-const mockGetCurrentVersionChangelog = jest.mocked(getCurrentVersionChangelog);
+let mockAppVersion = VERSION_WITH_CHANGELOG;
+
+jest.mock('expo-constants', () => {
+	const actual = jest.requireActual('expo-constants');
+	const constants = Object.create(actual.default, {
+		expoConfig: { get: () => ({ version: mockAppVersion }) },
+	});
+	return { ...actual, __esModule: true, default: constants };
+});
 
 describe('Settings', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
-		mockGetCurrentVersionChangelog.mockReturnValue(undefined);
 	});
 
 	it('should render the settings page', async () => {
@@ -52,6 +57,8 @@ describe('Settings', () => {
 	});
 
 	it('should hide the changelog button when the current version has no changelog', async () => {
+		mockAppVersion = VERSION_WITHOUT_CHANGELOG;
+
 		await render(<Settings />);
 
 		expect(
@@ -60,12 +67,7 @@ describe('Settings', () => {
 	});
 
 	it('should show the changelog button when the current version has a changelog', async () => {
-		mockGetCurrentVersionChangelog.mockReturnValue({
-			version: '1.1.0',
-			slides: [
-				{ id: '1', titleKey: 'title', descriptionKey: 'description' },
-			],
-		});
+		mockAppVersion = VERSION_WITH_CHANGELOG;
 
 		await render(<Settings />);
 
