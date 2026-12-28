@@ -1,14 +1,14 @@
 import { View } from 'react-native';
 
+import { BarcodeSearch, SkuSearch } from '@/modules/catalog';
 import { useModalStore } from '@/store/useModalStore';
 
+import { useFoundReference } from './hooks/useFoundReference';
 import { ModalFooter } from './shared/ModalFooter';
-import { BarcodeStep } from './steps/BarcodeStep';
 import { EditFormStep } from './steps/EditFormStep';
 import { FormDetailsStep } from './steps/FormDetailsStep';
 import { FormImageStep } from './steps/FormImageStep';
 import { InitialStep } from './steps/InitialStep';
-import { SkuStep } from './steps/SkuStep';
 import { ViewStep } from './steps/ViewStep';
 import { WishlistViewStep } from './steps/WishlistViewStep';
 
@@ -16,6 +16,9 @@ export const SneakersModal = () => {
 	const modalStep = useModalStore((state) => state.modalStep);
 	const isVisible = useModalStore((state) => state.isVisible);
 	const currentSneaker = useModalStore((state) => state.currentSneaker);
+	const setModalStep = useModalStore((state) => state.setModalStep);
+	const openForm = useFoundReference();
+	const backToStart = () => setModalStep('index');
 
 	if (!isVisible) {
 		return null;
@@ -26,9 +29,13 @@ export const SneakersModal = () => {
 			<View className="flex-1">
 				{modalStep === 'index' && <InitialStep />}
 
-				{modalStep === 'sku' && <SkuStep />}
+				{modalStep === 'sku' && (
+					<SkuSearch onFound={openForm} onBack={backToStart} />
+				)}
 
-				{modalStep === 'barcode' && <BarcodeStep />}
+				{modalStep === 'barcode' && (
+					<BarcodeSearch onFound={openForm} onBack={backToStart} />
+				)}
 
 				{modalStep === 'addFormImages' && <FormImageStep />}
 

@@ -23,7 +23,6 @@ interface ModalStore {
 	contextSneakers: Sneaker[] | null;
 	sneakerToAdd: SneakerFormData | null;
 	fetchedSneaker: FetchedSneaker | null;
-	sneakerSKU: string;
 	errorMsg: string;
 	estimatedValue: number | null;
 	gender: string | null;
@@ -44,7 +43,6 @@ interface ModalStore {
 	setContextSneakers: (sneakers: Sneaker[] | null) => void;
 	setSneakerToAdd: (sneaker: SneakerFormData | null) => void;
 	setFetchedSneaker: (sneaker: FetchedSneaker | null) => void;
-	setSneakerSKU: (sku: string) => void;
 	setErrorMsg: (error: string) => void;
 	setEstimatedValue: (value: number | null) => void;
 	setGender: (gender: string | null) => void;
@@ -70,7 +68,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
 	contextSneakers: null,
 	sneakerToAdd: null,
 	fetchedSneaker: null,
-	sneakerSKU: '',
 	errorMsg: '',
 	estimatedValue: null,
 	gender: null,
@@ -96,7 +93,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
 	},
 	setSneakerToAdd: (sneaker) => set({ sneakerToAdd: sneaker }),
 	setFetchedSneaker: (sneaker) => set({ fetchedSneaker: sneaker }),
-	setSneakerSKU: (sku) => set({ sneakerSKU: sku }),
 	setErrorMsg: (error) => {
 		set({ errorMsg: error });
 	},
@@ -115,7 +111,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
 			sneakerToAdd: null,
 			fetchedSneaker: null,
 			errorMsg: '',
-			sneakerSKU: '',
 			estimatedValue: null,
 			gender: null,
 			sku: null,

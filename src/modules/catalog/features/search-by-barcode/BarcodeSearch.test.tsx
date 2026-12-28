@@ -1,0 +1,66 @@
+import { Camera } from 'expo-camera';
+
+import { act, screen, waitFor } from '@testing-library/react-native';
+
+import { RUNNER } from '../../domain/reference-search.fixtures';
+import { createMemorySearch } from '../../infra/memory-search';
+import { renderInCatalog } from '../../shared/render-in-catalog';
+import { BarcodeSearch } from './BarcodeSearch';
+
+jest.mock('expo-camera', () => ({
+	Camera: { requestCameraPermissionsAsync: jest.fn() },
+	CameraView: jest.requireActual('react-native').View,
+}));
+
+const BARCODE = '0123456789012';
+
+async function setup({ granted = true } = {}) {
+	(Camera.requestCameraPermissionsAsync as jest.Mock).mockResolvedValue({
+		granted,
+	});
+	const search = createMemorySearch([RUNNER], { [BARCODE]: 'TEST01-001' });
+	const byBarcode = jest.spyOn(search, 'byBarcode');
+	const onFound = jest.fn();
+	await renderInCatalog(
+		<BarcodeSearch onFound={onFound} onBack={jest.fn()} />,
+		search
+	);
+
+	const scan = (data: string) =>
+		act(async () =>
+			screen.getByTestId('camera').props.onBarcodeScanned({ data })
+		);
+
+	return { byBarcode, onFound, scan };
+}
+
+const NOT_FOUND = 'No data found for this barcode.';
+
+describe('BarcodeSearch', () => {
+	it('finds the reference behind a barcode', async () => {
+		const { onFound, scan } = await setup();
+
+		await scan(BARCODE);
+
+		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
+	});
+
+	it('searches an unknown barcode once, however long it is in sight', async () => {
+		const { byBarcode, onFound, scan } = await setup();
+
+		await scan('999');
+		expect(await screen.findByText(NOT_FOUND)).toBeOnTheScreen();
+		await scan('999');
+		expect(byBarcode).toHaveBeenCalledTimes(1);
+
+		await scan(BARCODE);
+		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
+	});
+
+	it('explains what to do without the camera', async () => {
+		await setup({ granted: false });
+
+		expect(screen.getByText('Camera access denied.')).toBeOnTheScreen();
+		expect(screen.queryByTestId('camera')).toBeNull();
+	});
+});

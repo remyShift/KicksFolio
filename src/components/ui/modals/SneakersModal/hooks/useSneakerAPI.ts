@@ -7,7 +7,6 @@ import { useNotifications } from '@/hooks/notifications/useNotifications';
 import useToast from '@/hooks/ui/useToast';
 import { useStoreReview } from '@/hooks/useStoreReview';
 import { useRefreshItems } from '@/modules/collection';
-import { FetchedSneaker } from '@/store/useModalStore';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { imageStorageProxy } from '@/tech/proxy/ImageProxy';
 import { sneakerProxy } from '@/tech/proxy/SneakerProxy';
@@ -24,23 +23,8 @@ import { ModalStep } from '../types';
 
 interface Callbacks {
 	setCurrentSneaker?: (sneaker: Sneaker | null) => void;
-	setFetchedSneaker?: (sneaker: FetchedSneaker | null) => void;
 	setModalStep: (step: ModalStep) => void;
 	setErrorMsg: (error: string) => void;
-}
-
-interface SkuSearchResponse {
-	results: Array<{
-		title: string;
-		brand: string;
-		description: string;
-		gender: string;
-		gallery?: string[];
-		avg_price?: number;
-		sku: string;
-		image?: string | { id: string; uri: string };
-		fromDatabase?: boolean;
-	}>;
 }
 
 export const useSneakerAPI = () => {
@@ -98,87 +82,6 @@ export const useSneakerAPI = () => {
 				});
 			}
 		});
-	};
-
-	const handleSkuSearch = async (sku: string, callbacks: Callbacks) => {
-		if (!user) {
-			callbacks.setErrorMsg('Session expired. Please login again.');
-			return Promise.resolve();
-		}
-
-		if (!sku.trim()) {
-			callbacks.setErrorMsg(
-				t('collection.modal.form.errors.sku.required')
-			);
-			return Promise.resolve();
-		}
-
-		callbacks.setErrorMsg('');
-
-		return sneakerHandler
-			.searchBySku(sku.trim())
-			.then((response: SkuSearchResponse) => {
-				if (
-					response &&
-					response.results &&
-					response.results.length > 0
-				) {
-					const responseResult = response.results[0];
-
-					let imageUri = '';
-					if (
-						responseResult.gallery &&
-						responseResult.gallery.length > 0
-					) {
-						imageUri = responseResult.gallery[0];
-					} else if (responseResult.image) {
-						if (
-							typeof responseResult.image === 'object' &&
-							responseResult.image.uri
-						) {
-							imageUri = responseResult.image.uri;
-						} else if (typeof responseResult.image === 'string') {
-							try {
-								const parsedImage = JSON.parse(
-									responseResult.image
-								);
-								imageUri =
-									parsedImage.uri || responseResult.image;
-							} catch {
-								imageUri = responseResult.image;
-							}
-						}
-					}
-
-					const transformedSneaker: FetchedSneaker = {
-						model: responseResult.title || '',
-						brand: responseResult.brand || 'Other',
-						sku: sku.toUpperCase(),
-						description: responseResult.description || '',
-						gender: responseResult.gender || '',
-						estimated_value: responseResult.avg_price || 0,
-						image: {
-							uri: imageUri,
-						},
-					};
-					callbacks.setFetchedSneaker?.(transformedSneaker);
-					callbacks.setModalStep('addFormImages');
-				}
-				return response;
-			})
-			.catch((error: Error) => {
-				if (error.message.includes('Aucune donnée trouvée')) {
-					callbacks.setErrorMsg(
-						t('collection.modal.form.errors.sku.notFound') ||
-							'No data found for this SKU'
-					);
-				} else {
-					callbacks.setErrorMsg(
-						error.message || 'An error occurred during SKU search'
-					);
-				}
-				throw error;
-			});
 	};
 
 	const handleAddSneaker = async (
@@ -485,97 +388,7 @@ export const useSneakerAPI = () => {
 			});
 	};
 
-	const handleBarcodeSearch = async (
-		barcode: string,
-		callbacks: Callbacks
-	) => {
-		if (!user) {
-			callbacks.setErrorMsg('Session expired. Please login again.');
-			return Promise.resolve();
-		}
-
-		if (!barcode.trim()) {
-			callbacks.setErrorMsg(
-				t('collection.modal.form.errors.barcode.required')
-			);
-			return Promise.resolve();
-		}
-
-		callbacks.setErrorMsg('');
-
-		return sneakerHandler
-			.searchByBarcode(barcode.trim())
-			.then((response: SkuSearchResponse) => {
-				if (
-					response &&
-					response.results &&
-					response.results.length > 0
-				) {
-					const responseResult = response.results[0];
-
-					let imageUri = '';
-					if (
-						responseResult.gallery &&
-						responseResult.gallery.length > 0
-					) {
-						imageUri = responseResult.gallery[0];
-					} else if (responseResult.image) {
-						if (
-							typeof responseResult.image === 'object' &&
-							responseResult.image.uri
-						) {
-							imageUri = responseResult.image.uri;
-						} else if (typeof responseResult.image === 'string') {
-							try {
-								const parsedImage = JSON.parse(
-									responseResult.image
-								);
-								imageUri =
-									parsedImage.uri || responseResult.image;
-							} catch {
-								imageUri = responseResult.image;
-							}
-						}
-					}
-
-					const transformedSneaker: FetchedSneaker = {
-						model: responseResult.title || '',
-						brand: responseResult.brand || 'Other',
-						sku: responseResult.sku.toUpperCase(),
-						description: responseResult.description || '',
-						gender: responseResult.gender || '',
-						estimated_value: responseResult.avg_price || 0,
-						image: {
-							uri: imageUri,
-						},
-					};
-					callbacks.setFetchedSneaker?.(transformedSneaker);
-					callbacks.setModalStep('addFormImages');
-				}
-				return response;
-			})
-			.catch((error: Error) => {
-				if (
-					error.message.includes('No data found for this barcode') ||
-					error.message.includes('Aucune donnée trouvée')
-				) {
-					const errorMessage =
-						t('collection.modal.form.errors.barcode.notFound') ||
-						'No data found for this barcode';
-					callbacks.setErrorMsg(errorMessage);
-				} else {
-					const errorMessage =
-						error.message ||
-						'An error occurred during barcode search';
-					callbacks.setErrorMsg(errorMessage);
-				}
-				throw error;
-			});
-	};
-
 	return {
-		handleSkuSearch,
-		handleBarcodeSearch,
 		handleAddSneaker,
 		handleFormUpdate,
 	};

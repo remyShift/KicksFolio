@@ -19,8 +19,6 @@ describe('SneakerHandler', () => {
 		mockSneakerProvider = {
 			create: jest.fn(),
 			update: jest.fn(),
-			searchBySku: jest.fn(),
-			searchByBarcode: jest.fn(),
 			getReferenceImage: jest.fn(),
 		};
 
@@ -64,20 +62,6 @@ describe('SneakerHandler', () => {
 		ds: false,
 		gender: 'men',
 		sku: 'DH4071-101',
-	};
-
-	const mockSkuSearchResponse = {
-		results: [
-			{
-				title: 'Air Max 90',
-				brand: 'Nike',
-				description: 'Classic sneaker',
-				gender: 'men',
-				gallery: ['image1.jpg'],
-				avg_price: 150,
-				sku: 'DH4071-101',
-			},
-		],
 	};
 
 	describe('createSneaker', () => {
@@ -168,98 +152,6 @@ describe('SneakerHandler', () => {
 				'❌ SneakerHandler.update: Error occurred:',
 				mockError
 			);
-		});
-	});
-
-	describe('searchBySku', () => {
-		it('should successfully search by SKU and return response', async () => {
-			(mockSneakerProvider.searchBySku as any).mockResolvedValue(
-				mockSkuSearchResponse
-			);
-
-			const result = await sneakerHandler.searchBySku('DH4071-101');
-
-			expect(mockSneakerProvider.searchBySku).toHaveBeenCalledWith(
-				'DH4071-101'
-			);
-			expect(result).toEqual(mockSkuSearchResponse);
-			expect(consoleErrorSpy).not.toHaveBeenCalled();
-		});
-
-		it('should handle errors and rethrow them', async () => {
-			const mockError = new Error('SKU search failed');
-			(mockSneakerProvider.searchBySku as any).mockRejectedValue(
-				mockError
-			);
-
-			await expect(
-				sneakerHandler.searchBySku('INVALID-SKU')
-			).rejects.toThrow('SKU search failed');
-
-			expect(mockSneakerProvider.searchBySku).toHaveBeenCalledWith(
-				'INVALID-SKU'
-			);
-			expect(consoleErrorSpy).toHaveBeenCalledWith(
-				'❌ SneakerHandler.searchBySku: Error occurred:',
-				mockError
-			);
-		});
-
-		it('should handle API errors', async () => {
-			const apiError = new Error('External API unavailable');
-			(mockSneakerProvider.searchBySku as any).mockRejectedValue(
-				apiError
-			);
-
-			await expect(
-				sneakerHandler.searchBySku('DH4071-101')
-			).rejects.toThrow('External API unavailable');
-		});
-	});
-
-	describe('searchByBarcode', () => {
-		it('should successfully search by barcode and return response', async () => {
-			(mockSneakerProvider.searchByBarcode as any).mockResolvedValue(
-				mockSkuSearchResponse
-			);
-
-			const result = await sneakerHandler.searchByBarcode('123456789');
-
-			expect(mockSneakerProvider.searchByBarcode).toHaveBeenCalledWith(
-				'123456789'
-			);
-			expect(result).toEqual(mockSkuSearchResponse);
-			expect(consoleErrorSpy).not.toHaveBeenCalled();
-		});
-
-		it('should handle errors and rethrow them', async () => {
-			const mockError = new Error('Barcode search failed');
-			(mockSneakerProvider.searchByBarcode as any).mockRejectedValue(
-				mockError
-			);
-
-			await expect(
-				sneakerHandler.searchByBarcode('INVALID-BARCODE')
-			).rejects.toThrow('Barcode search failed');
-
-			expect(mockSneakerProvider.searchByBarcode).toHaveBeenCalledWith(
-				'INVALID-BARCODE'
-			);
-			expect(consoleErrorSpy).toHaveBeenCalledWith(
-				'❌ SneakerHandler.searchByBarcode: Error occurred:',
-				mockError
-			);
-		});
-
-		it('should handle network errors', async () => {
-			const networkError = new Error('Network timeout');
-			(mockSneakerProvider.searchByBarcode as any).mockRejectedValue(
-				networkError
-			);
-
-			await expect(
-				sneakerHandler.searchByBarcode('123456789')
-			).rejects.toThrow('Network timeout');
 		});
 	});
 });

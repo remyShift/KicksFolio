@@ -5,6 +5,8 @@ import { Alert } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { SneakersModal } from '@/components/ui/modals/SneakersModal';
+import { CatalogProvider } from '@/modules/catalog';
+import { createMemorySearch } from '@/modules/catalog/infra/memory-search';
 import { renderInCollection } from '@/modules/collection/shared/render-in-collection';
 
 import { fillAndBlurInput } from '../../setup';
@@ -19,13 +21,19 @@ jest.mock('@/store/useModalStore', () => ({
 	},
 }));
 
+jest.mock('expo-camera', () => ({
+	Camera: {
+		requestCameraPermissionsAsync: async () => ({ granted: true }),
+	},
+	CameraView: jest.requireActual('react-native').View,
+}));
+
 const setup = async (overrides = {}) => {
 	const mockSetModalStep = jest.fn();
 	const mockStore = {
 		modalStep: 'index',
 		isVisible: true,
 		currentSneaker: null,
-		sneakerSKU: '',
 		fetchedSneaker: null,
 		sneakerToAdd: null,
 		errorMsg: '',
@@ -34,7 +42,6 @@ const setup = async (overrides = {}) => {
 		setModalStep: mockSetModalStep,
 		setIsVisible: jest.fn(),
 		setCurrentSneaker: jest.fn(),
-		setSneakerSKU: jest.fn(),
 		setFetchedSneaker: jest.fn(),
 		setSneakerToAdd: jest.fn(),
 		setErrorMsg: jest.fn(),
@@ -53,7 +60,11 @@ const setup = async (overrides = {}) => {
 	});
 
 	mockUseModalStoreFn.mockReturnValue(mockStore);
-	return await renderInCollection(<SneakersModal />);
+	return await renderInCollection(
+		<CatalogProvider search={createMemorySearch([])}>
+			<SneakersModal />
+		</CatalogProvider>
+	);
 };
 
 describe('SneakersModal', () => {
@@ -65,7 +76,6 @@ describe('SneakersModal', () => {
 			modalStep: 'index',
 			isVisible: true,
 			currentSneaker: null,
-			sneakerSKU: '',
 			fetchedSneaker: null,
 			sneakerToAdd: null,
 			errorMsg: '',
@@ -75,7 +85,6 @@ describe('SneakersModal', () => {
 			setModalStep: mockSetModalStep,
 			setIsVisible: jest.fn(),
 			setCurrentSneaker: jest.fn(),
-			setSneakerSKU: jest.fn(),
 			setFetchedSneaker: jest.fn(),
 			setSneakerToAdd: jest.fn(),
 			setErrorMsg: jest.fn(),
@@ -131,23 +140,16 @@ describe('SneakersModal', () => {
 		});
 	});
 
-	describe('SkuStep (sku)', () => {
-		beforeEach(async () => {
-			await setup({ modalStep: 'sku' });
-		});
+	it('should open the search of the sku step', async () => {
+		await setup({ modalStep: 'sku' });
 
-		it('should render SkuStep with correct content', () => {
-			expect(screen.getByText(/put your sneaker SKU/i)).toBeOnTheScreen();
-			expect(screen.getByPlaceholderText('CJ5482-100')).toBeOnTheScreen();
-		});
+		expect(screen.getByPlaceholderText('CJ5482-100')).toBeOnTheScreen();
+	});
 
-		it('should have search button', () => {
-			expect(screen.getByTestId('search-button')).toBeOnTheScreen();
-		});
+	it('should open the search of the barcode step', async () => {
+		await setup({ modalStep: 'barcode' });
 
-		it('should have back button', () => {
-			expect(screen.getByTestId('back-button')).toBeOnTheScreen();
-		});
+		expect(await screen.findByTestId('camera')).toBeOnTheScreen();
 	});
 
 	describe('FormDetailsStep (addFormDetails)', () => {
