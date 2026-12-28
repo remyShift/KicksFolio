@@ -7,6 +7,8 @@ import {
 	DUNK,
 	OWNER,
 } from '@/modules/sharing/domain/shared-collection.fixtures';
+import { ALICE } from '@/modules/social/domain/collector.fixtures';
+import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
 import {
 	useViewDisplayStateStore,
 	ViewDisplayState,
@@ -19,14 +21,21 @@ jest.unmock('@/store/useViewDisplayStateStore');
 
 const COLLECTION: SharedCollection = { owner: OWNER, items: [DUNK] };
 
-const show = ({ isVisitor }: { isVisitor: boolean }) =>
+const show = ({
+	isVisitor,
+	collectors,
+}: {
+	isVisitor: boolean;
+	collectors?: ReturnType<typeof createMemoryCollectors>;
+}) =>
 	renderInApp(
 		<SharedCollectionProfile
 			collection={COLLECTION}
 			isVisitor={isVisitor}
 			refreshing={false}
 			onRefresh={async () => {}}
-		/>
+		/>,
+		{ collectors }
 	);
 
 describe('SharedCollectionProfile', () => {
@@ -57,12 +66,17 @@ describe('SharedCollectionProfile', () => {
 
 	it('keeps my counts when I open my own link', async () => {
 		(useSession as jest.Mock).mockReturnValue({
-			user: { id: OWNER.id, followers_count: 12, following_count: 34 },
+			user: { id: OWNER.id },
 		});
+		const collectors = createMemoryCollectors([{ ...ALICE, id: OWNER.id }]);
+		await collectors.follow('bob', OWNER.id);
+		await collectors.follow('carol', OWNER.id);
+		await collectors.follow(OWNER.id, 'bob');
 
-		await show({ isVisitor: false });
+		await show({ isVisitor: false, collectors });
 
-		expect(screen.getByText('12')).toBeOnTheScreen();
-		expect(screen.getByText('34')).toBeOnTheScreen();
+		expect(await screen.findByText('2')).toBeOnTheScreen();
+		// The name comes with the link, not with the counts.
+		expect(screen.getByText('@collector')).toBeOnTheScreen();
 	});
 });

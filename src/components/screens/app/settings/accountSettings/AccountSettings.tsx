@@ -3,7 +3,7 @@ import { Alert, Linking } from 'react-native';
 
 import { router } from 'expo-router';
 
-import { useAuth } from '@/hooks/auth/useAuth';
+import { useSignOut } from '@/composition/use-sign-out';
 import useToast from '@/hooks/ui/useToast';
 import SettingsCategory from '@/ui/settings/SettingsCategory';
 import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
@@ -12,7 +12,7 @@ import Spacer from '@/ui/settings/Spacer';
 export default function AccountSettings() {
 	const { t } = useTranslation();
 	const { showSuccessToast } = useToast();
-	const { logout } = useAuth();
+	const signOut = useSignOut();
 
 	const handleLogout = () => {
 		Alert.alert(t('alert.titles.logout'), t('alert.descriptions.logout'), [
@@ -24,7 +24,7 @@ export default function AccountSettings() {
 				text: t('alert.choices.logout'),
 				style: 'destructive',
 				onPress: () => {
-					logout();
+					signOut();
 					setTimeout(() => {
 						showSuccessToast(
 							t('alert.titles.loggedOut'),

@@ -23,15 +23,15 @@ import { createSupabaseSearch } from '@/modules/catalog/infra/supabase-search';
 import { CollectionProvider } from '@/modules/collection';
 import { createSupabaseItems } from '@/modules/collection/infra/supabase-items';
 import { createSupabaseWishes } from '@/modules/collection/infra/supabase-wishes';
+import { NotificationsProvider } from '@/modules/notifications';
+import { createSupabaseNotifications } from '@/modules/notifications/infra/supabase-notifications';
 import { SharingProvider } from '@/modules/sharing';
 import { createSupabaseSharedCollections } from '@/modules/sharing/infra/supabase-shared-collections';
 import { SocialProvider } from '@/modules/social';
 import { createSupabaseCollectors } from '@/modules/social/infra/supabase-collectors';
 import { readPicture } from '@/platform/read-picture';
 import { QUERY_CACHE_KEY } from '@/services/StorageService';
-
-import { useAnnounceFollow } from './use-announce-follow';
-import { useAnnounceItem } from './use-announce-item';
+import { askForReviewFromTimeToTime } from '@/support/store-review';
 
 // The one place where a failed read or write is logged.
 function logError(error: Error) {
@@ -67,6 +67,7 @@ const items = createSupabaseItems(supabase, readPicture);
 const wishes = createSupabaseWishes(supabase);
 const sharedCollections = createSupabaseSharedCollections(supabase);
 const collectors = createSupabaseCollectors(supabase);
+const notifications = createSupabaseNotifications(supabase);
 
 /** Forgets everything when the account signs out. */
 function useForgetOnSignOut(accountId: string | null) {
@@ -84,8 +85,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
 	const { user } = useSession();
 	const accountId = user?.id ?? null;
 	useForgetOnSignOut(accountId);
-	const announceItem = useAnnounceItem();
-	const announceFollow = useAnnounceFollow();
 
 	return (
 		<PersistQueryClientProvider
@@ -96,7 +95,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 				accountId={accountId}
 				items={items}
 				wishes={wishes}
-				onItemAdded={announceItem}
+				onItemAdded={() => void askForReviewFromTimeToTime()}
 			>
 				<SharingProvider
 					accountId={accountId}
@@ -105,13 +104,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
 					<SocialProvider
 						accountId={accountId}
 						collectors={collectors}
-						onFollowChanged={announceFollow}
 					>
-						<CatalogProvider search={search}>
-							<AccountProvider accounts={accounts}>
-								{children}
-							</AccountProvider>
-						</CatalogProvider>
+						<NotificationsProvider
+							accountId={accountId}
+							notifications={notifications}
+						>
+							<CatalogProvider search={search}>
+								<AccountProvider accounts={accounts}>
+									{children}
+								</AccountProvider>
+							</CatalogProvider>
+						</NotificationsProvider>
 					</SocialProvider>
 				</SharingProvider>
 			</CollectionProvider>

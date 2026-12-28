@@ -32,7 +32,9 @@ jest.mock('expo-notifications', () => ({
 	getPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
 	requestPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
 	getExpoPushTokenAsync: jest.fn(),
-	setBadgeCountAsync: jest.fn(),
+	setBadgeCountAsync: jest.fn().mockResolvedValue(true),
+	useLastNotificationResponse: jest.fn(() => null),
+	clearLastNotificationResponse: jest.fn(),
 }));
 
 jest.mock('expo-font', () => ({

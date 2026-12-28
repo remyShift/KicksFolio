@@ -16,11 +16,6 @@ export type User = {
 	followers_count?: number;
 	following_count?: number;
 	is_anonymous?: boolean;
-	notification_preferences?: {
-		push_notifications_enabled: boolean;
-		following_additions_enabled: boolean;
-		new_followers_enabled: boolean;
-	};
 };
 
 /** What the top of a profile needs. The counts are missing when they are not known. */

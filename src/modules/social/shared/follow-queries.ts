@@ -20,7 +20,7 @@ export function useRefreshFollows() {
 		queryClient.invalidateQueries({ queryKey: followsKey(accountId) });
 }
 
-/** Someone else's profile. Null as an id reads nothing. */
+/** A profile, mine included. Null as an id reads nothing. */
 export function useCollector(collectorId: string | null) {
 	const { accountId, collectors } = useSocialDependencies();
 
@@ -30,8 +30,8 @@ export function useCollector(collectorId: string | null) {
 			accountId && collectorId
 				? () => collectors.find(accountId, collectorId)
 				: skipToken,
-		// A visited profile does not stay on the phone.
-		gcTime: 0,
+		// A visited profile does not stay on the phone, mine does.
+		gcTime: collectorId === accountId ? Infinity : 0,
 	});
 }
 

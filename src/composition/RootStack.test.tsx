@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
+
 import { Text } from 'react-native';
 
-import { router, Stack } from 'expo-router';
+import { type Href, router, Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { act } from '@testing-library/react-native';
@@ -11,10 +13,25 @@ import { RootStack } from './RootStack';
 // The setup file replaces it.
 jest.unmock('expo-router');
 
-const useSignedIn = create(() => ({ isSignedIn: false }));
+const useSignedIn = create(() => ({
+	isStarting: false,
+	isSignedIn: false,
+	/** Where a notification that was touched leads, once signed in. */
+	touched: null as '/(app)/profile' | null,
+}));
 const page = (name: string) => () => <Text>{name}</Text>;
 
-const Layout = () => <RootStack {...useSignedIn()} />;
+const Layout = () =>
+	useSignedIn().isStarting ? <Text>splash</Text> : <Navigator />;
+
+function Navigator() {
+	const { isSignedIn, touched } = useSignedIn();
+	useEffect(() => {
+		if (isSignedIn && touched) router.push(touched as Href);
+	}, [isSignedIn, touched]);
+
+	return <RootStack isSignedIn={isSignedIn} />;
+}
 
 const open = (initialUrl: string) =>
 	renderRouter(
@@ -25,6 +42,7 @@ const open = (initialUrl: string) =>
 			'(auth)/login': page('login'),
 			'(app)/_layout': () => <Stack />,
 			'(app)/index': page('home'),
+			'(app)/profile': page('profile'),
 			'share-collection/[shareToken]': page('shared'),
 			'share-collection/anonymous-settings': page('settings'),
 		},
@@ -37,7 +55,13 @@ const signIn = () =>
 	act(async () => useSignedIn.setState({ isSignedIn: true }));
 
 describe('RootStack', () => {
-	beforeEach(() => useSignedIn.setState({ isSignedIn: false }));
+	beforeEach(() =>
+		useSignedIn.setState({
+			isStarting: false,
+			isSignedIn: false,
+			touched: null,
+		})
+	);
 
 	it('goes to the app once signed in from the welcome screen', async () => {
 		const app = await open('/welcome');
@@ -57,5 +81,18 @@ describe('RootStack', () => {
 		await signIn();
 
 		expect(app.getPathname()).toBe('/share-collection/token');
+	});
+
+	it('opens a touched notification once the app has started', async () => {
+		useSignedIn.setState({
+			isStarting: true,
+			isSignedIn: true,
+			touched: '/(app)/profile',
+		});
+		const app = await open('/');
+
+		await act(async () => useSignedIn.setState({ isStarting: false }));
+
+		expect(app.getPathname()).toBe('/profile');
 	});
 });

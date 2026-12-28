@@ -12,8 +12,6 @@ import { router } from 'expo-router';
 
 import { supabase } from '@/config/supabase/supabase';
 import { Auth } from '@/domain/Auth';
-import { useNotifications } from '@/hooks/notifications/useNotifications';
-import { usePushNotifications } from '@/hooks/notifications/usePushNotifications';
 import { storageProvider } from '@/services/StorageService';
 import { authProxy } from '@/tech/proxy/AuthProxy';
 import { AuthContextType } from '@/types/auth';
@@ -26,9 +24,6 @@ const AuthContext = createContext<AuthContextType>({
 	setUser: () => {},
 	refreshUserData: async () => {},
 	clearUserData: () => {},
-	unreadNotificationCount: 0,
-	refreshNotifications: async () => {},
-	updateNotificationPreferences: () => {},
 });
 
 export function useSession() {
@@ -47,22 +42,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	const appState = useAppState();
 	const [isLoading, setIsLoading] = useState(true);
 
-	const {
-		unreadCount,
-		refreshNotifications,
-		fetchUnreadCount,
-		startPolling,
-		stopPolling,
-		markAllAsRead,
-		flushPendingNotifications,
-	} = useNotifications();
-	const { registerForPushNotifications, setBadgeCount, hasPermission } =
-		usePushNotifications();
-
 	const [user, setUser] = useState<User | null>(null);
-	const [notificationPolling, setNotificationPolling] = useState<ReturnType<
-		typeof setInterval
-	> | null>(null);
 
 	const auth = new Auth(authProxy);
 
@@ -208,20 +188,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 										);
 										setIsLoading(false);
 
-										console.log(
-											'[Auth] 🔄 Loading user data in background...'
-										);
-										const bgLoadStart = Date.now();
-										Promise.all([
-											initializeNotifications(),
-										]).then(() => {
-											console.log(
-												'[Auth] ✅ Background loading completed in',
-												Date.now() - bgLoadStart,
-												'ms'
-											);
-										});
-
 										return;
 									}
 								}
@@ -361,20 +327,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 										'[Auth] ⚡ Unlocking UI (setIsLoading false) - Case 2'
 									);
 									setIsLoading(false);
-
-									console.log(
-										'[Auth] 🔄 Loading user data in background (case 2)...'
-									);
-									const bgLoadStart2 = Date.now();
-									Promise.all([
-										initializeNotifications(),
-									]).then(() => {
-										console.log(
-											'[Auth] ✅ Background loading (case 2) completed in',
-											Date.now() - bgLoadStart2,
-											'ms'
-										);
-									});
 
 									return;
 								} catch (linkedUserError) {
@@ -559,33 +511,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 		handleAppStateChange();
 	}, [appState]);
 
-	const initializeNotifications = async () => {
-		try {
-			const {
-				data: { user },
-			} = await supabase.auth.getUser();
-			if (!user) {
-				return;
-			}
-
-			await registerForPushNotifications();
-			await refreshNotifications();
-
-			const interval = startPolling();
-			setNotificationPolling(interval);
-		} catch (error) {
-			console.warn('Failed to initialize notifications:', error);
-		}
-	};
-
-	useEffect(() => {
-		if (user && hasPermission) {
-			setBadgeCount(unreadCount);
-		} else if (!user) {
-			setBadgeCount(0);
-		}
-	}, [unreadCount, user, hasPermission, setBadgeCount]);
-
 	const initializeUserData = async (userId: string) => {
 		console.log('[Auth] 🔄 initializeUserData called');
 		const initStart = Date.now();
@@ -606,19 +531,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 						};
 						setUser(userWithUrl as User);
 						storageProvider.setUserData(userWithUrl as User);
-
-						console.log('[Auth] 🔄 Loading notifications...');
-						const loadingStart = Date.now();
-						return Promise.all([initializeNotifications()]).then(
-							(results) => {
-								console.log(
-									'[Auth] ✅ All data loaded in',
-									Date.now() - loadingStart,
-									'ms'
-								);
-								return results;
-							}
-						);
 					} else if (attempt < maxRetries) {
 						return new Promise((resolve) => {
 							setTimeout(() => {
@@ -710,57 +622,15 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	const clearUserData = () => {
 		setUser(null);
 
-		setBadgeCount(0);
-
-		if (notificationPolling) {
-			stopPolling(notificationPolling);
-			setNotificationPolling(null);
-		}
-
 		storageProvider.clearSessionData();
 	};
 
 	const handleAppStateChange = async () => {
 		if (appState === 'background') {
-			await flushPendingNotifications();
 			await storageProvider.saveAppState({
 				user,
 			});
-		} else if (appState === 'active' && user) {
-			try {
-				await markAllAsRead();
-				await fetchUnreadCount();
-			} catch (error) {
-				console.warn('Failed to mark notifications as read:', error);
-			}
 		}
-	};
-
-	const updateNotificationPreferences = (
-		preferences: Partial<{
-			push_notifications_enabled: boolean;
-			following_additions_enabled: boolean;
-			new_followers_enabled: boolean;
-		}>
-	) => {
-		if (!user) return;
-
-		const currentPreferences = user.notification_preferences || {
-			push_notifications_enabled: true,
-			following_additions_enabled: true,
-			new_followers_enabled: true,
-		};
-
-		const updatedUser = {
-			...user,
-			notification_preferences: {
-				...currentPreferences,
-				...preferences,
-			},
-		};
-
-		setUser(updatedUser);
-		storageProvider.setUserData(updatedUser);
 	};
 
 	return (
@@ -771,9 +641,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 				setUser,
 				refreshUserData,
 				clearUserData,
-				unreadNotificationCount: unreadCount,
-				refreshNotifications: fetchUnreadCount,
-				updateNotificationPreferences,
 			}}
 		>
 			{children}

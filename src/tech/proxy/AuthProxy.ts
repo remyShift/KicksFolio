@@ -150,12 +150,6 @@ export class AuthProxy implements AuthProviderInterface {
 			...userData,
 			followers_count: followersCount,
 			following_count: followingCount,
-			notification_preferences: {
-				push_notifications_enabled: true,
-				following_additions_enabled:
-					userData.following_additions_enabled ?? true,
-				new_followers_enabled: userData.new_followers_enabled ?? true,
-			},
 		};
 	}
 

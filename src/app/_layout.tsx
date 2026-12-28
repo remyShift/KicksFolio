@@ -4,6 +4,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import Toast from 'react-native-toast-message';
 
 import { useFonts } from 'expo-font';
+import { router } from 'expo-router';
 
 import { vexo } from 'vexo-analytics';
 
@@ -12,9 +13,10 @@ import { AppProviders } from '@/composition/AppProviders';
 import { useGreetArrival } from '@/composition/arrival';
 import { RootStack } from '@/composition/RootStack';
 import { SessionProvider, useSession } from '@/contexts/authContext';
-import { useNotificationNavigation } from '@/hooks/notifications/useNotificationNavigation';
 import { useAppInitialization } from '@/hooks/useAppInitialization';
 import '@/locales/i18n';
+import { useReceiveNotifications } from '@/modules/notifications';
+import { usePreferences } from '@/platform/preferences/preferences';
 import { useSplashScreenStore } from '@/store/useSplashScreenStore';
 import { toastConfig } from '@/ui/toast-config';
 
@@ -52,7 +54,11 @@ function AppContent() {
 function RootNavigator() {
 	const { user, isLoading } = useSession();
 
-	useNotificationNavigation();
+	useReceiveNotifications({
+		language: usePreferences(({ language }) => language),
+		onOpened: (accountId) =>
+			router.push(`/(app)/(tabs)/search/${accountId}`),
+	});
 	useGreetArrival();
 
 	if (isLoading) {

@@ -4,10 +4,11 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 
 import AccountSettings from '@/components/screens/app/settings/accountSettings/AccountSettings';
-import NotificationSettings from '@/components/screens/app/settings/notificationSettings/NotificationSettings';
+import { useSignOut } from '@/composition/use-sign-out';
 import { useSession } from '@/contexts/authContext';
 import { useAuth } from '@/hooks/auth/useAuth';
 import useToast from '@/hooks/ui/useToast';
+import { NotificationSettings } from '@/modules/notifications';
 import { ChangelogMenuItem } from '@/support/changelog/ChangelogMenuItem';
 import AppSettings from '@/support/settings/AppSettings';
 import SettingsHeader from '@/support/settings/SettingsHeader';
@@ -18,6 +19,7 @@ export default function Settings() {
 	const { user } = useSession();
 	const { showSuccessToast, showErrorToast } = useToast();
 	const { logout, deleteAccount } = useAuth();
+	const signOut = useSignOut();
 
 	const handleDeleteAccount = () => {
 		Alert.alert(
@@ -86,7 +88,7 @@ export default function Settings() {
 					<SettingsMenuItem
 						icon="log-out-outline"
 						label={t('settings.titles.logout')}
-						onPress={logout}
+						onPress={() => void signOut()}
 						color="#6b7280"
 						textColor="#374151"
 						testID="logout-button"
