@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { MainButton } from '@/ui/buttons/MainButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
+import { TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
 import { TextField } from '@/ui/form/TextField';
 
 import { SUPPORT_EMAIL, writeToSupport } from '../support-email';
@@ -120,7 +121,7 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 						className="flex-1"
 						keyboardShouldPersistTaps="handled"
 						contentContainerStyle={{ flexGrow: 1, padding: 8 }}
-						bottomOffset={10}
+						bottomOffset={TEXT_AREA_MARGIN}
 					>
 						<View className="gap-6 px-4">
 							<ErrorMessage

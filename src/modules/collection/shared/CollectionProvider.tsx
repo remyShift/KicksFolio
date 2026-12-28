@@ -11,6 +11,8 @@ type CollectionDependencies = {
 	wishes: WishRepository;
 	/** What the rest of the app does about it. */
 	onItemAdded: (item: Item) => void;
+	/** After any write, once `useItems` is fresh. */
+	onItemsChanged: () => void;
 };
 
 const CollectionContext = createContext<CollectionDependencies | null>(null);
@@ -22,9 +24,12 @@ export function CollectionProvider({
 	items,
 	wishes,
 	onItemAdded,
+	onItemsChanged,
 }: CollectionDependencies & { children: ReactNode }) {
 	return (
-		<CollectionContext value={{ accountId, items, wishes, onItemAdded }}>
+		<CollectionContext
+			value={{ accountId, items, wishes, onItemAdded, onItemsChanged }}
+		>
 			{children}
 		</CollectionContext>
 	);

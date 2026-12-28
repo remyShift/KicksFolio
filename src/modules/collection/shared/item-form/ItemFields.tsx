@@ -103,7 +103,7 @@ export function ItemFields({
 				testID="model"
 			/>
 
-			<View className="flex flex-row gap-1" style={{ zIndex: 10 }}>
+			<View className="flex flex-row gap-1">
 				<SelectField
 					{...field('brandId')}
 					placeholder={t('collection.modal.form.placeholders.brand')}

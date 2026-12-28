@@ -2,6 +2,7 @@ import type { SizeUnit } from '@/kernel/shoe-size';
 import { BRANDS } from '@/modules/catalog';
 
 import type { Item } from '../../domain/item';
+import { plainDescription } from '../../domain/new-item';
 import type { ItemValues } from '../../shared/item-form/item-schema';
 
 const toText = (value: number | null) => (value ? `${value}` : '');
@@ -19,7 +20,7 @@ export function currentValues(item: Item, unit: SizeUnit): ItemValues {
 		size: toText(size[unit]),
 		condition: toText(item.condition),
 		pricePaid: toText(item.pricePaid),
-		description: reference.description ?? '',
+		description: plainDescription(reference.description) ?? '',
 		hasOriginalBox,
 		isDeadstock,
 		isForWomen: reference.gender === 'women',

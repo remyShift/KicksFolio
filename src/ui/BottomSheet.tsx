@@ -23,6 +23,8 @@ import { toastConfig } from './toast-config';
 const SPRING = { damping: 20, stiffness: 300, mass: 0.8 };
 /** Points per second. */
 const FLICK = 800;
+/** Above the handle, not seen: a finger needs more room than what it shows. */
+const GRIP = 22;
 
 type BottomSheetProps = {
 	isOpen: boolean;
@@ -33,14 +35,17 @@ type BottomSheetProps = {
 	children: ReactNode;
 };
 
-/** Slides over the screen. Pulling it down or pressing around it closes it. */
+/**
+ * Slides over the screen. Pulling its handle down or pressing around it closes
+ * it. Its content keeps its own gestures, which Android would give to the sheet.
+ */
 export function BottomSheet({
 	isOpen,
 	onClose,
 	coverage,
 	children,
 }: BottomSheetProps) {
-	const height = useWindowDimensions().height * coverage;
+	const height = useWindowDimensions().height * coverage + GRIP;
 	const translateY = useSharedValue(height);
 
 	useEffect(() => {
@@ -104,14 +109,17 @@ export function BottomSheet({
 					className="absolute bottom-0 left-0 right-0"
 					style={[sheetStyle, { height }]}
 				>
-					<View className="w-full items-center pt-3 pb-2">
-						<View className="w-24 h-1 bg-gray-300 rounded-full" />
-					</View>
 					<GestureDetector gesture={pan}>
-						<Animated.View className="flex-1 bg-background rounded-t-3xl px-4 py-3">
-							{children}
+						<Animated.View
+							className="w-full items-center pb-2"
+							style={{ paddingTop: GRIP + 10 }}
+						>
+							<View className="w-24 h-1 bg-gray-300 rounded-full" />
 						</Animated.View>
 					</GestureDetector>
+					<View className="flex-1 bg-background rounded-t-3xl px-4 py-3">
+						{children}
+					</View>
 				</Animated.View>
 
 				{/* The one of the app is under the sheet. */}

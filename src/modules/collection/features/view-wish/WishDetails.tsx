@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
+import { plainDescription } from '../../domain/new-item';
 import type { Wish } from '../../domain/wish';
 
 type WishDetailsProps = {
@@ -64,7 +65,7 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 					indicatorStyle="black"
 				>
 					<Text className="font-open-sans text-sm text-gray-900">
-						{reference.description ??
+						{plainDescription(reference.description) ??
 							t('collection.details.noDescription')}
 					</Text>
 				</ScrollView>

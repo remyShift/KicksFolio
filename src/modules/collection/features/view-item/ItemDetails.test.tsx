@@ -25,6 +25,33 @@ describe('ItemDetails', () => {
 		}
 	});
 
+	it('shows the description without its HTML tags', async () => {
+		await render(
+			<ItemDetails
+				item={anItem({
+					details: { reference: { description: 'Red<br>Black' } },
+				})}
+			/>
+		);
+
+		expect(screen.getByText('Red\nBlack')).toBeOnTheScreen();
+	});
+
+	it('starts from the first photo and the top of the description with another item', async () => {
+		const photos = [{ id: 'side', url: 'https://images.test/side.png' }];
+		const photo = () => screen.getByLabelText(/Photo 1 of 1/);
+		await render(<ItemDetails item={anItem({ id: 'one', photos })} />);
+		const first = photo();
+		const description = screen.getByText('No description');
+
+		await screen.rerender(
+			<ItemDetails item={anItem({ id: 'two', photos })} />
+		);
+
+		expect(photo()).not.toBe(first);
+		expect(screen.getByText('No description')).not.toBe(description);
+	});
+
 	it('marks a women model and a deadstock pair', async () => {
 		await render(
 			<ItemDetails

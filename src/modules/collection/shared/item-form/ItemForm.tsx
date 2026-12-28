@@ -13,6 +13,7 @@ import { usePreferences } from '@/platform/preferences/preferences';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { NextButton } from '@/ui/buttons/NextButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
+import { TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
 import type { ItemDraft } from '../../domain/new-item';
@@ -146,7 +147,7 @@ export function ItemForm({
 				scrollEnabled={isTyping}
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ flexGrow: 1, padding: 8 }}
-				bottomOffset={10}
+				bottomOffset={TEXT_AREA_MARGIN}
 			>
 				<View className="flex-1 gap-4">
 					<View className="mb-4">

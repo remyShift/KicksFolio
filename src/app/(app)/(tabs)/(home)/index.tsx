@@ -30,8 +30,9 @@ export default function Index() {
 
 	return (
 		<View className="flex-1 bg-background">
-			<ScrollView className="flex-1 mt-16">
-				<View className="flex-1 gap-8">
+			<ScrollView className="flex-1 mt-12">
+				{/* The tall letters of the title would be cut at the very top. */}
+				<View className="flex-1 gap-8 pt-4">
 					<PageTitle content="KicksFolio" />
 					<View className="flex-1 gap-4">
 						<Title
@@ -52,7 +53,9 @@ export default function Index() {
 
 					<FollowedFeed
 						onOpen={(collectorId) =>
-							router.push(`/(app)/(tabs)/search/${collectorId}`)
+							router.push(
+								`/(app)/(tabs)/(home)/collector/${collectorId}`
+							)
 						}
 						onBrowse={() => router.push('/(app)/(tabs)/search')}
 					/>

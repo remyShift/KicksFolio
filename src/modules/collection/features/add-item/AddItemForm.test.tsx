@@ -108,6 +108,20 @@ describe('AddItemForm', () => {
 		);
 	});
 
+	it('shows the brands only while one is being chosen', async () => {
+		await setup();
+		await press('next-to-details-button');
+		expect(screen.queryByText('REEBOK')).toBeNull();
+
+		await press('brand-input');
+		await fireEvent.press(screen.getByText('REEBOK'));
+
+		expect(screen.getByTestId('brand-input-value').props.children).toBe(
+			'REEBOK'
+		);
+		expect(screen.queryByText('ASICS')).toBeNull();
+	});
+
 	it('tells the error of a field when leaving it, until it is right', async () => {
 		await setup();
 		await press('next-to-details-button');

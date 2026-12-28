@@ -1,6 +1,7 @@
 import type { FieldValues } from 'react-hook-form';
 import { Text, TextInput, type TextInputProps, View } from 'react-native';
 
+import { FIELD_HEIGHT, TEXT_AREA_HEIGHT } from './field-margin';
 import { type TypingProps, useTyping } from './use-typing';
 
 type TextFieldProps<Values extends FieldValues> = TypingProps<Values> &
@@ -61,7 +62,7 @@ export function TextField<Values extends FieldValues>({
 				numberOfLines={numberOfLines}
 				scrollEnabled={scrollEnabled}
 				textAlignVertical={textAlignVertical}
-				style={{ height: multiline ? 135 : 40 }}
+				style={{ height: multiline ? TEXT_AREA_HEIGHT : FIELD_HEIGHT }}
 				className={`rounded-md p-2 border-2 w-full font-open-sans-semibold ${
 					editable
 						? `bg-white text-gray-900 ${borderColor}`

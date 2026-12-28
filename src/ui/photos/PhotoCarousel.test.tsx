@@ -126,7 +126,8 @@ describe('PhotoCarousel', () => {
 		await answer('Choose from the gallery');
 
 		expect(alert).toHaveBeenLastCalledWith(
-			'No picture. Check that KicksFolio can use your camera and your photos.'
+			'No picture',
+			'Check that KicksFolio can use your camera and your photos.'
 		);
 	});
 

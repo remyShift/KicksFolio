@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import Index from '@/app/(app)/(tabs)/index';
+import Index from '@/app/(app)/(tabs)/(home)/index';
 import { useSheet } from '@/composition/item-sheet/sheet';
 import type { Item } from '@/modules/collection';
 import { JORDAN } from '@/modules/collection/domain/item.fixtures';

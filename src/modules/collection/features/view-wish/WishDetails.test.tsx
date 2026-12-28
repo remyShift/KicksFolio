@@ -28,6 +28,12 @@ describe('WishDetails', () => {
 		}
 	});
 
+	it('shows the description without its HTML tags', async () => {
+		await show({ ...SAMBA, description: '<p>White<br/>Black<BR></p>' });
+
+		expect(screen.getByText('White\nBlack')).toBeOnTheScreen();
+	});
+
 	it('says what is missing', async () => {
 		await show({ ...KAYANO, brand: null });
 

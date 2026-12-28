@@ -12,7 +12,13 @@ import WelcomeImageCarousel from './WelcomeImageCarousel';
 
 export default function WelcomeScreen() {
 	const { t } = useTranslation();
-	const [purpose, setPurpose] = useState<AuthPurpose | null>(null);
+	const [purpose, setPurpose] = useState<AuthPurpose>('signup');
+	const [isChoosing, setIsChoosing] = useState(false);
+
+	const choose = (chosen: AuthPurpose) => {
+		setPurpose(chosen);
+		setIsChoosing(true);
+	};
 
 	return (
 		<View className="flex-1 bg-background gap-12">
@@ -34,21 +40,25 @@ export default function WelcomeScreen() {
 					<View className="gap-4 w-full">
 						<MainButton
 							content={t('auth.buttons.signUp')}
-							onPress={() => setPurpose('signup')}
+							onPress={() => choose('signup')}
 							isWide
 						/>
 
 						<MainButton
 							content={t('auth.buttons.login')}
 							isOutlined
-							onPress={() => setPurpose('login')}
+							onPress={() => choose('login')}
 							isWide
 						/>
 					</View>
 				</SlideIn>
 			</View>
 
-			<AuthSheet purpose={purpose} onClose={() => setPurpose(null)} />
+			<AuthSheet
+				purpose={purpose}
+				isOpen={isChoosing}
+				onClose={() => setIsChoosing(false)}
+			/>
 		</View>
 	);
 }

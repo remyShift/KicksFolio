@@ -26,7 +26,7 @@ type AppSettingsProps = {
 };
 
 export default function AppSettings({ username }: AppSettingsProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const { language, sizeUnit, currency } = usePreferences();
 	const [isReportingBug, setIsReportingBug] = useState(false);
 
@@ -35,9 +35,10 @@ export default function AppSettings({ username }: AppSettingsProps) {
 		async (value: Preferences[N]) => {
 			await setPreference(name, value);
 			const texts: string = `settings.${name}`;
+			// Not `t`, which still speaks the language of before the change.
 			toast.success(
-				t(`${texts}.title`),
-				t(`${texts}.description`, { unit: value })
+				i18n.t(`${texts}.title`),
+				i18n.t(`${texts}.description`, { unit: value })
 			);
 		};
 

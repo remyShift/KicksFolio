@@ -17,9 +17,11 @@ export function useItems() {
 
 /** To call after a write, so that every screen shows it. */
 export function useRefreshItems() {
-	const { accountId } = useCollectionDependencies();
+	const { accountId, onItemsChanged } = useCollectionDependencies();
 	const queryClient = useQueryClient();
 
-	return () =>
-		queryClient.invalidateQueries({ queryKey: itemsKey(accountId) });
+	return async () => {
+		await queryClient.invalidateQueries({ queryKey: itemsKey(accountId) });
+		onItemsChanged();
+	};
 }

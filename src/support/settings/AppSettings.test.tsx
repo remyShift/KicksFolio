@@ -10,6 +10,7 @@ import {
 } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
+import i18n from '@/locales/i18n';
 import { usePreferences } from '@/platform/preferences/preferences';
 
 import { OpenIssueProvider } from '../bug-report/open-issue';
@@ -52,6 +53,8 @@ describe('AppSettings', () => {
 		openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
 	});
 
+	afterEach(() => i18n.changeLanguage('en'));
+
 	it.each([
 		['size-unit-toggle', 'EU', { sizeUnit: 'EU' }],
 		['currency-toggle', 'EUR', { currency: 'EUR' }],
@@ -64,6 +67,18 @@ describe('AppSettings', () => {
 		await waitFor(() =>
 			expect(showToast).toHaveBeenCalledWith(
 				expect.objectContaining({ type: 'success' })
+			)
+		);
+	});
+
+	it('confirms a new language in that language', async () => {
+		await render(<AppSettings />);
+
+		await toggle('language-toggle', 'FR');
+
+		await waitFor(() =>
+			expect(showToast).toHaveBeenCalledWith(
+				expect.objectContaining({ text1: 'Langue modifiée.' })
 			)
 		);
 	});

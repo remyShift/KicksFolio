@@ -10,7 +10,7 @@ import { useSheet } from '@/composition/item-sheet/sheet';
 import { TabAddButton } from '@/ui/buttons/TabAddButton';
 
 export const unstable_settings = {
-	anchor: 'index',
+	anchor: '(home)',
 };
 
 export default function TabLayout() {
@@ -38,7 +38,7 @@ export default function TabLayout() {
 			}}
 		>
 			<Tabs.Screen
-				name="index"
+				name="(home)"
 				options={{
 					title: t('navigation.navbar.home'),
 					tabBarIcon: ({ color }) => (
@@ -67,6 +67,7 @@ export default function TabLayout() {
 				name="add"
 				options={{
 					title: '',
+					tabBarAccessibilityLabel: t('ui.buttons.add'),
 					tabBarIcon: () => <TabAddButton onPress={handleAddPress} />,
 				}}
 				listeners={{

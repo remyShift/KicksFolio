@@ -91,4 +91,24 @@ describe('useMyAccount', () => {
 		await act(() => result.current.refresh());
 		await expectStatus(result, 'signedIn');
 	});
+
+	it('is still unreachable while it tries again', async () => {
+		const profiles = createMemoryProfiles([ADA]);
+		const mine = jest.spyOn(profiles, 'mine').mockImplementation(offline);
+		const { result } = await setup({ accountId: 'ada' }, profiles);
+		await expectStatus(result, 'unreachable');
+
+		let answer: (profile: Profile) => void = () => {};
+		mine.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+		await act(async () => {
+			void result.current.refresh();
+			// The cache tells the screens a moment later.
+			await new Promise((resolve) => setTimeout(resolve, 10));
+		});
+		expect(mine).toHaveBeenCalledTimes(3);
+		expect(result.current.account.status).toBe('unreachable');
+
+		await act(async () => answer(ADA));
+		await expectStatus(result, 'signedIn');
+	});
 });

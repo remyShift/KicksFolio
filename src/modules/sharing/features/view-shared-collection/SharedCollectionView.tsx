@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { MainButton } from '@/ui/buttons/MainButton';
 
 import type { SharedCollection } from '../../domain/shared-collection';
+import { sharedCollectionKey } from '../../shared/shared-collection-queries';
 import { useSharingDependencies } from '../../shared/SharingProvider';
 
 type SharedCollectionViewProps = {
@@ -30,7 +31,7 @@ export function SharedCollectionView({
 	const { sharedCollections } = useSharingDependencies();
 	const [refreshing, setRefreshing] = useState(false);
 	const { data, isPending, refetch } = useQuery({
-		queryKey: ['shared-collection', token],
+		queryKey: sharedCollectionKey(token),
 		queryFn: () => sharedCollections.open(token),
 		// Someone else's collection does not stay on the phone.
 		gcTime: 0,

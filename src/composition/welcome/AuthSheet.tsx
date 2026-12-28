@@ -13,25 +13,26 @@ const FORMS = { login: '/login', signup: '/sign-up' } as const;
 export type AuthPurpose = keyof typeof FORMS;
 
 type AuthSheetProps = {
-	/** Null when the sheet is closed. */
-	purpose: AuthPurpose | null;
+	/** Kept once closed: the sheet shows it until it is gone. */
+	purpose: AuthPurpose;
+	isOpen: boolean;
 	onClose: () => void;
 };
 
 /** Asks how to sign in or sign up: with Google, Apple or an email. */
-export function AuthSheet({ purpose, onClose }: AuthSheetProps) {
+export function AuthSheet({ purpose, isOpen, onClose }: AuthSheetProps) {
 	const { t } = useTranslation();
 
 	const continueWithEmail = () => {
 		onClose();
-		if (purpose) router.push(FORMS[purpose]);
+		router.push(FORMS[purpose]);
 	};
 
 	return (
-		<BottomSheet isOpen={purpose !== null} onClose={onClose} coverage={0.4}>
+		<BottomSheet isOpen={isOpen} onClose={onClose} coverage={0.4}>
 			<View className="px-2 py-5 flex-1">
 				<Text className="text-2xl font-bold text-gray-900 mb-8 text-center">
-					{purpose && t(`auth.titles.${purpose}`)}
+					{t(`auth.titles.${purpose}`)}
 				</Text>
 
 				<View className="mb-6">
