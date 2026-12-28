@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { Item, ItemStatus, Photo } from '../domain/item';
+import type { Item, ItemStatus, Photo, SneakerDetails } from '../domain/item';
 import type { ItemRepository } from '../domain/item-repository';
 import { type ReadPicture, upload } from './supabase-pictures';
 import {
@@ -70,21 +70,52 @@ function toItem(row: CollectionRow): Item {
 	};
 }
 
+function toColumns(
+	item: Pick<Item, 'condition' | 'status' | 'pricePaid' | 'estimatedValue'>,
+	details: Omit<SneakerDetails, 'reference'>
+) {
+	return {
+		size_eu: details.size.EU,
+		size_us: details.size.US,
+		condition: item.condition,
+		status_id: ID_BY_STATUS[item.status],
+		price_paid: item.pricePaid,
+		estimated_value: item.estimatedValue,
+		og_box: details.hasOriginalBox,
+		ds: details.isDeadstock,
+	};
+}
+
 export function createSupabaseItems(
 	supabase: SupabaseClient,
 	readPicture: ReadPicture
 ): ItemRepository {
-	async function savePhotos(folder: string, photos: string[]) {
+	async function savePhotos(folder: string, photos: (Photo | string)[]) {
 		const now = Date.now();
-		return Promise.all(
-			photos.map(async (photo, index) =>
-				upload(supabase, {
-					bucket: 'sneakers',
-					path: `${folder}/${now}-${index}.jpg`,
-					content: await readPicture(photo),
-				})
-			)
+		const saving = photos.map(async (photo, index) =>
+			typeof photo === 'string'
+				? upload(supabase, {
+						bucket: 'sneakers',
+						path: `${folder}/${now}-${index}.jpg`,
+						content: await readPicture(photo),
+					})
+				: { id: photo.id, uri: photo.url }
 		);
+		// A failure waits for the others, so that a clean-up finds them all.
+		await Promise.allSettled(saving);
+		return Promise.all(saving);
+	}
+
+	/** Empties a folder, except for these addresses. A failure only leaves files behind. */
+	async function removePhotos(folder: string, kept: string[] = []) {
+		const bucket = supabase.storage.from('sneakers');
+		const { data: files } = await bucket.list(folder);
+		const paths = (files ?? [])
+			.map(({ name }) => `${folder}/${name}`)
+			.filter(
+				(path) => !kept.some((url) => url.includes(encodeURI(path)))
+			);
+		if (paths.length > 0) await bucket.remove(paths);
 	}
 
 	async function remove(accountId: string, itemId: string) {
@@ -97,12 +128,7 @@ export function createSupabaseItems(
 		if (error) throw error;
 
 		// The item is gone: failing here would tell the owner otherwise.
-		const photos = supabase.storage.from('sneakers');
-		const folder = `${accountId}/${itemId}`;
-		const { data: files } = await photos.list(folder);
-		if (files && files.length > 0) {
-			await photos.remove(files.map(({ name }) => `${folder}/${name}`));
-		}
+		await removePhotos(`${accountId}/${itemId}`);
 	}
 
 	return {
@@ -128,14 +154,7 @@ export function createSupabaseItems(
 						readPicture,
 						details.reference
 					),
-					size_eu: details.size.EU,
-					size_us: details.size.US,
-					condition: item.condition,
-					status_id: ID_BY_STATUS[item.status],
-					price_paid: item.pricePaid,
-					estimated_value: item.estimatedValue,
-					og_box: details.hasOriginalBox,
-					ds: details.isDeadstock,
+					...toColumns(item, details),
 					images: [],
 				})
 				.select('id')
@@ -164,6 +183,40 @@ export function createSupabaseItems(
 				await remove(accountId, created.id).catch(() => {});
 				throw photosError;
 			}
+		},
+
+		async save(accountId, { id, photos, details, ...item }) {
+			const { reference } = details;
+			const folder = `${accountId}/${id}`;
+			const sneakerId =
+				'id' in reference
+					? reference.id
+					: await findOrCreateReference(
+							supabase,
+							readPicture,
+							reference
+						);
+			const images = await savePhotos(folder, photos);
+
+			const { data, error } = await supabase
+				.from('collections')
+				.update({
+					sneaker_id: sneakerId,
+					...toColumns(item, details),
+					images,
+				})
+				.eq('id', id)
+				.eq('user_id', accountId)
+				.select(ITEM_COLUMNS)
+				.single<CollectionRow>();
+
+			if (error) throw error;
+
+			await removePhotos(
+				folder,
+				images.map(({ uri }) => uri)
+			);
+			return toItem(data);
 		},
 
 		remove,

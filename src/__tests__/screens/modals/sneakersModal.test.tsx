@@ -2,12 +2,18 @@ import { act } from 'react';
 
 import { Alert } from 'react-native';
 
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { SneakersModal } from '@/components/ui/modals/SneakersModal';
 import { CatalogProvider } from '@/modules/catalog';
 import { createMemorySearch } from '@/modules/catalog/infra/memory-search';
-import { renderInCollection } from '@/modules/collection/shared/render-in-collection';
+import { toItem, toLegacySneaker } from '@/modules/collection';
+import type { ItemRepository } from '@/modules/collection/domain/item-repository';
+import { createMemoryItems } from '@/modules/collection/infra/memory-items';
+import {
+	ACCOUNT_ID,
+	renderInCollection,
+} from '@/modules/collection/shared/render-in-collection';
 
 import { fillAndBlurInput } from '../../setup';
 import { mockSneaker } from './modalSetup';
@@ -28,25 +34,17 @@ jest.mock('expo-camera', () => ({
 	CameraView: jest.requireActual('react-native').View,
 }));
 
-const setup = async (overrides = {}) => {
+const setup = async (overrides = {}, items?: ItemRepository) => {
 	const mockSetModalStep = jest.fn();
 	const mockStore = {
 		modalStep: 'index',
 		isVisible: true,
 		currentSneaker: null,
 		foundReference: null,
-		sneakerToAdd: null,
-		errorMsg: '',
-		validateForm: null,
-		clearFormErrors: null,
 		setModalStep: mockSetModalStep,
 		setIsVisible: jest.fn(),
 		setCurrentSneaker: jest.fn(),
 		setFoundReference: jest.fn(),
-		setSneakerToAdd: jest.fn(),
-		setErrorMsg: jest.fn(),
-		setValidateForm: jest.fn(),
-		setClearFormErrors: jest.fn(),
 		resetModalData: jest.fn(),
 		...overrides,
 	};
@@ -59,7 +57,8 @@ const setup = async (overrides = {}) => {
 	return await renderInCollection(
 		<CatalogProvider search={createMemorySearch([])}>
 			<SneakersModal />
-		</CatalogProvider>
+		</CatalogProvider>,
+		{ items }
 	);
 };
 
@@ -73,18 +72,10 @@ describe('SneakersModal', () => {
 			isVisible: true,
 			currentSneaker: null,
 			foundReference: null,
-			sneakerToAdd: null,
-			errorMsg: '',
-			validateForm: null,
-			clearFormErrors: null,
 			setModalStep: mockSetModalStep,
 			setIsVisible: jest.fn(),
 			setCurrentSneaker: jest.fn(),
 			setFoundReference: jest.fn(),
-			setSneakerToAdd: jest.fn(),
-			setErrorMsg: jest.fn(),
-			setValidateForm: jest.fn(),
-			setClearFormErrors: jest.fn(),
 			resetModalData: jest.fn(),
 		};
 
@@ -144,80 +135,45 @@ describe('SneakersModal', () => {
 		expect(await screen.findByTestId('camera')).toBeOnTheScreen();
 	});
 
-	describe('EditFormStep (editForm)', () => {
-		let modelInput: any;
-		let brandInput: any;
-		let statusInput: any;
-		let sizeInput: any;
-		let conditionInput: any;
-		let priceInput: any;
-		let descriptionInput: any;
-
-		beforeEach(async () => {
-			await setup({
-				modalStep: 'editForm',
-				currentSneaker: mockSneaker,
-			});
-
-			modelInput = screen.getByTestId('model-input');
-			brandInput = screen.getByTestId('brand_id-input');
-			statusInput = screen.getByTestId('status_id-input');
-			sizeInput = screen.getByTestId('size-input');
-			conditionInput = screen.getByTestId('condition-input');
-			priceInput = screen.getByTestId('price-input');
-			descriptionInput = screen.getByTestId('description-input');
+	it('should close the modal once the sneaker is deleted', async () => {
+		const alert = jest.spyOn(Alert, 'alert').mockImplementation();
+		const setIsVisible = jest.fn();
+		await setup({
+			modalStep: 'edit',
+			currentSneaker: mockSneaker,
+			setIsVisible,
 		});
 
-		it('should render EditFormStep with pre-filled values', () => {
-			expect(modelInput.props.value).toBe('Air Max 1');
-			expect(
-				screen.getByTestId('brand_id-input-value').props.children
-			).toBe('NIKE');
-		});
+		await fireEvent.press(screen.getByTestId('delete-button'));
+		expect(setIsVisible).not.toHaveBeenCalled();
 
-		it('should have update button', () => {
-			expect(screen.getByTestId('edit-button')).toBeOnTheScreen();
-		});
+		const [, confirm] = alert.mock.calls[0][2] ?? [];
+		await act(async () => confirm.onPress?.());
 
-		it('should close the modal once the sneaker is deleted', async () => {
-			const alert = jest.spyOn(Alert, 'alert').mockImplementation();
-			const setIsVisible = jest.fn();
-			await setup({
-				modalStep: 'editForm',
-				currentSneaker: mockSneaker,
-				setIsVisible,
-			});
+		expect(setIsVisible).toHaveBeenCalledWith(false);
+	});
 
-			await fireEvent.press(screen.getAllByTestId('delete-button')[0]);
-			expect(setIsVisible).not.toHaveBeenCalled();
+	it('should show the sneaker once it is edited', async () => {
+		const setCurrentSneaker = jest.fn();
+		const setModalStep = jest.fn();
+		const mine = toItem({ ...mockSneaker, user_id: ACCOUNT_ID });
+		await setup(
+			{
+				modalStep: 'edit',
+				currentSneaker: toLegacySneaker(mine),
+				setCurrentSneaker,
+				setModalStep,
+			},
+			createMemoryItems([mine])
+		);
 
-			const [, confirm] = alert.mock.calls[0][2] ?? [];
-			await act(async () => confirm.onPress?.());
+		await fillAndBlurInput(screen.getByTestId('condition-input'), '3');
+		await fireEvent.press(screen.getByTestId('edit-button'));
 
-			expect(setIsVisible).toHaveBeenCalledWith(false);
-		});
-
-		it('should have delete button', () => {
-			expect(screen.getByTestId('delete-button')).toBeOnTheScreen();
-		});
-
-		describe('form validation', () => {
-			it('should display error if model is invalid on blur', async () => {
-				await fillAndBlurInput(modelInput, 'A');
-				const errorMessage = screen.getByTestId('error-message');
-				expect(errorMessage.props.children).toBe(
-					'Sneaker model must be at least 2 characters long.'
-				);
-			});
-
-			it('should display error if size is invalid on blur', async () => {
-				await fillAndBlurInput(sizeInput, '2');
-				const errorMessage = screen.getByTestId('error-message');
-				expect(errorMessage.props.children).toBe(
-					'Size must be between 7 and 15 (US).'
-				);
-			});
-		});
+		await waitFor(() => expect(setModalStep).toHaveBeenCalledWith('view'));
+		expect(setCurrentSneaker).toHaveBeenCalledWith(
+			expect.objectContaining({ id: mockSneaker.id, condition: 3 })
+		);
 	});
 
 	describe('ViewStep (view)', () => {
@@ -260,7 +216,7 @@ describe('SneakersModal', () => {
 				await fireEvent.press(screen.getByTestId('edit-button'));
 			});
 
-			expect(mockSetModalStep).toHaveBeenCalledWith('editForm');
+			expect(mockSetModalStep).toHaveBeenCalledWith('edit');
 		});
 	});
 });

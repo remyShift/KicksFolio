@@ -29,7 +29,7 @@ function resolveImport(source, file) {
 }
 
 /** Why `file` (relative to `src/`) cannot import `source`, or null when it can. */
-export function findViolation({ file, source, isTypeOnly = false }) {
+export function findViolation({ file, source }) {
 	const from = locate(file);
 	const isTest = /\.test\.tsx?$/.test(file);
 	const imported = resolveImport(source, file);
@@ -78,15 +78,18 @@ export function findViolation({ file, source, isTypeOnly = false }) {
 				? null
 				: 'Only composition/ imports infra/.';
 		}
-		if (to.layer !== 'index') {
+		const isReadByServer = ['domain', 'infra'].includes(from.layer);
+		const readsCatalogDomain =
+			isReadByServer && to.context === 'catalog' && to.layer === 'domain';
+		if (to.layer !== 'index' && !readsCatalogDomain) {
 			return `Import the ${to.context} context through its index.ts.`;
 		}
 		if (!inModules) return null;
 		if (to.context !== 'catalog' || !READS_CATALOG.includes(from.context)) {
 			return `The ${from.context} context cannot import ${to.context}.`;
 		}
-		return from.layer === 'domain' && !isTypeOnly
-			? 'Domain code imports only types from catalog.'
+		return isReadByServer && to.layer === 'index' && !isTest
+			? 'domain/ and infra/ import the domain of catalog, not its index.ts.'
 			: null;
 	}
 
@@ -126,13 +129,9 @@ export default {
 			.split(path.sep)
 			.join('/');
 
-		const check = (node, isTypeOnly) => {
+		const check = (node) => {
 			if (typeof node.source?.value !== 'string') return;
-			const message = findViolation({
-				file,
-				source: node.source.value,
-				isTypeOnly,
-			});
+			const message = findViolation({ file, source: node.source.value });
 			if (message) context.report({ node: node.source, message });
 		};
 
@@ -148,13 +147,10 @@ export default {
 					});
 				}
 			},
-			ImportDeclaration: (node) =>
-				check(node, node.importKind === 'type'),
-			ExportNamedDeclaration: (node) =>
-				check(node, node.exportKind === 'type'),
-			ExportAllDeclaration: (node) =>
-				check(node, node.exportKind === 'type'),
-			ImportExpression: (node) => check(node, false),
+			ImportDeclaration: check,
+			ExportNamedDeclaration: check,
+			ExportAllDeclaration: check,
+			ImportExpression: check,
 		};
 	},
 };

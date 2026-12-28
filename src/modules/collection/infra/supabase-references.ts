@@ -1,6 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { isSameModel, type Reference } from '@/modules/catalog';
+import {
+	isSameModel,
+	type Reference,
+} from '@/modules/catalog/domain/reference';
 
 import type { NewReference } from '../domain/new-item';
 import { type ReadPicture, upload } from './supabase-pictures';

@@ -1,5 +1,5 @@
 import type { SizeUnit } from '@/kernel/shoe-size';
-import type { Reference } from '@/modules/catalog';
+import type { Reference } from '@/modules/catalog/domain/reference';
 
 export const ITEM_STATUSES = ['rocking', 'selling', 'stocking'] as const;
 

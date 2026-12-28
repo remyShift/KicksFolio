@@ -26,22 +26,13 @@ jest.mock('@/store/useModalStore', () => {
 		isVisible: false,
 		currentSneaker: null,
 		foundReference: null,
-		sneakerToAdd: null,
-		errorMsg: '',
-		validateForm: null,
-		clearFormErrors: null,
 		setModalStep: jest.fn(),
 		setIsVisible: jest.fn(),
 		setCurrentSneaker: jest.fn(),
 		contextSneakers: null,
 		setContextSneakers: jest.fn(),
 		setFoundReference: jest.fn(),
-		setSneakerToAdd: jest.fn(),
-		setErrorMsg: jest.fn(),
-		setValidateForm: jest.fn(),
-		setClearFormErrors: jest.fn(),
 		resetModalData: jest.fn(),
-		setIsLoading: jest.fn(),
 	};
 
 	return {

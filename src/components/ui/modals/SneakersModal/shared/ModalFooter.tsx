@@ -1,99 +1,49 @@
-import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import BackButton from '@/components/ui/buttons/BackButton';
-import DeleteButton from '@/components/ui/buttons/DeleteButton';
 import EditButton from '@/components/ui/buttons/EditButton';
-import NextButton from '@/components/ui/buttons/NextButton';
 import NextSneakerButton from '@/components/ui/buttons/NextSneakerButton';
 import { useSession } from '@/contexts/authContext';
 import { useModalStore } from '@/store/useModalStore';
 
-import { useModalFooterActions } from '../hooks/useModalFooterActions';
+import { useSneakerNeighbours } from '../hooks/useSneakerNeighbours';
 
+/** Goes from a sneaker to the next. The other steps bring their own buttons. */
 export const ModalFooter = () => {
-	const { t } = useTranslation();
 	const modalStep = useModalStore((state) => state.modalStep);
 	const currentSneaker = useModalStore((state) => state.currentSneaker);
+	const setModalStep = useModalStore((state) => state.setModalStep);
+	const setCurrentSneaker = useModalStore((state) => state.setCurrentSneaker);
+	const { previous, next } = useSneakerNeighbours();
 	const { user } = useSession();
 
-	const {
-		handleBackAction,
-		handleNextAction,
-		handleEditAction,
-		handleDeleteAction,
-		isLoading,
-	} = useModalFooterActions();
+	if (modalStep !== 'view' && modalStep !== 'wishlist-view') return null;
 
-	const isAnonymous = !user || user.is_anonymous;
-
-	// The searches and the new item bring their own buttons.
-	if (['sku', 'barcode', 'add'].includes(modalStep)) return null;
+	const isMine =
+		user &&
+		!user.is_anonymous &&
+		(currentSneaker?.owner?.id === user.id ||
+			currentSneaker?.user_id === user.id);
 
 	return (
-		<View className="justify-end items-start w-full pb-6">
-			{!isAnonymous && modalStep === 'editFormImages' && (
-				<View className="flex-row justify-between w-full">
-					<BackButton onPressAction={handleBackAction} />
-					<NextButton
-						content={t('ui.buttons.save')}
-						onPressAction={() => {
-							if (!isLoading) {
-								handleNextAction();
-							}
-						}}
-						disabled={isLoading}
-						testID="save-images"
+		<View className="flex-row justify-between w-full pb-6">
+			<View className="flex flex-row gap-3">
+				<BackButton
+					onPressAction={() =>
+						previous && setCurrentSneaker(previous)
+					}
+				/>
+				{modalStep === 'view' && isMine && (
+					<EditButton
+						onPressAction={() => setModalStep('edit')}
+						testID="edit-button"
 					/>
-				</View>
-			)}
-			{!isAnonymous && modalStep === 'editForm' && (
-				<View className="flex-row justify-between w-full">
-					<View className="flex flex-row gap-3">
-						<BackButton onPressAction={handleBackAction} />
-						<DeleteButton
-							onPressAction={handleDeleteAction}
-							testID="delete"
-						/>
-					</View>
+				)}
+			</View>
 
-					<NextButton
-						content={t('ui.buttons.save')}
-						onPressAction={() => {
-							if (!isLoading) {
-								handleNextAction();
-							}
-						}}
-						disabled={isLoading}
-						testID="edit"
-					/>
-				</View>
-			)}
-			{modalStep === 'view' && (
-				<View className="flex-row justify-between w-full">
-					<View className="flex flex-row gap-3">
-						<BackButton onPressAction={handleBackAction} />
-						{!isAnonymous &&
-							currentSneaker &&
-							user &&
-							(currentSneaker.owner?.id === user.id ||
-								currentSneaker.user_id === user.id) && (
-								<EditButton
-									onPressAction={handleEditAction}
-									testID="edit-button"
-								/>
-							)}
-					</View>
-
-					<NextSneakerButton onPressAction={handleNextAction} />
-				</View>
-			)}
-			{modalStep === 'wishlist-view' && (
-				<View className="flex-row justify-between w-full">
-					<BackButton onPressAction={handleBackAction} />
-					<NextSneakerButton onPressAction={handleNextAction} />
-				</View>
-			)}
+			<NextSneakerButton
+				onPressAction={() => next && setCurrentSneaker(next)}
+			/>
 		</View>
 	);
 };

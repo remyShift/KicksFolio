@@ -1,0 +1,181 @@
+import Toast from 'react-native-toast-message';
+
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { fillAndBlurInput } from '@/__tests__/setup';
+
+import type { Item } from '../../domain/item';
+import { anItem } from '../../domain/item.fixtures';
+import { createMemoryItems } from '../../infra/memory-items';
+import {
+	ACCOUNT_ID,
+	renderInCollection,
+} from '../../shared/render-in-collection';
+import { EditItemForm } from './EditItemForm';
+
+// The setup file replaces it everywhere.
+jest.unmock('@/hooks/ui/useToast');
+
+const ITEM = anItem({
+	id: 'air-max',
+	condition: 7,
+	status: 'stocking',
+	pricePaid: 99.9,
+	photos: [{ id: 'side', url: 'https://images.test/side.jpg' }],
+	details: {
+		size: { EU: 40, US: 8.5 },
+		hasOriginalBox: true,
+		reference: {
+			id: 'ref-air-max',
+			brand: { id: 1, name: 'Nike' },
+			model: 'Air Max 90',
+			gender: 'women',
+			description: 'Infrared',
+			imageUrl: 'https://images.test/air-max.png',
+		},
+	},
+});
+
+async function setup(item: Item = ITEM) {
+	const twin = { ...item, id: 'twin', addedAt: '2025-01-01T00:00:00Z' };
+	const items = createMemoryItems([item, twin]);
+	const save = jest.spyOn(items, 'save');
+	const onEdited = jest.fn();
+	const onRemove = jest.fn();
+	const onBack = jest.fn();
+	await renderInCollection(
+		<EditItemForm
+			item={item}
+			onEdited={onEdited}
+			onRemove={onRemove}
+			onBack={onBack}
+		/>,
+		{ items }
+	);
+	return { items, save, onEdited, onRemove, onBack, twin };
+}
+
+const press = (testID: string) => fireEvent.press(screen.getByTestId(testID));
+const input = (name: string) => screen.getByTestId(`${name}-input`).props;
+const fill = (name: string, text: string) =>
+	fillAndBlurInput(screen.getByTestId(`${name}-input`), text);
+const error = () => screen.queryByTestId('error-message')?.props.children;
+
+describe('EditItemForm', () => {
+	let showToast: jest.SpyInstance;
+
+	beforeEach(() => {
+		showToast = jest.spyOn(Toast, 'show').mockImplementation(() => {});
+	});
+
+	it('opens on what the item is, and saves it as it was', async () => {
+		const { onEdited } = await setup();
+
+		expect(input('model').value).toBe('Air Max 90');
+		expect(screen.getByTestId('brand-input-value').props.children).toBe(
+			'NIKE'
+		);
+		expect(input('size').value).toBe('8.5');
+		expect(input('condition').value).toBe('7');
+		expect(input('price').value).toBe('99.9');
+		await press('edit-button');
+
+		await waitFor(() => expect(onEdited).toHaveBeenCalledWith(ITEM));
+		expect(showToast).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: 'success',
+				text1: expect.stringContaining('Air Max 90'),
+			})
+		);
+	});
+
+	it('saves the changes, an emptied price included', async () => {
+		const { items, onEdited } = await setup();
+
+		await fill('size', '9');
+		await fill('condition', '5');
+		await fireEvent.changeText(screen.getByTestId('price-input'), '');
+		await press('edit-button');
+
+		await waitFor(() => expect(onEdited).toHaveBeenCalled());
+		const [saved] = await items.ownedBy(ACCOUNT_ID);
+		expect(saved).toMatchObject({
+			condition: 5,
+			pricePaid: null,
+			details: {
+				size: { EU: 40.5, US: 9 },
+				reference: ITEM.details.reference,
+			},
+		});
+	});
+
+	it('corrects the model of this item only', async () => {
+		const { items, onEdited, twin } = await setup();
+		expect(input('description').editable).toBe(false);
+
+		await fill('model', 'Air Max 95');
+		expect(input('description').editable).toBe(true);
+		await fill('description', 'Neon');
+		await press('edit-button');
+
+		await waitFor(() => expect(onEdited).toHaveBeenCalled());
+		const [saved, other] = await items.ownedBy(ACCOUNT_ID);
+		expect(saved.details.reference).toMatchObject({
+			model: 'Air Max 95',
+			description: 'Neon',
+			gender: 'women',
+		});
+		expect(other).toEqual(twin);
+	});
+
+	it('comes back from the photos with what was typed', async () => {
+		const { onBack } = await setup();
+		await fill('condition', '5');
+
+		await fireEvent.press(screen.getByText('Edit'));
+		expect(screen.getByText('Edit photos')).toBeOnTheScreen();
+		await press('back-button');
+
+		expect(input('condition').value).toBe('5');
+		expect(onBack).not.toHaveBeenCalled();
+		await press('back-button');
+		expect(onBack).toHaveBeenCalled();
+	});
+
+	it('sends nothing while a field is wrong', async () => {
+		const { save } = await setup();
+
+		await fill('condition', '11');
+		await press('edit-button');
+
+		expect(error()).toBe('Condition must be between 1 and 10.');
+		expect(save).not.toHaveBeenCalled();
+	});
+
+	it('keeps what is typed when the backend fails', async () => {
+		const { save, onEdited } = await setup();
+		save.mockRejectedValue(new Error('offline'));
+		await fill('condition', '5');
+
+		await press('edit-button');
+
+		await waitFor(() =>
+			expect(error()).toBe(
+				'An error occurred while submitting the sneaker'
+			)
+		);
+		expect(input('condition').value).toBe('5');
+		expect(onEdited).not.toHaveBeenCalled();
+		expect(showToast).toHaveBeenLastCalledWith(
+			expect.objectContaining({ type: 'error' })
+		);
+	});
+
+	it('leaves the removal to its parent', async () => {
+		const { onRemove } = await setup();
+
+		await press('delete-button');
+
+		expect(onRemove).toHaveBeenCalled();
+	});
+});

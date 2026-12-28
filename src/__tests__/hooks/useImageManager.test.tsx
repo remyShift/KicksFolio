@@ -20,18 +20,6 @@ jest.mock('@/services/ImageService', () => ({
 	},
 }));
 
-jest.mock('@/tech/proxy/ImageProxy', () => ({
-	imageStorageProxy: {
-		deleteSpecificSneaker: jest.fn(),
-	},
-}));
-
-jest.mock('@/contexts/authContext', () => ({
-	useSession: jest.fn(() => ({
-		user: { id: 'test-user-id' },
-	})),
-}));
-
 describe('useImageManager', () => {
 	let consoleWarnSpy: jest.SpyInstance;
 

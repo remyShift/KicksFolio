@@ -1,11 +1,8 @@
 import type { SizeUnit } from '@/kernel/shoe-size';
 import type { FoundReference } from '@/modules/catalog';
 
-import {
-	addItemSchema,
-	type AddItemValues,
-	initialValues,
-} from './add-item-form';
+import { anItem } from '../../domain/item.fixtures';
+import { itemSchema, type ItemValues } from './item-schema';
 
 const FOUND: FoundReference = {
 	brand: { id: 1, name: 'Nike' },
@@ -17,20 +14,26 @@ const FOUND: FoundReference = {
 	estimatedValue: 120,
 };
 
-const VALID: AddItemValues = {
-	...initialValues(null),
+const VALID: ItemValues = {
 	photos: [{ id: 'temp_1', uri: 'file:///side.jpg' }],
 	model: 'Air Max 90',
+	brandId: '',
+	status: 'rocking',
 	size: '9.5',
 	condition: '8',
+	pricePaid: '',
+	description: '',
+	hasOriginalBox: false,
+	isDeadstock: false,
+	isForWomen: false,
 };
 
 function check(
-	values: Partial<AddItemValues>,
+	values: Partial<ItemValues>,
 	unit: SizeUnit = 'US',
 	found: FoundReference | null = null
 ) {
-	return addItemSchema(unit, found).safeParse({ ...VALID, ...values });
+	return itemSchema(unit, { found }).safeParse({ ...VALID, ...values });
 }
 
 const errorOf = (...args: Parameters<typeof check>) =>
@@ -39,7 +42,7 @@ const errorOf = (...args: Parameters<typeof check>) =>
 		''
 	);
 
-describe('addItemSchema', () => {
+describe('itemSchema', () => {
 	it('turns what is typed into a draft', () => {
 		const values = {
 			brandId: '6',
@@ -100,16 +103,47 @@ describe('addItemSchema', () => {
 		expect(errorOf({ size: '3', isForWomen: true })).toBe('size.unknown');
 		expect(errorOf({ size: '3' }, 'US', FOUND)).toBe('size.unknown');
 	});
-});
 
-describe('initialValues', () => {
-	it('starts from what the search found', () => {
-		expect(initialValues(FOUND)).toMatchObject({
-			photos: [{ uri: 'https://images.test/runner.jpg' }],
-			model: 'Test Runner 1',
-			brandId: '1',
-			status: 'stocking',
-			description: 'Made up',
+	describe('for an item to change', () => {
+		const item = anItem({
+			details: {
+				size: { EU: 41.5, US: 8 },
+				reference: {
+					model: 'Jordan 1 Low',
+					gender: 'women',
+					imageUrl: 'https://images.test/jordan.png',
+				},
+			},
+		});
+		const errorsOf = (values: Partial<ItemValues>) =>
+			itemSchema('EU', { item })
+				.safeParse({
+					...VALID,
+					model: 'Jordan 1 Low',
+					size: '41.5',
+					isForWomen: true,
+					...values,
+				})
+				.error?.issues.map(({ path }) => path[0]);
+
+		it('accepts what it already has, even when nobody could add it', () => {
+			expect(errorsOf({})).toBeUndefined();
+			expect(errorsOf({ photos: [] })).toBeUndefined();
+		});
+
+		it('refuses the same for something new', () => {
+			expect(errorsOf({ model: 'Jordan 1 High' })).toEqual(['model']);
+			expect(errorsOf({ size: '43.5' })).toEqual(['size']);
+			expect(errorsOf({ isForWomen: false })).toEqual(['size']);
+		});
+
+		it('asks for a photo when the model has no picture', () => {
+			const { error } = itemSchema('US', { item: anItem() }).safeParse({
+				...VALID,
+				photos: [],
+			});
+
+			expect(error?.issues[0].path).toEqual(['photos']);
 		});
 	});
 });

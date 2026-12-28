@@ -1,5 +1,7 @@
 import { type Gender, type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
-import type { Brand, FoundReference, Reference } from '@/modules/catalog';
+import type { Brand } from '@/modules/catalog/domain/brand';
+import type { Reference } from '@/modules/catalog/domain/reference';
+import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
 import type { Item, SneakerDetails } from './item';
 
@@ -39,6 +41,11 @@ export type ItemDraft = {
 		'sku' | 'gender' | 'imageUrl' | 'estimatedValue'
 	> | null;
 };
+
+/** The descriptions of the search come with HTML tags. Null when nothing is left. */
+export function plainDescription(description: string | null): string | null {
+	return description?.replace(/<[^>]*>/g, '').trim() || null;
+}
 
 /** What the search says wins over what the owner says. */
 export function draftGender({

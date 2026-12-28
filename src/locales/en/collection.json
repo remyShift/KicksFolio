@@ -94,6 +94,7 @@
 			"skuNote": "NB: For Nike's SKU, don't forget the '-' and the 3 numbers following it or it will not work.",
 			"addImages": "Add 1 to 3 photos of your sneaker to get started",
 			"editImages": "Edit or replace your sneaker photos",
+			"sharedDescription": "Everyone who has this model shares its description.",
 			"noImages": "No images selected"
 		},
 		"buttons": {
@@ -164,12 +165,6 @@
 				"sneaker": {
 					"error": "An error occurred while submitting the sneaker",
 					"errorDescription": "Please try again."
-				},
-				"validateForm": {
-					"missing": "Validation function is missing"
-				},
-				"currentSneaker": {
-					"missing": "Current sneaker is missing"
 				}
 			}
 		}

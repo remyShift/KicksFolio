@@ -1,10 +1,15 @@
 import { z } from 'zod';
 
 import { isSize, type SizeUnit } from '@/kernel/shoe-size';
-import { BRANDS, type FoundReference } from '@/modules/catalog';
+import { type Brand, BRANDS, type FoundReference } from '@/modules/catalog';
 
-import { ITEM_STATUSES } from '../../domain/item';
-import { draftGender, type ItemDraft } from '../../domain/new-item';
+import { isSizeOf } from '../../domain/changed-item';
+import { type Item, ITEM_STATUSES } from '../../domain/item';
+import {
+	draftGender,
+	type ItemDraft,
+	plainDescription,
+} from '../../domain/new-item';
 
 export const MAX_PHOTOS = 3;
 
@@ -21,21 +26,37 @@ function namesABrand(model: string): boolean {
 	return BRANDS.some(({ name }) => words.includes(name.toLowerCase()));
 }
 
+export function toBrand(brandId: string): Brand | null {
+	return BRANDS.find(({ id }) => `${id}` === brandId) ?? null;
+}
+
+type FormSubject = {
+	/** What a search found, to add. */
+	found?: FoundReference | null;
+	/** The item to change. What it already has is accepted as it is. */
+	item?: Item | null;
+};
+
 /** Turns what is typed into a draft. The messages are translation keys. */
-export function addItemSchema(unit: SizeUnit, found: FoundReference | null) {
+export function itemSchema(
+	unit: SizeUnit,
+	{ found = null, item = null }: FormSubject
+) {
+	const reference = item?.details.reference;
 	const [minSize, maxSize] = SIZE_RANGE[unit];
 
 	return z
 		.object({
 			photos: z
 				.array(z.object({ id: z.string().optional(), uri: z.string() }))
-				.min(1, error('images.required')),
+				.min(reference?.imageUrl ? 0 : 1, error('images.required')),
 			model: z
 				.string()
 				.trim()
 				.min(2, error('model.min'))
 				.refine(
-					(model) => !namesABrand(model),
+					(model) =>
+						model === reference?.model || !namesABrand(model),
 					error('model.brandInModel')
 				),
 			/** Empty for a brand the app does not know. */
@@ -69,37 +90,20 @@ export function addItemSchema(unit: SizeUnit, found: FoundReference | null) {
 		})
 		.refine(
 			({ size, isForWomen }) =>
-				isSize(size, unit, draftGender({ found, isForWomen })),
+				isSize(size, unit, draftGender({ found, isForWomen })) ||
+				(item !== null && isSizeOf(item, { size, unit, isForWomen })),
 			{ path: ['size'], error: error('size.unknown') }
 		)
 		.transform(({ photos, brandId, size, ...values }): ItemDraft => ({
 			...values,
-			brand: BRANDS.find(({ id }) => `${id}` === brandId) ?? null,
+			brand: toBrand(brandId),
 			size: { value: size, unit },
 			condition: Math.trunc(values.condition),
 			pricePaid: values.pricePaid || null,
-			description:
-				values.description.replace(/<[^>]*>/g, '').trim() || null,
+			description: plainDescription(values.description),
 			pictures: photos.map(({ uri }) => uri),
 			found,
 		}));
 }
 
-export type AddItemValues = z.input<ReturnType<typeof addItemSchema>>;
-
-/** The form as it opens, filled with what the search found. */
-export function initialValues(found: FoundReference | null): AddItemValues {
-	return {
-		photos: found?.imageUrl ? [{ id: 'found', uri: found.imageUrl }] : [],
-		model: found?.model ?? '',
-		brandId: found?.brand?.id.toString() ?? '',
-		status: found ? 'stocking' : 'rocking',
-		size: '',
-		condition: '',
-		pricePaid: '',
-		description: found?.description ?? '',
-		hasOriginalBox: false,
-		isDeadstock: false,
-		isForWomen: false,
-	};
-}
+export type ItemValues = z.input<ReturnType<typeof itemSchema>>;

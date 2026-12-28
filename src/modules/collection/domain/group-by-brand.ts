@@ -1,4 +1,4 @@
-import type { Reference } from '@/modules/catalog';
+import type { Reference } from '@/modules/catalog/domain/reference';
 
 export type BrandGroup<T> = {
 	/** Null when the brand is unknown. */
