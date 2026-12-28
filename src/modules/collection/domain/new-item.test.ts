@@ -3,6 +3,7 @@ import { aDraft } from './new-item.fixtures';
 
 const FOUND = {
 	sku: 'CN8490-100',
+	gender: 'men',
 	imageUrl: 'https://images.test/found.png',
 	estimatedValue: 120,
 } as const;
@@ -67,6 +68,17 @@ describe('toNewItem', () => {
 			photos: ['file:///side.jpg'],
 			details: {
 				reference: { sku: 'CN8490-100', imageUrl: FOUND.imageUrl },
+			},
+		});
+	});
+
+	it('leaves the SKU of the search when the owner says it is the other gender', () => {
+		const draft = aDraft({ found: FOUND, isForWomen: true });
+
+		expect(toNewItem(draft)).toMatchObject({
+			estimatedValue: null,
+			details: {
+				reference: { sku: null, gender: 'women' },
 			},
 		});
 	});
