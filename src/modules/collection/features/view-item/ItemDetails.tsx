@@ -32,10 +32,15 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 	}));
 
 	return (
-		<View className="flex-1 gap-4">
-			{/* The next item starts from its first photo, and from the top
-			    of its description. */}
-			<PhotoCarousel key={item.id} photos={photos} height={200} />
+		<ScrollView
+			// The next item starts from its first photo, and from the top.
+			key={item.id}
+			className="flex-1"
+			// Only a small phone has something to scroll.
+			alwaysBounceVertical={false}
+			contentContainerClassName="gap-4"
+		>
+			<PhotoCarousel photos={photos} height={200} />
 
 			<View className="flex-row justify-between items-center">
 				<View className="flex gap-0 w-[87%]">
@@ -67,7 +72,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 				{action}
 			</View>
 
-			<View className="flex-1 gap-2">
+			<View className="flex gap-2">
 				<View className="flex-row items-center w-full border-t-2 border-gray-200">
 					<Fact
 						name={t('collection.fields.size')}
@@ -94,15 +99,14 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 				/>
 
 				<View
-					// Smaller on a small phone, where the arrows would cover it.
-					style={{ maxHeight: 150 }}
-					className="flex-1 bg-white/60 rounded-md p-2 mt-2"
+					style={{ height: 150 }}
+					className="bg-white/60 rounded-md p-2 mt-2"
 				>
 					<Text className="font-open-sans-bold text-gray-900">
 						{t('collection.fields.description')}
 					</Text>
 					<ScrollView
-						key={item.id}
+						nestedScrollEnabled
 						style={{ flex: 1, backgroundColor: 'white' }}
 						showsVerticalScrollIndicator={true}
 						indicatorStyle="black"
@@ -114,7 +118,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 					</ScrollView>
 				</View>
 			</View>
-		</View>
+		</ScrollView>
 	);
 }
 
