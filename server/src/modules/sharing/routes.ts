@@ -2,11 +2,10 @@ import { eq } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 
-import { type Item, ITEM_STATUSES } from '@/modules/collection/domain/item';
+import { ITEM_STATUSES } from '@/modules/collection/domain/item';
 import {
 	keepShared,
 	type SharedCollection,
-	type SharedItem,
 } from '@/modules/sharing/domain/shared-collection';
 
 import { type Database, violatedConstraint } from '../../database/database';
@@ -14,8 +13,9 @@ import type { Files } from '../../files/files';
 import { HttpError } from '../../http/errors';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
+import { toPublicProfile } from '../account/profile';
 import { profiles } from '../account/schema';
-import { readItems } from '../collection/items';
+import { readItems, toPublicItem } from '../collection/items';
 import { shareLinks } from './schema';
 
 const atMost50 = <T extends z.ZodType>(value: T) => z.array(value).max(50);
@@ -28,12 +28,6 @@ const filtersSchema = z.object({
 });
 
 const linkAddress = z.object({ token: z.string().max(100) });
-
-/** Names each field, so that a new one stays private until someone adds it here. */
-function toSharedItem(item: Item): SharedItem {
-	const { id, condition, status, photos, estimatedValue, details } = item;
-	return { id, condition, status, photos, estimatedValue, details };
-}
 
 export function sharingRoutes({
 	database,
@@ -93,16 +87,8 @@ export function sharingRoutes({
 					ownerId: owner.userId,
 				});
 				res.json({
-					owner: {
-						id: owner.userId,
-						username: owner.username,
-						pictureUrl:
-							owner.picturePath && files.urlOf(owner.picturePath),
-						instagram: owner.isInstagramVisible
-							? owner.instagramUsername
-							: null,
-					},
-					items: keepShared(items.map(toSharedItem), filters),
+					owner: toPublicProfile(owner, files),
+					items: keepShared(items.map(toPublicItem), filters),
 				} satisfies SharedCollection);
 			},
 		},

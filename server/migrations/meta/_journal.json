@@ -43,6 +43,13 @@
       "when": 1798467845255,
       "tag": "0005_share_links",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798468051626,
+      "tag": "0006_follows",
+      "breakpoints": true
     }
   ]
 }

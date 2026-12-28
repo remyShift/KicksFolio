@@ -1,4 +1,8 @@
+import type { InferSelectModel } from 'drizzle-orm';
 import { z } from 'zod';
+
+import type { Files } from '../../files/files';
+import type { profiles } from './schema';
 
 export const usernameSchema = z.string().regex(/^[A-Za-z0-9_]{3,12}$/);
 const instagramUsername = z.string().regex(/^[A-Za-z0-9_.]{1,30}$/);
@@ -20,3 +24,18 @@ export const profileSchema = z
 	);
 
 export type Profile = z.infer<typeof profileSchema>;
+
+/** What everyone sees of a profile. */
+export function toPublicProfile(
+	profile: InferSelectModel<typeof profiles>,
+	files: Files
+) {
+	return {
+		id: profile.userId,
+		username: profile.username,
+		pictureUrl: profile.picturePath && files.urlOf(profile.picturePath),
+		instagram: profile.isInstagramVisible
+			? profile.instagramUsername
+			: null,
+	};
+}
