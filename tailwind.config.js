@@ -1,11 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 
 module.exports = {
-	content: [
-		'./src/styles/global.css',
-		'./src/app/**/*.{js,jsx,ts,tsx}',
-		'./src/components/**/*.{js,jsx,ts,tsx}',
-	],
+	content: ['./src/styles/global.css', './src/**/*.{js,jsx,ts,tsx}'],
 	presets: [require('nativewind/preset')],
 	theme: {
 		extend: {
