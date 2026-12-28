@@ -7,6 +7,30 @@ const NOBODY = '00000000-0000-4000-8000-000000000000';
 export function itBehavesLikeCollectors(
 	create: () => Promise<{ collectors: Collectors; accountId: string }>
 ) {
+	it('searches by part of a username, whatever the case', async () => {
+		const { collectors, accountId } = await create();
+
+		expect(await collectors.search(accountId, 'LIC', 0)).toEqual({
+			collectors: [ALICE],
+			hasMore: false,
+		});
+		expect(await collectors.search(accountId, 'zed', 0)).toEqual({
+			collectors: [],
+			hasMore: false,
+		});
+	});
+
+	it('leaves me out of a search', async () => {
+		const { collectors } = await create();
+
+		const { collectors: found } = await collectors.search(
+			ALICE.id,
+			'alice',
+			0
+		);
+		expect(found).toEqual([]);
+	});
+
 	it('finds a collector, and nobody behind an unknown id', async () => {
 		const { collectors, accountId } = await create();
 
@@ -66,7 +90,7 @@ export function itBehavesLikeCollectors(
 			latestItemAt: DUNK.addedAt,
 			latestPictureUrls: [
 				DUNK.details.reference.imageUrl,
-				GAZELLE.photos[0].url,
+				GAZELLE.photos[0]?.url,
 			],
 		});
 		expect(followed).toContainEqual({

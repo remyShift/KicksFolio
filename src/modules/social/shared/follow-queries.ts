@@ -1,4 +1,10 @@
-import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+	keepPreviousData,
+	skipToken,
+	useInfiniteQuery,
+	useQuery,
+	useQueryClient,
+} from '@tanstack/react-query';
 
 import { useSocialDependencies } from './SocialProvider';
 
@@ -36,5 +42,25 @@ export function useFollowed() {
 	return useQuery({
 		queryKey: [...followsKey(accountId), 'followed'],
 		queryFn: accountId ? () => collectors.followedBy(accountId) : skipToken,
+	});
+}
+
+/** The collectors whose name holds this text, page by page. Null searches nothing. */
+export function useSearchedCollectors(text: string | null) {
+	const { accountId, collectors } = useSocialDependencies();
+
+	return useInfiniteQuery({
+		queryKey: [...followsKey(accountId), 'search', text],
+		queryFn:
+			accountId && text
+				? ({ pageParam }) =>
+						collectors.search(accountId, text, pageParam)
+				: skipToken,
+		initialPageParam: 0,
+		getNextPageParam: (lastPage, pages) =>
+			lastPage.hasMore ? pages.length : undefined,
+		// The last results stay until the next ones come.
+		placeholderData: keepPreviousData,
+		gcTime: 0,
 	});
 }

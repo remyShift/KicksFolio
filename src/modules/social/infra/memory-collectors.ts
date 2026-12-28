@@ -5,6 +5,8 @@ import { GLIMPSE_SIZE } from '../domain/feed';
 const mostRecentFirst = (items: VisitedItem[]) =>
 	[...items].sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt));
 
+const PAGE_SIZE = 20;
+
 /** `items` holds what the collectors own, by collector. */
 export function createMemoryCollectors(
 	collectors: Collector[] = [],
@@ -22,6 +24,22 @@ export function createMemoryCollectors(
 	});
 
 	return {
+		async search(accountId, text, page) {
+			const found = collectors
+				.filter(
+					({ id, username }) =>
+						id !== accountId &&
+						username.toLowerCase().includes(text.toLowerCase())
+				)
+				.sort((a, b) => a.username.localeCompare(b.username));
+			const end = (page + 1) * PAGE_SIZE;
+			return {
+				collectors: found
+					.slice(page * PAGE_SIZE, end)
+					.map((collector) => read(collector, accountId)),
+				hasMore: found.length > end,
+			};
+		},
 		async find(accountId, collectorId) {
 			const collector = collectors.find(({ id }) => id === collectorId);
 			return collector ? read(collector, accountId) : null;

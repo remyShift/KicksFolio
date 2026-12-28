@@ -17,7 +17,12 @@ const gazelleRow = {
 	size_us: 8.5,
 	condition: 8,
 	status_id: 1,
-	images: ['{"id":"side","uri":"https://images.test/gazelle-side.jpg"}'],
+	images: [
+		JSON.stringify({
+			id: GAZELLE.photos[0].id,
+			uri: GAZELLE.photos[0].url,
+		}),
+	],
 	estimated_value: 0,
 	og_box: false,
 	ds: null,
@@ -40,6 +45,40 @@ function setup(...replies: Parameters<typeof createFakeSupabase>) {
 const refused = { status: 403, body: { message: 'refused' } };
 
 describe('Supabase collectors', () => {
+	describe('search', () => {
+		const counts = [{ count: 0 }, { count: 0 }, { count: 0 }];
+
+		it('asks for a page, and takes the wildcards as text', async () => {
+			const { collectors, requests } = setup(
+				{ body: [aliceRow] },
+				...counts
+			);
+
+			expect(await collectors.search('me', 'al_%', 2)).toEqual({
+				collectors: [ALICE],
+				hasMore: false,
+			});
+			const { searchParams } = requests[0].url;
+			expect(searchParams.get('username')).toBe('ilike.%al\\_\\%%');
+			expect(searchParams.get('id')).toBe('neq.me');
+			expect(searchParams.get('offset')).toBe('40');
+			expect(searchParams.get('limit')).toBe('21');
+		});
+
+		it('tells that more follow without showing them', async () => {
+			const rows = Array.from({ length: 21 }, (_, index) => ({
+				...aliceRow,
+				id: `${index}`,
+			}));
+			const { collectors } = setup({ body: rows });
+
+			const page = await collectors.search('me', 'alice', 0);
+
+			expect(page.collectors).toHaveLength(20);
+			expect(page.hasMore).toBe(true);
+		});
+	});
+
 	describe('find', () => {
 		it('reads a profile and counts its follows', async () => {
 			const { collectors, requests } = setup(

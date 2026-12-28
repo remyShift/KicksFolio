@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { VisitedItem } from '../domain/collector';
+import type { Collector, VisitedItem } from '../domain/collector';
 import type { Collectors } from '../domain/collectors';
 import { GLIMPSE_SIZE } from '../domain/feed';
 
@@ -36,6 +36,11 @@ type ItemRow = PicturesRow & {
 		brands: { id: number; name: string } | null;
 	};
 };
+
+const PAGE_SIZE = 20;
+
+const USER_COLUMNS =
+	'id, username, profile_picture, instagram_username, social_media_visibility';
 
 const STATUS_BY_ID: Record<number, VisitedItem['status']> = {
 	1: 'rocking',
@@ -97,6 +102,28 @@ export function createSupabaseCollectors(supabase: SupabaseClient): Collectors {
 		return count ?? 0;
 	}
 
+	async function toCollector(
+		user: UserRow,
+		accountId: string
+	): Promise<Collector> {
+		const [followers, following, mine] = await Promise.all([
+			countFollows({ following_id: user.id }),
+			countFollows({ follower_id: user.id }),
+			countFollows({ follower_id: accountId, following_id: user.id }),
+		]);
+		return {
+			id: user.id,
+			username: user.username,
+			pictureUrl: user.profile_picture || null,
+			instagram: user.social_media_visibility
+				? user.instagram_username || null
+				: null,
+			followers,
+			following,
+			isFollowed: mine > 0,
+		};
+	}
+
 	async function glimpseOf(collectorId: string) {
 		const { data, count, error } = await supabase
 			.from('collections')
@@ -118,34 +145,40 @@ export function createSupabaseCollectors(supabase: SupabaseClient): Collectors {
 	}
 
 	return {
+		async search(accountId, text, page) {
+			const start = page * PAGE_SIZE;
+			// Typed as such, a wildcard is a plain character.
+			const pattern = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+			const { data: users, error } = await supabase
+				.from('users')
+				.select(USER_COLUMNS)
+				.ilike('username', pattern)
+				.neq('id', accountId)
+				.order('username')
+				// One more than a page, to know whether another follows.
+				.range(start, start + PAGE_SIZE)
+				.overrideTypes<UserRow[], { merge: false }>();
+
+			if (error) throw error;
+			return {
+				collectors: await Promise.all(
+					users
+						.slice(0, PAGE_SIZE)
+						.map((user) => toCollector(user, accountId))
+				),
+				hasMore: users.length > PAGE_SIZE,
+			};
+		},
+
 		async find(accountId, collectorId) {
 			const { data: user, error } = await supabase
 				.from('users')
-				.select(
-					'id, username, profile_picture, instagram_username, social_media_visibility'
-				)
+				.select(USER_COLUMNS)
 				.eq('id', collectorId)
 				.maybeSingle<UserRow>();
 
 			if (error) throw error;
-			if (!user) return null;
-
-			const [followers, following, mine] = await Promise.all([
-				countFollows({ following_id: user.id }),
-				countFollows({ follower_id: user.id }),
-				countFollows({ follower_id: accountId, following_id: user.id }),
-			]);
-			return {
-				id: user.id,
-				username: user.username,
-				pictureUrl: user.profile_picture || null,
-				instagram: user.social_media_visibility
-					? user.instagram_username || null
-					: null,
-				followers,
-				following,
-				isFollowed: mine > 0,
-			};
+			return user && toCollector(user, accountId);
 		},
 
 		async itemsOf(collectorId) {

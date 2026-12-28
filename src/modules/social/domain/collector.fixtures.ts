@@ -21,7 +21,7 @@ export const BOB: Collector = {
 
 export const DUNK: VisitedItem = {
 	id: 'd0000000-0000-4000-8000-000000000001',
-	addedAt: '2026-02-02T10:00:00+00:00',
+	addedAt: '2026-02-02T10:00:00.000Z',
 	condition: 9,
 	status: 'selling',
 	photos: [],
@@ -44,10 +44,15 @@ export const DUNK: VisitedItem = {
 
 export const GAZELLE: VisitedItem = {
 	id: 'd0000000-0000-4000-8000-000000000002',
-	addedAt: '2026-01-01T10:00:00+00:00',
+	addedAt: '2026-01-01T10:00:00.000Z',
 	condition: 8,
 	status: 'rocking',
-	photos: [{ id: 'side', url: 'https://images.test/gazelle-side.jpg' }],
+	photos: [
+		{
+			id: 'f0000000-0000-4000-8000-000000000001',
+			url: 'https://images.test/gazelle-side.jpg',
+		},
+	],
 	estimatedValue: null,
 	details: {
 		size: { EU: 42, US: 8.5 },
