@@ -97,7 +97,7 @@ export const noKicksDb: KicksDb = {
 	},
 };
 
-function unavailable() {
+export function unavailable() {
 	return new HttpError(
 		'search_unavailable',
 		'The search does not answer. Try again later.'

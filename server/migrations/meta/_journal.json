@@ -29,6 +29,13 @@
       "when": 1798466842421,
       "tag": "0003_profile_picture",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798467589256,
+      "tag": "0004_kicksdb_calls",
+      "breakpoints": true
     }
   ]
 }

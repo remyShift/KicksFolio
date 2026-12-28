@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
 	check,
+	date,
 	index,
 	integer,
 	pgTable,
@@ -63,3 +64,9 @@ export const sneakerDetails = pgTable(
 		),
 	]
 );
+
+/** What we asked KicksDB each day, to stay under what its free plan gives. */
+export const kicksDbCalls = pgTable('kicksdb_calls', {
+	day: date().primaryKey(),
+	calls: integer().notNull(),
+});

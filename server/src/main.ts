@@ -5,6 +5,7 @@ import { createBlobFiles, createFolderFiles } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
 import { createAuth } from './modules/account/auth';
 import { createKicksDb, noKicksDb } from './modules/catalog/kicksdb';
+import { withMonthlyLimit } from './modules/catalog/kicksdb-limit';
 import { openIssuesWith, openNoIssue } from './modules/support/github-issues';
 import { createRoutes } from './routes';
 
@@ -15,7 +16,7 @@ const files = FILES_FOLDER
 	? createFolderFiles(FILES_URL, FILES_FOLDER)
 	: createBlobFiles(FILES_URL, BLOB_READ_WRITE_TOKEN!);
 const kicksDb = config.KICKSDB_API_KEY
-	? createKicksDb(config.KICKSDB_API_KEY)
+	? withMonthlyLimit(createKicksDb(config.KICKSDB_API_KEY), database)
 	: noKicksDb;
 const openIssue = config.GITHUB_ISSUES_TOKEN
 	? openIssuesWith(config.GITHUB_ISSUES_TOKEN)
