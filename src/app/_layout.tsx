@@ -8,17 +8,15 @@ import { router } from 'expo-router';
 
 import { vexo } from 'vexo-analytics';
 
-import SplashScreen from '@/components/screens/SplashScreen/SplashScreen';
 import { AppProviders } from '@/composition/AppProviders';
 import { useGreetArrival } from '@/composition/arrival';
 import { RootStack } from '@/composition/RootStack';
+import { Startup } from '@/composition/startup/Startup';
 import { useSignOut } from '@/composition/use-sign-out';
-import { useAppInitialization } from '@/hooks/useAppInitialization';
 import '@/locales/i18n';
 import { UnreachableAccount, useMyAccount } from '@/modules/account';
 import { useReceiveNotifications } from '@/modules/notifications';
 import { usePreferences } from '@/platform/preferences/preferences';
-import { useSplashScreenStore } from '@/store/useSplashScreenStore';
 import { toastConfig } from '@/ui/toast-config';
 
 import '../styles/global.css';
@@ -37,19 +35,14 @@ const FONTS = {
 } as const;
 
 function AppContent() {
-	const [fontsLoaded] = useFonts(FONTS);
-	const { isInitializing } = useAppInitialization(fontsLoaded);
-	const { isVisible } = useSplashScreenStore();
+	const [areFontsLoaded] = useFonts(FONTS);
+	if (!areFontsLoaded) return null;
 
-	if (!fontsLoaded) {
-		return null;
-	}
-
-	if (isInitializing || isVisible) {
-		return <SplashScreen />;
-	}
-
-	return <RootNavigator />;
+	return (
+		<Startup>
+			<RootNavigator />
+		</Startup>
+	);
 }
 
 function RootNavigator() {
