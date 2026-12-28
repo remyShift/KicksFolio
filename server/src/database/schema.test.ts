@@ -1,6 +1,9 @@
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { BRANDS } from '@/modules/catalog/domain/brand';
+
+import { OTHER_BRAND_ID } from '../modules/catalog/reference';
 import type { Database } from './database';
 import {
 	brands,
@@ -18,7 +21,6 @@ let database: Database;
 
 beforeAll(async () => {
 	database = await createTestDatabase();
-	await database.insert(brands).values({ id: 1, name: 'Nike' });
 });
 
 let count = 0;
@@ -57,6 +59,16 @@ async function refusalOf(query: PromiseLike<unknown>) {
 	}
 	return null;
 }
+
+it('has every brand the app offers, and the one for all the others', async () => {
+	const rows = await database.select().from(brands).orderBy(brands.id);
+
+	expect(rows).toEqual(
+		[...BRANDS, { id: OTHER_BRAND_ID, name: 'Other' }].sort(
+			(a, b) => a.id - b.id
+		)
+	);
+});
 
 describe('the schema', () => {
 	it('deletes what an account owns, and keeps the products it created', async () => {

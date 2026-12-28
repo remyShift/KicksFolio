@@ -12,7 +12,7 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
 import { users } from '../account/schema';
-import { brands, products, sneakerDetails } from '../catalog/schema';
+import { products, sneakerDetails } from '../catalog/schema';
 
 let database: Database;
 
@@ -23,7 +23,6 @@ beforeAll(async () => {
 		KAYANO,
 	]) {
 		if (!brand || !gender) throw new Error('Required by the database');
-		await database.insert(brands).values(brand);
 		await database
 			.insert(products)
 			.values({ id, brandId: brand.id, model, description, imageUrl });

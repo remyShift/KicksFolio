@@ -14,7 +14,7 @@ import { createTestDatabase } from '../../database/test-database';
 import { createTestFiles, startApi } from '../../test-api';
 import { insertItem } from '../../test-items';
 import { profiles, users } from '../account/schema';
-import { brands, products } from '../catalog/schema';
+import { products } from '../catalog/schema';
 
 /** Where the pictures of the fixtures are. */
 const FILES_URL = 'https://images.test';
@@ -23,10 +23,6 @@ let database: Database;
 
 beforeAll(async () => {
 	database = await createTestDatabase();
-	await database.insert(brands).values([
-		{ id: 1, name: 'Nike' },
-		{ id: 2, name: 'Adidas' },
-	]);
 });
 
 /** Ada is the `OWNER` of the fixtures. She paid 80 for each item. */

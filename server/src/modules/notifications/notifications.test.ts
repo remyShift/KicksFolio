@@ -11,7 +11,7 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
 import { profiles, users } from '../account/schema';
-import { brands, products, sneakerDetails } from '../catalog/schema';
+import { products, sneakerDetails } from '../catalog/schema';
 import { createExpoPush } from './expo-push';
 import { devices, notifications } from './schema';
 
@@ -44,7 +44,6 @@ let api: Awaited<ReturnType<typeof startApi>>;
 beforeAll(async () => {
 	await new Promise<void>((resolve) => expo.listen(0, '127.0.0.1', resolve));
 	database = await createTestDatabase();
-	await database.insert(brands).values({ id: 1, name: 'Nike' });
 	await database
 		.insert(products)
 		.values({ id: PRODUCT, brandId: 1, model: 'Dunk Low' });

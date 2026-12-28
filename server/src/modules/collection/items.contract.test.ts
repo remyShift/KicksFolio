@@ -8,7 +8,7 @@ import { createTestDatabase } from '../../database/test-database';
 import { createTestFiles, JPEG, startApi } from '../../test-api';
 import { insertItem } from '../../test-items';
 import { users } from '../account/schema';
-import { brands, products } from '../catalog/schema';
+import { products } from '../catalog/schema';
 
 /** Where the pictures of the contract are. */
 const FILES_URL = 'https://images.test';
@@ -17,11 +17,6 @@ let database: Database;
 
 beforeAll(async () => {
 	database = await createTestDatabase();
-	await database.insert(brands).values([
-		{ id: 1, name: 'Nike' },
-		{ id: 2, name: 'Adidas' },
-		{ id: 6, name: 'Jordan' },
-	]);
 });
 
 describe('HTTP items', () => {

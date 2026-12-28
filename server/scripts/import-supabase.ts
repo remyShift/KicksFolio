@@ -83,6 +83,8 @@ export async function importFromSupabase(
 			addedAt: wish.created_at,
 		}));
 
+		// Those of the migrations give way to the old ones.
+		await transaction.delete(brands);
 		await transaction.insert(brands).values(old.brands);
 		await transaction.insert(products).values(old.sneakers.map(toProduct));
 		await transaction

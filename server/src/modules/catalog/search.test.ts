@@ -25,7 +25,7 @@ import { startApi } from '../../test-api';
 import { rateLimits, users } from '../account/schema';
 import { createKicksDb } from './kicksdb';
 import { KICKSDB_LIMIT } from './routes';
-import { brands, products } from './schema';
+import { products } from './schema';
 
 const KEY = 'kicksdb-key';
 
@@ -64,10 +64,6 @@ beforeAll(async () => {
 		kicksDbServer.listen(0, '127.0.0.1', resolve)
 	);
 	database = await createTestDatabase();
-	await database.insert(brands).values([
-		{ id: 1, name: 'Nike' },
-		{ id: 10, name: 'Other' },
-	]);
 });
 
 afterAll(() => kicksDbServer.close());

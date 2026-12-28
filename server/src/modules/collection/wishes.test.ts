@@ -5,7 +5,7 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { FILES_URL, startApi } from '../../test-api';
 import { users } from '../account/schema';
-import { brands, products, sneakerDetails } from '../catalog/schema';
+import { products, sneakerDetails } from '../catalog/schema';
 
 const SAMBA = randomUUID();
 const KAYANO = randomUUID();
@@ -16,10 +16,6 @@ let ada: string;
 
 beforeAll(async () => {
 	database = await createTestDatabase();
-	await database.insert(brands).values([
-		{ id: 2, name: 'Adidas' },
-		{ id: 7, name: 'Asics' },
-	]);
 	await database.insert(products).values([
 		{
 			id: SAMBA,
