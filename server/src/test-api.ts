@@ -11,7 +11,7 @@ import { createAuth, type GoogleKeys } from './modules/account/auth';
 import { type KicksDb, noKicksDb } from './modules/catalog/kicksdb';
 import type { SendPush } from './modules/notifications/expo-push';
 import { type OpenIssue, openNoIssue } from './modules/support/github-issues';
-import { createRoutes } from './routes';
+import { createPages, createRoutes } from './routes';
 
 export const FILES_URL = 'https://files.example.com';
 
@@ -86,7 +86,12 @@ export async function startApi(
 		sendEmail,
 		google,
 	});
-	const server = createApp({ auth, database, routes }).listen(0, '127.0.0.1');
+	const server = createApp({
+		auth,
+		database,
+		routes,
+		pages: createPages({ database, files }),
+	}).listen(0, '127.0.0.1');
 	servers.push(server);
 	await new Promise((resolve) => server.once('listening', resolve));
 	const { port } = server.address() as AddressInfo;

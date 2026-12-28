@@ -9,7 +9,7 @@ import { createKicksDb, noKicksDb } from './modules/catalog/kicksdb';
 import { withMonthlyLimit } from './modules/catalog/kicksdb-limit';
 import { createExpoPush } from './modules/notifications/expo-push';
 import { openIssuesWith, openNoIssue } from './modules/support/github-issues';
-import { createRoutes } from './routes';
+import { createPages, createRoutes } from './routes';
 
 const config = readConfig(process.env);
 const database = openDatabase(config.KICKSFOLIO_DATABASE_URL);
@@ -55,5 +55,6 @@ createApp({
 		openIssue,
 		sendPush: createExpoPush(),
 	}),
+	pages: createPages({ database, files }),
 	filesFolder: FILES_FOLDER,
 }).listen(config.PORT);
