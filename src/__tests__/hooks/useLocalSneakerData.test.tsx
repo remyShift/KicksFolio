@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useSneakerFiltering } from '@/components/screens/app/profile/hooks/useSneakerFiltering';
+import { useLocalSneakerData } from '@/hooks/useLocalSneakerData';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { BrandId, Sneaker, SneakerStatus } from '@/types/sneaker';
 
@@ -84,7 +84,7 @@ const mockSneakers: Sneaker[] = [
 	},
 ];
 
-describe('useSneakerFiltering', () => {
+describe('useLocalSneakerData', () => {
 	const mockSizeUnitStore = {
 		currentUnit: 'EU' as const,
 	};
@@ -107,7 +107,7 @@ describe('useSneakerFiltering', () => {
 	describe('initial state', () => {
 		it('should have correct initial state', () => {
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			expect(result.current.showFilters).toBe(false);
@@ -122,7 +122,7 @@ describe('useSneakerFiltering', () => {
 		});
 
 		it('should compute unique values using provider', () => {
-			renderHook(() => useSneakerFiltering({ sneakers: mockSneakers }));
+			renderHook(() => useLocalSneakerData(mockSneakers));
 
 			expect(mockSneakerFiltering.getUniqueValues).toHaveBeenCalledWith(
 				mockSneakers,
@@ -131,7 +131,7 @@ describe('useSneakerFiltering', () => {
 		});
 
 		it('should compute filtered sneakers using provider', () => {
-			renderHook(() => useSneakerFiltering({ sneakers: mockSneakers }));
+			renderHook(() => useLocalSneakerData(mockSneakers));
 
 			expect(mockSneakerFiltering.filterSneakers).toHaveBeenCalledWith(
 				mockSneakers,
@@ -146,7 +146,7 @@ describe('useSneakerFiltering', () => {
 		});
 
 		it('should compute sorted sneakers using provider', () => {
-			renderHook(() => useSneakerFiltering({ sneakers: mockSneakers }));
+			renderHook(() => useLocalSneakerData(mockSneakers));
 
 			expect(mockSneakerFiltering.sortSneakers).toHaveBeenCalledWith(
 				mockSneakers,
@@ -160,7 +160,7 @@ describe('useSneakerFiltering', () => {
 	describe('toggleFilters', () => {
 		it('should toggle filter visibility', () => {
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			expect(result.current.showFilters).toBe(false);
@@ -182,7 +182,7 @@ describe('useSneakerFiltering', () => {
 	describe('toggleSort', () => {
 		it('should change sort option and reset to asc', () => {
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			act(() => {
@@ -195,7 +195,7 @@ describe('useSneakerFiltering', () => {
 
 		it('should toggle sort order for same option', () => {
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			act(() => {
@@ -216,7 +216,7 @@ describe('useSneakerFiltering', () => {
 	describe('updateFilter', () => {
 		it('should add filter', () => {
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			act(() => {
@@ -233,7 +233,7 @@ describe('useSneakerFiltering', () => {
 
 		it('should remove filter when value is undefined', () => {
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			act(() => {
@@ -261,7 +261,7 @@ describe('useSneakerFiltering', () => {
 
 		it('should update multiple filters', () => {
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			act(() => {
@@ -281,7 +281,7 @@ describe('useSneakerFiltering', () => {
 	describe('clearFilters', () => {
 		it('should clear all filters', () => {
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			act(() => {
@@ -320,7 +320,7 @@ describe('useSneakerFiltering', () => {
 				.mockImplementation(() => {});
 
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			expect(result.current.uniqueValues).toEqual({
@@ -347,7 +347,7 @@ describe('useSneakerFiltering', () => {
 				.mockImplementation(() => {});
 
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			expect(result.current.filteredAndSortedSneakers).toBe(mockSneakers);
@@ -369,7 +369,7 @@ describe('useSneakerFiltering', () => {
 				.mockImplementation(() => {});
 
 			const { result } = renderHook(() =>
-				useSneakerFiltering({ sneakers: mockSneakers })
+				useLocalSneakerData(mockSneakers)
 			);
 
 			expect(consoleSpy).toHaveBeenCalledWith(

@@ -480,65 +480,6 @@ class SneakerProxy implements SneakerHandlerInterface {
 		return existingCollection.sneakers.image.uri;
 	}
 
-	async updateWishlist(collectionId: string, wishlist: boolean) {
-		const { data, error } = await supabase
-			.from('collections')
-			.update({ wishlist })
-			.eq('id', collectionId)
-			.select(
-				`
-				*,
-				sneakers (
-					id,
-					brand_id,
-					model,
-					gender,
-					sku,
-					description,
-					image,
-					brands (
-						id,
-						name
-					)
-				)
-			`
-			)
-			.single();
-
-		if (error) throw error;
-
-		if (!data) return data;
-
-		return mapDbCollectionToSneaker(data as DbCollectionWithSneaker);
-	}
-
-	async uploadImage(sneakerId: string, imageUri: string) {
-		const {
-			data: { user },
-			error: authError,
-		} = await supabase.auth.getUser();
-
-		if (authError) throw authError;
-		if (!user) throw new Error('No user found');
-
-		const fileName = `${user.id}/${sneakerId}/${Date.now()}.jpg`;
-
-		const response = await fetch(imageUri);
-		const blob = await response.blob();
-
-		const { error } = await supabase.storage
-			.from('sneakers')
-			.upload(fileName, blob);
-
-		if (error) throw error;
-
-		const { data: urlData } = supabase.storage
-			.from('sneakers')
-			.getPublicUrl(fileName);
-
-		return urlData.publicUrl;
-	}
-
 	async uploadFetchedImage(
 		sneakerId: string,
 		imageUrl: string
