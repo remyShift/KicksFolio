@@ -9,10 +9,10 @@ import { useSession } from '@/contexts/authContext';
 import { useNotificationSettings } from '@/hooks/notifications/useNotificationSettings';
 import { usePushNotifications } from '@/hooks/notifications/usePushNotifications';
 import useToast from '@/hooks/ui/useToast';
+import SettingsCategory from '@/ui/settings/SettingsCategory';
+import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
+import Spacer from '@/ui/settings/Spacer';
 
-import SettingsCategory from '../shared/SettingsCategory';
-import SettingsMenuItem from '../shared/SettingsMenuItem';
-import Spacer from '../shared/Spacer';
 import NotificationToggle from './NotificationToggle';
 
 export default function NotificationSettings() {

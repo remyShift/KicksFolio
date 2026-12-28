@@ -63,7 +63,7 @@
 		"modal": {
 			"title": "Report a Bug",
 			"submitButton": "Send",
-			"infoText": "Your device information will be automatically included to help us resolve the issue faster."
+			"infoText": "Sending opens an email with your text and the model of your device. You can read it before it leaves."
 		},
 		"fields": {
 			"title": {
@@ -79,53 +79,9 @@
 				"placeholder": "Explain the problem in detail.",
 				"error": {
 					"min": "Description must be at least 10 characters.",
-					"max": "Description cannot exceed 500 characters."
+					"max": "Description cannot exceed 1000 characters."
 				}
-			},
-			"stepsToReproduce": {
-				"label": "Steps to Reproduce*",
-				"placeholder": "1. Open the app\n2. Tap on...\n3. The problem occurs.",
-				"error": {
-					"min": "Steps must be at least 10 characters.",
-					"max": "Steps cannot exceed 500 characters."
-				}
-			},
-			"expectedBehavior": {
-				"label": "Expected Behavior*",
-				"placeholder": "What should happen?",
-				"error": {
-					"min": "Expected behavior must be at least 10 characters.",
-					"max": "Expected behavior cannot exceed 300 characters."
-				}
-			},
-			"actualBehavior": {
-				"label": "Actual Behavior*",
-				"placeholder": "What actually happens?",
-				"error": {
-					"min": "Actual behavior must be at least 10 characters.",
-					"max": "Actual behavior cannot exceed 300 characters."
-				}
-			},
-			"priority": {
-				"label": "Priority*",
-				"low": "Low",
-				"medium": "Medium",
-				"high": "High"
 			}
-		},
-		"validation": {
-			"titleRequired": "Title is required.",
-			"descriptionRequired": "Description is required.",
-			"stepsRequired": "Steps to reproduce are required."
-		},
-		"success": {
-			"title": "📩 Report Sent !",
-			"description": "Your bug report #{{number}} has been successfully created."
-		},
-		"error": {
-			"title": "❌ Send Error.",
-			"description": "An error occurred while sending the report.",
-			"createFailed": "Unable to create bug report."
 		}
 	},
 	"notifications": {
@@ -150,5 +106,7 @@
 		"openAppSettings": "Open app settings"
 	},
 	"version": "Release {{version}}",
-	"madeWithLove": "Made with ❤️ by remyShift"
-} 
+	"madeWithLove": "Made with ❤️ by remyShift",
+	"mailError": "No mail app could be opened. Write to {{email}}.",
+	"contactGreeting": "Hello,\n\n"
+}

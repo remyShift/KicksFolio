@@ -1,18 +1,13 @@
 import { Stack } from 'expo-router';
 
 import SneakersModalWrapper from '@/components/screens/app/SneakersModalWrapper';
-import { BugReportModal } from '@/components/ui/modals/BugReportModal';
-import { ChangelogModal } from '@/components/ui/modals/ChangelogModal';
-import { useChangelog } from '@/hooks/useChangelog';
+import { ChangelogOnUpdate } from '@/support/changelog/ChangelogOnUpdate';
 
 export const unstable_settings = {
 	anchor: '(tabs)',
 };
 
 export default function AppLayout() {
-	const { currentChangelog, isAutoVisible, hideAutoChangelog, appVersion } =
-		useChangelog();
-
 	return (
 		<>
 			<Stack
@@ -41,15 +36,7 @@ export default function AppLayout() {
 				/>
 			</Stack>
 			<SneakersModalWrapper />
-			<BugReportModal />
-			{currentChangelog && (
-				<ChangelogModal
-					visible={isAutoVisible}
-					slides={currentChangelog.slides}
-					onClose={hideAutoChangelog}
-					version={appVersion}
-				/>
-			)}
+			<ChangelogOnUpdate />
 		</>
 	);
 }

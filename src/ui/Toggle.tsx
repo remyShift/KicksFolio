@@ -4,23 +4,23 @@ import Animated, {
 	withSpring,
 } from 'react-native-reanimated';
 
-interface ToggleProps {
-	leftValue: string;
-	rightValue: string;
-	currentValue: string;
-	onToggle: (newValue: string) => void;
+interface ToggleProps<T extends string> {
+	leftValue: T;
+	rightValue: T;
+	currentValue: NoInfer<T>;
+	onToggle: (newValue: NoInfer<T>) => void;
 	testID?: string;
 	px?: number;
 }
 
-export default function Toggle({
+export default function Toggle<T extends string>({
 	leftValue,
 	rightValue,
 	currentValue,
 	onToggle,
 	testID,
 	px = 4,
-}: ToggleProps) {
+}: ToggleProps<T>) {
 	const isLeftSelected = currentValue === leftValue;
 
 	const animatedStyle = useAnimatedStyle(() => {

@@ -32,7 +32,7 @@ export default tseslint.config(
 			// How React Native loads an image that ships with the app.
 			'@typescript-eslint/no-require-imports': [
 				'error',
-				{ allow: ['\\.(png|jpg|svg)$'] },
+				{ allow: ['\\.(png|jpg|svg|gif)$'] },
 			],
 		},
 	}
