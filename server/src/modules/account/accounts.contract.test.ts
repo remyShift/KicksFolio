@@ -83,6 +83,16 @@ describe('HTTP accounts', () => {
 		});
 	});
 
+	it('keeps a US size as it was typed', async () => {
+		const { accounts, server } = await setup();
+
+		await accounts.signUp({ ...ADA, size: 9.5, sizeUnit: 'US' });
+
+		expect(await server.call('GET', '/v1/me')).toMatchObject({
+			profile: { size: 9.5, sizeUnit: 'US' },
+		});
+	});
+
 	it('keeps the account when its picture is not saved', async () => {
 		const { accounts } = await setup({
 			readPicture: async () => {
