@@ -25,7 +25,7 @@ describe('our server', () => {
 		expect(await server.call('GET', '/v1/wishes')).toEqual([1]);
 		expect(fetch).toHaveBeenCalledWith('https://server.test/v1/wishes', {
 			method: 'GET',
-			headers: { cookie: 'session=ada' },
+			headers: { 'expo-origin': 'kicksfolio://', cookie: 'session=ada' },
 			credentials: 'omit',
 		});
 	});
@@ -52,7 +52,35 @@ describe('our server', () => {
 
 		await server.call('GET', '/v1/wishes');
 
-		expect(fetch.mock.calls[0][1].headers).toEqual({});
+		expect(fetch.mock.calls[0][1].headers).toEqual({
+			'expo-origin': 'kicksfolio://',
+		});
+	});
+
+	it('gives the cookie of a session it opens, and only this one', async () => {
+		const saveCookie = jest.fn();
+		const answerWith = (cookies: string) => {
+			const answer = json({});
+			answer.headers.set('set-cookie', cookies);
+			globalThis.fetch = jest.fn().mockResolvedValue(answer);
+		};
+		const server = createServer({
+			url: 'https://server.test',
+			readCookie: () => null,
+			saveCookie,
+		});
+
+		answerWith('other=1; Path=/');
+		await server.call('GET', '/v1/wishes');
+		expect(saveCookie).not.toHaveBeenCalled();
+
+		answerWith(
+			'other=1; Path=/, __Secure-better-auth.session_token=ada.signed%3D; Max-Age=604800; Secure'
+		);
+		await server.call('POST', '/api/auth/sign-in/email', {});
+		expect(saveCookie).toHaveBeenCalledWith(
+			'__Secure-better-auth.session_token=ada.signed%3D'
+		);
 	});
 
 	it('can answer nothing', async () => {
