@@ -6,6 +6,7 @@ import * as Permissions from 'expo-image-picker';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
+import { assureFocusedInputVisible } from '@/__tests__/support/KeyboardAwareScrollView';
 import type { FoundReference } from '@/modules/catalog';
 
 import { createMemoryItems } from '../../infra/memory-items';
@@ -105,6 +106,31 @@ describe('AddItemForm', () => {
 		expect(screen.getByTestId('model-input').props.value).toBe('');
 		expect(screen.getByTestId('brand-input-value').props.children).toBe(
 			'OTHER'
+		);
+	});
+
+	it('shows the brands only while one is being chosen', async () => {
+		await setup();
+		await press('next-to-details-button');
+		expect(screen.queryByText('REEBOK')).toBeNull();
+
+		await press('brand-input');
+		await fireEvent.press(screen.getByText('REEBOK'));
+
+		expect(screen.getByTestId('brand-input-value').props.children).toBe(
+			'REEBOK'
+		);
+		expect(screen.queryByText('ASICS')).toBeNull();
+	});
+
+	it('checks that the field shows once the keyboard has stopped', async () => {
+		await setup();
+		await press('next-to-details-button');
+
+		await fireEvent(screen.getByTestId('price-input'), 'focus');
+
+		await waitFor(() =>
+			expect(assureFocusedInputVisible).toHaveBeenCalledTimes(1)
 		);
 	});
 

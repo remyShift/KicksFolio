@@ -7,10 +7,6 @@ import {
 	useController,
 } from 'react-hook-form';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, {
-	useAnimatedStyle,
-	withTiming,
-} from 'react-native-reanimated';
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
@@ -38,11 +34,6 @@ export function SelectField<Values extends FieldValues>({
 	const [isOpen, setIsOpen] = useState(false);
 	const chosen = options.find(({ value }) => value === field.value);
 
-	const listStyle = useAnimatedStyle(() => ({
-		opacity: withTiming(isOpen ? 1 : 0),
-		transform: [{ translateY: withTiming(isOpen ? 0 : -20) }],
-	}));
-
 	const toggle = () => {
 		if (!isOpen) onFocus?.();
 		setIsOpen(!isOpen);
@@ -59,10 +50,7 @@ export function SelectField<Values extends FieldValues>({
 			: 'rounded-md border-gray-200';
 
 	return (
-		<View
-			className="w-[49.5%] relative"
-			style={{ zIndex: isOpen ? 99999 : 1 }}
-		>
+		<View className="w-[49.5%]">
 			<Pressable
 				onPress={toggle}
 				className={`bg-white p-2 border-2 flex-row justify-between items-center ${border}`}
@@ -83,15 +71,14 @@ export function SelectField<Values extends FieldValues>({
 				/>
 			</Pressable>
 
-			<Animated.View
-				className="absolute top-full left-0 right-0 bg-white rounded-b-md border-x-2 border-b-2 border-primary shadow-2xl"
-				style={[
-					listStyle,
-					{ maxHeight: 200, zIndex: 99999, elevation: 20 },
-				]}
-				pointerEvents={isOpen ? 'auto' : 'none'}
-			>
-				<ScrollView nestedScrollEnabled className="max-h-48">
+			{/* Pushes what follows: Android would give the touches of a list
+			    laid over the fields to them. */}
+			{isOpen && (
+				<ScrollView
+					nestedScrollEnabled
+					keyboardShouldPersistTaps="handled"
+					className="max-h-48 bg-white rounded-b-md border-x-2 border-b-2 border-primary"
+				>
 					{options.map(({ label, value }) => (
 						<Pressable
 							key={value}
@@ -104,7 +91,7 @@ export function SelectField<Values extends FieldValues>({
 						</Pressable>
 					))}
 				</ScrollView>
-			</Animated.View>
+			)}
 		</View>
 	);
 }

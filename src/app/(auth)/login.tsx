@@ -21,7 +21,8 @@ export default function Login() {
 			/>
 			<LegalLinks />
 			<AuthSheet
-				purpose={isChoosing ? 'signup' : null}
+				purpose="signup"
+				isOpen={isChoosing}
 				onClose={() => setIsChoosing(false)}
 			/>
 		</>

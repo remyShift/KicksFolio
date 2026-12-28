@@ -12,6 +12,8 @@ const connect = (auth: object) => {
 		);
 	}
 	return createClient(url, anonKey, {
+		// The queries retry by themselves, and a change fails at once.
+		db: { retry: false },
 		auth: { detectSessionInUrl: false, ...auth },
 	});
 };

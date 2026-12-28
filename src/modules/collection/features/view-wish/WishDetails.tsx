@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
+import { plainDescription } from '../../domain/new-item';
 import type { Wish } from '../../domain/wish';
 
 type WishDetailsProps = {
@@ -52,19 +53,22 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 			</View>
 
 			<View
-				style={{ minHeight: 250 }}
-				className="bg-white/60 rounded-md p-2 mt-2"
+				// Smaller on a small phone, where the arrows would cover it.
+				style={{ maxHeight: 250 }}
+				className="flex-1 bg-white/60 rounded-md p-2 mt-2"
 			>
 				<Text className="font-open-sans-bold text-gray-900">
 					{t('collection.fields.description')}
 				</Text>
+				{/* The next wish starts from the top of its description. */}
 				<ScrollView
+					key={reference.id}
 					style={{ flex: 1, backgroundColor: 'white', marginTop: 8 }}
 					showsVerticalScrollIndicator={true}
 					indicatorStyle="black"
 				>
 					<Text className="font-open-sans text-sm text-gray-900">
-						{reference.description ??
+						{plainDescription(reference.description) ??
 							t('collection.details.noDescription')}
 					</Text>
 				</ScrollView>

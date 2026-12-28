@@ -27,6 +27,7 @@ type Dependencies = {
 	items?: ItemRepository;
 	wishes?: WishRepository;
 	onItemAdded?: (item: Item) => void;
+	onItemsChanged?: () => void;
 };
 
 /** For tests: the given adapters and a fresh cache, as the `wrapper` of `render` or `renderHook`. */
@@ -34,6 +35,7 @@ export function collectionWrapper({
 	items = NO_ITEMS,
 	wishes = NO_WISHES,
 	onItemAdded = () => {},
+	onItemsChanged = () => {},
 }: Dependencies = {}) {
 	const queryClient = new QueryClient({
 		defaultOptions: {
@@ -50,6 +52,7 @@ export function collectionWrapper({
 					items={items}
 					wishes={wishes}
 					onItemAdded={onItemAdded}
+					onItemsChanged={onItemsChanged}
 				>
 					{children}
 				</CollectionProvider>

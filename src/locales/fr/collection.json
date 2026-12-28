@@ -167,6 +167,7 @@
 		"chooseDescription": "Prends-en une dans ta galerie ou fais une photo.",
 		"removeTitle": "Supprimer la photo",
 		"removeDescription": "Es-tu sûr de vouloir supprimer cette photo ?",
-		"noAccess": "Pas d'image. Vérifie que KicksFolio a accès à ta caméra et à tes photos."
+		"noPicture": "Pas d'image",
+		"checkAccess": "Vérifie que KicksFolio a accès à ta caméra et à tes photos."
 	}
 }

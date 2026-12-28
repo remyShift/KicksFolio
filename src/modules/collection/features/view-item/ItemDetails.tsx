@@ -11,6 +11,7 @@ import { useFormatPrice } from '@/platform/preferences/price';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
 import { type Item, pictureUrls } from '../../domain/item';
+import { plainDescription } from '../../domain/new-item';
 import { ConditionBar } from './ConditionBar';
 
 type ItemDetailsProps = {
@@ -31,7 +32,14 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 	}));
 
 	return (
-		<View className="flex-1 gap-4">
+		<ScrollView
+			// The next item starts from its first photo, and from the top.
+			key={item.id}
+			className="flex-1"
+			// Only a small phone has something to scroll.
+			alwaysBounceVertical={false}
+			contentContainerClassName="gap-4"
+		>
 			<PhotoCarousel photos={photos} height={200} />
 
 			<View className="flex-row justify-between items-center">
@@ -98,18 +106,19 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 						{t('collection.fields.description')}
 					</Text>
 					<ScrollView
+						nestedScrollEnabled
 						style={{ flex: 1, backgroundColor: 'white' }}
 						showsVerticalScrollIndicator={true}
 						indicatorStyle="black"
 					>
 						<Text className="font-open-sans text-sm text-gray-900">
-							{reference.description ??
+							{plainDescription(reference.description) ??
 								t('collection.details.noDescription')}
 						</Text>
 					</ScrollView>
 				</View>
 			</View>
-		</View>
+		</ScrollView>
 	);
 }
 

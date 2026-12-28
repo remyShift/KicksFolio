@@ -22,6 +22,8 @@ export default function SharedCollectionScreen() {
 		if (!isOnTop) return null;
 		return (
 			<Redirect
+				// The search is under it, to go back to.
+				withAnchor
 				href={`/(app)/(tabs)/search/shared-collection/${shareToken}`}
 			/>
 		);

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { DisplayToggle } from '@/modules/collection';
 import { Title } from '@/ui/Title';
 
-import BackToSearchButton from './BackToSearchButton';
+import { LeaveButton } from './LeaveButton';
 import type { ProfileOwner } from './profile-owner';
 import ProfileInfo from './ProfileInfo';
 import SettingsButton from './SettingsButton';
@@ -36,7 +36,7 @@ export default function ProfileHeader({
 	return (
 		<View className="flex gap-16 mb-8">
 			<View className="flex gap-12">
-				{showBackButton && <BackToSearchButton />}
+				{showBackButton && <LeaveButton />}
 				{onShare && <ShareButton onPress={onShare} />}
 				{showSettingsButton && (
 					<SettingsButton isAnonymousUser={isVisitor} />

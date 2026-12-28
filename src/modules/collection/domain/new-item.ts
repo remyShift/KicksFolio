@@ -42,9 +42,14 @@ export type ItemDraft = {
 	> | null;
 };
 
-/** The descriptions of the search come with HTML tags. Null when nothing is left. */
+/** The descriptions of the catalogue come with HTML tags. Null when nothing is left. */
 export function plainDescription(description: string | null): string | null {
-	return description?.replace(/<[^>]*>/g, '').trim() || null;
+	return (
+		description
+			?.replace(/<br\s*\/?>/gi, '\n')
+			.replace(/<[^>]*>/g, '')
+			.trim() || null
+	);
 }
 
 export const genderOf = (isForWomen: boolean): Gender =>

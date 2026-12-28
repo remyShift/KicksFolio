@@ -18,7 +18,10 @@ import { AccountProvider, useMyProfile } from '@/modules/account';
 import { CatalogProvider } from '@/modules/catalog';
 import { CollectionProvider } from '@/modules/collection';
 import { NotificationsProvider } from '@/modules/notifications';
-import { SharingProvider } from '@/modules/sharing';
+import {
+	SharingProvider,
+	useRefreshSharedCollections,
+} from '@/modules/sharing';
 import { SocialProvider } from '@/modules/social';
 import { OpenIssueProvider } from '@/support/bug-report/open-issue';
 import { askForReviewFromTimeToTime } from '@/support/store-review';
@@ -113,6 +116,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 function SignedInProviders({ children }: { children: ReactNode }) {
 	const accountId = useMyProfile()?.id ?? null;
 	useForgetOnSignOut(accountId);
+	const refreshSharedCollections = useRefreshSharedCollections();
 
 	return (
 		<CollectionProvider
@@ -120,6 +124,8 @@ function SignedInProviders({ children }: { children: ReactNode }) {
 			items={items}
 			wishes={wishes}
 			onItemAdded={() => void askForReviewFromTimeToTime()}
+			// One of my own links may be open.
+			onItemsChanged={() => void refreshSharedCollections()}
 		>
 			<SharingProvider
 				accountId={accountId}

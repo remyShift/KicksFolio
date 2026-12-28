@@ -19,7 +19,10 @@ export function useAskPictures() {
 				const uris = await pickPictures(source, options);
 				if (uris.length > 0) onPicked(uris);
 			} catch {
-				Alert.alert(t('collection.photos.noAccess'));
+				Alert.alert(
+					t('collection.photos.noPicture'),
+					t('collection.photos.checkAccess')
+				);
 			}
 		};
 

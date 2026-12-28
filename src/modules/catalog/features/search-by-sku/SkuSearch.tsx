@@ -14,6 +14,7 @@ import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { NextButton } from '@/ui/buttons/NextButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
+import { FIELD_MARGIN } from '@/ui/form/field-margin';
 
 import {
 	type FoundReference,
@@ -58,7 +59,7 @@ export function SkuSearch({ onFound, onBack }: SkuSearchProps) {
 				className="flex-1"
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ flexGrow: 1, padding: 8 }}
-				bottomOffset={10}
+				bottomOffset={FIELD_MARGIN}
 			>
 				<View className="w-full justify-center items-center gap-12 mt-10">
 					<View className="flex-row items-center">

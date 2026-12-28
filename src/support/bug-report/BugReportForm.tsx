@@ -12,13 +12,19 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { MainButton } from '@/ui/buttons/MainButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
+import { TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
 import { TextField } from '@/ui/form/TextField';
 
 import { SUPPORT_EMAIL, writeToSupport } from '../support-email';
 import { type BugReport, bugReportSchema, describeDevice } from './bug-report';
 import { useOpenIssue } from './open-issue';
 
-const MODAL_HEIGHT = Dimensions.get('window').height * 0.75;
+const SCREEN_HEIGHT = Dimensions.get('window').height;
+/** Taller on a small phone, so that the text shows above the keyboard. */
+const MODAL_HEIGHT = Math.max(
+	SCREEN_HEIGHT * 0.75,
+	Math.min(SCREEN_HEIGHT * 0.9, 600)
+);
 
 /** Prepares an email, and opens an issue when it can. One of them is enough. */
 export function BugReportForm({ onClose }: { onClose: () => void }) {
@@ -101,28 +107,27 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 						</Text>
 					</View>
 
-					<View className="bg-blue-50 p-4 rounded-b-lg border border-blue-200 flex-row items-start">
-						<Ionicons
-							name="information-circle"
-							size={20}
-							color="#3B82F6"
-						/>
-						<Text className="ml-2 text-sm text-blue-700 flex-1">
-							{t(
-								openIssue
-									? 'settings.bugReport.modal.publicInfoText'
-									: 'settings.bugReport.modal.infoText'
-							)}
-						</Text>
-					</View>
-
 					<KeyboardAwareScrollView
 						className="flex-1"
 						keyboardShouldPersistTaps="handled"
-						contentContainerStyle={{ flexGrow: 1, padding: 8 }}
-						bottomOffset={10}
+						contentContainerStyle={{ flexGrow: 1 }}
+						bottomOffset={TEXT_AREA_MARGIN}
 					>
-						<View className="gap-6 px-4">
+						<View className="bg-blue-50 p-4 rounded-b-lg border border-blue-200 flex-row items-start">
+							<Ionicons
+								name="information-circle"
+								size={20}
+								color="#3B82F6"
+							/>
+							<Text className="ml-2 text-sm text-blue-700 flex-1">
+								{t(
+									openIssue
+										? 'settings.bugReport.modal.publicInfoText'
+										: 'settings.bugReport.modal.infoText'
+								)}
+							</Text>
+						</View>
+						<View className="gap-6 px-6 py-2">
 							<ErrorMessage
 								content={
 									error?.message &&

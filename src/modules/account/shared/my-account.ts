@@ -16,7 +16,7 @@ const profileKey = (accountId: string | null | undefined) => [
 
 export function useMyAccount(): MyAccount {
 	const { accountId, profiles } = useAccountDependencies();
-	const { data: profile, isError } = useQuery({
+	const { data: profile, errorUpdateCount } = useQuery({
 		queryKey: profileKey(accountId),
 		queryFn: accountId ? () => profiles.mine(accountId) : skipToken,
 		// Many screens show it, and only this phone changes it.
@@ -27,7 +27,8 @@ export function useMyAccount(): MyAccount {
 	if (accountId === null) return { status: 'signedOut' };
 	if (profile) return { status: 'signedIn', profile };
 	if (profile === null) return { status: 'unfinished' };
-	return { status: isError ? 'unreachable' : 'loading' };
+	// Another try is not a first load: the screens of a visitor would show.
+	return { status: errorUpdateCount > 0 ? 'unreachable' : 'loading' };
 }
 
 /** Null until someone is signed in, with a profile. */
@@ -45,6 +46,17 @@ export function useChangeProfile() {
 		if (!accountId) throw new Error('No profile to change');
 		await profiles.change(accountId, changes);
 		await refresh();
+	};
+}
+
+export function useEndSession() {
+	const { accountId, sessions } = useAccountDependencies();
+	const queryClient = useQueryClient();
+
+	return async () => {
+		await sessions.signOut();
+		// A failed read must not greet the next sign in.
+		queryClient.removeQueries({ queryKey: profileKey(accountId) });
 	};
 }
 

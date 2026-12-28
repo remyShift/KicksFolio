@@ -7,7 +7,7 @@ describe('initialValues', () => {
 			model: 'Test Runner 1',
 			sku: 'TEST01-001',
 			gender: 'women',
-			description: 'Made up',
+			description: 'Red<br>Black',
 			imageUrl: 'https://images.test/runner.jpg',
 			estimatedValue: 120,
 		} as const;
@@ -17,7 +17,7 @@ describe('initialValues', () => {
 			model: 'Test Runner 1',
 			brandId: '1',
 			status: 'stocking',
-			description: 'Made up',
+			description: 'Red\nBlack',
 			isForWomen: true,
 		});
 	});

@@ -5,10 +5,9 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BackButton } from '@/ui/buttons/BackButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
+import { FIELD_MARGIN } from '@/ui/form/field-margin';
 import { PageTitle } from '@/ui/PageTitle';
 
-/** From the cursor to under the field, so that the keyboard hides none of it. */
-const FIELD_MARGIN = 37;
 /** The gap and the button that follow the last field, so that it can be pressed. */
 const BUTTON_MARGIN = 84;
 
