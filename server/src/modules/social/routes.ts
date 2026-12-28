@@ -92,14 +92,17 @@ export function socialRoutes(dependencies: {
 			access: 'account',
 			handle: async (req, res, account) => {
 				const { collectorId } = parse(address, req.params);
+				let isNew: boolean;
 				try {
-					await database
+					const added = await database
 						.insert(follows)
 						.values({
 							followerId: account.id,
 							followedId: collectorId,
 						})
-						.onConflictDoNothing();
+						.onConflictDoNothing()
+						.returning({ id: follows.followedId });
+					isNew = added.length > 0;
 				} catch (error) {
 					const constraint = violatedConstraint(error);
 					if (
@@ -123,7 +126,7 @@ export function socialRoutes(dependencies: {
 					}
 					throw error;
 				}
-				await notifier.followed(account.id, collectorId);
+				if (isNew) await notifier.followed(account.id, collectorId);
 				res.status(204).end();
 			},
 		},
