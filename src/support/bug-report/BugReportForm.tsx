@@ -37,12 +37,11 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 
 	const submit = form.handleSubmit(async ({ title, description }) => {
 		const device = describeDevice();
-		const isIssueOpen = openIssue
-			? await openIssue({ title, description, device }).then(
-					() => true,
-					() => false
-				)
-			: false;
+		// The email does not wait for it: the network can be slow.
+		const isIssueOpen = openIssue?.({ title, description, device }).then(
+			() => true,
+			() => false
+		);
 		try {
 			await writeToSupport(
 				`[Bug] ${title}`,
@@ -50,7 +49,7 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 			);
 		} catch {
 			// Sending again would open a second issue.
-			if (!isIssueOpen) {
+			if (!(await isIssueOpen)) {
 				form.setError('root', { message: 'settings.mailError' });
 				return;
 			}

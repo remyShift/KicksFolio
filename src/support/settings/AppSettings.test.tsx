@@ -144,6 +144,13 @@ describe('AppSettings', () => {
 			expect(openUrl).toHaveBeenCalledTimes(1);
 		});
 
+		it('prepares the email without waiting for the issue', async () => {
+			openIssue.mockReturnValue(new Promise(() => {}));
+			await send();
+			await isClosed();
+			expect(openUrl).toHaveBeenCalledTimes(1);
+		});
+
 		it('keeps the text when both fail', async () => {
 			openIssue.mockRejectedValue(new Error('no network'));
 			openUrl.mockRejectedValue(new Error('no mail app'));
