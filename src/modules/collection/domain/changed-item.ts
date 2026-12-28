@@ -1,4 +1,4 @@
-import { type Gender, type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
+import { type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
 import { type Brand, BRANDS } from '@/modules/catalog/domain/brand';
 import {
 	isSameModel,
@@ -7,6 +7,7 @@ import {
 
 import type { Item, Photo, SneakerDetails } from './item';
 import {
+	genderOf,
 	type ItemDraft,
 	type NewReference,
 	plainDescription,
@@ -57,7 +58,7 @@ function changeSize(item: Item, { size, isForWomen }: ItemDraft) {
 	if (isSizeOf(item, { size: value, unit, isForWomen })) {
 		return item.details.size;
 	}
-	const gender: Gender = isForWomen ? 'women' : 'men';
+	const gender = genderOf(isForWomen);
 	const { eu, us } = toBothUnits(value, gender, unit);
 	return { EU: eu, US: us };
 }
@@ -100,7 +101,7 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 				model: draft.model,
 				// It was the one of the previous model.
 				sku: null,
-				gender: draft.isForWomen ? 'women' : 'men',
+				gender: genderOf(draft.isForWomen),
 				// Everyone will read it: not the one of the previous model.
 				description:
 					draft.description ===

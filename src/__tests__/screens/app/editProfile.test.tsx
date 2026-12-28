@@ -51,7 +51,7 @@ describe('Edit Profile Form', () => {
 				{
 					field: 'sneaker size',
 					input: '0',
-					error: 'Sneaker size must be between 3.5 and 15 (US).',
+					error: 'Sneaker size must be between 3 and 17 (US).',
 					getInput: () => screen.getByLabelText('Sneaker Size*'),
 				},
 			];
@@ -163,6 +163,18 @@ describe('Edit Profile Form', () => {
 				sneaker_size: parseInt(mockUser.sneaker_size),
 				profile_picture: mockUser.profile_picture_url,
 			});
+		});
+
+		it('should keep the half of a size', async () => {
+			const sizeInput = screen.getByLabelText('Sneaker Size*');
+
+			await fillAndBlurInput(sizeInput, '9,5');
+			await fireEvent(sizeInput, 'submitEditing');
+
+			expect(mockUseAuth.updateUser).toHaveBeenCalledWith(
+				mockUser.id,
+				expect.objectContaining({ sneaker_size: 9.5 })
+			);
 		});
 
 		it('should handle API errors during submission', async () => {

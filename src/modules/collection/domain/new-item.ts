@@ -47,27 +47,25 @@ export function plainDescription(description: string | null): string | null {
 	return description?.replace(/<[^>]*>/g, '').trim() || null;
 }
 
-/** What the search says wins over what the owner says. */
-export function draftGender({
-	found,
-	isForWomen,
-}: Pick<ItemDraft, 'found' | 'isForWomen'>): Gender {
-	return found?.gender ?? (isForWomen ? 'women' : 'men');
-}
+export const genderOf = (isForWomen: boolean): Gender =>
+	isForWomen ? 'women' : 'men';
 
 /** Throws when the size does not exist. */
 export function toNewItem(draft: ItemDraft): NewItem {
 	const { found, pictures } = draft;
-	const gender = draftGender(draft);
+	const gender = genderOf(draft.isForWomen);
 	const size = toBothUnits(draft.size.value, gender, draft.size.unit);
 	const imageUrl =
 		pictures.find((picture) => picture === found?.imageUrl) ?? null;
+	// A SKU names a model for men or for women: with the other one ticked, the
+	// owner talks about another sneaker, and gets a reference of its own.
+	const sameModel = !found?.gender || found.gender === gender ? found : null;
 
 	return {
 		condition: draft.condition,
 		status: draft.status,
 		pricePaid: draft.pricePaid,
-		estimatedValue: found?.estimatedValue ?? null,
+		estimatedValue: sameModel?.estimatedValue ?? null,
 		photos: pictures.filter((picture) => picture !== imageUrl),
 		details: {
 			size: { EU: size.eu, US: size.us },
@@ -76,7 +74,7 @@ export function toNewItem(draft: ItemDraft): NewItem {
 			reference: {
 				brand: draft.brand,
 				model: draft.model,
-				sku: found?.sku ?? null,
+				sku: sameModel?.sku ?? null,
 				gender,
 				description: draft.description,
 				imageUrl,

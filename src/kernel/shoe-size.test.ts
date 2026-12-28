@@ -3,6 +3,7 @@ import {
 	formatSize,
 	guessSizeUnit,
 	isSize,
+	sizeRange,
 	toBothUnits,
 } from './shoe-size';
 
@@ -56,9 +57,16 @@ describe('isSize', () => {
 	});
 });
 
+describe('sizeRange', () => {
+	it('covers men and women', () => {
+		expect(sizeRange('EU')).toEqual([35, 50]);
+		expect(sizeRange('US')).toEqual([3, 17]);
+	});
+});
+
 describe('guessSizeUnit', () => {
 	it.each([
-		[3.5, 'US'],
+		[3, 'US'],
 		[17, 'US'],
 		[17.5, 'EU'],
 		[35, 'EU'],

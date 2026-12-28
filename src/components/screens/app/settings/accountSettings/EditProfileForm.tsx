@@ -35,14 +35,14 @@ export default function EditProfileForm() {
 	const usernameInputRef = useRef<TextInputInstance>(null);
 	const sizeInputRef = useRef<TextInputInstance>(null);
 
-	const convertedSneakerSize =
-		user!.sneaker_size && user!.sneaker_size > 0
-			? convertToCurrentUnit(
-					user!.sneaker_size,
-					getOriginalUnit(user!.sneaker_size)
-				)
-			: null;
+	const storedSize = user!.sneaker_size;
 	const { currentUnit } = useSizeUnitStore();
+	const defaultSize = currentUnit === 'EU' ? 42 : 9.5;
+	// Empty when the stored size has no equivalent in the unit on display.
+	const shownSize =
+		storedSize > 0
+			? convertToCurrentUnit(storedSize, getOriginalUnit(storedSize))
+			: defaultSize;
 
 	const {
 		control,
@@ -56,11 +56,7 @@ export default function EditProfileForm() {
 		schema: createEditProfileSchema(),
 		defaultValues: {
 			username: user!.username || '',
-			sneaker_size: convertedSneakerSize
-				? convertedSneakerSize.toString()
-				: currentUnit === 'EU'
-					? '42'
-					: '9.5',
+			sneaker_size: `${shownSize ?? ''}`,
 			profile_picture: user!.profile_picture || '',
 		},
 		isEditForm: true,
@@ -68,7 +64,7 @@ export default function EditProfileForm() {
 			if (!user) return;
 			return updateUser(user.id, {
 				...data,
-				sneaker_size: parseInt(data.sneaker_size),
+				sneaker_size: Number(data.sneaker_size),
 			})
 				.then((result) => {
 					if (result?.user) {

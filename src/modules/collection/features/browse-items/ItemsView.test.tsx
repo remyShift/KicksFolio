@@ -1,7 +1,8 @@
 import { Text } from 'react-native';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import {
 	useViewDisplayStateStore,
 	ViewDisplayState,
@@ -11,13 +12,18 @@ import type { Item } from '../../domain/item';
 import { AIR_MAX, JORDAN, PEGASUS } from '../../domain/item.fixtures';
 import { ItemsView } from './ItemsView';
 
-// The setup file replaces it.
+// The setup file replaces them.
+jest.unmock('@/store/useSizeUnitStore');
 jest.unmock('@/store/useViewDisplayStateStore');
 
 const showAs = (viewDisplayState: ViewDisplayState) =>
 	useViewDisplayStateStore.setState({ viewDisplayState });
 
 const ALL = [JORDAN, PEGASUS, AIR_MAX];
+
+beforeEach(() => {
+	useSizeUnitStore.setState({ currentUnit: 'US' });
+});
 
 async function setup(props: Partial<Parameters<typeof ItemsView>[0]> = {}) {
 	const onOpen = jest.fn();
@@ -114,6 +120,22 @@ describe('ItemsView', () => {
 			await fireEvent.press(screen.getByText('Clear all filters'));
 
 			expect(models()).toHaveLength(3);
+		});
+
+		it('drops the size filter when the unit changes', async () => {
+			await setup();
+			await fireEvent.press(screen.getByText('Filters'));
+			await fireEvent.press(screen.getByRole('button', { name: 'Nike' }));
+			await fireEvent.press(
+				screen.getByRole('button', {
+					name: `${AIR_MAX.details.size.US}`,
+				})
+			);
+			expect(models()).toEqual(['Air Max 90']);
+
+			await act(() => useSizeUnitStore.setState({ currentUnit: 'EU' }));
+
+			expect(models()).toEqual(['Air Max 90', 'Pegasus 40']);
 		});
 
 		it('keeps the controls when no item matches', async () => {

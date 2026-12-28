@@ -1,18 +1,7 @@
 import type { SizeUnit } from '@/kernel/shoe-size';
-import type { FoundReference } from '@/modules/catalog';
 
 import { anItem } from '../../domain/item.fixtures';
 import { itemSchema, type ItemValues } from './item-schema';
-
-const FOUND: FoundReference = {
-	brand: { id: 1, name: 'Nike' },
-	model: 'Test Runner 1',
-	sku: 'TEST01-001',
-	gender: 'women',
-	description: 'Made up',
-	imageUrl: 'https://images.test/runner.jpg',
-	estimatedValue: 120,
-};
 
 const VALID: ItemValues = {
 	photos: [{ id: 'temp_1', uri: 'file:///side.jpg' }],
@@ -28,12 +17,8 @@ const VALID: ItemValues = {
 	isForWomen: false,
 };
 
-function check(
-	values: Partial<ItemValues>,
-	unit: SizeUnit = 'US',
-	found: FoundReference | null = null
-) {
-	return itemSchema(unit, { found }).safeParse({ ...VALID, ...values });
+function check(values: Partial<ItemValues>, unit: SizeUnit = 'US') {
+	return itemSchema(unit, {}).safeParse({ ...VALID, ...values });
 }
 
 const errorOf = (...args: Parameters<typeof check>) =>
@@ -83,7 +68,7 @@ describe('itemSchema', () => {
 		['model.brandInModel', { model: 'Nike Air Max' }],
 		['size.min', { size: '' }],
 		['size.us', { size: '2' }],
-		['size.us', { size: '16' }],
+		['size.us', { size: '17.5' }],
 		['size.us', { size: 'a' }],
 		['size.multiple', { size: '9.3' }],
 		['condition.min', { condition: '' }],
@@ -100,8 +85,9 @@ describe('itemSchema', () => {
 		expect(errorOf({ size: '51' }, 'EU')).toBe('size.eu');
 		expect(errorOf({ size: '41.5' }, 'EU')).toBe('size.unknown');
 		expect(errorOf({ size: '3' })).toBeUndefined();
+		expect(errorOf({ size: '17', isForWomen: true })).toBeUndefined();
+		expect(errorOf({ size: '17' })).toBe('size.unknown');
 		expect(errorOf({ size: '3', isForWomen: true })).toBe('size.unknown');
-		expect(errorOf({ size: '3' }, 'US', FOUND)).toBe('size.unknown');
 	});
 
 	describe('for an item to change', () => {
