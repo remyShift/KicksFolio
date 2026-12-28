@@ -16,7 +16,7 @@ import { useInputSubmit } from '@/hooks/form/useInputSubmit';
 interface FormPasswordInputProps<T extends FieldValues> {
 	ref?: ForwardedRef<TextInputInstance>;
 	name: Path<T>;
-	control: Control<T>;
+	control: Control<T, any, any>;
 	label: string;
 	placeholder?: string;
 	onFocus?: () => void;
@@ -88,6 +88,7 @@ function FormPasswordInput<T extends FieldValues>({
 									}
 								}}
 								onSubmitEditing={handleSubmitEditing}
+								accessibilityLabel={label}
 								placeholder={placeholder || label}
 								placeholderTextColor="#9CA3AF"
 								secureTextEntry={!isPasswordVisible}

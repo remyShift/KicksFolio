@@ -10,7 +10,7 @@ import { useImageManager } from '@/hooks/useImageManager';
 
 interface FormImageInputProps<T extends FieldValues> {
 	name: Path<T>;
-	control: Control<T>;
+	control: Control<T, any, any>;
 	size?: number;
 	isRounded?: boolean;
 	label?: string;

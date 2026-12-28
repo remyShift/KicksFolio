@@ -7,117 +7,21 @@ export const mockUser = {
 };
 
 export const mockUseAuth = {
-	login: jest.fn(),
-	signUp: jest.fn(),
 	errorMsg: '',
 	clearError: jest.fn(),
-	handleNextSignupPage: jest.fn(),
 	updateUser: jest.fn(),
-	resetPassword: jest.fn((newPassword, confirmNewPassword) => {
-		return Promise.resolve(true);
-	}),
-	forgotPassword: jest.fn().mockResolvedValue(true),
 	logout: jest.fn().mockResolvedValue(true),
 	deleteAccount: jest.fn().mockResolvedValue(true),
 	getUser: jest.fn().mockResolvedValue(mockUser),
 };
 
-export const mockAuthService = {
-	handleLogin: jest.fn(),
-	handleSignUp: jest.fn(),
-	signUp: jest.fn(),
-	login: jest.fn(),
-};
-
-export const mockUseSignUpProps = {
-	signUpProps: {
-		email: '',
-		password: '',
-		username: '',
-		sneaker_size: 0,
-		profile_picture: '',
-		confirmPassword: '',
-	},
-	setSignUpProps: jest.fn(),
-};
-
-export const newMockUser = {
-	...mockUser,
-	username: 'remysnkr',
-};
-
-export const mockUseValidation = {
-	checkUsernameExists: jest.fn(),
-	checkEmailExists: jest.fn(),
-	checkEmailExistsForReset: jest.fn().mockResolvedValue(null),
-	validateSignUpStep1Async: jest.fn().mockResolvedValue({
-		isValid: true,
-		errorMsg: '',
-	}),
-	errorMsg: '',
-	setErrorMsg: jest.fn(),
-};
+export const mockUseValidation = { checkUsernameExists: jest.fn() };
 
 export const mockUseSizeConversion = {
 	currentUnit: 'US',
 	convertToCurrentUnit: jest.fn().mockReturnValue(10),
 	getOriginalUnit: jest.fn().mockReturnValue('US'),
 };
-
-export const mockAuthInterface = {
-	signIn: jest.fn().mockResolvedValue({
-		id: 'test-user-id',
-		email: 'test@example.com',
-	}),
-	signUp: jest.fn().mockResolvedValue({
-		user: { id: 'test-user-id' },
-		session: {},
-	}),
-	signOut: jest.fn().mockResolvedValue(true),
-	getCurrentUser: jest.fn().mockResolvedValue(mockUser),
-	updateProfile: jest.fn().mockResolvedValue(mockUser),
-	deleteUser: jest.fn().mockResolvedValue(true),
-	forgotPassword: jest.fn().mockResolvedValue(true),
-	resetPassword: jest.fn().mockResolvedValue({ user: mockUser }),
-	resetPasswordWithTokens: jest.fn().mockResolvedValue(true),
-};
-
-export const mockAuthProviderImpl = {
-	signUp: jest.fn().mockResolvedValue({
-		user: mockUser,
-		session: { access_token: 'mock-token' },
-	}),
-	signIn: jest.fn().mockResolvedValue({
-		user: mockUser,
-		session: { access_token: 'mock-token' },
-	}),
-	signOut: jest.fn().mockResolvedValue(undefined),
-	getCurrentUser: jest.fn().mockResolvedValue(mockUser),
-	updateProfile: jest.fn().mockResolvedValue(mockUser),
-	deleteUser: jest.fn().mockResolvedValue(true),
-	forgotPassword: jest.fn().mockResolvedValue(undefined),
-	resetPassword: jest.fn().mockResolvedValue({ user: mockUser }),
-	resetPasswordWithTokens: jest.fn().mockResolvedValue(true),
-	cleanupOrphanedSessions: jest.fn().mockResolvedValue(undefined),
-};
-
-export const resetMocks = () => {
-	Object.values(mockAuthInterface).forEach((mock) => {
-		if (jest.isMockFunction(mock)) {
-			mock.mockClear();
-		}
-	});
-
-	Object.values(mockAuthProviderImpl).forEach((mock) => {
-		if (jest.isMockFunction(mock)) {
-			mock.mockClear();
-		}
-	});
-};
-
-jest.mock('@/contexts/signUpPropsContext', () => ({
-	useSignUpProps: () => mockUseSignUpProps,
-}));
 
 jest.mock('@/hooks/auth/useAuthValidation', () => ({
 	useAuthValidation: () => mockUseValidation,

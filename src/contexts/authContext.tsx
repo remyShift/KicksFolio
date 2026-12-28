@@ -8,7 +8,6 @@ import {
 
 import { useAppState } from '@react-native-community/hooks';
 
-import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 
 import { supabase } from '@/config/supabase/supabase';
@@ -27,7 +26,6 @@ const AuthContext = createContext<AuthContextType>({
 	setUser: () => {},
 	refreshUserData: async () => {},
 	clearUserData: () => {},
-	resetTokens: null,
 	unreadNotificationCount: 0,
 	refreshNotifications: async () => {},
 	updateNotificationPreferences: () => {},
@@ -48,10 +46,6 @@ export function useSession() {
 export function SessionProvider({ children }: PropsWithChildren) {
 	const appState = useAppState();
 	const [isLoading, setIsLoading] = useState(true);
-	const [resetTokens, setResetTokens] = useState<{
-		access_token: string;
-		refresh_token: string;
-	} | null>(null);
 
 	const {
 		unreadCount,
@@ -71,78 +65,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	> | null>(null);
 
 	const auth = new Auth(authProxy);
-
-	useEffect(() => {
-		const handleDeepLink = (url: string) => {
-			if (url.includes('reset-password')) {
-				const fragmentPart = url.split('#')[1];
-
-				if (fragmentPart) {
-					const params = new URLSearchParams(fragmentPart);
-
-					const error = params.get('error');
-					const errorCode = params.get('error_code');
-
-					if (error) {
-						if (errorCode === 'otp_expired') {
-							router.replace({
-								pathname: '/login',
-								params: {
-									error: 'reset_link_expired',
-								},
-							});
-						} else {
-							router.replace({
-								pathname: '/login',
-								params: {
-									error: 'reset_link_invalid',
-								},
-							});
-						}
-						return;
-					}
-
-					const accessToken = params.get('access_token');
-					const refreshToken = params.get('refresh_token');
-
-					if (accessToken && refreshToken) {
-						setResetTokens({
-							access_token: accessToken,
-							refresh_token: refreshToken,
-						});
-					} else {
-						router.replace({
-							pathname: '/login',
-							params: {
-								error: 'reset_link_invalid',
-							},
-						});
-					}
-				} else {
-					router.replace({
-						pathname: '/login',
-						params: {
-							error: 'reset_link_invalid',
-						},
-					});
-				}
-			}
-		};
-
-		Linking.getInitialURL().then((url) => {
-			if (url) {
-				handleDeepLink(url);
-			}
-		});
-
-		const linkingListener = Linking.addEventListener('url', (event) => {
-			handleDeepLink(event.url);
-		});
-
-		return () => {
-			linkingListener.remove();
-		};
-	}, []);
 
 	useEffect(() => {
 		console.log('[Auth] 🔐 Setting up auth state change listener...');
@@ -787,7 +709,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
 	const clearUserData = () => {
 		setUser(null);
-		setResetTokens(null);
 
 		setBadgeCount(0);
 
@@ -850,7 +771,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 				setUser,
 				refreshUserData,
 				clearUserData,
-				resetTokens,
 				unreadNotificationCount: unreadCount,
 				refreshNotifications: fetchUnreadCount,
 				updateNotificationPreferences,

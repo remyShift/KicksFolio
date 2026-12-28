@@ -117,6 +117,7 @@ function FormTextInput<T extends FieldValues>({
 							keyboardType={keyboardType}
 							autoCapitalize={autoCapitalize}
 							autoComplete={autoComplete}
+							autoCorrect={autoComplete === 'off'}
 							maxLength={maxLength}
 							returnKeyType={onSubmitEditing ? 'done' : 'next'}
 							multiline={multiline}

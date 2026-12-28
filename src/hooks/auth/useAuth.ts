@@ -9,160 +9,16 @@ import { Auth } from '@/domain/Auth';
 import { ImageStorage } from '@/domain/ImageStorage';
 import { authProxy } from '@/tech/proxy/AuthProxy';
 import { imageStorageProxy } from '@/tech/proxy/ImageProxy';
-import { UpdateUserData, UserData } from '@/types/auth';
-
-import { useAuthValidation } from './useAuthValidation';
+import { UpdateUserData } from '@/types/auth';
 
 export const useAuth = () => {
 	const [errorMsg, setErrorMsg] = useState('');
-	const { setUser, clearUserData, resetTokens } = useSession();
-	const { validateSignUpStep1Async } = useAuthValidation();
+	const { setUser, clearUserData } = useSession();
 	const { t } = useTranslation();
 
 	const auth = new Auth(authProxy);
 
 	const imageHandler = new ImageStorage(imageStorageProxy);
-
-	const login = async (email: string, password: string) => {
-		return auth.signIn(email, password).catch((error) => {
-			setErrorMsg(`${t('auth.error.login')} : ${error.message}`);
-		});
-	};
-
-	const signUp = async (userData: UserData) => {
-		const { profile_picture: profilePictureUri, ...restOfUserData } =
-			userData;
-
-		return auth
-			.signUp(
-				restOfUserData.email,
-				restOfUserData.password,
-				restOfUserData
-			)
-			.then((response) => {
-				if (response.user && profilePictureUri) {
-					return imageHandler
-						.uploadProfile(profilePictureUri, response.user.id)
-						.then((uploadResult) => {
-							if (uploadResult.success && uploadResult.url) {
-								return auth
-									.updateProfile(response.user.id, {
-										profile_picture: uploadResult.url,
-									})
-									.then((updatedUser) => {
-										setUser(updatedUser as any);
-										return response;
-									})
-									.catch((error) => {
-										console.warn(
-											'Failed to update profile picture, but signup succeeded:',
-											error
-										);
-										return response;
-									});
-							} else {
-								console.warn(
-									'❌ useAuth.signUp: Failed to upload profile picture:',
-									uploadResult.error
-								);
-								return response;
-							}
-						})
-						.catch((error) => {
-							console.warn(
-								'Failed to upload profile picture, but signup succeeded:',
-								error
-							);
-							return response;
-						});
-				}
-				return response;
-			})
-			.then((response) => {
-				if (response.user) {
-					setUser(response.user);
-					return true;
-				}
-				return false;
-			})
-			.catch((error) => {
-				console.error('❌ useAuth.signUp: Error occurred:', error);
-				setErrorMsg(`${t('auth.error.signUp')} : ${error.message}`);
-				return false;
-			});
-	};
-
-	const forgotPassword = async (email: string) => {
-		return auth
-			.forgotPassword(email)
-			.then(() => {
-				router.replace({
-					pathname: '/login',
-					params: {
-						message: 'email sent',
-					},
-				});
-				return true;
-			})
-			.catch((error) => {
-				setErrorMsg(
-					error instanceof Error
-						? error.message
-						: 'An error occurred during password reset request'
-				);
-				throw error;
-			});
-	};
-
-	const resetPassword = async (
-		newPassword: string,
-		confirmNewPassword: string
-	) => {
-		if (newPassword !== confirmNewPassword) {
-			setErrorMsg(t('auth.error.samePasswordAsOld'));
-			return;
-		}
-
-		const resetPasswordPromise = resetTokens
-			? auth.resetPasswordWithTokens(
-					resetTokens.access_token,
-					resetTokens.refresh_token,
-					newPassword
-				)
-			: auth.resetPassword(newPassword);
-
-		return resetPasswordPromise
-			.then(() => {
-				router.replace({
-					pathname: '/login',
-					params: {
-						message: 'reset successful',
-					},
-				});
-				return true;
-			})
-			.catch((error) => {
-				const errorMessage =
-					error instanceof Error
-						? error.message
-						: t('auth.error.resetPassword');
-
-				if (
-					errorMessage.includes(
-						'should be different from the old password'
-					)
-				) {
-					setErrorMsg(t('auth.error.samePasswordAsOld'));
-				} else if (
-					errorMessage.includes('Password should be at least')
-				) {
-					setErrorMsg(t('auth.form.password.error.size'));
-				} else {
-					setErrorMsg(errorMessage);
-				}
-				throw error;
-			});
-	};
 
 	const logout = async () => {
 		return auth
@@ -326,32 +182,12 @@ export const useAuth = () => {
 			});
 	};
 
-	const handleNextSignupPage = async (
-		signUpProps: UserData
-	): Promise<string | null> => {
-		const validation = await validateSignUpStep1Async(signUpProps);
-		if (!validation.isValid) {
-			setErrorMsg(validation.errorMsg);
-			return validation.errorMsg;
-		}
-
-		setTimeout(() => {
-			router.push('/sign-up-second');
-		}, 250);
-		return null;
-	};
-
 	return {
-		login,
-		signUp,
-		forgotPassword,
-		resetPassword,
 		logout,
 		clearError,
 		updateUser,
 		deleteAccount,
 		getUser,
-		handleNextSignupPage,
 		signInWithApple,
 		signInWithGoogle,
 		errorMsg,

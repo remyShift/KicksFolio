@@ -3,12 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { fillAndBlurInput } from '@/__tests__/setup';
 import EditProfileForm from '@/components/screens/app/settings/accountSettings/EditProfileForm';
 
-import {
-	mockUseAuth,
-	mockUser,
-	mockUseValidation,
-	resetMocks,
-} from '../../setup/auth';
+import { mockUseAuth, mockUser, mockUseValidation } from '../../setup/auth';
 
 jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
@@ -17,7 +12,6 @@ jest.mock('@/hooks/auth/useAuth', () => ({
 describe('Edit Profile Form', () => {
 	beforeEach(async () => {
 		jest.clearAllMocks();
-		resetMocks();
 
 		mockUseAuth.updateUser.mockResolvedValue({
 			user: mockUser,
@@ -45,7 +39,7 @@ describe('Edit Profile Form', () => {
 				{
 					field: 'username',
 					input: 'r',
-					error: 'Username must be between 4 and 16 characters.',
+					error: 'Username must be between 3 and 12 characters.',
 					getInput: () => screen.getByLabelText('Username*'),
 				},
 				{

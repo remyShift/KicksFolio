@@ -1,5 +1,13 @@
-import ResetPasswordForm from '@/components/screens/auth/resetPassword/ResetPasswordForm';
+import { router } from 'expo-router';
+
+import { ResetPasswordForm } from '@/modules/account';
 
 export default function ResetPassword() {
-	return <ResetPasswordForm />;
+	return (
+		<ResetPasswordForm
+			onChanged={() => router.replace('/login')}
+			onAskLink={() => router.replace('/forgot-password')}
+			onBack={() => router.replace('/login')}
+		/>
+	);
 }
