@@ -4,10 +4,10 @@ import { afterEach } from 'vitest';
 import { createApp } from './create-app';
 import type { Database } from './database/database';
 import type { Files } from './files/files';
+import { removeFilesOf } from './files/remove-files-of';
 import type { Route } from './http/route';
 import { createAuth } from './modules/account/auth';
 import { type KicksDb, noKicksDb } from './modules/catalog/kicksdb';
-import { removePhotosOf } from './modules/collection/photos';
 import { createRoutes } from './routes';
 
 export const FILES_URL = 'https://files.example.com';
@@ -60,7 +60,7 @@ export async function startApi(
 		url: 'http://127.0.0.1',
 		secret: 'only-for-tests-7f3a9c51e8d24b06a1',
 		beforeDelete: (accountId) =>
-			removePhotosOf({ database, files }, accountId),
+			removeFilesOf({ database, files }, accountId),
 	});
 	const server = createApp({ auth, database, routes }).listen(0, '127.0.0.1');
 	servers.push(server);

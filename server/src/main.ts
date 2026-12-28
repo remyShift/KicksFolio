@@ -2,9 +2,9 @@ import { readConfig } from './config';
 import { createApp } from './create-app';
 import { openDatabase } from './database/database';
 import { createBlobFiles, createFolderFiles } from './files/files';
+import { removeFilesOf } from './files/remove-files-of';
 import { createAuth } from './modules/account/auth';
 import { createKicksDb, noKicksDb } from './modules/catalog/kicksdb';
-import { removePhotosOf } from './modules/collection/photos';
 import { createRoutes } from './routes';
 
 const config = readConfig(process.env);
@@ -20,7 +20,7 @@ const auth = createAuth({
 	database,
 	url: config.BETTER_AUTH_URL,
 	secret: config.BETTER_AUTH_SECRET,
-	beforeDelete: (accountId) => removePhotosOf({ database, files }, accountId),
+	beforeDelete: (accountId) => removeFilesOf({ database, files }, accountId),
 });
 
 createApp({

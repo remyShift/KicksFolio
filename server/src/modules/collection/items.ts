@@ -8,7 +8,7 @@ import {
 	type Transaction,
 	violatedConstraint,
 } from '../../database/database';
-import type { Files } from '../../files/files';
+import { type Files, forgetFiles } from '../../files/files';
 import { HttpError } from '../../http/errors';
 import {
 	describedReference,
@@ -16,7 +16,7 @@ import {
 } from '../catalog/find-or-create';
 import { toReference } from '../catalog/reference';
 import { brands, products, sneakerDetails } from '../catalog/schema';
-import { removeFiles, setPhotos } from './photos';
+import { setPhotos } from './photos';
 import { collectionItems, itemPhotos, sneakerItemDetails } from './schema';
 
 const amount = z.number().min(0).max(99_999_999).nullable();
@@ -163,7 +163,10 @@ export async function writeItem(
 				return { item: written!, lost: lostPhotos };
 			}
 		);
-		await removeFiles(files, lost);
+		await forgetFiles(
+			files,
+			lost.map(({ path }) => path)
+		);
 		return item;
 	} catch (error) {
 		const constraint = violatedConstraint(error);
@@ -221,5 +224,8 @@ export async function removeItem(
 			.returning({ id: collectionItems.id });
 		return removed.length > 0 ? rows : [];
 	});
-	await removeFiles(files, photos);
+	await forgetFiles(
+		files,
+		photos.map(({ path }) => path)
+	);
 }

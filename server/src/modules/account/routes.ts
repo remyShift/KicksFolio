@@ -1,16 +1,55 @@
-import { eq, getTableColumns, sql } from 'drizzle-orm';
+import { eq, type InferSelectModel, sql } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
 import { type Database, violatedConstraint } from '../../database/database';
+import { type Files, forgetFiles } from '../../files/files';
+import { receivePicture } from '../../files/picture';
 import { HttpError } from '../../http/errors';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { profileSchema, usernameSchema } from './profile';
 import { profiles, users } from './schema';
 
-const { userId: _, ...profileColumns } = getTableColumns(profiles);
+type ProfileRow = InferSelectModel<typeof profiles>;
 
-export function accountRoutes(database: Database): Route[] {
+function toProfile(
+	{ userId: _, picturePath, ...profile }: ProfileRow,
+	files: Files
+) {
+	return {
+		...profile,
+		pictureUrl: picturePath && files.urlOf(picturePath),
+	};
+}
+
+export function accountRoutes({
+	database,
+	files,
+}: {
+	database: Database;
+	files: Files;
+}): Route[] {
+	/** Null removes the picture. The profile must exist. */
+	async function changePicture(accountId: string, path: string | null) {
+		const previous = await database.transaction(async (transaction) => {
+			const [profile] = await transaction
+				.select({ path: profiles.picturePath })
+				.from(profiles)
+				.where(eq(profiles.userId, accountId))
+				.for('update');
+			if (!profile) {
+				throw new HttpError('not_found', 'Choose a username first.');
+			}
+			await transaction
+				.update(profiles)
+				.set({ picturePath: path })
+				.where(eq(profiles.userId, accountId));
+			return profile.path;
+		});
+		if (previous) await forgetFiles(files, [previous]);
+	}
+
 	return [
 		{
 			method: 'get',
@@ -21,12 +60,15 @@ export function accountRoutes(database: Database): Route[] {
 					.select({
 						id: users.id,
 						email: users.email,
-						profile: profileColumns,
+						profile: profiles,
 					})
 					.from(users)
 					.leftJoin(profiles, eq(profiles.userId, users.id))
 					.where(eq(users.id, account.id));
-				res.json(me);
+				res.json({
+					...me,
+					profile: me?.profile && toProfile(me.profile, files),
+				});
 			},
 		},
 		{
@@ -36,13 +78,15 @@ export function accountRoutes(database: Database): Route[] {
 			handle: async (req, res, account) => {
 				const profile = parse(profileSchema, req.body);
 				try {
-					await database
+					const [saved] = await database
 						.insert(profiles)
 						.values({ userId: account.id, ...profile })
 						.onConflictDoUpdate({
 							target: profiles.userId,
 							set: profile,
-						});
+						})
+						.returning();
+					res.json(toProfile(saved!, files));
 				} catch (error) {
 					if (
 						violatedConstraint(error) === 'profiles_username_unique'
@@ -54,7 +98,34 @@ export function accountRoutes(database: Database): Route[] {
 					}
 					throw error;
 				}
-				res.json(profile);
+			},
+		},
+		{
+			method: 'put',
+			path: '/me/picture',
+			access: 'account',
+			limit: { calls: 30, seconds: 3600 },
+			handle: async (req, res, account) => {
+				const { content, extension } = await receivePicture(req, res);
+				// A new name each time: the phones keep the old picture under the old one.
+				const path = `profiles/${randomUUID()}.${extension}`;
+				await files.save(path, content);
+				try {
+					await changePicture(account.id, path);
+				} catch (error) {
+					await forgetFiles(files, [path]);
+					throw error;
+				}
+				res.json({ pictureUrl: files.urlOf(path) });
+			},
+		},
+		{
+			method: 'delete',
+			path: '/me/picture',
+			access: 'account',
+			handle: async (_req, res, account) => {
+				await changePicture(account.id, null);
+				res.status(204).end();
 			},
 		},
 		{

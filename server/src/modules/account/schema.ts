@@ -104,6 +104,8 @@ export const profiles = pgTable(
 		sizeUnit: text({ enum: ['EU', 'US'] }).notNull(),
 		instagramUsername: text(),
 		isInstagramVisible: boolean().notNull(),
+		/** A picture we store. */
+		picturePath: text(),
 	},
 	(table) => [
 		uniqueIndex('profiles_username_unique').on(
