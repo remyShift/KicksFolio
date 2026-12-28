@@ -1,10 +1,16 @@
-import ForgotPasswordForm from '@/components/screens/auth/forgotPassword/ForgotPasswordForm';
+import { router } from 'expo-router';
+
 import LegalData from '@/components/ui/text/LegalData';
+import { AskResetLinkForm } from '@/modules/account';
+import { goBackOr } from '@/platform/go-back-or';
 
 export default function ForgotPassword() {
 	return (
 		<>
-			<ForgotPasswordForm />
+			<AskResetLinkForm
+				onSent={() => router.replace('/login')}
+				onBack={() => goBackOr('/login')}
+			/>
 			<LegalData />
 		</>
 	);

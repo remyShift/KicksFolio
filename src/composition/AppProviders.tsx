@@ -14,8 +14,10 @@ import {
 } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 
-import { supabase } from '@/config/supabase/supabase';
+import { openClient, supabase } from '@/config/supabase/supabase';
 import { useSession } from '@/contexts/authContext';
+import { AccountProvider } from '@/modules/account';
+import { createSupabaseAccounts } from '@/modules/account/infra/supabase-accounts';
 import { CatalogProvider } from '@/modules/catalog';
 import { createSupabaseSearch } from '@/modules/catalog/infra/supabase-search';
 import { CollectionProvider } from '@/modules/collection';
@@ -59,6 +61,7 @@ const persistOptions = {
 	},
 };
 
+const accounts = createSupabaseAccounts(supabase, { readPicture, openClient });
 const search = createSupabaseSearch(supabase);
 const items = createSupabaseItems(supabase, readPicture);
 const wishes = createSupabaseWishes(supabase);
@@ -105,7 +108,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
 						onFollowChanged={announceFollow}
 					>
 						<CatalogProvider search={search}>
-							{children}
+							<AccountProvider accounts={accounts}>
+								{children}
+							</AccountProvider>
 						</CatalogProvider>
 					</SocialProvider>
 				</SharingProvider>

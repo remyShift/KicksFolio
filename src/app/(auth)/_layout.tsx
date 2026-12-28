@@ -1,10 +1,10 @@
 import { Stack } from 'expo-router';
 
-import { SignUpPropsProvider } from '@/contexts/signUpPropsContext';
+import { SignUpProvider } from '@/modules/account';
 
 export default function AuthLayout() {
 	return (
-		<SignUpPropsProvider>
+		<SignUpProvider>
 			<Stack
 				screenOptions={{
 					headerShown: false,
@@ -47,6 +47,6 @@ export default function AuthLayout() {
 					}}
 				/>
 			</Stack>
-		</SignUpPropsProvider>
+		</SignUpProvider>
 	);
 }

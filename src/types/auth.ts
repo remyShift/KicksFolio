@@ -8,7 +8,6 @@ export interface AuthContextType {
 	setUser: Dispatch<SetStateAction<User | null>>;
 	refreshUserData: () => Promise<void>;
 	clearUserData: () => void;
-	resetTokens: { access_token: string; refresh_token: string } | null;
 	unreadNotificationCount: number;
 	refreshNotifications: () => Promise<void>;
 	updateNotificationPreferences: (

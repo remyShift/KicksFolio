@@ -1,4 +1,4 @@
-import { Session, User, WeakPassword } from '@supabase/supabase-js';
+import { Session, User } from '@supabase/supabase-js';
 
 import { UserInfo } from '@/types/user';
 
@@ -8,21 +8,6 @@ export interface OAuthResult {
 }
 
 export interface AuthProviderInterface {
-	signUp: (
-		email: string,
-		password: string,
-		userData: Partial<UserInfo>
-	) => Promise<{ user: any; session: Session | null }>;
-
-	signIn: (
-		email: string,
-		password: string
-	) => Promise<{
-		user: User;
-		session: Session;
-		weakPassword?: WeakPassword;
-	}>;
-
 	signOut: () => Promise<void>;
 
 	getCurrentUser: () => Promise<
@@ -39,16 +24,6 @@ export interface AuthProviderInterface {
 
 	deleteUser: (userId: string) => Promise<boolean>;
 
-	forgotPassword: (email: string) => Promise<void>;
-
-	resetPassword: (newPassword: string) => Promise<{ user: User }>;
-
-	resetPasswordWithTokens: (
-		accessToken: string,
-		refreshToken: string,
-		newPassword: string
-	) => Promise<boolean>;
-
 	cleanupOrphanedSessions: () => Promise<void>;
 
 	signInWithApple: () => Promise<OAuthResult>;
@@ -58,34 +33,6 @@ export interface AuthProviderInterface {
 
 export class Auth {
 	constructor(private readonly authProvider: AuthProviderInterface) {}
-
-	signUp = async (
-		email: string,
-		password: string,
-		userData: Partial<UserInfo>
-	) => {
-		return this.authProvider
-			.signUp(email, password, userData)
-			.then((response) => {
-				return response;
-			})
-			.catch((error) => {
-				console.error('❌ Auth.signUp: Error occurred:', error);
-				throw error;
-			});
-	};
-
-	signIn = async (email: string, password: string) => {
-		return this.authProvider
-			.signIn(email, password)
-			.then((response) => {
-				return response.user;
-			})
-			.catch((error) => {
-				console.error('❌ Auth.signIn: Error occurred:', error);
-				throw error;
-			});
-	};
 
 	signOut = async () => {
 		return this.authProvider
@@ -137,49 +84,6 @@ export class Auth {
 			})
 			.catch((error) => {
 				console.error('❌ Auth.deleteUser: Error occurred:', error);
-				throw error;
-			});
-	};
-
-	forgotPassword = async (email: string) => {
-		return this.authProvider
-			.forgotPassword(email)
-			.then(() => {
-				return true;
-			})
-			.catch((error) => {
-				console.error('❌ Auth.forgotPassword: Error occurred:', error);
-				throw error;
-			});
-	};
-
-	resetPassword = async (newPassword: string) => {
-		return this.authProvider
-			.resetPassword(newPassword)
-			.then((result) => {
-				return result;
-			})
-			.catch((error) => {
-				console.error('❌ Auth.resetPassword: Error occurred:', error);
-				throw error;
-			});
-	};
-
-	resetPasswordWithTokens = async (
-		accessToken: string,
-		refreshToken: string,
-		newPassword: string
-	) => {
-		return this.authProvider
-			.resetPasswordWithTokens(accessToken, refreshToken, newPassword)
-			.then((result) => {
-				return result;
-			})
-			.catch((error) => {
-				console.error(
-					'❌ Auth.resetPasswordWithTokens: Error occurred:',
-					error
-				);
 				throw error;
 			});
 	};

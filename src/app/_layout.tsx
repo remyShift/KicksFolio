@@ -10,6 +10,7 @@ import { vexo } from 'vexo-analytics';
 
 import SplashScreen from '@/components/screens/SplashScreen/SplashScreen';
 import { AppProviders } from '@/composition/AppProviders';
+import { useGreetArrival } from '@/composition/arrival';
 import { SessionProvider, useSession } from '@/contexts/authContext';
 import { useNotificationNavigation } from '@/hooks/notifications/useNotificationNavigation';
 import { useAppInitialization } from '@/hooks/useAppInitialization';
@@ -52,6 +53,7 @@ function RootNavigator() {
 	const { user, isLoading } = useSession();
 
 	useNotificationNavigation();
+	useGreetArrival();
 
 	if (isLoading) {
 		return null;
@@ -66,10 +68,10 @@ function RootNavigator() {
 						headerShown: false,
 					}}
 				/>
+				<Stack.Screen name="share-collection/anonymous-settings" />
 			</Stack.Protected>
 
 			<Stack.Screen name="share-collection/[shareToken]" />
-			<Stack.Screen name="share-collection/anonymous-settings" />
 
 			<Stack.Protected guard={!!user}>
 				<Stack.Screen name="(app)" />
