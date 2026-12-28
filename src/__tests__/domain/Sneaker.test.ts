@@ -17,7 +17,6 @@ describe('SneakerHandler', () => {
 			.mockImplementation(() => {});
 
 		mockSneakerProvider = {
-			create: jest.fn(),
 			update: jest.fn(),
 			getReferenceImage: jest.fn(),
 		};
@@ -28,22 +27,6 @@ describe('SneakerHandler', () => {
 	afterEach(() => {
 		jest.restoreAllMocks();
 	});
-
-	const mockSneakerData = {
-		brand_id: BrandId.Nike,
-		model: 'Air Max 90',
-		status_id: SneakerStatus.STOCKING,
-		size: 42,
-		condition: 9,
-		images: [],
-		price_paid: 150,
-		description: 'Great sneaker',
-		estimated_value: 200,
-		gender: 'men' as 'men' | 'women',
-		sku: 'DH4071-101',
-		og_box: true,
-		ds: false,
-	};
 
 	const mockSneaker: Sneaker = {
 		id: '123',
@@ -63,53 +46,6 @@ describe('SneakerHandler', () => {
 		gender: 'men',
 		sku: 'DH4071-101',
 	};
-
-	describe('createSneaker', () => {
-		it('should successfully create a sneaker and return response', async () => {
-			(mockSneakerProvider.create as any).mockResolvedValue(mockSneaker);
-
-			const result = await sneakerHandler.create(
-				mockSneakerData,
-				'EU' as SizeUnit
-			);
-
-			expect(mockSneakerProvider.create).toHaveBeenCalledWith(
-				mockSneakerData,
-				'EU'
-			);
-			expect(result).toEqual(mockSneaker);
-			expect(consoleErrorSpy).not.toHaveBeenCalled();
-		});
-
-		it('should handle errors and rethrow them', async () => {
-			const mockError = new Error('Creation failed');
-			(mockSneakerProvider.create as any).mockRejectedValue(mockError);
-
-			await expect(
-				sneakerHandler.create(mockSneakerData, 'EU' as SizeUnit)
-			).rejects.toThrow('Creation failed');
-
-			expect(mockSneakerProvider.create).toHaveBeenCalledWith(
-				mockSneakerData,
-				'EU'
-			);
-			expect(consoleErrorSpy).toHaveBeenCalledWith(
-				'❌ SneakerHandler.create: Error occurred:',
-				mockError
-			);
-		});
-
-		it('should handle validation errors', async () => {
-			const validationError = new Error('Invalid sneaker data');
-			(mockSneakerProvider.create as any).mockRejectedValue(
-				validationError
-			);
-
-			await expect(
-				sneakerHandler.create(mockSneakerData, 'US' as SizeUnit)
-			).rejects.toThrow('Invalid sneaker data');
-		});
-	});
 
 	describe('updateSneaker', () => {
 		it('should successfully update a sneaker and return response', async () => {

@@ -1,0 +1,71 @@
+import { type Gender, type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
+import type { Brand, FoundReference, Reference } from '@/modules/catalog';
+
+import type { Item, SneakerDetails } from './item';
+
+/** An item to add. The repository gives the rest, and finds or creates its reference. */
+export type NewItem = Omit<
+	Item,
+	'id' | 'ownerId' | 'addedAt' | 'photos' | 'details'
+> & {
+	/** Where the photos are on the device. */
+	photos: string[];
+	details: Omit<SneakerDetails, 'reference'> & {
+		reference: NewReference;
+	};
+};
+
+export type NewReference = Omit<Reference, 'id' | 'gender'> & {
+	gender: Gender;
+};
+
+/** What the owner tells about a sneaker to add. */
+export type ItemDraft = {
+	brand: Brand | null;
+	model: string;
+	description: string | null;
+	size: { value: number; unit: SizeUnit };
+	isForWomen: boolean;
+	condition: number;
+	status: Item['status'];
+	pricePaid: number | null;
+	hasOriginalBox: boolean;
+	isDeadstock: boolean;
+	/** The photos of the owner, and the picture of the search when they kept it. */
+	pictures: string[];
+	/** Null when the owner typed everything. */
+	found: Pick<
+		FoundReference,
+		'sku' | 'gender' | 'imageUrl' | 'estimatedValue'
+	> | null;
+};
+
+/** Throws when the size does not exist. */
+export function toNewItem(draft: ItemDraft): NewItem {
+	const { found, pictures } = draft;
+	const gender = found?.gender ?? (draft.isForWomen ? 'women' : 'men');
+	const size = toBothUnits(draft.size.value, gender, draft.size.unit);
+	const imageUrl =
+		pictures.find((picture) => picture === found?.imageUrl) ?? null;
+
+	return {
+		condition: draft.condition,
+		status: draft.status,
+		pricePaid: draft.pricePaid,
+		estimatedValue: found?.estimatedValue ?? null,
+		photos: pictures.filter((picture) => picture !== imageUrl),
+		details: {
+			size: { EU: size.eu, US: size.us },
+			hasOriginalBox: draft.hasOriginalBox,
+			isDeadstock: draft.isDeadstock,
+			reference: {
+				brand: draft.brand,
+				model: draft.model,
+				sku: found?.sku ?? null,
+				gender,
+				description: draft.description,
+				imageUrl,
+			},
+		},
+	};
+}

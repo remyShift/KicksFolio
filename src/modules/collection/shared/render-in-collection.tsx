@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 
+import type { Item } from '../domain/item';
 import type { ItemRepository } from '../domain/item-repository';
 import type { WishRepository } from '../domain/wish-repository';
 import { CollectionProvider } from './CollectionProvider';
@@ -11,6 +12,7 @@ export const ACCOUNT_ID = 'me';
 
 const NO_ITEMS: ItemRepository = {
 	ownedBy: async () => [],
+	add: () => Promise.reject(new Error('This test gives no items')),
 	remove: async () => {},
 };
 
@@ -20,13 +22,18 @@ const NO_WISHES: WishRepository = {
 	remove: async () => {},
 };
 
-type Adapters = { items?: ItemRepository; wishes?: WishRepository };
+type Dependencies = {
+	items?: ItemRepository;
+	wishes?: WishRepository;
+	onItemAdded?: (item: Item) => void;
+};
 
 /** For tests: the given adapters and a fresh cache, as the `wrapper` of `render` or `renderHook`. */
 export function collectionWrapper({
 	items = NO_ITEMS,
 	wishes = NO_WISHES,
-}: Adapters = {}) {
+	onItemAdded = () => {},
+}: Dependencies = {}) {
 	const queryClient = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false, gcTime: Infinity },
@@ -41,6 +48,7 @@ export function collectionWrapper({
 					accountId={ACCOUNT_ID}
 					items={items}
 					wishes={wishes}
+					onItemAdded={onItemAdded}
 				>
 					{children}
 				</CollectionProvider>
@@ -49,6 +57,9 @@ export function collectionWrapper({
 	};
 }
 
-export function renderInCollection(ui: ReactElement, adapters?: Adapters) {
-	return render(ui, { wrapper: collectionWrapper(adapters) });
+export function renderInCollection(
+	ui: ReactElement,
+	dependencies?: Dependencies
+) {
+	return render(ui, { wrapper: collectionWrapper(dependencies) });
 }

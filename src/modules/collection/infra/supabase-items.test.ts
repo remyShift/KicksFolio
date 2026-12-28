@@ -1,7 +1,11 @@
 import { createFakeSupabase } from '@/__tests__/support/fake-supabase';
 
 import { AIR_MAX, anItem, JORDAN } from '../domain/item.fixtures';
+import { toNewItem } from '../domain/new-item';
+import { aDraft } from '../domain/new-item.fixtures';
 import { createSupabaseItems } from './supabase-items';
+
+const readPicture = async () => new ArrayBuffer(3);
 
 const jordanRow = {
 	id: JORDAN.id,
@@ -42,9 +46,9 @@ describe('Supabase items', () => {
 	it('lists my items', async () => {
 		const { client, requests } = createFakeSupabase({ body: [jordanRow] });
 
-		expect(await createSupabaseItems(client).ownedBy('me')).toEqual([
-			JORDAN,
-		]);
+		expect(
+			await createSupabaseItems(client, readPicture).ownedBy('me')
+		).toEqual([JORDAN]);
 		const { pathname, searchParams } = requests[0].url;
 		expect(pathname).toBe('/rest/v1/collections');
 		expect(searchParams.get('user_id')).toBe('eq.me');
@@ -54,7 +58,9 @@ describe('Supabase items', () => {
 	it('reads a row with as little as the table allows', async () => {
 		const { client } = createFakeSupabase({ body: [barestRow] });
 
-		expect(await createSupabaseItems(client).ownedBy('me')).toEqual([
+		expect(
+			await createSupabaseItems(client, readPicture).ownedBy('me')
+		).toEqual([
 			anItem({
 				...AIR_MAX,
 				id: JORDAN.id,
@@ -80,7 +86,9 @@ describe('Supabase items', () => {
 			body: [{ ...jordanRow, images }],
 		});
 
-		const [item] = await createSupabaseItems(client).ownedBy('me');
+		const [item] = await createSupabaseItems(client, readPicture).ownedBy(
+			'me'
+		);
 
 		expect(item.photos).toEqual([
 			{ id: 'a', url: 'a.jpg' },
@@ -96,8 +104,143 @@ describe('Supabase items', () => {
 		});
 
 		await expect(
-			createSupabaseItems(client).ownedBy('me')
+			createSupabaseItems(client, readPicture).ownedBy('me')
 		).rejects.toMatchObject({ message: 'refused' });
+	});
+
+	describe('add', () => {
+		const draft = aDraft({
+			found: {
+				sku: 'CN8490-100',
+				gender: 'men',
+				imageUrl: 'https://images.test/found.png',
+				estimatedValue: 120,
+			},
+			pictures: ['https://images.test/found.png', 'file:///side.jpg'],
+		});
+		const created = { body: { id: 'new' } };
+		const stored = { body: { Key: 'stored' } };
+		const withoutMatch = [{ body: [] }, { body: [] }];
+		const known = { id: 'known', image: { uri: 'a.jpg' } };
+
+		it('creates the reference and its picture, then the item and its photos', async () => {
+			const { client, requests } = createFakeSupabase(
+				...withoutMatch,
+				{ body: { id: 'reference', image: null } },
+				stored,
+				{ status: 204 },
+				created,
+				stored,
+				{ body: jordanRow }
+			);
+
+			const added = await createSupabaseItems(client, readPicture).add(
+				'me',
+				toNewItem(draft)
+			);
+
+			expect(added).toEqual(JORDAN);
+			const [, , reference, picture, , item, photo, photos] = requests;
+			expect(reference.url.pathname).toBe('/rest/v1/sneakers');
+			expect(reference.body).toMatchObject({
+				brand_id: 1,
+				model: 'Air Max 90',
+				sku: 'CN8490-100',
+				gender: 'men',
+			});
+			expect(picture.url.pathname).toContain(
+				'/sneakers-reference/reference/'
+			);
+			expect(item.url.pathname).toBe('/rest/v1/collections');
+			expect(item.body).toMatchObject({
+				user_id: 'me',
+				sneaker_id: 'reference',
+				size_eu: 42,
+				size_us: 8.5,
+				status_id: 1,
+				estimated_value: 120,
+			});
+			expect(photo.url.pathname).toContain('/sneakers/me/new/');
+			expect(photos.method).toBe('PATCH');
+			expect(photos.body).toEqual({
+				images: [
+					{
+						id: expect.stringMatching(/^me\/new\/.+\.jpg$/),
+						uri: expect.stringContaining('/sneakers/me/new/'),
+					},
+				],
+			});
+		});
+
+		it.each([
+			['SKU', [{ body: [known] }]],
+			['SKU, held twice', [{ body: [known, { ...known, id: 'other' }] }]],
+			[
+				'model',
+				[
+					{ body: [] },
+					{
+						body: [
+							{ id: 'other', model: 'Air Max 95', image: null },
+							{ ...known, model: 'AIR MAX  90' },
+						],
+					},
+				],
+			],
+		])('uses the reference with the same %s', async (_, replies) => {
+			const { client, requests } = createFakeSupabase(
+				...replies,
+				created,
+				stored,
+				{ body: jordanRow }
+			);
+
+			await createSupabaseItems(client, readPicture).add(
+				'me',
+				toNewItem(draft)
+			);
+
+			const item = requests.find(({ method }) => method === 'POST');
+			expect(item?.body).toMatchObject({ sneaker_id: 'known' });
+		});
+
+		it('leaves no item behind when a photo cannot be saved', async () => {
+			const { client, requests } = createFakeSupabase(
+				{ body: [] },
+				{ body: { id: 'reference', image: null } },
+				created,
+				{ status: 500, body: { message: 'storage is down' } },
+				{ status: 204 },
+				{ body: [] }
+			);
+
+			await expect(
+				createSupabaseItems(client, readPicture).add(
+					'me',
+					toNewItem(aDraft())
+				)
+			).rejects.toMatchObject({ message: 'storage is down' });
+
+			const removal = requests.find(({ method }) => method === 'DELETE');
+			expect(removal?.url.searchParams.get('id')).toBe('eq.new');
+		});
+
+		it('writes no SKU rather than an empty one, which is taken', async () => {
+			const { client, requests } = createFakeSupabase(
+				{ body: [] },
+				{ body: { id: 'reference', image: null } },
+				created,
+				stored,
+				{ body: jordanRow }
+			);
+
+			await createSupabaseItems(client, readPicture).add(
+				'me',
+				toNewItem(aDraft())
+			);
+
+			expect(requests[1].body).toMatchObject({ sku: null });
+		});
 	});
 
 	describe('remove', () => {
@@ -108,7 +251,10 @@ describe('Supabase items', () => {
 				{ body: [] }
 			);
 
-			await createSupabaseItems(client).remove('me', 'jordan');
+			await createSupabaseItems(client, readPicture).remove(
+				'me',
+				'jordan'
+			);
 
 			const [item, list, photos] = requests;
 			expect(item.method).toBe('DELETE');
@@ -129,7 +275,7 @@ describe('Supabase items', () => {
 			});
 
 			await expect(
-				createSupabaseItems(client).remove('me', 'jordan')
+				createSupabaseItems(client, readPicture).remove('me', 'jordan')
 			).rejects.toMatchObject({ message: 'refused' });
 			expect(requests).toHaveLength(1);
 		});
@@ -141,7 +287,7 @@ describe('Supabase items', () => {
 			);
 
 			await expect(
-				createSupabaseItems(client).remove('me', 'jordan')
+				createSupabaseItems(client, readPicture).remove('me', 'jordan')
 			).resolves.toBeUndefined();
 		});
 	});

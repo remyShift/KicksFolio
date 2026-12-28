@@ -2,10 +2,16 @@ import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/contexts/authContext';
 import useToast from '@/hooks/ui/useToast';
-import { useRemoveItem } from '@/modules/collection';
+import {
+	toLegacySneaker,
+	useAddItem,
+	useRemoveItem,
+} from '@/modules/collection';
 import { useModalStore } from '@/store/useModalStore';
+import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { SneakerFormData } from '@/validation/sneaker';
 
+import { toItemDraft } from './toItemDraft';
 import { useSneakerAPI } from './useSneakerAPI';
 import { useSneakerNeighbours } from './useSneakerNeighbours';
 
@@ -34,8 +40,10 @@ export const useModalFooterActions = () => {
 
 	const isAnonymous = !user || user.is_anonymous === true;
 
-	const { handleAddSneaker, handleFormUpdate } = useSneakerAPI();
+	const { handleFormUpdate } = useSneakerAPI();
+	const addItem = useAddItem();
 	const removeItem = useRemoveItem();
+	const { currentUnit } = useSizeUnitStore();
 
 	const handleEditAction = () => {
 		if (isAnonymous) {
@@ -92,39 +100,26 @@ export const useModalFooterActions = () => {
 				if (isLoading) return;
 
 				if (validateForm) {
-					showInfoToast(
-						t('collection.messages.adding.title'),
-						t('collection.messages.adding.description')
-					);
 					setIsLoading(true);
 					validateForm()
-						.then(async (result) => {
-							if (result.isValid && result.data) {
-								return handleAddSneaker(
-									result.data as SneakerFormData,
-									{
-										setCurrentSneaker,
-										setModalStep,
-										setErrorMsg,
-									},
+						.then(async ({ isValid, errorMsg, data }) => {
+							if (!isValid || !data) {
+								setErrorMsg(errorMsg);
+								return;
+							}
+							const item = await addItem(
+								toItemDraft(data, currentUnit, {
 									estimatedValue,
 									gender,
 									sku,
-									useModalStore
-										.getState()
-										.sneakerToAdd?.images?.find(
-											(img) => img.id === ''
-										)?.uri
-								);
-							} else {
-								setErrorMsg(result.errorMsg);
-							}
+								})
+							);
+							setCurrentSneaker(toLegacySneaker(item));
+							setModalStep('view');
 						})
 						.catch((error) => {
 							setErrorMsg(
-								t(
-									'collection.modal.form.errors.sneaker.error'
-								) + error
+								`${t('collection.modal.form.errors.sneaker.error')}: ${error.message}`
 							);
 						})
 						.finally(() => setIsLoading(false));

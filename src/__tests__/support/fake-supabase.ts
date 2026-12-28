@@ -17,7 +17,10 @@ export function createFakeSupabase(...replies: (Reply | Promise<Reply>)[]) {
 		requests.push({
 			method: init?.method ?? 'GET',
 			url: new URL(String(input)),
-			body: init?.body ? JSON.parse(String(init.body)) : undefined,
+			body:
+				typeof init?.body === 'string'
+					? JSON.parse(init.body)
+					: init?.body,
 		});
 		const { status = 200, body } = (await replies.shift()) ?? {};
 		return new Response(body === undefined ? null : JSON.stringify(body), {
