@@ -4,6 +4,8 @@ type Refusal =
 	| 'wrongCredentials'
 	| 'emailTaken'
 	| 'usernameTaken'
+	/** Its address has an account with a password, that nobody confirmed. */
+	| 'passwordExpected'
 	| 'samePassword'
 	| 'linkExpired';
 

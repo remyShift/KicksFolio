@@ -130,6 +130,7 @@ describe('my profile', () => {
 		expect(await readMe(cookie)).toEqual({
 			id: expect.any(String),
 			email: 'ada@example.com',
+			providerPictureUrl: null,
 			profile: null,
 		});
 	});

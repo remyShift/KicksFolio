@@ -60,6 +60,7 @@ export function accountRoutes({
 					.select({
 						id: users.id,
 						email: users.email,
+						providerPictureUrl: users.image,
 						profile: profiles,
 					})
 					.from(users)

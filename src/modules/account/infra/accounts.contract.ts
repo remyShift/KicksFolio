@@ -12,7 +12,7 @@ export const ADA: NewAccount = {
 /** What every adapter does. `setup` starts without any account. */
 export function itBehavesLikeAccounts(
 	setup: () => Promise<{
-		accounts: Omit<Accounts, 'signInWith'>;
+		accounts: Accounts;
 		/** The link of the last email sent to this address, or null. */
 		linkSentTo: (email: string) => Promise<string | null>;
 	}>

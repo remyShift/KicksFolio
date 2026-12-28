@@ -9,6 +9,7 @@ import useToast from '@/hooks/ui/useToast';
 
 import type { Provider } from '../../domain/accounts';
 import { useAccounts } from '../../shared/AccountProvider';
+import { refusalMessage } from '../../shared/refusal-message';
 
 const BUTTONS = {
 	apple: {
@@ -46,10 +47,14 @@ export function ProviderButtons({
 		onSuccess: (result) => {
 			if (result === 'signedIn') onSignedIn();
 		},
-		onError: (_, provider) =>
+		onError: (error, provider) =>
 			showErrorToast(
 				t(`auth.oauth.${provider}.error`),
-				t(`auth.oauth.${provider}.errorDescription`)
+				t(
+					refusalMessage(`auth.oauth.${provider}.errorDescription`)(
+						error
+					)
+				)
 			),
 	});
 
