@@ -38,6 +38,8 @@ The tables are in `src/modules/*/schema.ts`, gathered in `src/database/schema.ts
 
 Each test file that needs a database gets its own from `src/database/test-database.ts`. `TEST_DATABASE_URL` replaces the server of `compose.yaml`.
 
+The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, against the real server and a real database, with the same suite as the in-memory ones: see `wishes.contract.test.ts`.
+
 ## Import from Supabase
 
 `npm run db:import` copies the catalogue and the collection of one account, in one transaction, and checks the number of rows. It runs on a migrated database whose catalogue is empty, once the new account exists.

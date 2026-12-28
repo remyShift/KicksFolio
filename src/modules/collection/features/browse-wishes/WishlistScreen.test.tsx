@@ -46,8 +46,18 @@ describe('WishlistScreen', () => {
 
 		expect(await screen.findByText('2 in your wishlist')).toBeOnTheScreen();
 		const rows = screen.getAllByText(/ - /);
-		expect(rows[0]).toHaveTextContent('Unknown brand - Gel-Kayano 14');
+		expect(rows[0]).toHaveTextContent('Asics - Gel-Kayano 14');
 		expect(rows[1]).toHaveTextContent('Adidas - Samba OG');
+	});
+
+	it('says when the brand is unknown', async () => {
+		const wishes = createMemoryWishes([{ ...SAMBA, brand: null }]);
+		await wishes.add(ACCOUNT_ID, SAMBA.id);
+		await renderInCollection(<WishlistScreen />, { wishes });
+
+		expect(
+			await screen.findByText('Unknown brand - Samba OG')
+		).toBeOnTheScreen();
 	});
 
 	it('shows cards when the display is set to cards', async () => {

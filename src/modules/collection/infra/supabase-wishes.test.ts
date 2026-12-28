@@ -21,10 +21,10 @@ const kayanoRow = {
 	id: KAYANO.id,
 	model: KAYANO.model,
 	sku: '',
-	gender: null,
+	gender: 'women',
 	description: null,
 	image: null,
-	brands: null,
+	brands: KAYANO.brand,
 };
 
 describe('Supabase wishes', () => {
@@ -48,6 +48,20 @@ describe('Supabase wishes', () => {
 		expect(requests[0].url.searchParams.get('order')).toBe(
 			'created_at.desc'
 		);
+	});
+
+	it('reads a reference that has neither brand nor gender', async () => {
+		const { wishes } = setup(
+			{ body: [{ sneaker_id: KAYANO.id, created_at: '2026-02-02' }] },
+			{ body: [{ ...kayanoRow, brands: null, gender: null }] }
+		);
+
+		const [wish] = await wishes.list('me');
+		expect(wish.reference).toEqual({
+			...KAYANO,
+			brand: null,
+			gender: null,
+		});
 	});
 
 	it('leaves out a wish whose reference is gone', async () => {

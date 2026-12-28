@@ -70,7 +70,7 @@ export async function startApi(
 		return cookieOf(response);
 	};
 
-	return { call, signUp };
+	return { url: `http://127.0.0.1:${port}`, call, signUp };
 }
 
 export function cookieOf(response: Response) {

@@ -1,0 +1,69 @@
+import { createServer } from './server';
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+	globalThis.fetch = realFetch;
+});
+
+function setup(response: Response, cookie: string | null = 'session=ada') {
+	const fetch = jest.fn().mockResolvedValue(response);
+	globalThis.fetch = fetch;
+	const server = createServer({
+		url: 'https://server.test',
+		readCookie: () => cookie,
+	});
+	return { server, fetch };
+}
+
+const json = (body: unknown, status = 200) =>
+	new Response(JSON.stringify(body), { status });
+
+describe('our server', () => {
+	it('is called with the current session, and no other cookie', async () => {
+		const { server, fetch } = setup(json([1]));
+
+		expect(await server.call('GET', '/v1/wishes')).toEqual([1]);
+		expect(fetch).toHaveBeenCalledWith('https://server.test/v1/wishes', {
+			method: 'GET',
+			headers: { cookie: 'session=ada' },
+			credentials: 'omit',
+		});
+	});
+
+	it('is called without a cookie when nobody is signed in', async () => {
+		const { server, fetch } = setup(json([]), null);
+
+		await server.call('GET', '/v1/wishes');
+
+		expect(fetch.mock.calls[0][1].headers).toEqual({});
+	});
+
+	it('can answer nothing', async () => {
+		const { server } = setup(new Response(null, { status: 204 }));
+
+		expect(await server.call('PUT', '/v1/wishes/1')).toBeUndefined();
+	});
+
+	it('fails with its own error', async () => {
+		const { server } = setup(
+			json({ error: { code: 'not_found', message: 'No such.' } }, 404)
+		);
+
+		await expect(server.call('PUT', '/v1/wishes/1')).rejects.toMatchObject({
+			code: 'not_found',
+			message: 'No such.',
+		});
+	});
+
+	it.each([
+		['a page', '<html>Bad gateway</html>'],
+		['another shape', '{"message":"down"}'],
+	])('fails when something else answers with %s', async (_, body) => {
+		const { server } = setup(new Response(body, { status: 502 }));
+
+		await expect(server.call('GET', '/v1/wishes')).rejects.toMatchObject({
+			code: 'unknown',
+			message: 'Status 502',
+		});
+	});
+});
