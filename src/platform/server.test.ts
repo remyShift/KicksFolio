@@ -83,6 +83,30 @@ describe('our server', () => {
 		);
 	});
 
+	it('forgets a session that is over, unless another one opened since', async () => {
+		let cookie = 'session=ada';
+		const saveCookie = jest.fn();
+		const server = createServer({
+			url: 'https://server.test',
+			readCookie: () => cookie,
+			saveCookie,
+		});
+		const over = () =>
+			json({ error: { code: 'unauthenticated', message: '' } }, 401);
+
+		globalThis.fetch = jest.fn(async () => over());
+		await expect(server.call('GET', '/v1/wishes')).rejects.toThrow();
+		expect(saveCookie.mock.calls).toEqual([[null]]);
+
+		saveCookie.mockClear();
+		globalThis.fetch = jest.fn(async () => {
+			cookie = 'session=bob';
+			return over();
+		});
+		await expect(server.call('GET', '/v1/wishes')).rejects.toThrow();
+		expect(saveCookie).not.toHaveBeenCalled();
+	});
+
 	it('can answer nothing', async () => {
 		const { server } = setup(new Response(null, { status: 204 }));
 

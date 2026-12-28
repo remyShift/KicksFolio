@@ -28,7 +28,7 @@ An error meant for the caller is thrown as an `HttpError`, and every error leave
 
 ## Accounts
 
-[Better Auth](https://better-auth.com/docs) answers under `/api/auth`, with its own error shape: signing up, in and out, changing the password, deleting the account. `/v1/me` gives the account of the session and its profile, which is `null` until a username is chosen.
+[Better Auth](https://better-auth.com/docs) answers under `/api/auth`, with its own error shape: signing up, in and out, changing the password, deleting the account. `/v1/me` gives the account of the session and its profile, which is `null` until a username is chosen. `providerPictureUrl` is the picture that Google gives, which the app may take for the profile.
 
 ## Database
 
