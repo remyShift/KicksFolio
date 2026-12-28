@@ -1,6 +1,6 @@
 # KicksFolio API
 
-An Express 5 server that will replace Supabase. The app calls it when `EXPO_PUBLIC_SERVER_URL` holds its address.
+The Express 5 server of the app, which finds its address in `EXPO_PUBLIC_SERVER_URL`.
 
 ```bash
 npm install
@@ -73,19 +73,6 @@ Resend sends the link to reset a password, and the one to confirm an address aft
 ## Bug reports
 
 `POST /v1/bug-reports` opens an issue in this repository, which everyone can read: nothing in it says who sent it. It needs `GITHUB_ISSUES_TOKEN`, a fine-grained token limited to the issues of the repository.
-
-## Import from Supabase
-
-`npm run db:import` copies the catalogue, in one transaction. No account or collection is read. It runs on a migrated database whose catalogue is empty.
-
-| Variable                  | Value                                               |
-| ------------------------- | --------------------------------------------------- |
-| `SOURCE_DATABASE_URL`     | A restored copy of the Supabase database, only read |
-| `KICKSFOLIO_DATABASE_URL` | The new database                                    |
-
-Then `npm run db:import-files` copies the pictures that the new database names. `SOURCE_FILES` is the folder of the backup, where each is at `<bucket>/<name>`, and `KICKSFOLIO_DATABASE_URL`, `FILES_URL` and `BLOB_STORE_ID` or `FILES_FOLDER` are those of the server. Outside Vercel, Blob also asks for `BLOB_READ_WRITE_TOKEN`, or the `VERCEL_OIDC_TOKEN` that `vercel env pull` gives.
-
-An upload counts in the 2,000 a month of the free plan of Vercel Blob, and going over it blocks the store for 30 days. The catalogue needs about 730. Rehearse with `FILES_FOLDER` and a running server, then send to Blob once.
 
 ## Code shared with the app
 

@@ -1,6 +1,6 @@
 # KicksFolio Privacy Policy
 
-Last update : 29/08/2025
+Last update : 28/12/2026
 
 ## 1. Collected data
 
@@ -87,7 +87,7 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 -   Session information
 -   Language and currency preferences
 
-#### Cloud Database (Supabase PostgreSQL)
+#### Cloud Database (PostgreSQL, hosted by Neon)
 -   User profiles and account information
 -   Complete sneaker collection data
 -   Social relationships (followers/following)
@@ -98,8 +98,8 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 ### Security Measures
 
 #### Authentication and Access Control
--   JWT token-based authentication with automatic refresh
--   Row Level Security (RLS) in database ensuring users can only access their own data
+-   Session-based authentication, with sessions that expire
+-   Every request is checked by our server, so that an account can only change its own data
 -   Secure password hashing (passwords never stored in plain text)
 -   Automatic session timeout and cleanup
 -   Biometric authentication support (handled by native OS)
@@ -144,11 +144,22 @@ Your data is used exclusively to provide and improve KicksFolio's services:
 
 ### Essential Service Providers
 
-#### Supabase (Database and Authentication)
+#### Neon (Database)
 -   **Data shared**: All user account and collection data
--   **Purpose**: Database hosting, user authentication, real-time synchronization
--   **Location**: European Union (GDPR compliant)
--   **Security**: End-to-end encryption, row-level security, regular security audits
+-   **Purpose**: Database hosting
+-   **Location**: Frankfurt, Germany
+
+#### Vercel (Server and Pictures)
+-   **Data shared**: The requests of the app, the pictures you upload
+-   **Purpose**: Hosting of our server and of the pictures
+
+#### Resend (Emails)
+-   **Data shared**: Your email address and the content of the email
+-   **Purpose**: Account emails, such as a password reset
+
+#### Google and Apple (Sign-in, Optional)
+-   **Data shared**: Only when you choose to sign in with them, who then give us your name and email address
+-   **Purpose**: User authentication
 
 #### Expo (Development and Notifications)
 -   **Data shared**: Push notification tokens, device identifiers

@@ -7,6 +7,8 @@ import i18n from '@/locales/i18n';
 import './stores';
 import './ui';
 
+process.env.EXPO_PUBLIC_SERVER_URL = 'https://server.test';
+
 afterEach(async () => {
 	await cleanup();
 	await AsyncStorage.clear();

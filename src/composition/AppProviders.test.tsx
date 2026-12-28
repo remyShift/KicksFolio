@@ -5,85 +5,123 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 
 import {
-	act,
 	fireEvent,
 	render,
 	screen,
 	waitFor,
 } from '@testing-library/react-native';
 
-import type { createFakeSupabase } from '@/__tests__/support/fake-supabase';
-import {
-	SESSION,
-	USER,
-} from '@/modules/account/infra/supabase-session.fixtures';
+import { SignInForm, useEndSession } from '@/modules/account';
+import { fill, send } from '@/modules/account/shared/render-with-accounts';
 import { useItems, useRemoveItem } from '@/modules/collection';
-import { JORDAN } from '@/modules/collection/domain/item.fixtures';
+import { anItem, JORDAN } from '@/modules/collection/domain/item.fixtures';
 import { SharedCollectionView } from '@/modules/sharing';
+import type { SharedCollection } from '@/modules/sharing/domain/shared-collection';
+import {
+	aSharedItem,
+	OWNER,
+} from '@/modules/sharing/domain/shared-collection.fixtures';
 
 import { AppProviders, QUERY_CACHE_KEY } from './AppProviders';
 
 const STORED = JORDAN;
-const ITEMS = '/rest/v1/collections';
-const PROFILE = {
-	body: [{ ...USER, username: 'ada', sneaker_size: 42 }],
-};
-/** What the backend answers. */
-const ONE_AIR_MAX = {
-	body: [{ id: '2', sneakers: { id: '2', model: 'Air Max 90' } }],
-};
-
-// The real client on a fake network.
-jest.mock('./supabase', () => {
-	const backend = jest
-		.requireActual('@/__tests__/support/fake-supabase')
-		.createFakeSupabase();
-	return { supabase: backend.client, backend };
+const AIR_MAX = anItem({
+	id: '2',
+	details: { reference: { id: '2', model: 'Air Max 90' } },
 });
-const { client, routes } = jest.requireMock('./supabase').backend as ReturnType<
-	typeof createFakeSupabase
->;
+const ME = {
+	id: 'ada',
+	email: 'ada@example.com',
+	providerPictureUrl: null,
+	profile: {
+		username: 'ada',
+		size: 42,
+		sizeUnit: 'EU',
+		pictureUrl: null,
+		instagramUsername: null,
+		isInstagramVisible: true,
+	},
+};
+const SHARED = 'GET /v1/share-links/token';
 
-function Models() {
+/** What the server answers to each request, and the cookie it sends with it. */
+let answers: Record<string, { body: unknown; cookie?: string }>;
+let waiting: Record<string, Promise<unknown>>;
+
+const realFetch = globalThis.fetch;
+beforeEach(() => {
+	waiting = {};
+	answers = {
+		'POST /api/auth/sign-in/email': {
+			body: {},
+			cookie: 'better-auth.session_token=ada',
+		},
+		'POST /api/auth/sign-out': {
+			body: {},
+			cookie: 'better-auth.session_token=; Max-Age=0',
+		},
+		'GET /v1/me': { body: ME },
+		'GET /v1/items': { body: [AIR_MAX] },
+		'DELETE /v1/items/2': { body: {} },
+	};
+	globalThis.fetch = async (input, init) => {
+		const request = `${init?.method} ${new URL(String(input)).pathname}`;
+		await waiting[request];
+		const { body, cookie } = answers[request] ?? {
+			body: { error: { code: 'not_found', message: request } },
+		};
+		return new Response(JSON.stringify(body), {
+			status: answers[request] ? 200 : 404,
+			headers: cookie ? { 'set-cookie': cookie } : {},
+		});
+	};
+});
+afterAll(() => {
+	globalThis.fetch = realFetch;
+});
+
+function Screen() {
+	const endSession = useEndSession();
 	const { data = [] } = useItems();
-	return data.map((item) => (
-		<Text key={item.id}>{item.details.reference.model}</Text>
-	));
+	const ignore = () => {};
+	return (
+		<>
+			{data.map((item) => (
+				<Text key={item.id}>{item.details.reference.model}</Text>
+			))}
+			<Text onPress={() => void endSession()}>sign out</Text>
+			<SignInForm
+				onSignedIn={ignore}
+				onSignUp={ignore}
+				onForgotten={ignore}
+				onBack={ignore}
+			/>
+		</>
+	);
 }
 
 const app = (
 	<AppProviders>
-		<Models />
+		<Screen />
 	</AppProviders>
 );
 
-const signIn = () =>
-	act(async () => {
-		await client.auth.signInWithPassword({ email: 'ada', password: 'x' });
-	});
+async function signIn() {
+	await fill({ 'Email*': ME.email, 'Password*': 'Correct-horse-1' });
+	await send('Login');
+}
 
-const signOut = () =>
-	act(async () => {
-		await client.auth.signOut();
-	});
+const signOut = () => fireEvent.press(screen.getByText('sign out'));
 
 const stored = async () => (await AsyncStorage.getItem(QUERY_CACHE_KEY)) ?? '';
 
 describe('AppProviders', () => {
-	beforeEach(() => {
-		Object.assign(routes, {
-			'/auth/v1/token': { body: SESSION },
-			'/auth/v1/logout': { status: 204 },
-			'/rest/v1/users': PROFILE,
-			[ITEMS]: ONE_AIR_MAX,
-		});
-	});
 	// While the app is still there, so that it forgets the account.
 	afterEach(signOut);
 
-	it('shows the items of the last visit, then those of the backend', async () => {
-		let answer: (reply: typeof ONE_AIR_MAX) => void = () => {};
-		routes[ITEMS] = new Promise((resolve) => {
+	it('shows the items of the last visit, then those of the server', async () => {
+		let answer = () => {};
+		waiting['GET /v1/items'] = new Promise<void>((resolve) => {
 			answer = resolve;
 		});
 		await AsyncStorage.setItem(
@@ -95,8 +133,8 @@ describe('AppProviders', () => {
 					mutations: [],
 					queries: [
 						{
-							queryKey: ['items', USER.id],
-							queryHash: JSON.stringify(['items', USER.id]),
+							queryKey: ['items', ME.id],
+							queryHash: JSON.stringify(['items', ME.id]),
 							state: {
 								data: [STORED],
 								dataUpdatedAt: 1,
@@ -110,11 +148,10 @@ describe('AppProviders', () => {
 		);
 		await render(app);
 
-		// The stored session comes back a moment after the launch.
 		await signIn();
 		expect(await screen.findByText('Air Jordan 1')).toBeOnTheScreen();
 
-		answer(ONE_AIR_MAX);
+		answer();
 		expect(await screen.findByText('Air Max 90')).toBeOnTheScreen();
 		await waitFor(async () => expect(await stored()).toContain('Air Max'), {
 			timeout: 3000,
@@ -122,21 +159,19 @@ describe('AppProviders', () => {
 	});
 
 	it('keeps a shared collection off the phone, even while it is open', async () => {
+		answers[SHARED] = {
+			body: {
+				owner: { ...OWNER, username: 'bob_kicks' },
+				items: [],
+			} satisfies SharedCollection,
+		};
 		const { rerender } = await render(app);
 		await signIn();
 		expect(await screen.findByText('Air Max 90')).toBeOnTheScreen();
 
-		routes['/rest/v1/rpc/get_shared_collection'] = {
-			body: [
-				{
-					user_data: { id: 'ada', username: 'ada_kicks' },
-					sneakers_data: [],
-				},
-			],
-		};
 		await rerender(
 			<AppProviders>
-				<Models />
+				<Screen />
 				<SharedCollectionView
 					token="token"
 					onLeave={() => {}}
@@ -146,29 +181,20 @@ describe('AppProviders', () => {
 				/>
 			</AppProviders>
 		);
-		expect(await screen.findByText('ada_kicks')).toBeOnTheScreen();
+		expect(await screen.findByText('bob_kicks')).toBeOnTheScreen();
 
 		// The next copy is written with the collection in memory.
 		await AsyncStorage.removeItem(QUERY_CACHE_KEY);
 		await waitFor(async () => expect(await stored()).toContain('Air Max'), {
 			timeout: 3000,
 		});
-		expect(await stored()).not.toContain('ada_kicks');
+		expect(await stored()).not.toContain('bob_kicks');
 	});
 
 	it('refreshes my open link after I remove an item', async () => {
-		const link = (count: number) => ({
-			body: [
-				{
-					user_data: { id: USER.id, username: 'ada' },
-					sneakers_data: Array.from({ length: count }, (_, id) => ({
-						...ONE_AIR_MAX.body[0],
-						id,
-					})),
-				},
-			],
-		});
-		routes['/rest/v1/rpc/get_shared_collection'] = link(1);
+		answers[SHARED] = {
+			body: { owner: OWNER, items: [aSharedItem()] },
+		};
 		jest.spyOn(Alert, 'alert').mockImplementation(
 			(_title, _text, choices) => choices?.at(-1)?.onPress?.()
 		);
@@ -178,7 +204,7 @@ describe('AppProviders', () => {
 		}
 		await render(
 			<AppProviders>
-				<Models />
+				<Screen />
 				<RemoveButton />
 				<SharedCollectionView
 					token="token"
@@ -193,7 +219,7 @@ describe('AppProviders', () => {
 		expect(await screen.findByText('Air Max 90')).toBeOnTheScreen();
 		expect(await screen.findByText('1 shared')).toBeOnTheScreen();
 
-		routes['/rest/v1/rpc/get_shared_collection'] = link(0);
+		answers[SHARED] = { body: { owner: OWNER, items: [] } };
 		await fireEvent.press(screen.getByText('remove'));
 
 		expect(await screen.findByText('0 shared')).toBeOnTheScreen();

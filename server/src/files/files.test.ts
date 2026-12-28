@@ -44,15 +44,6 @@ describe('Vercel Blob files', () => {
 		expect(headers.get('x-add-random-suffix')).not.toBe('1');
 	});
 
-	it('gives the real type of a file when its name lies', async () => {
-		const { files, fetch } = setup();
-
-		await files.save('old/1.jpg', Buffer.from('RIFF'), 'image/webp');
-
-		const headers = new Headers(fetch.mock.calls[0]![1].headers);
-		expect(headers.get('x-content-type')).toBe('image/webp');
-	});
-
 	it('removes files, and sends nothing when there is none', async () => {
 		const { files, fetch } = setup();
 

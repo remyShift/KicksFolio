@@ -12,9 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:import": "tsx scripts/run-import.ts",
-    "db:import-files": "tsx scripts/run-import-files.ts"
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@better-auth/expo": "^1.7.32",

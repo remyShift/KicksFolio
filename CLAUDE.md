@@ -1,6 +1,6 @@
 # KicksFolio
 
-An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wishlist, and share them. Routes are in `src/app/` (Expo Router), styling is NativeWind. The app still talks to Supabase, whose backend is not in this repository apart from one function in `supabase/functions/`. `server/` is the Express API that will replace it: see `server/README.md`.
+An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wishlist, and share them. Routes are in `src/app/` (Expo Router), styling is NativeWind. The backend is the Express API of `server/`: see `server/README.md`.
 
 ## Rules
 
