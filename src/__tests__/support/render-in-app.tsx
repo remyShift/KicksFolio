@@ -24,6 +24,7 @@ type Dependencies = {
 	collectors?: ReturnType<typeof createMemoryCollectors>;
 	notifications?: ReturnType<typeof createMemoryNotifications>;
 	sessions?: ReturnType<typeof createMemorySessions>;
+	profiles?: ReturnType<typeof createMemoryProfiles>;
 };
 
 /** For what joins several contexts, on their in-memory adapters. */
@@ -33,10 +34,10 @@ export function appWrapper({
 	collectors = createMemoryCollectors(),
 	notifications = createMemoryNotifications(),
 	sessions = createMemorySessions({ accountId: ACCOUNT_ID }),
+	profiles = createMemoryProfiles(),
 }: Dependencies = {}) {
 	const Collection = collectionWrapper({ items });
 	const accounts = createMemoryAccounts();
-	const profiles = createMemoryProfiles();
 
 	return function Wrapper({ children }: { children: ReactNode }) {
 		return (

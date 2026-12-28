@@ -1,6 +1,11 @@
 import { View } from 'react-native';
 
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import {
+	Redirect,
+	router,
+	useLocalSearchParams,
+	useSegments,
+} from 'expo-router';
 
 import SneakersModalWrapper from '@/components/screens/app/SneakersModalWrapper';
 import { SharedCollectionProfile } from '@/composition/SharedCollectionProfile';
@@ -10,8 +15,11 @@ import { SharedCollectionView } from '@/modules/sharing';
 export default function SharedCollectionScreen() {
 	const { shareToken } = useLocalSearchParams<{ shareToken: string }>();
 	const { user } = useSession();
+	const isOnTop = useSegments()[0] === 'share-collection';
 
 	if (user) {
+		// A redirect shown while the login still covers this screen is never followed.
+		if (!isOnTop) return null;
 		return (
 			<Redirect
 				href={`/(app)/(tabs)/search/shared-collection/${shareToken}`}

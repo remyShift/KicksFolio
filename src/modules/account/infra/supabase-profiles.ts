@@ -17,6 +17,8 @@ export function createSupabaseProfiles(supabase: SupabaseClient): Profiles {
 	};
 
 	return {
+		// The database adds this row by itself after a sign up by email, and only
+		// then: without it, a Google or Apple sign up is not finished.
 		mine: async (accountId) => {
 			await readUser();
 			const { data, error } = await supabase
