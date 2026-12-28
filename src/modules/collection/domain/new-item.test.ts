@@ -52,9 +52,9 @@ describe('toNewItem', () => {
 	});
 
 	it('refuses a size that does not exist', () => {
-		const draft = aDraft({ size: { value: 41.5, unit: 'EU' } });
+		const draft = aDraft({ size: { value: 17, unit: 'US' } });
 
-		expect(() => toNewItem(draft)).toThrow('41.5 EU');
+		expect(() => toNewItem(draft)).toThrow('17 US');
 	});
 
 	it('gives the picture of the search to the reference, not to the item', () => {

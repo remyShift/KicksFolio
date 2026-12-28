@@ -101,13 +101,13 @@ describe('changeItem', () => {
 	it('keeps a size that is not in the chart, but takes no other', () => {
 		const item = anItem({
 			...ITEM,
-			details: { size: { EU: 41.5, US: 8 } },
+			details: { size: { EU: 50, US: 17 } },
 		});
 		const withSize = (value: number) =>
-			changeItem(item, aDraft({ size: { value, unit: 'EU' } }));
+			changeItem(item, aDraft({ size: { value, unit: 'US' } }));
 
-		expect(withSize(41.5).details.size).toEqual({ EU: 41.5, US: 8 });
-		expect(() => withSize(43.5)).toThrow('43.5 EU');
+		expect(withSize(17).details.size).toEqual({ EU: 50, US: 17 });
+		expect(() => withSize(16.5)).toThrow('16.5 US');
 	});
 });
 
