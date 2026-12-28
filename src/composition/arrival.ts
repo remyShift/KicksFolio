@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { create } from 'zustand';
 
-import useToast from '@/hooks/ui/useToast';
 import { useMyProfile } from '@/modules/account';
+import { toast } from '@/ui/toast';
 
 type Arrival = 'signedIn' | 'signedUp' | 'signedUpWithoutPicture';
 
@@ -22,7 +22,6 @@ export const announceArrival = (arrival: Arrival) =>
 export function useGreetArrival() {
 	const { t } = useTranslation();
 	const username = useMyProfile()?.username;
-	const { showSuccessToast, showErrorToast } = useToast();
 	const arrival = useArrival((state) => state.arrival);
 
 	useEffect(() => {
@@ -30,20 +29,20 @@ export function useGreetArrival() {
 		useArrival.setState({ arrival: null });
 
 		if (arrival === 'signedIn') {
-			showSuccessToast(
+			toast.success(
 				t('auth.login.welcomeBack', { name: username }),
 				t('auth.login.gladToSeeYou')
 			);
 		} else if (arrival === 'signedUp') {
-			showSuccessToast(
+			toast.success(
 				t('auth.signUp.success'),
 				t('auth.signUp.successDescription')
 			);
 		} else {
-			showErrorToast(
+			toast.error(
 				t('auth.signUp.success'),
 				t('auth.signUp.pictureNotSaved')
 			);
 		}
-	}, [username, arrival, t, showSuccessToast, showErrorToast]);
+	}, [username, arrival, t]);
 }

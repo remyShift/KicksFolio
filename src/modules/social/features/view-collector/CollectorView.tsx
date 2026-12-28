@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
 
-import MainButton from '@/components/ui/buttons/MainButton';
+import { MainButton } from '@/ui/buttons/MainButton';
 
 import type { Collector, VisitedItem } from '../../domain/collector';
 import { useCollector } from '../../shared/follow-queries';
@@ -72,11 +72,7 @@ export function CollectorView({
 				)}
 			</Text>
 			{!profile.isPending && (
-				<MainButton
-					content={t('ui.buttons.back')}
-					backgroundColor="bg-primary"
-					onPressAction={onLeave}
-				/>
+				<MainButton content={t('ui.buttons.back')} onPress={onLeave} />
 			)}
 		</View>
 	);

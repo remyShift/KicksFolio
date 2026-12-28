@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 
-import LegalData from '@/components/ui/text/LegalData';
 import { IdentityStep } from '@/modules/account';
 import { goBackOr } from '@/platform/go-back-or';
+import { LegalLinks } from '@/support/LegalLinks';
 
 export default function SignUp() {
 	return (
@@ -12,7 +12,7 @@ export default function SignUp() {
 				onSignIn={() => router.push('/login')}
 				onBack={() => goBackOr('/welcome')}
 			/>
-			<LegalData />
+			<LegalLinks />
 		</>
 	);
 }

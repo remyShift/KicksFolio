@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
+import { toast } from '@/ui/toast';
 
 import { changeItem } from '../../domain/changed-item';
 import type { Item } from '../../domain/item';
@@ -15,7 +15,6 @@ export function useEditItem(item: Item) {
 	const { t } = useTranslation();
 	const { accountId, items } = useCollectionDependencies();
 	const refreshItems = useRefreshItems();
-	const { showInfoToast, showSuccessToast, showErrorToast } = useToast();
 
 	const { mutateAsync } = useMutation({
 		mutationFn: async (draft: ItemDraft) => {
@@ -23,19 +22,19 @@ export function useEditItem(item: Item) {
 			return items.save(accountId, changeItem(item, draft));
 		},
 		onMutate: () =>
-			showInfoToast(
+			toast.info(
 				t('collection.messages.updating.title'),
 				t('collection.messages.updating.description')
 			),
 		onSuccess: async (saved) => {
 			await refreshItems();
-			showSuccessToast(
+			toast.success(
 				`♻️ ${saved.details.reference.model} ${t('collection.modal.form.success.updated')}`,
 				t('collection.modal.form.success.updatedDescription')
 			);
 		},
 		onError: () =>
-			showErrorToast(
+			toast.error(
 				t('collection.modal.form.errors.sneaker.error'),
 				t('collection.modal.form.errors.sneaker.errorDescription')
 			),

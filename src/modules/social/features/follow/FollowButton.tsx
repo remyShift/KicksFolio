@@ -5,7 +5,7 @@ import Feather from '@expo/vector-icons/Feather';
 
 import { useMutation } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
+import { toast } from '@/ui/toast';
 
 import type { Collector } from '../../domain/collector';
 import { useCollector, useRefreshFollows } from '../../shared/follow-queries';
@@ -26,7 +26,6 @@ function ToggleFollow({
 	const { t } = useTranslation();
 	const { accountId, collectors } = useSocialDependencies();
 	const refreshFollows = useRefreshFollows();
-	const { showSuccessToast, showErrorToast } = useToast();
 
 	const { mutate, isPending } = useMutation({
 		mutationFn: async (follow: boolean) => {
@@ -37,12 +36,12 @@ function ToggleFollow({
 		},
 		onSuccess: (_, follow) => {
 			const message = `social.${follow ? 'followed' : 'unfollowed'}`;
-			showSuccessToast(t(message), t(`${message}Desc`, { username }));
+			toast.success(t(message), t(`${message}Desc`, { username }));
 			// Returned so that the button waits until the counts are fresh.
 			return refreshFollows();
 		},
 		onError: () =>
-			showErrorToast(
+			toast.error(
 				t('social.error.followFailed'),
 				t('social.error.followFailedDesc')
 			),

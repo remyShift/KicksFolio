@@ -3,9 +3,9 @@ import { type ComponentRef, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInput } from 'react-native';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
 import { usePreferences } from '@/platform/preferences/preferences';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { TextField } from '@/ui/form/TextField';
 import { useTextForm } from '@/ui/form/useTextForm';
 
 import { AccountError } from '../../domain/accounts';
@@ -57,7 +57,7 @@ export function FinishSignUpForm({
 			onBack={onBack}
 			error={error}
 		>
-			<FormTextInput
+			<TextField
 				{...field('username')}
 				label={t('auth.form.username.label')}
 				placeholder={t('auth.form.username.placeholder')}
@@ -66,7 +66,7 @@ export function FinishSignUpForm({
 				maxLength={12}
 				testID="username"
 			/>
-			<FormTextInput
+			<TextField
 				{...field('size')}
 				ref={sizeRef}
 				label={`${t('auth.form.sneakerSize.label')} (${sizeUnit})`}
@@ -77,9 +77,8 @@ export function FinishSignUpForm({
 			/>
 			<MainButton
 				content={t('auth.buttons.signUp')}
-				onPressAction={submit}
+				onPress={submit}
 				isDisabled={isSubmitting}
-				backgroundColor="bg-primary"
 			/>
 		</AccountPage>
 	);

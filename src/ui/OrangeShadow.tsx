@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-export default function OrangeShadow() {
+export function OrangeShadow() {
 	return (
 		<View
 			style={{

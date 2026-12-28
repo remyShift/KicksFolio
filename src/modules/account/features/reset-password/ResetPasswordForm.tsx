@@ -5,10 +5,10 @@ import type { TextInput } from 'react-native';
 
 import { useLinkingURL } from 'expo-linking';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormPasswordInput from '@/components/ui/inputs/FormPasswordInput';
-import useToast from '@/hooks/ui/useToast';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { PasswordField } from '@/ui/form/PasswordField';
 import { useTextForm } from '@/ui/form/useTextForm';
+import { toast } from '@/ui/toast';
 
 import { newPasswordSchema } from '../../shared/account-schemas';
 import { AccountPage } from '../../shared/AccountPage';
@@ -35,7 +35,6 @@ export function ResetPasswordForm({
 	const { t } = useTranslation();
 	const accounts = useAccounts();
 	const link = accounts.readResetLink(useLinkingURL() ?? '');
-	const { showSuccessToast } = useToast();
 	const confirmRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const { field, error, isSubmitting, submitWith } = useTextForm(
 		newPasswordSchema,
@@ -51,8 +50,7 @@ export function ResetPasswordForm({
 			>
 				<MainButton
 					content={t('auth.buttons.askLink')}
-					onPressAction={onAskLink}
-					backgroundColor="bg-primary"
+					onPress={onAskLink}
 				/>
 			</AccountPage>
 		);
@@ -60,7 +58,7 @@ export function ResetPasswordForm({
 
 	const submit = submitWith(async ({ password }) => {
 		await accounts.resetPassword(link.key, password);
-		showSuccessToast(
+		toast.success(
 			t('auth.resetPassword.success'),
 			t('auth.resetPassword.loginWithNewPassword')
 		);
@@ -73,14 +71,14 @@ export function ResetPasswordForm({
 			onBack={onBack}
 			error={error}
 		>
-			<FormPasswordInput
+			<PasswordField
 				{...field('password')}
 				label={t('auth.form.password.label')}
 				description={t('auth.form.password.description')}
 				placeholder={t('auth.form.password.placeholder')}
 				nextInputRef={confirmRef}
 			/>
-			<FormPasswordInput
+			<PasswordField
 				{...field('confirmPassword')}
 				ref={confirmRef}
 				label={t('auth.form.confirmPassword.label')}
@@ -89,9 +87,8 @@ export function ResetPasswordForm({
 			/>
 			<MainButton
 				content={t('auth.buttons.resetPassword')}
-				onPressAction={submit}
+				onPress={submit}
 				isDisabled={isSubmitting}
-				backgroundColor="bg-primary"
 			/>
 		</AccountPage>
 	);

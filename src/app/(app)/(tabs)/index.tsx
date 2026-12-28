@@ -5,12 +5,12 @@ import { ScrollView, View } from 'react-native';
 
 import { router } from 'expo-router';
 
-import PageTitle from '@/components/ui/text/PageTitle';
-import Title from '@/components/ui/text/Title';
 import { useSheet } from '@/composition/item-sheet/sheet';
 import { pictureUrls, useItems } from '@/modules/collection';
 import { FollowedFeed } from '@/modules/social';
 import { CollectionCard } from '@/ui/CollectionCard';
+import { PageTitle } from '@/ui/PageTitle';
+import { Title } from '@/ui/Title';
 
 export default function Index() {
 	const { t } = useTranslation();

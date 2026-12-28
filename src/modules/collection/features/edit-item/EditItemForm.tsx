@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
 
-import DeleteButton from '@/components/ui/buttons/DeleteButton';
+import Feather from '@expo/vector-icons/Feather';
+
 import { usePreferences } from '@/platform/preferences/preferences';
+import { IconButton } from '@/ui/buttons/IconButton';
 
 import { isAnotherModel } from '../../domain/changed-item';
 import type { Item } from '../../domain/item';
@@ -56,7 +58,15 @@ function LoadedForm({ item, onEdited, onRemove, onBack }: LoadedFormProps) {
 				submit: t('ui.buttons.save'),
 			}}
 			submitTestID="edit"
-			action={<DeleteButton onPressAction={onRemove} testID="delete" />}
+			action={
+				<IconButton
+					label={t('ui.buttons.delete')}
+					onPress={onRemove}
+					testID="delete-button"
+				>
+					<Feather name="trash-2" size={24} color="red" />
+				</IconButton>
+			}
 		/>
 	);
 }

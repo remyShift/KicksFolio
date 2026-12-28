@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
-import useToast from '@/hooks/ui/useToast';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { TextField } from '@/ui/form/TextField';
 import { useTextForm } from '@/ui/form/useTextForm';
+import { toast } from '@/ui/toast';
 
 import { emailSchema } from '../../shared/account-schemas';
 import { AccountPage } from '../../shared/AccountPage';
@@ -18,7 +18,6 @@ type AskResetLinkFormProps = {
 export function AskResetLinkForm({ onSent, onBack }: AskResetLinkFormProps) {
 	const { t } = useTranslation();
 	const accounts = useAccounts();
-	const { showSuccessToast } = useToast();
 	const { field, error, isSubmitting, submitWith } = useTextForm(
 		emailSchema,
 		{ email: '' }
@@ -26,7 +25,7 @@ export function AskResetLinkForm({ onSent, onBack }: AskResetLinkFormProps) {
 
 	const submit = submitWith(async ({ email }) => {
 		await accounts.sendResetLink(email);
-		showSuccessToast(
+		toast.success(
 			t('auth.forgotPassword.success'),
 			t('auth.forgotPassword.successDescription')
 		);
@@ -39,7 +38,7 @@ export function AskResetLinkForm({ onSent, onBack }: AskResetLinkFormProps) {
 			onBack={onBack}
 			error={error}
 		>
-			<FormTextInput
+			<TextField
 				{...field('email')}
 				label={t('auth.form.email.label')}
 				placeholder={t('auth.form.email.placeholder')}
@@ -50,9 +49,8 @@ export function AskResetLinkForm({ onSent, onBack }: AskResetLinkFormProps) {
 			/>
 			<MainButton
 				content={t('auth.buttons.forgotPassword')}
-				onPressAction={submit}
+				onPress={submit}
 				isDisabled={isSubmitting}
-				backgroundColor="bg-primary"
 			/>
 		</AccountPage>
 	);

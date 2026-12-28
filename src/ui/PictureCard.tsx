@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
-import OrangeShadow from '@/components/ui/cards/OrangeShadow';
+import { OrangeShadow } from './OrangeShadow';
 
 type PictureCardProps = {
 	title: string;

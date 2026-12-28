@@ -3,8 +3,8 @@ import { View } from 'react-native';
 
 import { router } from 'expo-router';
 
-import BackButton from '@/components/ui/buttons/BackButton';
-import PageTitle from '@/components/ui/text/PageTitle';
+import { BackButton } from '@/ui/buttons/BackButton';
+import { PageTitle } from '@/ui/PageTitle';
 
 export default function SettingsHeader() {
 	const { t } = useTranslation();
@@ -14,12 +14,12 @@ export default function SettingsHeader() {
 			<PageTitle content={t('settings.titles.settings')} />
 			<View className="absolute -top-5 -left-2">
 				<BackButton
-					onPressAction={() =>
+					onPress={() =>
 						router.canGoBack()
 							? router.back()
 							: router.dismissTo('/(app)/(tabs)/profile')
 					}
-					border={false}
+					hasBorder={false}
 				/>
 			</View>
 		</View>

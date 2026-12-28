@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
+import { toast } from '@/ui/toast';
 
 import { useCollectionDependencies } from './CollectionProvider';
 
@@ -23,7 +23,6 @@ export function useWishes() {
 export function useSetWished(referenceId: string) {
 	const { accountId, wishes } = useCollectionDependencies();
 	const queryClient = useQueryClient();
-	const { showSuccessToast, showErrorToast } = useToast();
 	const { t } = useTranslation();
 
 	return useMutation({
@@ -35,17 +34,14 @@ export function useSetWished(referenceId: string) {
 		},
 		onSuccess: (_, wished) => {
 			const message = `social.wishlist.messages.${wished ? 'added' : 'removed'}`;
-			showSuccessToast(
-				t(`${message}.title`),
-				t(`${message}.description`)
-			);
+			toast.success(t(`${message}.title`), t(`${message}.description`));
 			// Returned so that the mutation stays pending until the list is fresh.
 			return queryClient.invalidateQueries({
 				queryKey: wishesKey(accountId),
 			});
 		},
 		onError: () => {
-			showErrorToast(
+			toast.error(
 				t('social.wishlist.messages.error.title'),
 				t('social.wishlist.messages.error.description')
 			);

@@ -5,9 +5,9 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { FlashList } from '@shopify/flash-list';
 
-import Title from '@/components/ui/text/Title';
 import { BrandRail } from '@/ui/BrandRail';
 import { PictureCard } from '@/ui/PictureCard';
+import { Title } from '@/ui/Title';
 
 import { groupByBrand } from '../../domain/group-by-brand';
 import { sortByModel, type Wish } from '../../domain/wish';
@@ -125,10 +125,7 @@ function Notice({ name }: { name: 'empty' | 'loadFailed' }) {
 
 	return (
 		<View className="gap-8 items-center justify-center h-96 w-full">
-			<Title
-				content={t(`social.wishlist.${name}.title`)}
-				isTextCenter={true}
-			/>
+			<Title content={t(`social.wishlist.${name}.title`)} isCentered />
 			<Text className="font-open-sans text-base text-center px-8 text-gray-900">
 				{t(`social.wishlist.${name}.description`)}
 			</Text>

@@ -3,12 +3,12 @@ import { type ReactElement, type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, Text, View } from 'react-native';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import Title from '@/components/ui/text/Title';
 import { formatSize, type SizeUnit } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
 import { BrandRail } from '@/ui/BrandRail';
+import { MainButton } from '@/ui/buttons/MainButton';
 import { PictureCard } from '@/ui/PictureCard';
+import { Title } from '@/ui/Title';
 
 import { type BrandGroup, groupByBrand } from '../../domain/group-by-brand';
 import { type Item, pictureUrls } from '../../domain/item';
@@ -173,15 +173,11 @@ function NoItem({ onAdd }: { onAdd?: () => void }) {
 
 	return (
 		<View className="gap-8 items-center justify-center h-64">
-			<Title
-				content={t('collection.pages.empty.title')}
-				isTextCenter={true}
-			/>
+			<Title content={t('collection.pages.empty.title')} isCentered />
 			{onAdd && (
 				<MainButton
 					content={t('collection.actions.add')}
-					backgroundColor="bg-primary"
-					onPressAction={onAdd}
+					onPress={onAdd}
 				/>
 			)}
 		</View>
@@ -195,7 +191,7 @@ function LoadFailed() {
 		<View className="gap-8 items-center justify-center h-64">
 			<Title
 				content={t('collection.pages.loadFailed.title')}
-				isTextCenter={true}
+				isCentered
 			/>
 			<Text className="font-open-sans text-base text-center px-8 text-gray-900">
 				{t('collection.pages.loadFailed.description')}

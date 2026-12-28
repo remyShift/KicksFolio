@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import MainButton from '@/components/ui/buttons/MainButton';
+import { MainButton } from '@/ui/buttons/MainButton';
 
 type WaysToAddProps = {
 	onSku: () => void;
@@ -32,8 +32,7 @@ export function WaysToAdd({ onSku, onBarcode, onManually }: WaysToAddProps) {
 						className="flex-col justify-center items-center gap-2 px-6"
 					>
 						<MainButton
-							backgroundColor="bg-primary"
-							onPressAction={onChoose}
+							onPress={onChoose}
 							content={t(`collection.modal.buttons.${name}`)}
 						/>
 						<Text className="font-open-sans-bold text-sm text-center text-gray-900">

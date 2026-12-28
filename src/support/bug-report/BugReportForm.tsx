@@ -9,10 +9,10 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import BackButton from '@/components/ui/buttons/BackButton';
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
-import ErrorMsg from '@/components/ui/text/ErrorMsg';
+import { BackButton } from '@/ui/buttons/BackButton';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { ErrorMessage } from '@/ui/ErrorMessage';
+import { TextField } from '@/ui/form/TextField';
 
 import { SUPPORT_EMAIL, writeToSupport } from '../support-email';
 import { type BugReport, bugReportSchema, describeDevice } from './bug-report';
@@ -94,7 +94,7 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 				>
 					<View className="flex-row items-center justify-center p-5 border-b bg-white border-gray-200">
 						<View className="absolute left-4">
-							<BackButton onPressAction={leave} border={false} />
+							<BackButton onPress={leave} hasBorder={false} />
 						</View>
 						<Text className="text-xl font-bold text-gray-900">
 							{t('settings.bugReport.modal.title')}
@@ -123,19 +123,18 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 						bottomOffset={10}
 					>
 						<View className="gap-6 px-4">
-							<ErrorMsg
+							<ErrorMessage
 								content={
 									error?.message &&
 									t(error.message, { email: SUPPORT_EMAIL })
 								}
-								display
 							/>
-							<FormTextInput
+							<TextField
 								{...field('title')}
 								nextInputRef={descriptionRef}
 								maxLength={100}
 							/>
-							<FormTextInput
+							<TextField
 								{...field('description')}
 								ref={descriptionRef}
 								maxLength={1000}
@@ -147,9 +146,8 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 									content={t(
 										'settings.bugReport.modal.submitButton'
 									)}
-									onPressAction={submit}
+									onPress={submit}
 									isDisabled={isSubmitting}
-									backgroundColor="bg-primary"
 								/>
 							</View>
 						</View>

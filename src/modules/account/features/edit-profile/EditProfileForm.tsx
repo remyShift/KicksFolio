@@ -3,13 +3,13 @@ import { type ComponentRef, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInput } from 'react-native';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
-import useToast from '@/hooks/ui/useToast';
 import { convertAnySize } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
-import { PictureInput } from '@/ui/form/PictureInput';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { PictureField } from '@/ui/form/PictureField';
+import { TextField } from '@/ui/form/TextField';
 import { useTextForm } from '@/ui/form/useTextForm';
+import { toast } from '@/ui/toast';
 
 import { AccountError } from '../../domain/accounts';
 import type { Profile } from '../../domain/profiles';
@@ -37,7 +37,6 @@ function EditForm({
 	const { t } = useTranslation();
 	const accounts = useAccounts();
 	const changeProfile = useChangeProfile();
-	const { showSuccessToast } = useToast();
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeUnit = usePreferences((preferences) => preferences.sizeUnit);
 	// Empty when the size has no equivalent in the unit on display.
@@ -63,7 +62,7 @@ function EditForm({
 			...(size !== shownSize && { size, sizeUnit }),
 			...(pictureUri !== (profile.pictureUrl ?? '') && { pictureUri }),
 		});
-		showSuccessToast(
+		toast.success(
 			t('settings.editProfile.profileUpdated'),
 			t('settings.editProfile.profileUpdatedDescription')
 		);
@@ -76,8 +75,8 @@ function EditForm({
 			onBack={onBack}
 			error={error}
 		>
-			<PictureInput name="pictureUri" control={control} />
-			<FormTextInput
+			<PictureField name="pictureUri" control={control} />
+			<TextField
 				{...field('username')}
 				label={t('auth.form.username.label')}
 				placeholder={t('auth.form.username.placeholder')}
@@ -86,7 +85,7 @@ function EditForm({
 				maxLength={12}
 				testID="username"
 			/>
-			<FormTextInput
+			<TextField
 				{...field('size')}
 				ref={sizeRef}
 				label={`${t('auth.form.sneakerSize.label')} (${sizeUnit})`}
@@ -97,9 +96,8 @@ function EditForm({
 			/>
 			<MainButton
 				content={t('settings.buttons.save')}
-				onPressAction={submit}
+				onPress={submit}
 				isDisabled={isSubmitting}
-				backgroundColor="bg-primary"
 			/>
 		</AccountPage>
 	);

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
+import { toast } from '@/ui/toast';
 
 import type { FoundReference } from '../domain/reference-search';
 
@@ -12,25 +12,24 @@ export function useSearch(
 	onFound: (reference: FoundReference) => void
 ) {
 	const { t } = useTranslation();
-	const { showInfoToast, showSuccessToast, showErrorToast } = useToast();
 
 	return useMutation({
 		mutationFn: search,
 		onMutate: () =>
-			showInfoToast(
+			toast.info(
 				t('collection.messages.searching.title'),
 				t('collection.messages.searching.description')
 			),
 		onSuccess: (reference) => {
 			if (!reference) return;
-			showSuccessToast(
+			toast.success(
 				t('collection.messages.found.title'),
 				t('collection.messages.found.description')
 			);
 			onFound(reference);
 		},
 		onError: () =>
-			showErrorToast(
+			toast.error(
 				t('collection.messages.error.title'),
 				t('collection.messages.error.description')
 			),

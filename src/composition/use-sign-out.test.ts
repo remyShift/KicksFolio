@@ -7,9 +7,6 @@ import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
 
 import { useSignOut } from './use-sign-out';
 
-// The setup file replaces it.
-jest.unmock('@/hooks/ui/useToast');
-
 const show = jest.spyOn(Toast, 'show').mockReturnValue(undefined);
 
 async function signOutOf(sessions: ReturnType<typeof createMemorySessions>) {

@@ -12,7 +12,10 @@
 		"close": "Close",
 		"follow": "Follow",
 		"unfollow": "Unfollow",
-		"retry": "Try again"
+		"retry": "Try again",
+		"previous": "Previous",
+		"showPassword": "Show the password",
+		"hidePassword": "Hide the password"
 	},
 	"loading": "Loading...",
 	"labels": {

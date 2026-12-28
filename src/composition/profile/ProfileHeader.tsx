@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import Title from '@/components/ui/text/Title';
 import { DisplayToggle } from '@/modules/collection';
+import { Title } from '@/ui/Title';
 
 import BackToSearchButton from './BackToSearchButton';
 import type { ProfileOwner } from './profile-owner';

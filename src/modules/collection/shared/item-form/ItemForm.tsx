@@ -2,16 +2,17 @@ import { type ReactNode, useState } from 'react';
 
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Image, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import BackButton from '@/components/ui/buttons/BackButton';
-import EditImagesButton from '@/components/ui/buttons/EditImagesButton';
-import NextButton from '@/components/ui/buttons/NextButton';
-import ErrorMsg from '@/components/ui/text/ErrorMsg';
 import { usePreferences } from '@/platform/preferences/preferences';
+import { BackButton } from '@/ui/buttons/BackButton';
+import { NextButton } from '@/ui/buttons/NextButton';
+import { ErrorMessage } from '@/ui/ErrorMessage';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
 
 import type { ItemDraft } from '../../domain/new-item';
@@ -122,15 +123,15 @@ export function ItemForm({
 								},
 							}}
 						/>
-						<ErrorMsg content={error && t(error)} display />
+						<ErrorMessage content={error && t(error)} />
 					</View>
 				</View>
 
 				<View className="flex-row justify-between w-full pb-6">
-					<BackButton onPressAction={goBack} />
+					<BackButton onPress={goBack} />
 					<NextButton
 						content={texts.showDetails}
-						onPressAction={showDetails}
+						onPress={showDetails}
 						testID="next-to-details"
 					/>
 				</View>
@@ -153,9 +154,20 @@ export function ItemForm({
 							<Text className="font-open-sans-bold text-base text-gray-900">
 								{t('collection.modal.titles.selectedImages')}
 							</Text>
-							<EditImagesButton
-								handleEditImages={() => setStep('photos')}
-							/>
+							<Pressable
+								onPress={() => setStep('photos')}
+								className="flex-row items-center gap-2 bg-gray-50 px-3 py-1 rounded-md border border-primary"
+								accessibilityRole="button"
+							>
+								<MaterialIcons
+									name="edit"
+									size={16}
+									color="#F27329"
+								/>
+								<Text className="font-open-sans-bold text-sm text-primary">
+									{t('collection.modal.buttons.editImages')}
+								</Text>
+							</Pressable>
 						</View>
 						<View className="flex-row gap-2">
 							{pictures.map((uri) => (
@@ -169,7 +181,7 @@ export function ItemForm({
 						</View>
 					</View>
 
-					<ErrorMsg content={error && t(error)} display />
+					<ErrorMessage content={error && t(error)} />
 					<ItemFields
 						form={form}
 						unit={unit}
@@ -181,12 +193,12 @@ export function ItemForm({
 
 			<View className="flex-row justify-between w-full pb-6">
 				<View className="flex-row gap-3">
-					<BackButton onPressAction={goBack} />
+					<BackButton onPress={goBack} />
 					{action}
 				</View>
 				<NextButton
 					content={texts.submit}
-					onPressAction={submit}
+					onPress={submit}
 					disabled={isSubmitting}
 					testID={submitTestID}
 				/>

@@ -1,7 +1,7 @@
-import LegalData from '@/components/ui/text/LegalData';
 import { announceArrival } from '@/composition/arrival';
 import { ProfileStep, useRefreshMyAccount } from '@/modules/account';
 import { goBackOr } from '@/platform/go-back-or';
+import { LegalLinks } from '@/support/LegalLinks';
 
 export default function SignUpSecond() {
 	const refreshMyAccount = useRefreshMyAccount();
@@ -18,7 +18,7 @@ export default function SignUpSecond() {
 				}}
 				onBack={() => goBackOr('/sign-up')}
 			/>
-			<LegalData />
+			<LegalLinks />
 		</>
 	);
 }

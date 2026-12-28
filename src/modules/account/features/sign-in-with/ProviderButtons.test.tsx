@@ -7,9 +7,6 @@ import { createMemoryAccounts } from '../../infra/memory-accounts';
 import { renderWithAccounts } from '../../shared/render-with-accounts';
 import { ProviderButtons } from './ProviderButtons';
 
-// The setup file replaces it everywhere.
-jest.unmock('@/hooks/ui/useToast');
-
 async function press(
 	label: string,
 	signInWith: Accounts['signInWith'] = async () => 'signedIn'

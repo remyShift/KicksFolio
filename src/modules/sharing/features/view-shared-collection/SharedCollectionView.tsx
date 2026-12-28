@@ -5,7 +5,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
 
-import MainButton from '@/components/ui/buttons/MainButton';
+import { MainButton } from '@/ui/buttons/MainButton';
 
 import type { SharedCollection } from '../../domain/shared-collection';
 import { useSharingDependencies } from '../../shared/SharingProvider';
@@ -63,11 +63,7 @@ export function SharedCollectionView({
 							: 'share.shared.error.loadFailed'
 					)}
 				</Text>
-				<MainButton
-					content={t('ui.buttons.back')}
-					backgroundColor="bg-primary"
-					onPressAction={onLeave}
-				/>
+				<MainButton content={t('ui.buttons.back')} onPress={onLeave} />
 			</View>
 		);
 	}

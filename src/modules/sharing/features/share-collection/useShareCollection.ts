@@ -3,7 +3,7 @@ import { Alert, Share } from 'react-native';
 
 import { useMutation } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
+import { toast } from '@/ui/toast';
 
 import type { ShareFilters } from '../../domain/shared-collection';
 import { useSharingDependencies } from '../../shared/SharingProvider';
@@ -42,7 +42,6 @@ const toFilters = ({
 export function useShareCollection() {
 	const { t } = useTranslation();
 	const { accountId, sharedCollections } = useSharingDependencies();
-	const { showErrorToast } = useToast();
 
 	const { mutate } = useMutation({
 		mutationFn: async ({
@@ -69,10 +68,7 @@ export function useShareCollection() {
 			});
 		},
 		onError: () =>
-			showErrorToast(
-				t('share.error.title'),
-				t('share.error.description')
-			),
+			toast.error(t('share.error.title'), t('share.error.description')),
 	});
 
 	return (selection: Selection) => {

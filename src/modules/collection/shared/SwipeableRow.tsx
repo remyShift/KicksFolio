@@ -1,0 +1,67 @@
+import type { ReactNode } from 'react';
+
+import { useWindowDimensions, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+	useAnimatedStyle,
+	useSharedValue,
+	withTiming,
+} from 'react-native-reanimated';
+
+const ACTION_WIDTH = 80;
+const ACTION_GAP = 8;
+const DURATION = 250;
+/** Beyond this, the finger scrolls the list. */
+const MAX_VERTICAL_MOVE = 30;
+
+type SwipeableRowProps = {
+	/** Number of buttons behind the row, which sets how far it opens. */
+	actionCount: number;
+	renderActions: (close: () => void) => ReactNode;
+	children: ReactNode;
+};
+
+export function SwipeableRow({
+	actionCount,
+	renderActions,
+	children,
+}: SwipeableRowProps) {
+	const { width } = useWindowDimensions();
+	const openWidth =
+		actionCount * ACTION_WIDTH + (actionCount - 1) * ACTION_GAP;
+	const translateX = useSharedValue(0);
+
+	const swipe = Gesture.Pan()
+		.activeOffsetX([-openWidth / 3, openWidth / 3])
+		.failOffsetY([-MAX_VERTICAL_MOVE, MAX_VERTICAL_MOVE])
+		.onUpdate(({ translationX }) => {
+			translateX.set(Math.min(0, Math.max(-openWidth, translationX)));
+		})
+		.onEnd(({ translationX, velocityX }) => {
+			const opens = translationX < -openWidth / 2 || velocityX < -500;
+			translateX.set(
+				withTiming(opens ? -openWidth : 0, { duration: DURATION })
+			);
+		});
+
+	const close = () => translateX.set(withTiming(0, { duration: DURATION }));
+
+	const style = useAnimatedStyle(() => ({
+		transform: [{ translateX: translateX.get() }],
+	}));
+
+	return (
+		// No flex here: in a list, a flexible row drops to a height of 0 as soon as
+		// the header changes size.
+		<View className="relative overflow-hidden" style={{ width }}>
+			{renderActions(close)}
+			<GestureDetector gesture={swipe}>
+				<Animated.View
+					style={[{ width, backgroundColor: '#ffffff' }, style]}
+				>
+					{children}
+				</Animated.View>
+			</GestureDetector>
+		</View>
+	);
+}

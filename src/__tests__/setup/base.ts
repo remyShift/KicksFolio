@@ -4,7 +4,6 @@ import { cleanup } from '@testing-library/react-native';
 
 import i18n from '@/locales/i18n';
 
-import './auth';
 import './stores';
 import './supabase';
 import './ui';

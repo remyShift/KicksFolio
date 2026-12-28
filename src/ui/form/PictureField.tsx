@@ -13,7 +13,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { useAskPictures } from '../photos/use-ask-pictures';
 
-type PictureInputProps<Values extends FieldValues> = {
+type PictureFieldProps<Values extends FieldValues> = {
 	name: FieldPath<Values>;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	control: Control<Values, any, any>;
@@ -21,11 +21,11 @@ type PictureInputProps<Values extends FieldValues> = {
 };
 
 /** A round picture, as in a profile. */
-export function PictureInput<Values extends FieldValues>({
+export function PictureField<Values extends FieldValues>({
 	name,
 	control,
 	label,
-}: PictureInputProps<Values>) {
+}: PictureFieldProps<Values>) {
 	const { t } = useTranslation();
 	const askPictures = useAskPictures();
 	const {

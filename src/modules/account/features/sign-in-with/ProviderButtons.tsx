@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useMutation } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
+import { toast } from '@/ui/toast';
 
 import type { Provider } from '../../domain/accounts';
 import { useAccounts } from '../../shared/AccountProvider';
@@ -41,14 +41,13 @@ export function ProviderButtons({
 }: ProviderButtonsProps) {
 	const { t } = useTranslation();
 	const accounts = useAccounts();
-	const { showErrorToast } = useToast();
 	const { mutate, isPending } = useMutation({
 		mutationFn: (provider: Provider) => accounts.signInWith(provider),
 		onSuccess: (result) => {
 			if (result === 'signedIn') onSignedIn();
 		},
 		onError: (error, provider) =>
-			showErrorToast(
+			toast.error(
 				t(`auth.oauth.${provider}.error`),
 				t(
 					refusalMessage(`auth.oauth.${provider}.errorDescription`)(
