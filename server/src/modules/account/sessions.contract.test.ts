@@ -279,6 +279,50 @@ describe('HTTP profiles', () => {
 		expect(await profiles.mine(id)).toMatchObject({ username: 'Ada' });
 	});
 
+	it('changes nothing when the picture cannot be read', async () => {
+		const { accounts, profiles, phone } = (await setup()).openApp();
+		await accounts.signInWith('google');
+		const id = await idOf(ADA);
+		await profiles.create(id, {
+			username: 'Ada',
+			size: 42,
+			sizeUnit: 'EU',
+		});
+		phone.readPicture.mockRejectedValue(new Error('Gone'));
+
+		await expect(
+			profiles.change(id, {
+				username: 'Ada_90',
+				pictureUri: 'file:///new.jpg',
+			})
+		).rejects.toThrow('Gone');
+
+		expect(await profiles.mine(id)).toMatchObject({ username: 'Ada' });
+	});
+
+	it('keeps the picture when the username is taken', async () => {
+		const { api, files, openApp } = await setup();
+		const bob = await api.signUp('bob@example.com');
+		const app = openApp();
+		app.cookie.save(bob);
+		const profile = { size: 42, sizeUnit: 'EU' as const };
+		await app.profiles.create('bob', { ...profile, username: 'Bob' });
+		await app.accounts.signInWith('google');
+		const id = await idOf(ADA);
+		await app.profiles.create(id, { ...profile, username: 'Ada' });
+		const before = [...files.saved.keys()];
+
+		await expect(
+			app.profiles.change(id, {
+				username: 'Bob',
+				pictureUri: 'file:///new.jpg',
+			})
+		).rejects.toMatchObject({ refusal: 'usernameTaken' });
+
+		expect(before).toHaveLength(1);
+		expect([...files.saved.keys()]).toEqual(before);
+	});
+
 	it('removes the account and its files, however old the session is', async () => {
 		const { files, openApp } = await setup();
 		const app = openApp();

@@ -14,25 +14,16 @@ import {
 } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 
-import { openClient, supabase } from '@/config/supabase/supabase';
 import { AccountProvider, useMyProfile } from '@/modules/account';
-import { createSupabaseAccounts } from '@/modules/account/infra/supabase-accounts';
-import { createSupabaseProfiles } from '@/modules/account/infra/supabase-profiles';
-import { createSupabaseSessions } from '@/modules/account/infra/supabase-sessions';
 import { CatalogProvider } from '@/modules/catalog';
-import { createSupabaseSearch } from '@/modules/catalog/infra/supabase-search';
 import { CollectionProvider } from '@/modules/collection';
-import { createSupabaseItems } from '@/modules/collection/infra/supabase-items';
-import { createSupabaseWishes } from '@/modules/collection/infra/supabase-wishes';
 import { NotificationsProvider } from '@/modules/notifications';
-import { createSupabaseNotifications } from '@/modules/notifications/infra/supabase-notifications';
 import { SharingProvider } from '@/modules/sharing';
-import { createSupabaseSharedCollections } from '@/modules/sharing/infra/supabase-shared-collections';
 import { SocialProvider } from '@/modules/social';
-import { createSupabaseCollectors } from '@/modules/social/infra/supabase-collectors';
-import { readPicture } from '@/platform/read-picture';
-import { askAppleToken, openSignInPage } from '@/platform/sign-in-with';
 import { askForReviewFromTimeToTime } from '@/support/store-review';
+
+import { createServerBackend } from './server-backend';
+import { createSupabaseBackend } from './supabase-backend';
 
 // The one place where a failed read or write is logged.
 function logError(error: Error) {
@@ -64,20 +55,19 @@ const persistOptions = {
 	},
 };
 
-const accounts = createSupabaseAccounts(supabase, {
-	readPicture,
-	openClient,
-	askAppleToken,
-	openSignInPage,
-});
-const profiles = createSupabaseProfiles(supabase, readPicture);
-const sessions = createSupabaseSessions(supabase);
-const search = createSupabaseSearch(supabase);
-const items = createSupabaseItems(supabase, readPicture);
-const wishes = createSupabaseWishes(supabase);
-const sharedCollections = createSupabaseSharedCollections(supabase);
-const collectors = createSupabaseCollectors(supabase);
-const notifications = createSupabaseNotifications(supabase);
+// Our own server when its address is given, until it replaces Supabase.
+const serverUrl = process.env.EXPO_PUBLIC_SERVER_URL;
+const {
+	accounts,
+	profiles,
+	sessions,
+	search,
+	items,
+	wishes,
+	sharedCollections,
+	collectors,
+	notifications,
+} = serverUrl ? createServerBackend(serverUrl) : createSupabaseBackend();
 
 /** Copies of personal data that the versions up to 1.1.0 left on the phone. */
 const OLD_KEYS = ['user', 'sneakers', 'wishlistSneakers', 'followingUsers'];

@@ -56,6 +56,8 @@ export function createHttpProfiles(
 		},
 
 		change: async (_accountId, { pictureUri, ...changes }) => {
+			// Read first, so that a picture that is gone changes nothing.
+			const picture = pictureUri && (await readPicture(pictureUri));
 			if (Object.keys(changes).length > 0) {
 				const { profile } = await readMe();
 				if (!profile) throw new Error('No profile to change');
@@ -70,10 +72,8 @@ export function createHttpProfiles(
 					})
 					.catch(refuse);
 			}
-			if (pictureUri) {
-				const picture = await readPicture(pictureUri);
-				await server.call('PUT', '/v1/me/picture', picture);
-			}
+			// Sent last: the server deletes the old one at once.
+			if (picture) await server.call('PUT', '/v1/me/picture', picture);
 		},
 
 		remove: async () => {
