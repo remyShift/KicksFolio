@@ -52,7 +52,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 -   **Expo** delivers the push notifications and the updates of the app: it receives the token of your phone, an identifier of the installation, and the text of the notification
 -   **KicksDB** finds a sneaker from the reference or the barcode you search. It does not receive who you are
 -   **Other sites** host some pictures of the catalogue. They see the IP address of whoever opens one, in the app or from a link
--   **Vexo** measures how the app is used: the screens you open, what you tap, one blurred picture of a screen to show the taps on it, errors and crashes, the messages of the app, the addresses it calls, its speed, and technical information about your phone
+-   **Vexo** measures how the app is used: the screens you open, what you tap, a blurred picture of each screen to show the taps on it, errors and crashes, the messages of the app, the addresses it calls, its speed, and technical information about your phone
 -   **GitHub** receives your bug reports: the title and the text you write, the model of your phone and the version of the app. **Everyone can read them**, so do not write personal information in one. We do not add your username nor your email address
 
 Some of these companies are outside the European Union, or may process data there.
