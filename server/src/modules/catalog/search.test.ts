@@ -1,4 +1,4 @@
-import { like } from 'drizzle-orm';
+import { like, sql } from 'drizzle-orm';
 import { createServer as createHttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
@@ -136,6 +136,26 @@ describe('the search', () => {
 
 		ada = await api.signUp('bob@example.com');
 		expect((await search('sku=TEST02-002')).status).toBe(200);
+	});
+
+	it('still stops the account after the counters of the sign-in are cleaned', async () => {
+		await search('sku=TEST01-001');
+		await database
+			.update(rateLimits)
+			.set({ count: KICKSDB_LIMIT.calls })
+			.where(like(rateLimits.key, '%kicksdb'));
+
+		// Two minutes later: the next sign-in deletes the counters that are too old.
+		await database
+			.update(rateLimits)
+			.set({ lastRequest: sql`${rateLimits.lastRequest} - 120000` });
+		const before = await database.$count(rateLimits);
+		await api.signUp('carol@example.com');
+		await vi.waitFor(async () =>
+			expect(await database.$count(rateLimits)).toBeLessThan(before)
+		);
+
+		expect((await search('sku=TEST02-002')).status).toBe(429);
 	});
 
 	it('keeps one reference, however many people look for it', async () => {
