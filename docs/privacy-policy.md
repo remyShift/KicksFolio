@@ -66,7 +66,7 @@ You can see and change your profile and your collection in the app. Write to con
 You can delete your KicksFolio account and its data at any time. Section 4 says what stays:
 
 1. Open the KicksFolio app
-2. Go to **Settings** > **Account Settings**
+2. Go to **Settings** and scroll to the bottom
 3. Tap **Delete Account**
 4. Confirm your decision
 
