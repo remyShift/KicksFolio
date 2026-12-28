@@ -8,7 +8,6 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { fillAndBlurInput } from '@/__tests__/setup';
 import { assureFocusedInputVisible } from '@/__tests__/support/KeyboardAwareScrollView';
 import type { FoundReference } from '@/modules/catalog';
-import { setPreference } from '@/platform/preferences/preferences';
 
 import { createMemoryItems } from '../../infra/memory-items';
 import {
@@ -148,18 +147,6 @@ describe('AddItemForm', () => {
 		await press('isDeadstock-checkbox');
 
 		expect(await next('size-input')).toEqual(['price-input']);
-	});
-
-	it('gives an example of price in the chosen currency', async () => {
-		await setup();
-		await press('next-to-details-button');
-		const example = () =>
-			screen.getByTestId('price-input').props.placeholder;
-		expect(example()).toBe('$150');
-
-		await act(() => setPreference('currency', 'EUR'));
-
-		expect(example()).toBe('150€');
 	});
 
 	it('checks that the field shows once the keyboard has stopped', async () => {
