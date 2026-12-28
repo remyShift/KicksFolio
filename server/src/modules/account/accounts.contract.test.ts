@@ -40,7 +40,11 @@ async function setup({
 			session.cookie = cookie;
 		},
 	});
-	const accounts = createHttpAccounts(server, readPicture);
+	const accounts = createHttpAccounts(server, {
+		readPicture,
+		askAppleToken: async () => null,
+		openSignInPage: async () => null,
+	});
 
 	/** Opens the last email in the browser, which gives the address back to the app. */
 	const linkSentTo = async (email: string) => {
@@ -83,6 +87,16 @@ describe('HTTP accounts', () => {
 		});
 	});
 
+	it('keeps a US size as it was typed', async () => {
+		const { accounts, server } = await setup();
+
+		await accounts.signUp({ ...ADA, size: 9.5, sizeUnit: 'US' });
+
+		expect(await server.call('GET', '/v1/me')).toMatchObject({
+			profile: { size: 9.5, sizeUnit: 'US' },
+		});
+	});
+
 	it('keeps the account when its picture is not saved', async () => {
 		const { accounts } = await setup({
 			readPicture: async () => {
@@ -97,6 +111,21 @@ describe('HTTP accounts', () => {
 
 		expect(result).toEqual({ isPictureSaved: false });
 		await accounts.signIn(ADA.email, ADA.password);
+	});
+
+	it('opens the session once the account is complete', async () => {
+		const { accounts, server, session } = await setup({
+			readPicture: async () => {
+				expect(session.cookie).toBeNull();
+				return new Uint8Array(JPEG).buffer;
+			},
+		});
+
+		await accounts.signUp({ ...ADA, pictureUri: 'file:///ada.jpg' });
+
+		expect(await server.call('GET', '/v1/me')).toMatchObject({
+			profile: { pictureUrl: expect.stringContaining('profiles/') },
+		});
 	});
 
 	it('leaves the email free when the profile is refused', async () => {

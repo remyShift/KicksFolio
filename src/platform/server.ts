@@ -2,8 +2,8 @@ type Settings = {
 	url: string;
 	/** The cookie of the current session, or null when nobody is signed in. */
 	readCookie: () => string | null;
-	/** Called with the cookie of each session that the server opens. */
-	saveCookie?: (cookie: string) => void;
+	/** Called with the cookie of a session that opens, or null once it is over. */
+	saveCookie?: (cookie: string | null) => void;
 	/** The language chosen in the app, for the emails. */
 	readLanguage?: () => string;
 };
@@ -11,7 +11,20 @@ type Settings = {
 /** Better Auth only answers the app when it knows the app is asking. */
 const APP_ORIGIN = 'kicksfolio://';
 
-export type Server = ReturnType<typeof createServer>;
+export type Server = {
+	url: string;
+	/** Resolves to undefined when the answer has no content. */
+	call: <Answer = void>(
+		method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+		path: string,
+		/** The bytes of a file, or anything else to send as JSON. */
+		body?: unknown
+	) => Promise<Answer>;
+	/** Enters the session that these cookies hold. False when they hold none. */
+	openSession: (cookies: string) => boolean;
+	/** The same server, with a session of its own until `keep` makes it the current one. */
+	apart: () => { server: Server; keep: () => void };
+};
 
 /** The error codes are those of the server, see `server/src/http/errors.ts`. */
 export class ServerError extends Error {
@@ -52,13 +65,33 @@ export function createServer({
 	readCookie,
 	saveCookie,
 	readLanguage,
-}: Settings) {
+}: Settings): Server {
+	const openSession = (cookies: string | null) => {
+		const cookie = readSessionCookie(cookies);
+		if (cookie) saveCookie?.(cookie);
+		return cookie !== null;
+	};
+
 	return {
-		/** Resolves to undefined when the answer has no content. */
-		async call<Answer = void>(
-			method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+		url,
+		openSession,
+
+		apart() {
+			let cookie: string | null = null;
+			const server = createServer({
+				url,
+				readLanguage,
+				readCookie: () => cookie,
+				saveCookie: (opened) => {
+					cookie = opened;
+				},
+			});
+			return { server, keep: () => void openSession(cookie) };
+		},
+
+		async call<Answer>(
+			method: string,
 			path: string,
-			/** The bytes of a file, or anything else to send as JSON. */
 			body?: unknown
 		): Promise<Answer> {
 			const cookie = readCookie();
@@ -80,11 +113,16 @@ export function createServer({
 				// The cookie above is the only one: the phone must not add its own.
 				credentials: 'omit',
 			});
-			if (!response.ok) throw await readError(response);
-			const opened = readSessionCookie(
-				response.headers.get('set-cookie')
-			);
-			if (opened) saveCookie?.(opened);
+			if (!response.ok) {
+				const error = await readError(response);
+				const isOver = error.code === 'unauthenticated';
+				// Unless another session opened since.
+				if (isOver && cookie && cookie === readCookie()) {
+					saveCookie?.(null);
+				}
+				throw error;
+			}
+			openSession(response.headers.get('set-cookie'));
 			return response.status === 204
 				? (undefined as Answer)
 				: response.json();

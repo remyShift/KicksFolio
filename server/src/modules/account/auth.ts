@@ -52,6 +52,8 @@ export function createAuth({
 				rateLimit: rateLimits,
 			},
 		}),
+		// Counted from the last day it was used. The app has no reason to ask again.
+		session: { expiresIn: 365 * 24 * 60 * 60 },
 		emailAndPassword: {
 			enabled: true,
 			sendResetPassword: ({ user, url: link }, request) =>

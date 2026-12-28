@@ -2,7 +2,7 @@ import Toast from 'react-native-toast-message';
 
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import type { Accounts } from '../../domain/accounts';
+import { AccountError, type Accounts } from '../../domain/accounts';
 import { createMemoryAccounts } from '../../infra/memory-accounts';
 import { renderWithAccounts } from '../../shared/render-with-accounts';
 import { ProviderButtons } from './ProviderButtons';
@@ -53,6 +53,20 @@ describe('ProviderButtons', () => {
 
 		expect(onSignedIn).not.toHaveBeenCalled();
 		expect(showToast).not.toHaveBeenCalled();
+	});
+
+	it('says when the address expects a password', async () => {
+		await press('Continue with Google', () =>
+			Promise.reject(new AccountError('passwordExpected'))
+		);
+
+		await waitFor(() =>
+			expect(showToast).toHaveBeenCalledWith(
+				expect.objectContaining({
+					text2: 'This address already has an account. Sign in with its password.',
+				})
+			)
+		);
 	});
 
 	it('says when it fails', async () => {

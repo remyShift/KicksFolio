@@ -4,6 +4,7 @@ const MESSAGES: Record<AccountError['refusal'], string> = {
 	wrongCredentials: 'auth.error.wrongCredentials',
 	emailTaken: 'auth.form.email.error.exists',
 	usernameTaken: 'auth.form.username.error.exists',
+	passwordExpected: 'auth.error.passwordExpected',
 	samePassword: 'auth.error.samePasswordAsOld',
 	linkExpired: 'auth.error.resetLinkExpiredDescription',
 };
