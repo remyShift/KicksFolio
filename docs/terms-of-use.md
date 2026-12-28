@@ -1,6 +1,6 @@
 # Terms of Use - KicksFolio
 
-**Last Updated: August 29, 2025**
+**Last Updated: December 28, 2026**
 
 ## 1. Acceptance of Terms
 
@@ -38,7 +38,7 @@ Your username must not:
 ### User Profile
 - **Profile Picture**: You may use a personal photo, avatar, or appropriate logo
 - **Instagram Information**: Adding your Instagram username is optional
-- **Visibility**: You control your profile visibility through privacy settings
+- **Visibility**: Everyone with an account can see your profile and your collection, but never the price you paid
 
 ## 4. User Content
 
@@ -91,12 +91,12 @@ The "Selling" status is purely informational. KicksFolio does not facilitate any
 
 ### Follower System
 - You can follow other users to see their collections
-- You can block or report inappropriate users
+- You can report inappropriate users to contact@kicksfolio.com
 - Harassment or abusive behavior will result in account suspension
 
 ### Collection Sharing
 - You can generate sharing links for your collections
-- These links can be disabled at any time
+- A link works as long as your account: write to contact@kicksfolio.com to disable one
 - Shared content remains subject to our Terms of Use
 
 ### Notifications
@@ -126,7 +126,7 @@ To report inappropriate content or abusive behavior:
 ### GitHub Issues
 - Use only for real and reproducible bugs
 - Provide detailed information (version, device, steps)
-- No inappropriate content in bug reports
+- No inappropriate content nor personal information in bug reports: everyone can read them
 - Respect other contributors in discussions
 
 ## 9. Intellectual Property
@@ -183,15 +183,13 @@ Your account may be suspended or deleted for:
 ### Voluntary Termination
 - You can delete your account at any time through settings
 - Complete deletion of your personal data
-- Possible retention of anonymized data for statistical purposes
+- Bug reports stay public, and the usage statistics are not deleted with the account: write to contact@kicksfolio.com to have them removed
 
 ## 12. Protection of Minors
 
 ### Users Ages 13-18
 - Parental supervision recommended
-- Enhanced privacy settings by default
 - Priority reporting of any inappropriate content
-- Automatic restriction of certain social features
 
 ### Age-Appropriate Content
 - All content must be appropriate for all ages

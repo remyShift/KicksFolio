@@ -26,7 +26,7 @@ Our Terms of Use outline the rules, guidelines, and legal agreements that govern
 
 ## Key Information
 
-- **Last Updated**: August 29, 2025
+- **Last Updated**: December 28, 2026
 - **Minimum Age**: 13 years old
 - **Governing Law**: French Law
 - **Contact**: contact@kicksfolio.com
@@ -40,7 +40,7 @@ Our legal documents address all KicksFolio features including:
 - **Search & Discovery**: Finding other users and sneaker information
 - **Push Notifications**: Real-time updates for social interactions
 - **Multi-language Support**: English and French localization
-- **Data Security**: JWT authentication, Row Level Security, encrypted storage
+- **Data Security**: Sessions kept in the secure storage of the phone, every request checked by our server
 
 ## Questions?
 
