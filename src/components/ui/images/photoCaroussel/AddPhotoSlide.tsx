@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -13,6 +14,8 @@ export const AddPhotoSlide = ({
 	height,
 	onPress,
 }: AddPhotoSlideProps) => {
+	const { t } = useTranslation();
+
 	return (
 		<View style={{ height, width }}>
 			<Pressable
@@ -21,7 +24,7 @@ export const AddPhotoSlide = ({
 			>
 				<MaterialIcons name="add-a-photo" size={32} color="gray" />
 				<Text className="text-sm text-gray-600 mt-2 font-open-sans">
-					Add Photo
+					{t('collection.photos.add')}
 				</Text>
 			</Pressable>
 		</View>

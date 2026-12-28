@@ -84,6 +84,19 @@ describe('preferences', () => {
 		expect(usePreferences.getState().currency).toBe('EUR');
 	});
 
+	it('keeps a choice that cannot be read this time', async () => {
+		await setPreference('sizeUnit', 'US');
+		jest.spyOn(AsyncStorage, 'getItem')
+			.mockRejectedValueOnce(new Error('busy'))
+			.mockRejectedValueOnce(new Error('busy'));
+
+		await loadPreferences('fr');
+		expect(usePreferences.getState().sizeUnit).toBe('EU');
+
+		await loadPreferences('fr');
+		expect(usePreferences.getState().sizeUnit).toBe('US');
+	});
+
 	it('still works when the storage fails', async () => {
 		const { getItem, setItem } = jest.mocked(AsyncStorage);
 		// Once per preference: `mockRejectedValue` would last after the test.

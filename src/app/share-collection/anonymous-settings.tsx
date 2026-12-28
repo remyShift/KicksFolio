@@ -26,7 +26,7 @@ export default function AnonymousSettings() {
 
 	return (
 		<View
-			className="flex-1 bg-white px-4"
+			className="flex-1 pt-16 bg-white px-4"
 			testID="anonymous-settings-container"
 		>
 			<SettingsHeader />

@@ -8,6 +8,8 @@ import useToast from '@/hooks/ui/useToast';
 import { useCollectionDependencies } from '../../shared/CollectionProvider';
 import { useRefreshItems } from '../../shared/use-items';
 
+type Removal = { itemId: string; onRemoved?: () => void };
+
 /** Asks for confirmation, then removes the item. */
 export function useRemoveItem() {
 	const { t } = useTranslation();
@@ -16,7 +18,7 @@ export function useRemoveItem() {
 	const { showInfoToast, showSuccessToast, showErrorToast } = useToast();
 
 	const { mutate } = useMutation({
-		mutationFn: async (itemId: string) => {
+		mutationFn: async ({ itemId }: Removal) => {
 			if (!accountId) throw new Error('No account to remove from');
 			await items.remove(accountId, itemId);
 		},
@@ -25,11 +27,16 @@ export function useRemoveItem() {
 				t('collection.messages.deleting.title'),
 				t('collection.messages.deleting.description')
 			),
-		onSuccess: async () => {
+		onSuccess: async (_, { onRemoved }) => {
 			await refreshItems();
-			showSuccessToast(
-				t('collection.messages.deleted.title'),
-				t('collection.messages.deleted.description')
+			onRemoved?.();
+			// `onRemoved` may close a sheet that shows its own toasts: once it is
+			// gone, this one goes to the screen below.
+			setTimeout(() =>
+				showSuccessToast(
+					t('collection.messages.deleted.title'),
+					t('collection.messages.deleted.description')
+				)
 			);
 		},
 		onError: () =>
@@ -48,7 +55,7 @@ export function useRemoveItem() {
 				{
 					text: t('alert.choices.delete'),
 					style: 'destructive',
-					onPress: () => mutate(itemId, { onSuccess: onRemoved }),
+					onPress: () => mutate({ itemId, onRemoved }),
 				},
 			]
 		);

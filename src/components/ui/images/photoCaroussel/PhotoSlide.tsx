@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, View } from 'react-native';
 
 import { Image } from 'expo-image';
@@ -23,6 +24,8 @@ export const PhotoSlide = ({
 	onPress,
 	onRemove,
 }: PhotoSlideProps) => {
+	const { t } = useTranslation();
+
 	return (
 		<View style={{ width }} onMoveShouldSetResponder={() => true}>
 			<Pressable
@@ -50,15 +53,15 @@ export const PhotoSlide = ({
 				<Pressable
 					onPress={() => {
 						Alert.alert(
-							'Removing photo',
-							'Are you sure you want to remove this photo?',
+							t('collection.photos.removeTitle'),
+							t('collection.photos.removeDescription'),
 							[
 								{
-									text: 'Cancel',
+									text: t('alert.choices.cancel'),
 									style: 'cancel',
 								},
 								{
-									text: 'Remove',
+									text: t('alert.choices.delete'),
 									style: 'destructive',
 									onPress: onRemove,
 								},

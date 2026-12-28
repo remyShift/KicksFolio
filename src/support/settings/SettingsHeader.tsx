@@ -10,7 +10,7 @@ export default function SettingsHeader() {
 	const { t } = useTranslation();
 
 	return (
-		<View className="flex-row justify-center h-20 mt-20">
+		<View className="flex-row justify-center h-20 mt-4">
 			<PageTitle content={t('settings.titles.settings')} />
 			<View className="absolute -top-5 -left-2">
 				<BackButton

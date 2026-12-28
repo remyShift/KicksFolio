@@ -2,7 +2,10 @@ import { useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
 import { Text, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import {
+	KeyboardAwareScrollView,
+	KeyboardStickyView,
+} from 'react-native-keyboard-controller';
 
 import { Link } from 'expo-router';
 
@@ -18,6 +21,9 @@ import {
 } from '../../domain/reference-search';
 import { useReferenceSearch } from '../../shared/CatalogProvider';
 import { useSearch } from '../../shared/use-search';
+
+/** Under the buttons. The keyboard covers it. */
+const BUTTONS_MARGIN = 24;
 
 type SkuSearchProps = {
 	onFound: (reference: FoundReference) => void;
@@ -100,15 +106,20 @@ export function SkuSearch({ onFound, onBack }: SkuSearchProps) {
 				</View>
 			</KeyboardAwareScrollView>
 
-			<View className="flex-row justify-between w-full pb-6">
-				<BackButton onPressAction={onBack} />
-				<NextButton
-					content={t('collection.modal.buttons.search')}
-					onPressAction={search}
-					disabled={isPending}
-					testID="search"
-				/>
-			</View>
+			<KeyboardStickyView offset={{ opened: BUTTONS_MARGIN }}>
+				<View
+					className="flex-row justify-between w-full bg-background"
+					style={{ paddingBottom: BUTTONS_MARGIN }}
+				>
+					<BackButton onPressAction={onBack} />
+					<NextButton
+						content={t('collection.modal.buttons.search')}
+						onPressAction={search}
+						disabled={isPending}
+						testID="search"
+					/>
+				</View>
+			</KeyboardStickyView>
 		</View>
 	);
 }

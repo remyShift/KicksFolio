@@ -28,6 +28,7 @@ describe('CollectorProfile', () => {
 		expect(await screen.findByText('Follow')).toBeOnTheScreen();
 		expect(screen.getByText('@alice')).toBeOnTheScreen();
 		expect(screen.getByText('Dunk Low')).toBeOnTheScreen();
+		expect(screen.getByText('Collection')).toBeOnTheScreen();
 		expect(screen.getByText('Followers')).toBeOnTheScreen();
 		expect(screen.queryByTestId('share-button')).toBeNull();
 	});

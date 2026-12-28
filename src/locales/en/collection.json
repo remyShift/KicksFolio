@@ -2,7 +2,8 @@
 	"pages": {
 		"titles": {
 			"collection": "My collection",
-			"wishlist": "My wishlist"
+			"wishlist": "My wishlist",
+			"theirs": "Collection"
 		},
 		"empty": {
 			"title": "No sneakers yet !",
@@ -114,7 +115,7 @@
 			"placeholders": {
 				"status": "Rocking",
 				"brand": "Nike",
-				"description": "Personal notes about this sneaker..."
+				"description": "Describe this model..."
 			},
 			"success": {
 				"added": "added!",
@@ -191,5 +192,17 @@
 	"details": {
 		"noDescription": "No description",
 		"wear": "WEAR"
+	},
+	"photos": {
+		"add": "Add a photo",
+		"replace": "Replace the photo",
+		"advice": "Make sure the sneaker is in the center of the picture.",
+		"gallery": "Choose from the gallery",
+		"camera": "Take a photo",
+		"choose": "Choose a picture",
+		"chooseDescription": "Pick one from your gallery or take a photo.",
+		"removeTitle": "Delete the photo",
+		"removeDescription": "Are you sure you want to delete this photo ?",
+		"noAccess": "No picture. Check that KicksFolio can use your camera and your photos."
 	}
 }

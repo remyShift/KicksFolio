@@ -39,7 +39,7 @@ function OptimizedSneakerImage({
 	);
 
 	if (!imageUri) {
-		return <EmptySneakerImage />;
+		return <EmptySneakerImage size={{ width, height }} />;
 	}
 
 	return (

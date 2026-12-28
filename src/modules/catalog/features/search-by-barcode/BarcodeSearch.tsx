@@ -22,6 +22,9 @@ const BARCODE_TYPES: BarcodeType[] = [
 	'code128',
 ];
 
+/** After a failed search, before the same barcode is read again. */
+const RETRY_DELAY = 3000;
+
 type BarcodeSearchProps = {
 	onFound: (reference: FoundReference) => void;
 	onBack: () => void;
@@ -81,7 +84,12 @@ function Scanner({ onFound }: Pick<BarcodeSearchProps, 'onFound'>) {
 		// The camera reads the same barcode many times a second.
 		if (isPending || barcode === lastBarcode.current) return;
 		lastBarcode.current = barcode;
-		mutate(barcode);
+		mutate(barcode, {
+			onError: () =>
+				setTimeout(() => {
+					lastBarcode.current = null;
+				}, RETRY_DELAY),
+		});
 	};
 
 	return (

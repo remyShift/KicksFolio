@@ -2,7 +2,8 @@
 	"pages": {
 		"titles": {
 			"collection": "Ma collection",
-			"wishlist": "Ma wishlist"
+			"wishlist": "Ma wishlist",
+			"theirs": "Collection"
 		},
 		"empty": {
 			"title": "Aucune sneaker !",
@@ -108,13 +109,13 @@
 		"form": {
 			"labels": {
 				"size": "Taille",
-				"condition": "Condition",
+				"condition": "État",
 				"pricePaid": "Prix payé"
 			},
 			"placeholders": {
 				"status": "Rocking",
 				"brand": "Nike",
-				"description": "Notes personnelles sur cette sneaker..."
+				"description": "Décris ce modèle..."
 			},
 			"success": {
 				"added": "ajoutée !",
@@ -146,8 +147,8 @@
 					"unknown": "Nous ne connaissons pas cette pointure."
 				},
 				"condition": {
-					"min": "Veuillez sélectionner une condition.",
-					"refine": "La condition doit être comprise entre 1 et 10."
+					"min": "Indique l'état, de 1 à 10.",
+					"refine": "L'état doit être compris entre 1 et 10."
 				},
 				"price_paid": {
 					"min": "Veuillez entrer un prix valide."
@@ -174,7 +175,7 @@
 		"name": "Nom",
 		"brand": "Marque",
 		"size": "Taille",
-		"condition": "Condition",
+		"condition": "État",
 		"value": "Valeur",
 		"sku": "SKU",
 		"status": "Statut",
@@ -191,5 +192,17 @@
 	"details": {
 		"noDescription": "Aucune description",
 		"wear": "WEAR"
+	},
+	"photos": {
+		"add": "Ajouter une photo",
+		"replace": "Remplacer la photo",
+		"advice": "Place bien la sneaker au centre de l'image.",
+		"gallery": "Choisir dans la galerie",
+		"camera": "Prendre une photo",
+		"choose": "Choisir une image",
+		"chooseDescription": "Prends-en une dans ta galerie ou fais une photo.",
+		"removeTitle": "Supprimer la photo",
+		"removeDescription": "Es-tu sûr de vouloir supprimer cette photo ?",
+		"noAccess": "Pas d'image. Vérifie que KicksFolio a accès à ta caméra et à tes photos."
 	}
 }
