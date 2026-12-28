@@ -1,4 +1,5 @@
-import { SizeUnit, Sneaker } from '@/types/sneaker';
+import { SizeUnit } from '@/kernel/shoe-size';
+import { Sneaker } from '@/types/sneaker';
 
 interface SkuSearchResponse {
 	results: Array<{

@@ -3,16 +3,18 @@ import path from 'node:path';
 
 const READS_CATALOG = ['collection', 'sharing', 'social'];
 const MAX_SLICE_FILES = 15;
-const BACKEND = /^(@supabase\/|@\/config\/supabase(\/|$))/;
+const BACKEND_PACKAGE = /^@supabase\//;
+const BACKEND_CLIENT = /^config\/supabase(\/|$)/;
+const WITHOUT_BACKEND = ['modules', 'ui', 'platform', 'support'];
 
 /** Where a path relative to `src/` sits: its zone and, in a context, its layer and slice. */
 export function locate(file) {
-	const [zone, context, layer, slice] = file.split('/');
+	const [zone, context, layer, slice, inSlice] = file.split('/');
 	if (zone !== 'modules') return { zone };
 	if (!layer || /^index(\.tsx?)?$/.test(layer)) {
 		return { zone, context, layer: 'index' };
 	}
-	return layer === 'features'
+	return layer === 'features' && inSlice
 		? { zone, context, layer, slice }
 		: { zone, context, layer };
 }
@@ -33,7 +35,13 @@ export function findViolation({ file, source, isTypeOnly = false }) {
 	const imported = resolveImport(source, file);
 	const inModules = from.zone === 'modules';
 
-	if (inModules && from.layer !== 'infra' && BACKEND.test(source)) {
+	const isBackend =
+		BACKEND_PACKAGE.test(source) || BACKEND_CLIENT.test(imported ?? '');
+	if (
+		isBackend &&
+		WITHOUT_BACKEND.includes(from.zone) &&
+		from.layer !== 'infra'
+	) {
 		return 'Only infra/ talks to the backend.';
 	}
 	if (imported === null) {

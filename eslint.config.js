@@ -4,9 +4,14 @@ import tseslint from 'typescript-eslint';
 import moduleBoundaries from './lint/module-boundaries.js';
 
 // Folders of the target architecture, see ARCHITECTURE.md.
-const NEW_CODE = ['modules', 'kernel', 'composition', 'ui', 'platform'].map(
-	(folder) => `src/${folder}/**/*.{ts,tsx}`
-);
+const NEW_CODE = [
+	'modules',
+	'kernel',
+	'composition',
+	'ui',
+	'platform',
+	'support',
+].map((folder) => `src/${folder}/**/*.{ts,tsx}`);
 
 export default tseslint.config(
 	{

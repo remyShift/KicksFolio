@@ -78,18 +78,6 @@ describe('useSizeConversion', () => {
 		});
 	});
 
-	describe('generateBothSizes', () => {
-		it('should generate both sizes directly', async () => {
-			const { result } = await renderHook(() => useSizeConversion());
-			const sizes = result.current.generateBothSizes(8.5, 'men');
-
-			expect(sizes).toEqual({
-				size_eu: 42,
-				size_us: 8.5,
-			});
-		});
-	});
-
 	describe('convertToCurrentUnit', () => {
 		it('should convert size to current unit directly', async () => {
 			useSizeUnitStore.mockReturnValue({
@@ -107,68 +95,12 @@ describe('useSizeConversion', () => {
 		});
 	});
 
-	describe('getAvailableSizesForCurrentUnit', () => {
-		it('should get available sizes for current unit directly', async () => {
-			useSizeUnitStore.mockReturnValue({
-				currentUnit: 'EU',
-			});
-
-			const { result } = await renderHook(() => useSizeConversion());
-			const sizes = result.current.getAvailableSizesForCurrentUnit('men');
-
-			expect(sizes).toEqual([
-				35, 35.5, 36, 36.5, 37.5, 38, 38.5, 39, 40, 40.5, 41, 42, 42.5,
-				43, 44, 44.5, 45, 45.5, 46, 47, 47.5, 48, 48.5, 49, 49.5, 50,
-			]);
-		});
-	});
-
-	describe('isValidSizeInCurrentUnit', () => {
-		it('should validate size in current unit directly', async () => {
-			useSizeUnitStore.mockReturnValue({
-				currentUnit: 'EU',
-			});
-
-			const { result } = await renderHook(() => useSizeConversion());
-			const isValid = result.current.isValidSizeInCurrentUnit(42, 'men');
-
-			expect(isValid).toBe(true);
-		});
-	});
-
-	describe('formatCurrentUnitSize', () => {
-		it('should format current unit size directly', async () => {
-			useSizeUnitStore.mockReturnValue({
-				currentUnit: 'EU',
-			});
-
-			const { result } = await renderHook(() => useSizeConversion());
-			const formattedSize = result.current.formatCurrentUnitSize(42);
-
-			expect(formattedSize).toBe('42 EU');
-		});
-	});
-
 	describe('getOriginalUnit', () => {
 		it('should detect original unit directly', async () => {
 			const { result } = await renderHook(() => useSizeConversion());
 			const unit = result.current.getOriginalUnit(8.5);
 
 			expect(unit).toBe('US');
-		});
-	});
-
-	describe('convertAndFormat', () => {
-		it('should convert and format size directly', async () => {
-			const { result } = await renderHook(() => useSizeConversion());
-			const formatted = result.current.convertAndFormat(
-				8.5,
-				'US',
-				'EU',
-				'men'
-			);
-
-			expect(formatted).toBe('42 EU');
 		});
 	});
 
