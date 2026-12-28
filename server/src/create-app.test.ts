@@ -5,14 +5,14 @@ import { createTestDatabase } from './database/test-database';
 import { HttpError } from './http/errors';
 import type { Route } from './http/route';
 import { createRoutes } from './routes';
-import { startApi } from './test-api';
+import { FILES_URL, startApi } from './test-api';
 
 let database: Database;
 let routes: Route[];
 
 beforeAll(async () => {
 	database = await createTestDatabase();
-	routes = createRoutes(database);
+	routes = createRoutes(database, FILES_URL);
 });
 
 beforeEach(() => {

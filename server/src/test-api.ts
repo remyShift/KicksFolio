@@ -7,6 +7,7 @@ import type { Route } from './http/route';
 import { createAuth } from './modules/account/auth';
 import { createRoutes } from './routes';
 
+export const FILES_URL = 'https://files.example.com';
 export const PASSWORD = 'Correct-horse-1';
 
 const servers: { close: () => void }[] = [];
@@ -27,7 +28,7 @@ let addresses = 0;
 /** Starts the real server, on a free port, for the calling test. */
 export async function startApi(
 	database: Database,
-	routes: Route[] = createRoutes(database)
+	routes: Route[] = createRoutes(database, FILES_URL)
 ) {
 	const auth = createAuth({
 		database,

@@ -63,6 +63,7 @@ jobs:
               env:
                   DATABASE_URL: postgres://postgres:postgres@127.0.0.1:54331/postgres
                   BETTER_AUTH_URL: http://127.0.0.1:3000
+                  FILES_URL: https://files.example.com
                   BETTER_AUTH_SECRET: only-for-this-check-51e8d24b06a17f3a9c
               run: |
                   npm start &

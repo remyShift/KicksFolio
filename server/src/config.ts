@@ -5,6 +5,8 @@ const variables = z.object({
 	DATABASE_URL: z.url(),
 	/** Where the app reaches this server. */
 	BETTER_AUTH_URL: z.url(),
+	/** Where our pictures are served, without a slash at the end. */
+	FILES_URL: z.url().regex(/[^/]$/),
 	/** Signs the sessions: changing it signs everyone out. */
 	BETTER_AUTH_SECRET: z.string().min(32),
 });
