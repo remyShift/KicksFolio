@@ -76,7 +76,7 @@ export async function importFromSupabase(
 		}
 
 		const items = old.items.map((item) => toItem(item, owner.id));
-		const photos = old.items.flatMap(toPhotos);
+		const photos = old.items.flatMap((item) => toPhotos(item, owner.id));
 		const wishes = old.wishes.map((wish) => ({
 			ownerId: owner.id,
 			productId: wish.sneaker_id,
@@ -235,11 +235,14 @@ function toSneakerItemDetails(
 	};
 }
 
-function toPhotos(item: OldItem): (typeof itemPhotos.$inferInsert)[] {
+function toPhotos(
+	item: OldItem,
+	ownerId: string
+): (typeof itemPhotos.$inferInsert)[] {
 	return (item.images ?? []).map((image, position) => {
 		const { imagePath } = toImage(image);
 		if (!imagePath) throw new Error(`Item ${item.id}: photo not stored.`);
-		return { itemId: item.id, path: imagePath, position };
+		return { ownerId, itemId: item.id, path: imagePath, position };
 	});
 }
 

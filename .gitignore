@@ -63,3 +63,6 @@ supabase/.temp/
 
 # Server bundle, built by server/package.json
 /server/index.js
+
+# Pictures sent to the local server
+/server/.files/

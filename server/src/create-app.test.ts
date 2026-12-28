@@ -5,14 +5,14 @@ import { createTestDatabase } from './database/test-database';
 import { HttpError } from './http/errors';
 import type { Route } from './http/route';
 import { createRoutes } from './routes';
-import { FILES_URL, startApi } from './test-api';
+import { createTestFiles, startApi } from './test-api';
 
 let database: Database;
 let routes: Route[];
 
 beforeAll(async () => {
 	database = await createTestDatabase();
-	routes = createRoutes(database, FILES_URL);
+	routes = createRoutes({ database, files: createTestFiles() });
 });
 
 beforeEach(() => {
@@ -76,7 +76,7 @@ describe('an account route', () => {
 	};
 
 	it('refuses a session that does not exist', async () => {
-		const { call } = await startApi(database, [mine]);
+		const { call } = await startApi(database, { routes: [mine] });
 
 		const response = await call('/v1/mine', {
 			cookie: 'better-auth.session_token=invented.signature',
@@ -89,7 +89,7 @@ describe('an account route', () => {
 	});
 
 	it('gets the account of the session, whatever the request says', async () => {
-		const { call, signUp } = await startApi(database, [mine]);
+		const { call, signUp } = await startApi(database, { routes: [mine] });
 		const [ada, bob] = [
 			await signUp('ada@example.com'),
 			await signUp('bob@example.com'),
@@ -124,7 +124,7 @@ describe('a limited route', () => {
 		responses.map((response) => response.status).sort();
 
 	it('counts simultaneous calls, one address at a time', async () => {
-		const { call } = await startApi(database, [limited]);
+		const { call } = await startApi(database, { routes: [limited] });
 
 		const mine = await Promise.all(
 			[1, 2, 3].map(() => call('/v1/limited'))
@@ -136,7 +136,7 @@ describe('a limited route', () => {
 	});
 
 	it('opens again once the time has passed', async () => {
-		const { call } = await startApi(database, [limited]);
+		const { call } = await startApi(database, { routes: [limited] });
 		for (let calls = 0; calls < 3; calls += 1) await call('/v1/limited');
 
 		await new Promise((resolve) => setTimeout(resolve, 1100));
@@ -156,9 +156,9 @@ describe('an error', () => {
 	});
 
 	it('keeps its code and message when it is meant for the caller', async () => {
-		const { call } = await startApi(database, [
-			failing(new HttpError('not_found', 'No such item.')),
-		]);
+		const { call } = await startApi(database, {
+			routes: [failing(new HttpError('not_found', 'No such item.'))],
+		});
 
 		const response = await call('/v1/fail', { method: 'POST' });
 
@@ -171,7 +171,7 @@ describe('an error', () => {
 	it('is logged and hidden when nobody expected it', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const error = new Error('password=hunter2');
-		const { call } = await startApi(database, [failing(error)]);
+		const { call } = await startApi(database, { routes: [failing(error)] });
 
 		const response = await call('/v1/fail', { method: 'POST' });
 
@@ -183,7 +183,7 @@ describe('an error', () => {
 	it('is ours when a failure on our side has a status', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const error = Object.assign(new Error('No such file'), { status: 404 });
-		const { call } = await startApi(database, [failing(error)]);
+		const { call } = await startApi(database, { routes: [failing(error)] });
 
 		const response = await call('/v1/fail', { method: 'POST' });
 
@@ -208,9 +208,9 @@ describe('an error', () => {
 			'payload_too_large',
 		],
 	])('answers %s without quoting it', async (_, body, status, code) => {
-		const { call } = await startApi(database, [
-			failing(new Error('not reached')),
-		]);
+		const { call } = await startApi(database, {
+			routes: [failing(new Error('not reached'))],
+		});
 
 		const response = await call('/v1/fail', { method: 'POST', body });
 

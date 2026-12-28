@@ -72,19 +72,29 @@ export const sneakerItemDetails = pgTable(
 	]
 );
 
+/** A photo is sent first, then given to an item. Until then it has no item and no position. */
 export const itemPhotos = pgTable(
 	'item_photos',
 	{
 		id: uuid().primaryKey().defaultRandom(),
-		itemId: uuid()
+		ownerId: uuid()
 			.notNull()
-			.references(() => collectionItems.id, { onDelete: 'cascade' }),
+			.references(() => users.id, { onDelete: 'cascade' }),
+		itemId: uuid().references(() => collectionItems.id, {
+			onDelete: 'cascade',
+		}),
 		path: text().notNull(),
-		position: integer().notNull(),
+		position: integer(),
+		receivedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [
+		index().on(table.ownerId),
 		unique().on(table.itemId, table.position),
 		check('item_photos_position_positive', sql`${table.position} >= 0`),
+		check(
+			'item_photos_position_with_item',
+			sql`(${table.itemId} is null) = (${table.position} is null)`
+		),
 	]
 );
 

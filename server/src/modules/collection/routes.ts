@@ -2,20 +2,86 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { type Database, violatedConstraint } from '../../database/database';
+import type { Files } from '../../files/files';
 import { HttpError } from '../../http/errors';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { toReference } from '../catalog/reference';
 import { brands, products, sneakerDetails } from '../catalog/schema';
+import { itemSchema, readItems, removeItem, writeItem } from './items';
+import { receivePhoto } from './photos';
 import { wishlistItems } from './schema';
 
 const wishAddress = z.object({ referenceId: z.uuid() });
 
-export function collectionRoutes(
-	database: Database,
-	filesUrl: string
-): Route[] {
+const itemAddress = z.object({ itemId: z.uuid() });
+
+export function collectionRoutes(dependencies: {
+	database: Database;
+	files: Files;
+}): Route[] {
+	const { database, files } = dependencies;
+
 	return [
+		{
+			method: 'get',
+			path: '/items',
+			access: 'account',
+			handle: async (_req, res, account) => {
+				res.json(
+					await readItems(database, files, { ownerId: account.id })
+				);
+			},
+		},
+		{
+			method: 'post',
+			path: '/items',
+			access: 'account',
+			handle: async (req, res, account) => {
+				const item = await writeItem(
+					dependencies,
+					{ ownerId: account.id },
+					parse(itemSchema, req.body)
+				);
+				res.status(201).json(item);
+			},
+		},
+		{
+			method: 'put',
+			path: '/items/:itemId',
+			access: 'account',
+			handle: async (req, res, account) => {
+				const { itemId } = parse(itemAddress, req.params);
+				const item = await writeItem(
+					dependencies,
+					{ ownerId: account.id, itemId },
+					parse(itemSchema, req.body)
+				);
+				res.json(item);
+			},
+		},
+		{
+			method: 'delete',
+			path: '/items/:itemId',
+			access: 'account',
+			handle: async (req, res, account) => {
+				const { itemId } = parse(itemAddress, req.params);
+				await removeItem(dependencies, { ownerId: account.id, itemId });
+				res.status(204).end();
+			},
+		},
+		{
+			// Before the item, which then names its photos.
+			method: 'post',
+			path: '/photos',
+			access: 'account',
+			limit: { calls: 200, seconds: 3600 },
+			handle: async (req, res, account) => {
+				res.status(201).json(
+					await receivePhoto(dependencies, account.id, req, res)
+				);
+			},
+		},
 		{
 			method: 'get',
 			path: '/wishes',
@@ -42,7 +108,7 @@ export function collectionRoutes(
 					.orderBy(desc(wishlistItems.addedAt));
 				res.json(
 					rows.map(({ addedAt, ...row }) => ({
-						reference: toReference(row, filesUrl),
+						reference: toReference(row, files),
 						addedAt,
 					}))
 				);

@@ -32,13 +32,24 @@ export function createServer({ url, readCookie }: Settings) {
 	return {
 		/** Resolves to undefined when the answer has no content. */
 		async call<Answer = void>(
-			method: 'GET' | 'PUT' | 'DELETE',
-			path: string
+			method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+			path: string,
+			/** The bytes of a file, or anything else to send as JSON. */
+			body?: unknown
 		): Promise<Answer> {
 			const cookie = readCookie();
 			const response = await fetch(`${url}${path}`, {
 				method,
-				headers: cookie ? { cookie } : {},
+				headers: {
+					...(cookie && { cookie }),
+					...(body !== undefined && {
+						'content-type':
+							body instanceof ArrayBuffer
+								? 'application/octet-stream'
+								: 'application/json',
+					}),
+				},
+				body: body instanceof ArrayBuffer ? body : JSON.stringify(body),
 				// The cookie above is the only one: the phone must not add its own.
 				credentials: 'omit',
 			});

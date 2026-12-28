@@ -7,9 +7,15 @@ import { CLIENT_IP_HEADER } from '../../http/rate-limit';
 import type { ReadAccount } from '../../http/route';
 import { accounts, rateLimits, sessions, users, verifications } from './schema';
 
-type Settings = { database: Database; url: string; secret: string };
+type Settings = {
+	database: Database;
+	url: string;
+	secret: string;
+	/** What the database cannot delete with the account. Throwing stops the deletion. */
+	beforeDelete: (accountId: string) => Promise<void>;
+};
 
-export function createAuth({ database, url, secret }: Settings) {
+export function createAuth({ database, url, secret, beforeDelete }: Settings) {
 	return betterAuth({
 		baseURL: url,
 		secret,
@@ -27,7 +33,12 @@ export function createAuth({ database, url, secret }: Settings) {
 		}),
 		emailAndPassword: { enabled: true },
 		// Asks for the password, or for a session of less than a day.
-		user: { deleteUser: { enabled: true } },
+		user: {
+			deleteUser: {
+				enabled: true,
+				beforeDelete: ({ id }) => beforeDelete(id),
+			},
+		},
 		rateLimit: {
 			enabled: true,
 			// Each instance of a serverless function has its own memory.
