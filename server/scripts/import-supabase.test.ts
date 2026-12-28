@@ -259,7 +259,8 @@ describe('my collection', () => {
 
 describe('the import stops, and writes nothing,', () => {
 	afterEach(async () => {
-		expect(await target.$count(brands)).toBe(0);
+		expect(await target.$count(products)).toBe(0);
+		expect(await target.$count(brands)).toBe(10);
 	});
 
 	it('when the new account does not exist', async () => {
