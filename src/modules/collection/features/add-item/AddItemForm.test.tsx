@@ -379,6 +379,16 @@ describe('AddItemForm, when the owner fills everything', () => {
 		await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ y: 0 }));
 	});
 
+	it('names the model and the SKU above their fields', async () => {
+		await fillAll('');
+
+		expect(screen.getByText('Model*')).toBeOnTheScreen();
+		expect(screen.getByText('SKU (optional)')).toBeOnTheScreen();
+		expect(screen.getByTestId('sku-input').props.placeholder).toBe(
+			'CJ5482-100'
+		);
+	});
+
 	it('leaves the SKU as it is typed', async () => {
 		await fillAll('');
 

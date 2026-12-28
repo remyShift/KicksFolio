@@ -1,4 +1,4 @@
-import { type ComponentRef, useEffect, useRef } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
 
 import {
 	Controller,
@@ -50,6 +50,12 @@ type ItemFieldsProps = {
 	onTyping: (field: Field | null) => void;
 };
 
+const FieldLabel = ({ children }: { children: ReactNode }) => (
+	<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
+		{children}
+	</Text>
+);
+
 export function ItemFields({
 	form,
 	unit,
@@ -99,23 +105,31 @@ export function ItemFields({
 
 	return (
 		<>
-			<TextField
-				{...textField('model')}
-				placeholder="Air Max 1 x Patta"
-				nextInputRef={asksSku ? skuRef : sizeRef}
-				autoCapitalize="words"
-				testID="model"
-			/>
-			{asksSku && (
+			<View className="gap-1">
+				<FieldLabel>{t('collection.fields.model')}*</FieldLabel>
 				<TextField
-					{...textField('sku')}
-					placeholder={t('collection.modal.form.placeholders.sku')}
-					ref={skuRef}
-					nextInputRef={sizeRef}
-					autoCapitalize="characters"
-					autoCorrect={false}
-					testID="sku"
+					{...textField('model')}
+					placeholder="Air Max 1 x Patta"
+					accessibilityLabel={t('collection.fields.model')}
+					nextInputRef={asksSku ? skuRef : sizeRef}
+					autoCapitalize="words"
+					testID="model"
 				/>
+			</View>
+			{asksSku && (
+				<View className="gap-1">
+					<FieldLabel>{t('collection.fields.sku')}</FieldLabel>
+					<TextField
+						{...textField('sku')}
+						placeholder="CJ5482-100"
+						accessibilityLabel={t('collection.fields.sku')}
+						ref={skuRef}
+						nextInputRef={sizeRef}
+						autoCapitalize="characters"
+						autoCorrect={false}
+						testID="sku"
+					/>
+				</View>
 			)}
 
 			<View className="flex flex-row gap-1">
@@ -155,9 +169,7 @@ export function ItemFields({
 
 				<View className="flex-row items-center w-full border-t-2 border-gray-200">
 					<View className="flex-1 flex-col items-center px-2 gap-1 border-r-2 border-gray-200">
-						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
-							{t('collection.fields.size')}*
-						</Text>
+						<FieldLabel>{t('collection.fields.size')}*</FieldLabel>
 						<TextField
 							{...textField('size')}
 							placeholder={unit === 'EU' ? '43' : '9.5'}
@@ -171,9 +183,9 @@ export function ItemFields({
 					</View>
 
 					<View className="flex-1 flex-col items-center px-4 gap-1 border-r-2 border-gray-200">
-						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
+						<FieldLabel>
 							{t('collection.fields.condition')}*
-						</Text>
+						</FieldLabel>
 						<TextField
 							{...textField('condition')}
 							placeholder="9"
@@ -186,9 +198,9 @@ export function ItemFields({
 					</View>
 
 					<View className="flex-1 flex-col items-center px-4 gap-1">
-						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
+						<FieldLabel>
 							{t('collection.fields.price_paid')}
-						</Text>
+						</FieldLabel>
 						<TextField
 							{...textField('pricePaid')}
 							placeholder="150€"

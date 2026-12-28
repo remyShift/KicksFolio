@@ -92,8 +92,7 @@
 			"placeholders": {
 				"status": "Rocking",
 				"brand": "Nike",
-				"description": "Décris ce modèle...",
-				"sku": "SKU (facultatif)"
+				"description": "Décris ce modèle..."
 			},
 			"success": {
 				"added": "ajoutée !",
@@ -143,6 +142,8 @@
 	},
 	"fields": {
 		"name": "Nom",
+		"model": "Modèle",
+		"sku": "SKU (facultatif)",
 		"brand": "Marque",
 		"size": "Taille",
 		"condition": "État",
