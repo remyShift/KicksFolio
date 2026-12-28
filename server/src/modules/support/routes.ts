@@ -23,6 +23,8 @@ export function supportRoutes(openIssue: OpenIssue): Route[] {
 			path: '/bug-reports',
 			access: 'public',
 			limit: { calls: 5, seconds: 3600 },
+			// Someone with many addresses must not fill the repository.
+			totalLimit: { calls: 30, seconds: 86_400 },
 			handle: async (req, res) => {
 				const report = parse(bugReport, req.body);
 				// The issue is public, so it says nothing of who sent it.

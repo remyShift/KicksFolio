@@ -22,7 +22,7 @@ Add it to `src/routes.ts`. Its `access` is required:
 - `public`: anyone can call it. Also list it in the test `opens only these routes to anyone`.
 - `account`: refused with a 401 without a session. The handler receives the account, and never reads an account id from the request.
 
-A public route that reads the database also has a `limit`, counted for each address.
+A public route that reads the database also has a `limit`, counted for each address (each /64 in IPv6). A `totalLimit` counts everyone together.
 
 An error meant for the caller is thrown as an `HttpError`, and every error leaves as `{ "error": { "code", "message" } }`. Data that belongs to another account answers 404, not 403, so as not to reveal that it exists.
 

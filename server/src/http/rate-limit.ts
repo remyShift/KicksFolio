@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Request } from 'express';
+import { isIPv6 } from 'node:net';
 
 import type { Database } from '../database/database';
 import { rateLimits } from '../modules/account/schema';
@@ -9,13 +10,35 @@ export const CLIENT_IP_HEADER = 'x-vercel-forwarded-for';
 
 export type Limit = { calls: number; seconds: number };
 
-/** Counts this call, and says whether its address still had the right to it. */
-export type CountCall = (req: Request, limit: Limit) => Promise<boolean>;
+/** Counts this call, and says whether its caller still had the right to it. */
+export type CountCall = (
+	req: Request,
+	limit: Limit,
+	/** Whose calls are counted together. */
+	caller: 'address' | 'everyone'
+) => Promise<boolean>;
+
+/** One connection gets a whole /64 in IPv6, and can use another address for each call. */
+function networkOf(ip: string) {
+	const [, ipv4] = /^::ffff:([\d.]+)$/i.exec(ip) ?? [];
+	if (ipv4) return ipv4;
+	if (!isIPv6(ip)) return ip;
+
+	const [start = [], end = []] = ip
+		.split('::')
+		.map((part) => part.split(':').filter(Boolean));
+	const zeros = Array(8 - start.length - end.length).fill('0');
+	return [...start, ...zeros, ...end]
+		.slice(0, 4)
+		.map((group) => parseInt(group, 16).toString(16))
+		.join(':');
+}
 
 /** In the database: each instance of a serverless function has its own memory. */
 export function countCallsIn(database: Database): CountCall {
-	return async (req, { calls, seconds }) => {
-		const ip = req.get(CLIENT_IP_HEADER) ?? req.socket.remoteAddress;
+	return async (req, { calls, seconds }, caller) => {
+		const ip = req.get(CLIENT_IP_HEADER) ?? req.socket.remoteAddress ?? '';
+		const who = caller === 'everyone' ? caller : networkOf(ip);
 		const now = Date.now();
 		const isOver = sql`${rateLimits.lastRequest} <= ${now - seconds * 1000}`;
 
@@ -23,7 +46,7 @@ export function countCallsIn(database: Database): CountCall {
 		const [counter] = await database
 			.insert(rateLimits)
 			.values({
-				key: `v1|${ip}|${req.route.path}`,
+				key: `v1|${who}|${req.route.path}`,
 				count: 1,
 				lastRequest: now,
 			})

@@ -114,7 +114,7 @@ describe('a bug report', () => {
 		});
 	});
 
-	it('is limited to five an hour', async () => {
+	it('is limited to five an hour for each address', async () => {
 		const statuses = [];
 		for (let sent = 0; sent < 6; sent += 1) {
 			statuses.push((await send(REPORT)).status);
