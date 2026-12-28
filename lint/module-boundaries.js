@@ -78,10 +78,9 @@ export function findViolation({ file, source }) {
 				? null
 				: 'Only composition/ imports infra/.';
 		}
+		const isReadByServer = ['domain', 'infra'].includes(from.layer);
 		const readsCatalogDomain =
-			from.layer === 'domain' &&
-			to.context === 'catalog' &&
-			to.layer === 'domain';
+			isReadByServer && to.context === 'catalog' && to.layer === 'domain';
 		if (to.layer !== 'index' && !readsCatalogDomain) {
 			return `Import the ${to.context} context through its index.ts.`;
 		}
@@ -89,8 +88,8 @@ export function findViolation({ file, source }) {
 		if (to.context !== 'catalog' || !READS_CATALOG.includes(from.context)) {
 			return `The ${from.context} context cannot import ${to.context}.`;
 		}
-		return from.layer === 'domain' && to.layer === 'index' && !isTest
-			? 'Domain code imports the domain of catalog, not its index.ts.'
+		return isReadByServer && to.layer === 'index' && !isTest
+			? 'domain/ and infra/ import the domain of catalog, not its index.ts.'
 			: null;
 	}
 

@@ -37,7 +37,8 @@ A folder is created with the first file that needs it.
 
 `npm run lint` checks them (`lint/module-boundaries.js`).
 
-- `domain/` and `kernel/` import no package. A domain imports only itself, the kernel and the domain of `catalog`, not its `index.ts`: the server reads domains too, without React.
+- `domain/` and `kernel/` import no package. A domain imports only itself, the kernel and the domain of `catalog`.
+- `domain/` and `infra/` import the domain of `catalog`, not its `index.ts`: the server reads them too, without React.
 - A slice never imports another slice. Duplicate until the third occurrence, then move it to `shared/`. Data read from the backend is the exception: one query per kind of data, in `shared/` from the second slice, so that a change shows everywhere. So is the form of an item, which `add-item` and `edit-item` fill the same way.
 - A context is imported through its `index.ts`. Only `collection`, `sharing` and `social` import `catalog`.
 - Only `infra/` talks to the backend, and only `composition/` imports `infra/`. Tests can use the in-memory adapters.

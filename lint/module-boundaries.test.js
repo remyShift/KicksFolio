@@ -82,6 +82,20 @@ describe('module boundaries', () => {
 		expect(findViolation({ file: item, source })).not.toBeNull();
 	});
 
+	it('makes an adapter read the domain of catalog, not its index', () => {
+		const file = 'modules/collection/infra/memory-items.ts';
+
+		expect(
+			findViolation({
+				file,
+				source: '@/modules/catalog/domain/reference',
+			})
+		).toBeNull();
+		expect(
+			findViolation({ file, source: '@/modules/catalog' })
+		).not.toBeNull();
+	});
+
 	it('lets only collection, sharing and social import catalog', () => {
 		const importCatalog = (context) =>
 			findViolation({

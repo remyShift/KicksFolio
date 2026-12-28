@@ -1,4 +1,4 @@
-import type { Reference } from '@/modules/catalog';
+import type { Reference } from '@/modules/catalog/domain/reference';
 
 import type { Wish } from '../domain/wish';
 import type { WishRepository } from '../domain/wish-repository';

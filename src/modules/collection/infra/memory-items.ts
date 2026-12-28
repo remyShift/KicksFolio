@@ -1,4 +1,7 @@
-import { isSameModel, type Reference } from '@/modules/catalog';
+import {
+	isSameModel,
+	type Reference,
+} from '@/modules/catalog/domain/reference';
 
 import type { Item, Photo } from '../domain/item';
 import type { ItemRepository } from '../domain/item-repository';
