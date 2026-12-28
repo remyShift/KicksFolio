@@ -8,7 +8,6 @@ import ProfileDisplayContainer from '@/components/screens/app/profile/ProfileDis
 import SharedCollectionError from '@/components/screens/share-collection/SharedCollectionError';
 import { useSharedCollectionFilters } from '@/components/screens/share-collection/SharedCollectionFilters';
 import SharedCollectionLoader from '@/components/screens/share-collection/SharedCollectionLoader';
-import { useModalNavigation } from '@/components/ui/modals/SneakersModal/hooks/useModalNavigation';
 import { shareHandler } from '@/d/Share';
 import { SharedCollectionData } from '@/types/sharing';
 
@@ -20,11 +19,9 @@ export default function SharedCollectionScreen() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
-	const { filteredSneakers, contextSneakers } = useSharedCollectionFilters({
+	const items = useSharedCollectionFilters({
 		collectionData,
 	});
-
-	useModalNavigation({ contextSneakers });
 
 	useEffect(() => {
 		async function loadSharedCollection() {
@@ -79,7 +76,7 @@ export default function SharedCollectionScreen() {
 		<View className="flex-1 bg-background">
 			<ProfileDisplayContainer
 				user={collectionData.user_data}
-				userSneakers={filteredSneakers}
+				items={items}
 				refreshing={loading}
 				onRefresh={handleRefresh}
 				showBackButton={true}

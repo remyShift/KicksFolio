@@ -1,27 +1,31 @@
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { Alert, Share } from 'react-native';
 
-import { Alert, RefreshControl, ScrollView, Share } from 'react-native';
-
+import { useModalContext } from '@/components/ui/modals/SneakersModal/hooks/useModalContext';
 import { useSession } from '@/contexts/authContext';
-import { sneakerFilteringProvider } from '@/d/SneakerFiltering';
 import { useShareCollection } from '@/hooks/useShareCollection';
+import {
+	Item,
+	ItemFilters,
+	ItemsView,
+	toLegacySneaker,
+	totalValue,
+} from '@/modules/collection';
 import { useModalStore } from '@/store/useModalStore';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { FilterState } from '@/types/filter';
-import { Sneaker } from '@/types/sneaker';
+import { SneakerStatus } from '@/types/sneaker';
 import { SearchUser, User } from '@/types/user';
 
 import { AnonymousUserMessage } from '../../share-collection/AnonymousUserMessage';
-import EmptySneakersState from './displayState/EmptySneakersState';
-import DualViewContainer from './DualViewContainer';
 import ProfileHeader from './ProfileHeader';
+import { useSneakerDeletion } from './useSneakerDeletion';
 
 interface ProfileDisplayContainerProps {
 	user: User | SearchUser;
-	userSneakers: Sneaker[];
+	/** Undefined until they are loaded. */
+	items: Item[] | undefined;
+	hasFailed?: boolean;
 	refreshing: boolean;
 	onRefresh: () => Promise<void>;
-	onSneakerPress?: (sneaker: Sneaker) => void;
 	showBackButton?: boolean;
 	isAnonymousUser?: boolean;
 	showSettingsButton?: boolean;
@@ -29,202 +33,110 @@ interface ProfileDisplayContainerProps {
 	isSharedCollection?: boolean;
 }
 
-export default function ProfileDisplayContainer(
-	props: ProfileDisplayContainerProps
-) {
-	const {
-		user,
-		userSneakers,
-		refreshing,
-		onRefresh,
-		onSneakerPress,
-		showBackButton = false,
-		isAnonymousUser = false,
-		showSettingsButton = false,
-		showAnonymousMessage = false,
-		isSharedCollection = false,
-	} = props;
+const STATUS_IDS = {
+	rocking: SneakerStatus.ROCKING,
+	selling: SneakerStatus.SELLING,
+	stocking: SneakerStatus.STOCKING,
+};
 
-	const setModalStep = useModalStore((state) => state.setModalStep);
-	const setIsVisible = useModalStore((state) => state.setIsVisible);
+/** The format stored with a share link. */
+function toFilterState(filters: ItemFilters): FilterState {
+	return {
+		brands: filters.brand ? [filters.brand] : [],
+		sizes: filters.size ? [String(filters.size)] : [],
+		conditions: filters.condition ? [String(filters.condition)] : [],
+		statuses: filters.status ? [STATUS_IDS[filters.status]] : [],
+	};
+}
+
+export default function ProfileDisplayContainer({
+	user,
+	items,
+	hasFailed = false,
+	refreshing,
+	onRefresh,
+	showBackButton = false,
+	isAnonymousUser = false,
+	showSettingsButton = false,
+	showAnonymousMessage = false,
+	isSharedCollection = false,
+}: ProfileDisplayContainerProps) {
 	const { user: currentUser } = useSession();
-
-	const [currentFilters, setCurrentFilters] = useState<{
-		filters: FilterState;
-		uniqueValues: any;
-	} | null>(null);
-
-	const currentFiltersRef = useRef<{
-		filters: FilterState;
-		uniqueValues: any;
-	} | null>(null);
-
-	const handleFiltersChange = useCallback(
-		(filtersData: any) => {
-			if (isAnonymousUser) {
-				return;
-			}
-
-			setCurrentFilters(filtersData);
-			currentFiltersRef.current = filtersData;
-		},
-		[isAnonymousUser]
-	);
-
 	const { createShareLink } = useShareCollection(user.id);
-	const { currentUnit } = useSizeUnitStore();
+	const { openSneakerModal } = useModalContext();
+	const confirmDeletion = useSneakerDeletion();
 
-	const handleNativeShare = useCallback(async () => {
-		try {
-			const filtersToUse = currentFiltersRef.current?.filters ||
-				currentFilters?.filters || {
-					brands: [],
-					sizes: [],
-					conditions: [],
-					statuses: [],
-				};
+	const isOwner = user.id === currentUser?.id;
 
-			const sneakersWithoutWishlist = userSneakers.filter(
-				(sneaker) => !sneaker.wishlist
-			);
-			const filteredCount = sneakerFilteringProvider.filterSneakers(
-				sneakersWithoutWishlist,
-				filtersToUse,
-				currentUnit
-			);
+	const share = async (filters: ItemFilters, count: number) => {
+		const hasFilters = Object.values(filters).some(
+			(filter) => filter !== undefined
+		);
 
-			const hasFilters =
-				filtersToUse.brands.length > 0 ||
-				filtersToUse.sizes.length > 0 ||
-				filtersToUse.conditions.length > 0 ||
-				filtersToUse.statuses.length > 0;
-
-			const filterDescription = hasFilters
-				? `Filtered collection (${filteredCount.length} sneakers)`
-				: `Complete collection (${filteredCount.length} sneakers)`;
-
-			const shareCollection = async () => {
-				const response = await createShareLink(filtersToUse);
+		const shareLink = async () => {
+			try {
+				const { url } = await createShareLink(toFilterState(filters));
 
 				await Share.share({
-					message: `Check out @${user.username}'s sneaker collection on KicksFolio! 🔥\n\n${filterDescription}\n\n${response.url}`,
+					message: `Check out @${user.username}'s sneaker collection on KicksFolio! 🔥\n\n${hasFilters ? 'Filtered' : 'Complete'} collection (${count} sneakers)\n\n${url}`,
 					title: `@${user.username}'s Sneaker Collection - KicksFolio`,
 				});
-			};
-
-			if (hasFilters) {
-				Alert.alert(
-					'Filters Active',
-					`You have filters applied to your collection. Only ${filteredCount.length} sneakers matching your filters will be shared.\n\nDo you want to continue?`,
-					[
-						{
-							text: 'Cancel',
-							style: 'cancel',
-						},
-						{
-							text: 'Share',
-							onPress: shareCollection,
-						},
-					]
-				);
-			} else {
-				await shareCollection();
+			} catch (error) {
+				console.error('Error sharing collection:', error);
 			}
-		} catch (error) {
-			console.error('Error sharing collection:', error);
-		}
-	}, [
-		currentFilters,
-		createShareLink,
-		userSneakers,
-		currentUnit,
-		user.username,
-	]);
+		};
 
-	const handleAddSneaker = useCallback(() => {
-		useModalStore.getState().resetModalData();
+		if (!hasFilters) return shareLink();
+
+		Alert.alert(
+			'Filters Active',
+			`You have filters applied to your collection. Only ${count} sneakers matching your filters will be shared.\n\nDo you want to continue?`,
+			[
+				{ text: 'Cancel', style: 'cancel' },
+				{ text: 'Share', onPress: shareLink },
+			]
+		);
+	};
+
+	const addSneaker = () => {
+		const { resetModalData, setModalStep, setIsVisible } =
+			useModalStore.getState();
+		resetModalData();
 		setModalStep('index');
 		setIsVisible(true);
-	}, [setModalStep, setIsVisible]);
-
-	const memoizedProfileHeader = useMemo(() => {
-		return (
-			<ProfileHeader
-				user={user}
-				userSneakers={userSneakers}
-				showBackButton={showBackButton}
-				onSharePress={handleNativeShare}
-				isAnonymousUser={isAnonymousUser}
-				showSettingsButton={showSettingsButton}
-				isSharedCollection={isSharedCollection}
-			/>
-		);
-	}, [
-		user,
-		userSneakers,
-		showBackButton,
-		handleNativeShare,
-		isAnonymousUser,
-		showSettingsButton,
-		isSharedCollection,
-	]);
-
-	const handleRefresh = useCallback(async () => {
-		await onRefresh();
-	}, [onRefresh]);
-
-	if (userSneakers.length === 0) {
-		return (
-			<ScrollView
-				className="flex-1 mt-16"
-				testID="scroll-view"
-				showsVerticalScrollIndicator={false}
-				refreshControl={
-					<RefreshControl
-						refreshing={refreshing}
-						onRefresh={handleRefresh}
-						tintColor="#FF6B6B"
-						progressViewOffset={60}
-						testID="refresh-control"
-					/>
-				}
-			>
-				{memoizedProfileHeader}
-				<EmptySneakersState
-					onAddPress={handleAddSneaker}
-					showAddButton={user.id === currentUser?.id}
-				/>
-			</ScrollView>
-		);
-	}
+	};
 
 	return (
-		<>
-			<ScrollView
-				className="flex-1 mt-16"
-				testID="scroll-view"
-				showsVerticalScrollIndicator={false}
-				refreshControl={
-					<RefreshControl
-						refreshing={refreshing}
-						onRefresh={handleRefresh}
-						tintColor="#FF6B6B"
-						progressViewOffset={60}
-						testID="refresh-control"
+		<ItemsView
+			items={items}
+			hasFailed={hasFailed}
+			renderHeader={({ filters, count }) => (
+				<>
+					<ProfileHeader
+						user={user}
+						sneakersCount={items?.length ?? 0}
+						totalValue={totalValue(items ?? [])}
+						showBackButton={showBackButton}
+						onSharePress={() => share(filters, count)}
+						isAnonymousUser={isAnonymousUser}
+						showSettingsButton={showSettingsButton}
+						isSharedCollection={isSharedCollection}
 					/>
-				}
-			>
-				{memoizedProfileHeader}
-				{showAnonymousMessage && <AnonymousUserMessage />}
-				<DualViewContainer
-					userSneakers={userSneakers}
-					onSneakerPress={onSneakerPress}
-					refreshing={refreshing}
-					onRefresh={handleRefresh}
-					onFiltersChange={handleFiltersChange}
-					isAnonymousUser={isAnonymousUser}
-				/>
-			</ScrollView>
-		</>
+					{showAnonymousMessage && items && items.length > 0 && (
+						<AnonymousUserMessage />
+					)}
+				</>
+			)}
+			refreshing={refreshing}
+			onRefresh={onRefresh}
+			onOpen={(item, shown) =>
+				openSneakerModal(
+					toLegacySneaker(item),
+					shown.map(toLegacySneaker)
+				)
+			}
+			onAdd={isOwner ? addSneaker : undefined}
+			onRemove={isOwner ? ({ id }) => confirmDeletion(id) : undefined}
+		/>
 	);
 }

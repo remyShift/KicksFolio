@@ -6,7 +6,6 @@ import DeleteButton from '@/components/ui/buttons/DeleteButton';
 import EditButton from '@/components/ui/buttons/EditButton';
 import NextButton from '@/components/ui/buttons/NextButton';
 import NextSneakerButton from '@/components/ui/buttons/NextSneakerButton';
-import { useModalNavigation } from '@/components/ui/modals/SneakersModal/hooks/useModalNavigation';
 import { useSession } from '@/contexts/authContext';
 import { useModalStore } from '@/store/useModalStore';
 
@@ -25,8 +24,6 @@ export const ModalFooter = () => {
 		handleDeleteAction,
 		isLoading,
 	} = useModalFooterActions();
-
-	useModalNavigation();
 
 	const isAnonymous = !user || user.is_anonymous;
 

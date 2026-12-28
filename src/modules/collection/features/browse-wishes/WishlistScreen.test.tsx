@@ -40,25 +40,37 @@ describe('WishlistScreen', () => {
 	});
 
 	it('lists the wishes by model', async () => {
-		await renderInCollection(<WishlistScreen />, await wishBoth());
+		await renderInCollection(<WishlistScreen />, {
+			wishes: await wishBoth(),
+		});
 
 		expect(await screen.findByText('2 in your wishlist')).toBeOnTheScreen();
 		const rows = screen.getAllByText(/ - /);
-		expect(rows[0]).toHaveTextContent('Unknown - Gel-Kayano 14');
+		expect(rows[0]).toHaveTextContent('Unknown brand - Gel-Kayano 14');
 		expect(rows[1]).toHaveTextContent('Adidas - Samba OG');
 	});
 
 	it('shows cards when the display is set to cards', async () => {
 		showAs(ViewDisplayState.Card);
-		await renderInCollection(<WishlistScreen />, await wishBoth());
+		await renderInCollection(<WishlistScreen />, {
+			wishes: await wishBoth(),
+		});
 
-		expect(
-			await screen.findByTestId('card-view-container')
-		).toBeOnTheScreen();
+		await fireEvent.press(await screen.findByText('Samba OG'));
+
+		// Cards come grouped by brand, in the order of the first model.
+		const { currentSneaker, contextSneakers } = useModalStore.getState();
+		expect(currentSneaker?.id).toBe(SAMBA.id);
+		expect(contextSneakers?.map(({ id }) => id)).toEqual([
+			KAYANO.id,
+			SAMBA.id,
+		]);
 	});
 
 	it('opens a wish in the detail modal', async () => {
-		await renderInCollection(<WishlistScreen />, await wishBoth());
+		await renderInCollection(<WishlistScreen />, {
+			wishes: await wishBoth(),
+		});
 
 		await fireEvent.press((await screen.findAllByText('View'))[1]);
 
@@ -72,7 +84,7 @@ describe('WishlistScreen', () => {
 	it('removes a wish once confirmed, and refreshes the list', async () => {
 		const wishes = await wishBoth();
 		const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-		await renderInCollection(<WishlistScreen />, wishes);
+		await renderInCollection(<WishlistScreen />, { wishes });
 
 		await fireEvent.press((await screen.findAllByText('Delete'))[1]);
 		expect(await wishes.list(ACCOUNT_ID)).toHaveLength(2);
@@ -85,7 +97,9 @@ describe('WishlistScreen', () => {
 	});
 
 	it('explains how to fill an empty wishlist', async () => {
-		await renderInCollection(<WishlistScreen />, createMemoryWishes([]));
+		await renderInCollection(<WishlistScreen />, {
+			wishes: createMemoryWishes([]),
+		});
 
 		expect(await screen.findByText('No sneakers yet')).toBeOnTheScreen();
 	});
@@ -95,7 +109,7 @@ describe('WishlistScreen', () => {
 			...createMemoryWishes([]),
 			list: () => new Promise<never>(() => {}),
 		};
-		await renderInCollection(<WishlistScreen />, wishes);
+		await renderInCollection(<WishlistScreen />, { wishes });
 
 		expect(screen.queryByText('No sneakers yet')).toBeNull();
 	});
@@ -105,7 +119,7 @@ describe('WishlistScreen', () => {
 		const list = jest
 			.spyOn(wishes, 'list')
 			.mockRejectedValueOnce(new Error('offline'));
-		await renderInCollection(<WishlistScreen />, wishes);
+		await renderInCollection(<WishlistScreen />, { wishes });
 		expect(
 			await screen.findByText('Your wishlist could not be loaded')
 		).toBeOnTheScreen();

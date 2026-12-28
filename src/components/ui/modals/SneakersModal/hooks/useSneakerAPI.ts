@@ -6,6 +6,7 @@ import { SneakerHandler } from '@/domain/SneakerHandler';
 import { useNotifications } from '@/hooks/notifications/useNotifications';
 import useToast from '@/hooks/ui/useToast';
 import { useStoreReview } from '@/hooks/useStoreReview';
+import { useRefreshItems } from '@/modules/collection';
 import { FetchedSneaker } from '@/store/useModalStore';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { imageStorageProxy } from '@/tech/proxy/ImageProxy';
@@ -43,7 +44,8 @@ interface SkuSearchResponse {
 }
 
 export const useSneakerAPI = () => {
-	const { refreshUserSneakers, userSneakers, user } = useSession();
+	const { user } = useSession();
+	const refreshItems = useRefreshItems();
 	const { showSuccessToast, showErrorToast } = useToast();
 	const { t } = useTranslation();
 	const { currentUnit } = useSizeUnitStore();
@@ -281,7 +283,7 @@ export const useSneakerAPI = () => {
 
 					callbacks.setCurrentSneaker?.(sneakerWithAltText);
 					callbacks.setModalStep('view');
-					refreshUserSneakers().then(() => {
+					refreshItems().then(() => {
 						showSuccessToast(
 							`➕ ${sneakerWithAltText.model} ${t(
 								'collection.modal.form.success.added'
@@ -456,7 +458,7 @@ export const useSneakerAPI = () => {
 
 					callbacks.setCurrentSneaker?.(sneakerWithAltText);
 					callbacks.setModalStep('view');
-					refreshUserSneakers().then(() => {
+					refreshItems().then(() => {
 						showSuccessToast(
 							`♻️ ${sneakerWithAltText.model} ${t(
 								'collection.modal.form.success.updated'
@@ -483,30 +485,6 @@ export const useSneakerAPI = () => {
 			});
 	};
 
-	const handleNext = (
-		nextSneaker: Sneaker | null,
-		setCurrentSneaker: (sneaker: Sneaker | null) => void
-	) => {
-		if (!userSneakers || !nextSneaker?.id) return;
-
-		if (!nextSneaker) {
-			return;
-		}
-		setCurrentSneaker(nextSneaker);
-	};
-
-	const handlePrevious = (
-		prevSneaker: Sneaker | null,
-		setCurrentSneaker: (sneaker: Sneaker | null) => void
-	) => {
-		if (!userSneakers || !prevSneaker?.id) return;
-
-		if (!prevSneaker) {
-			return;
-		}
-		setCurrentSneaker(prevSneaker);
-	};
-
 	const handleSneakerDelete = async (collectionId: string) => {
 		if (!user) {
 			return Promise.reject('No session token');
@@ -516,7 +494,7 @@ export const useSneakerAPI = () => {
 			.delete(collectionId)
 			.then(async () => {
 				await imageHandler.deleteSneaker(user.id, collectionId);
-				return refreshUserSneakers();
+				return refreshItems();
 			})
 			.then(() => {
 				return { success: true };
@@ -619,8 +597,6 @@ export const useSneakerAPI = () => {
 		handleBarcodeSearch,
 		handleAddSneaker,
 		handleFormUpdate,
-		handleNext,
-		handlePrevious,
 		handleSneakerDelete,
 	};
 };

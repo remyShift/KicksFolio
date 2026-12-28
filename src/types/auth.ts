@@ -9,12 +9,9 @@ export interface FollowingUserWithSneakers extends FollowingUser {
 
 export interface AuthContextType {
 	isLoading: boolean;
-	userSneakers: Sneaker[] | null;
-	setUserSneakers: Dispatch<SetStateAction<Sneaker[] | null>>;
 	user: User | null;
 	setUser: Dispatch<SetStateAction<User | null>>;
 	refreshUserData: () => Promise<void>;
-	refreshUserSneakers: () => Promise<void>;
 	clearUserData: () => void;
 	resetTokens: { access_token: string; refresh_token: string } | null;
 	followingUsers: FollowingUserWithSneakers[] | null;

@@ -14,17 +14,14 @@ import { router } from 'expo-router';
 import { supabase } from '@/config/supabase/supabase';
 import { Auth } from '@/domain/Auth';
 import { FollowerHandler } from '@/domain/FollowerHandler';
-import { SneakerHandler } from '@/domain/SneakerHandler';
 import { UserLookup } from '@/domain/UserLookup';
 import { useNotifications } from '@/hooks/notifications/useNotifications';
 import { usePushNotifications } from '@/hooks/notifications/usePushNotifications';
 import { storageProvider } from '@/services/StorageService';
 import { authProxy } from '@/tech/proxy/AuthProxy';
 import { followerProxy } from '@/tech/proxy/FollowerProxy';
-import { sneakerProxy } from '@/tech/proxy/SneakerProxy';
 import { userLookupProxy } from '@/tech/proxy/UserLookupProxy';
 import { AuthContextType, FollowingUserWithSneakers } from '@/types/auth';
-import { Sneaker } from '@/types/sneaker';
 import { User } from '@/types/user';
 import { extractOAuthData, isProfileComplete } from '@/utils/profileUtils';
 
@@ -32,10 +29,7 @@ const AuthContext = createContext<AuthContextType>({
 	isLoading: false,
 	user: null,
 	setUser: () => {},
-	userSneakers: null,
-	setUserSneakers: () => {},
 	refreshUserData: async () => {},
-	refreshUserSneakers: async () => {},
 	clearUserData: () => {},
 	resetTokens: null,
 	followingUsers: null,
@@ -82,14 +76,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
 	const [notificationPolling, setNotificationPolling] = useState<ReturnType<
 		typeof setInterval
 	> | null>(null);
-	const [userSneakers, setUserSneakers] = useState<Sneaker[] | null>(null);
 	const [followingUsers, setFollowingUsers] = useState<
 		FollowingUserWithSneakers[] | null
 	>(null);
 
 	const auth = new Auth(authProxy);
 	const followerHandler = new FollowerHandler(followerProxy);
-	const sneakerHandler = new SneakerHandler(sneakerProxy);
 	const userLookup = new UserLookup(userLookupProxy);
 
 	useEffect(() => {
@@ -311,7 +303,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 										);
 										const bgLoadStart = Date.now();
 										Promise.all([
-											loadUserSneakers(userWithCounts),
 											loadFollowingUsers(linkedUserId),
 											initializeNotifications(),
 										]).then(() => {
@@ -467,7 +458,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 									);
 									const bgLoadStart2 = Date.now();
 									Promise.all([
-										loadUserSneakers(userWithCounts),
 										loadFollowingUsers(linkedUserId),
 										initializeNotifications(),
 									]).then(() => {
@@ -661,27 +651,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 		handleAppStateChange();
 	}, [appState]);
 
-	const loadUserSneakers = async (userWithUrl: User) => {
-		return sneakerHandler
-			.getByUserId(userWithUrl.id)
-			.then((sneakers) => {
-				const userSneakers = sneakers || [];
-
-				setUserSneakers(userSneakers);
-
-				storageProvider.setSneakersData(userSneakers);
-
-				userWithUrl.sneakers = userSneakers;
-				setUser(userWithUrl);
-				storageProvider.setUserData(userWithUrl);
-			})
-			.catch((error) => {
-				console.error('Error loading user sneakers:', error);
-				setUserSneakers([]);
-				storageProvider.setSneakersData([]);
-			});
-	};
-
 	const initializeNotifications = async () => {
 		try {
 			const {
@@ -781,7 +750,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 						);
 						const loadingStart = Date.now();
 						return Promise.all([
-							loadUserSneakers(userWithUrl),
 							loadFollowingUsers(userWithUrl.id),
 							initializeNotifications(),
 						]).then((results) => {
@@ -863,7 +831,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
 					profile_picture_url: freshUserData.profile_picture,
 				};
 
-				await loadUserSneakers(userWithUrl);
+				setUser(userWithUrl);
+				storageProvider.setUserData(userWithUrl);
 				await loadFollowingUsers(userWithUrl.id);
 			})
 			.catch((error) => {
@@ -877,33 +846,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 						error
 					);
 				}
-				if (error.code !== 'PGRST116') {
-					setUserSneakers([]);
-					storageProvider.setSneakersData([]);
-				}
-			});
-	};
-
-	const refreshUserSneakers = async () => {
-		if (!user?.id) {
-			setUserSneakers([]);
-			storageProvider.setSneakersData([]);
-			return;
-		}
-
-		return sneakerHandler
-			.getByUserId(user.id)
-			.then((sneakers) => {
-				const userSneakers = sneakers || [];
-
-				setUserSneakers(userSneakers);
-
-				storageProvider.setSneakersData(userSneakers);
-			})
-			.catch((error) => {
-				console.error('Error refreshing sneakers:', error);
-				setUserSneakers([]);
-				storageProvider.setSneakersData([]);
 			});
 	};
 
@@ -919,7 +861,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
 	const clearUserData = () => {
 		setUser(null);
-		setUserSneakers(null);
 		setFollowingUsers(null);
 		setResetTokens(null);
 
@@ -938,7 +879,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
 			await flushPendingNotifications();
 			await storageProvider.saveAppState({
 				user,
-				sneakers: userSneakers,
 				followingUsers: followingUsers,
 			});
 		} else if (appState === 'active' && user) {
@@ -984,10 +924,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
 				isLoading,
 				user,
 				setUser,
-				userSneakers,
-				setUserSneakers,
 				refreshUserData,
-				refreshUserSneakers,
 				clearUserData,
 				resetTokens,
 				followingUsers,

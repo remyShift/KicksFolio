@@ -4,13 +4,13 @@ import { Image } from 'expo-image';
 
 import { useSession } from '@/contexts/authContext';
 import { deviceLanguage } from '@/locales/i18n';
+import { pictureUrls, useItems } from '@/modules/collection';
 import { storageProvider } from '@/services/StorageService';
 import { useCurrencyStore } from '@/store/useCurrencyStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { useSplashScreenStore } from '@/store/useSplashScreenStore';
 import { FollowingUserWithSneakers } from '@/types/auth';
-import { Sneaker } from '@/types/sneaker';
 import { User } from '@/types/user';
 
 const MIN_SPLASH_DURATION = 1500;
@@ -108,10 +108,13 @@ async function prefetchImagesInBackground(
 export function useAppInitialization(fontsLoaded: boolean) {
 	const {
 		setUser,
-		setUserSneakers,
 		setFollowingUsers,
 		isLoading: sessionLoading,
 	} = useSession();
+	// Read once the stored user is set, which gives the stored items.
+	const { data: items } = useItems();
+	const itemsRef = useRef(items);
+	itemsRef.current = items;
 	const { initializeLanguage } = useLanguageStore();
 	const { initializeUnit } = useSizeUnitStore();
 	const { initializeCurrency } = useCurrencyStore();
@@ -169,14 +172,12 @@ export function useAppInitialization(fontsLoaded: boolean) {
 				setLoadingStatus('Chargement de vos données...');
 				const dataPromise = Promise.all([
 					storageProvider.getItem<User>('user'),
-					storageProvider.getItem<Sneaker[]>('sneakers'),
 					storageProvider.getItem<FollowingUserWithSneakers[]>(
 						'followingUsers'
 					),
 				]);
 				await animateProgress(30, 50, setLoadingProgress, 12);
-				const [storedUser, storedSneakers, storedFollowingUsers] =
-					await dataPromise;
+				const [storedUser, storedFollowingUsers] = await dataPromise;
 				console.log(
 					'[AppInit] ✅ Data loaded in',
 					Date.now() - dataStart,
@@ -189,18 +190,6 @@ export function useAppInitialization(fontsLoaded: boolean) {
 					setUser(storedUser);
 				} else {
 					console.log('[AppInit] ⚠️  No user in storage');
-				}
-
-				if (storedSneakers && storedSneakers.length > 0) {
-					console.log(
-						`[AppInit] ✅ ${storedSneakers.length} sneakers found in storage`
-					);
-					setLoadingStatus(
-						`${storedSneakers.length} sneaker${storedSneakers.length > 1 ? 's' : ''} chargée${storedSneakers.length > 1 ? 's' : ''}`
-					);
-					setUserSneakers(storedSneakers);
-				} else {
-					console.log('[AppInit] ⚠️  No sneakers in storage');
 				}
 
 				if (storedFollowingUsers && storedFollowingUsers.length > 0) {
@@ -223,12 +212,11 @@ export function useAppInitialization(fontsLoaded: boolean) {
 				const prefetchStart = Date.now();
 				const allImageUris: string[] = [];
 
-				if (storedSneakers && storedSneakers.length > 0) {
-					const sneakerImages = storedSneakers
-						.filter((sneaker) => sneaker.images?.length > 0)
-						.map((sneaker) => sneaker.images[0].uri);
-					allImageUris.push(...sneakerImages);
-				}
+				allImageUris.push(
+					...(itemsRef.current ?? []).flatMap((item) =>
+						pictureUrls(item).slice(0, 1)
+					)
+				);
 
 				if (storedUser?.profile_picture) {
 					allImageUris.push(storedUser.profile_picture);

@@ -1,31 +1,10 @@
+import { createFakeSupabase } from '@/__tests__/support/fake-supabase';
+
 import { createSupabaseWishes } from './supabase-wishes';
 import { KAYANO, SAMBA } from './wish-repository.contract';
 
-// The setup file replaces the client everywhere. Here the real one runs, only the network is fake.
-const { createClient } = jest.requireActual<
-	typeof import('@supabase/supabase-js')
->('@supabase/supabase-js');
-
-type Reply = { status?: number; body?: unknown };
-
-function setup(...replies: Reply[]) {
-	const requests: { method: string; url: URL; body: unknown }[] = [];
-	const fetch = async (input: unknown, init?: RequestInit) => {
-		requests.push({
-			method: init?.method ?? 'GET',
-			url: new URL(String(input)),
-			body: init?.body ? JSON.parse(String(init.body)) : undefined,
-		});
-		const { status = 200, body } = replies.shift() ?? {};
-		return new Response(body === undefined ? null : JSON.stringify(body), {
-			status,
-		});
-	};
-	const client = createClient('https://backend.test', 'key', {
-		auth: { persistSession: false, autoRefreshToken: false },
-		global: { fetch: fetch as typeof globalThis.fetch },
-	});
-
+function setup(...replies: Parameters<typeof createFakeSupabase>) {
+	const { client, requests } = createFakeSupabase(...replies);
 	return { wishes: createSupabaseWishes(client), requests };
 }
 

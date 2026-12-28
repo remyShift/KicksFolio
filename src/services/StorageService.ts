@@ -1,12 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { FollowingUserWithSneakers } from '@/types/auth';
-import { Sneaker } from '@/types/sneaker';
 import { User } from '@/types/user';
+
+/** What the screens show before the first answer of the backend. */
+export const QUERY_CACHE_KEY = 'queries';
 
 interface AppState {
 	user: User | null;
-	sneakers: Sneaker[] | null;
 	followingUsers: FollowingUserWithSneakers[] | null;
 }
 
@@ -50,6 +51,7 @@ class StorageProvider {
 	async clearSessionData(): Promise<void> {
 		return this.handleStorageOperation(
 			Promise.all([
+				this.removeItem(QUERY_CACHE_KEY),
 				this.removeItem('user'),
 				this.removeItem('sneakers'),
 				this.removeItem('wishlistSneakers'),
@@ -63,41 +65,10 @@ class StorageProvider {
 		return this.setItem('user', user);
 	}
 
-	async getUserData(): Promise<User | null> {
-		return this.getItem<User>('user');
-	}
-
-	async setSneakersData(sneakers: Sneaker[]): Promise<void> {
-		return this.setItem('sneakers', sneakers);
-	}
-
-	async getSneakersData(): Promise<Sneaker[] | null> {
-		return this.getItem<Sneaker[]>('sneakers');
-	}
-
 	async setFollowingUsersData(
 		followingUsers: FollowingUserWithSneakers[]
 	): Promise<void> {
 		return this.setItem('followingUsers', followingUsers);
-	}
-
-	async getFollowingUsersData(): Promise<FollowingUserWithSneakers[] | null> {
-		return this.getItem<FollowingUserWithSneakers[]>('followingUsers');
-	}
-
-	async initializeStorageData(): Promise<AppState> {
-		return this.handleStorageOperation(
-			Promise.all([
-				this.getUserData(),
-				this.getSneakersData(),
-				this.getFollowingUsersData(),
-			]).then(([user, sneakers, followingUsers]) => ({
-				user,
-				sneakers,
-				followingUsers,
-			})),
-			'Error initializing storage data:'
-		);
 	}
 
 	async saveAppState(data: AppState): Promise<void> {
@@ -105,9 +76,6 @@ class StorageProvider {
 
 		if (data.user) {
 			promises.push(this.setUserData(data.user));
-		}
-		if (data.sneakers) {
-			promises.push(this.setSneakersData(data.sneakers));
 		}
 
 		return this.handleStorageOperation(

@@ -3,8 +3,8 @@ import { BrandId, type Sneaker, SneakerStatus } from '@/types/sneaker';
 import type { Wish } from '../../domain/wish';
 
 /**
- * The cards and the detail modal still read a `Sneaker`, with a size and a condition a wish does not have.
- * Goes away when browse-items and view-item replace them.
+ * The detail modal still reads a `Sneaker`, with a size and a condition a wish does not have.
+ * Goes away with that modal.
  */
 export function toLegacySneaker({ reference, addedAt }: Wish): Sneaker {
 	return {

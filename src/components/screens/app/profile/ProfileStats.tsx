@@ -3,12 +3,11 @@ import { Text, View } from 'react-native';
 
 import FollowButton from '@/components/ui/buttons/FollowButton';
 import { useCurrencyStore } from '@/store/useCurrencyStore';
-import { Sneaker } from '@/types/sneaker';
 import { SearchUser, User } from '@/types/user';
 
 interface ProfileStatsProps {
 	sneakersCount: number;
-	sneakers: Sneaker[];
+	totalValue: number;
 	user: User | SearchUser;
 	isOwnProfile: boolean;
 	handleFollowToggle?: () => Promise<void>;
@@ -18,8 +17,8 @@ interface ProfileStatsProps {
 
 export default function ProfileStats(props: ProfileStatsProps) {
 	const {
-		sneakersCount = 0,
-		sneakers = [],
+		sneakersCount,
+		totalValue,
 		user,
 		isOwnProfile = false,
 		handleFollowToggle,
@@ -32,12 +31,6 @@ export default function ProfileStats(props: ProfileStatsProps) {
 	if (!user) {
 		return null;
 	}
-
-	const totalValue =
-		sneakers?.reduce(
-			(acc, sneaker) => acc + (sneaker.estimated_value || 0),
-			0
-		) || 0;
 
 	const isFollowing = isOwnProfile
 		? false

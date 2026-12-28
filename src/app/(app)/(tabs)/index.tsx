@@ -11,12 +11,14 @@ import FollowingTitle from '@/components/ui/text/FollowingTitle';
 import PageTitle from '@/components/ui/text/PageTitle';
 import Title from '@/components/ui/text/Title';
 import { useSession } from '@/contexts/authContext';
+import { toLegacySneaker, useItems } from '@/modules/collection';
 import { useModalStore } from '@/store/useModalStore';
 import { sortUsersByLatestSneakerAddition } from '@/utils/userSorting';
 
 export default function Index() {
 	const { t } = useTranslation();
-	const { user, userSneakers, followingUsers } = useSession();
+	const { user, followingUsers } = useSession();
+	const { data: items } = useItems();
 	const { setModalStep, setIsVisible } = useModalStore();
 
 	const sortedFollowingUsers = useMemo(() => {
@@ -25,7 +27,7 @@ export default function Index() {
 	}, [followingUsers]);
 
 	useEffect(() => {
-		if (user && (!userSneakers || userSneakers.length === 0)) {
+		if (user && items?.length === 0) {
 			const timeoutId = setTimeout(() => {
 				setModalStep('index');
 				setIsVisible(true);
@@ -33,7 +35,7 @@ export default function Index() {
 
 			return () => clearTimeout(timeoutId);
 		}
-	}, [user, userSneakers, setModalStep, setIsVisible]);
+	}, [user, items, setModalStep, setIsVisible]);
 
 	return (
 		<View className="flex-1 bg-background">
@@ -46,7 +48,7 @@ export default function Index() {
 						/>
 						<View className="flex-1 px-4">
 							<CollectionCard
-								userSneakers={userSneakers}
+								userSneakers={items?.map(toLegacySneaker)}
 								isOwnCollection={true}
 							/>
 						</View>

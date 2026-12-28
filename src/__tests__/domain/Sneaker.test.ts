@@ -17,7 +17,6 @@ describe('SneakerHandler', () => {
 			.mockImplementation(() => {});
 
 		mockSneakerProvider = {
-			getByUserId: jest.fn(),
 			create: jest.fn(),
 			update: jest.fn(),
 			delete: jest.fn(),
@@ -81,41 +80,6 @@ describe('SneakerHandler', () => {
 			},
 		],
 	};
-
-	describe('getByUserId', () => {
-		it('should successfully get sneakers by user and return response', async () => {
-			(mockSneakerProvider.getByUserId as any).mockResolvedValue([
-				mockSneaker,
-			]);
-
-			const result = await sneakerHandler.getByUserId('user-123');
-
-			expect(mockSneakerProvider.getByUserId).toHaveBeenCalledWith(
-				'user-123'
-			);
-			expect(result).toEqual([mockSneaker]);
-			expect(consoleErrorSpy).not.toHaveBeenCalled();
-		});
-
-		it('should handle errors and rethrow them', async () => {
-			const mockError = new Error('Database error');
-			(mockSneakerProvider.getByUserId as any).mockRejectedValue(
-				mockError
-			);
-
-			await expect(
-				sneakerHandler.getByUserId('user-123')
-			).rejects.toThrow('Database error');
-
-			expect(mockSneakerProvider.getByUserId).toHaveBeenCalledWith(
-				'user-123'
-			);
-			expect(consoleErrorSpy).toHaveBeenCalledWith(
-				'❌ SneakerHandler.getByUserId: Error occurred:',
-				mockError
-			);
-		});
-	});
 
 	describe('createSneaker', () => {
 		it('should successfully create a sneaker and return response', async () => {

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { toItem } from '@/modules/collection';
 import { SharedCollectionData } from '@/types/sharing';
 
 interface SharedCollectionFiltersProps {
@@ -61,9 +62,5 @@ export function useSharedCollectionFilters({
 		});
 	}, [collectionData?.sneakers_data, collectionData?.filters]);
 
-	const contextSneakers = useMemo(() => {
-		return collectionData?.sneakers_data || [];
-	}, [collectionData?.sneakers_data]);
-
-	return { filteredSneakers, contextSneakers };
+	return useMemo(() => filteredSneakers.map(toItem), [filteredSneakers]);
 }

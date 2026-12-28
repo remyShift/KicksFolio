@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { Text, View } from 'react-native';
 
@@ -13,12 +13,13 @@ import SocialMediaLinks from './SocialMediaLinks';
 export interface ProfileInfoProps {
 	user: User | SearchUser;
 	isAnonymousUser?: boolean;
-	overrideSneakers?: any[];
+	sneakersCount: number;
+	totalValue: number;
 }
 
-function ProfileInfo(props: ProfileInfoProps) {
-	const { user, isAnonymousUser = false, overrideSneakers } = props;
-	const { user: currentUser, userSneakers } = useSession();
+export default function ProfileInfo(props: ProfileInfoProps) {
+	const { user, isAnonymousUser = false, sneakersCount, totalValue } = props;
+	const { user: currentUser } = useSession();
 
 	const { userProfile, handleFollowToggle, isFollowLoading } = useUserProfile(
 		user.id
@@ -32,13 +33,6 @@ function ProfileInfo(props: ProfileInfoProps) {
 	const displayUser = useMemo(
 		() => (isOwnProfile ? user : userProfile?.userSearch),
 		[isOwnProfile, user, userProfile?.userSearch]
-	);
-
-	const displaySneakers = useMemo(
-		() =>
-			overrideSneakers ||
-			(isOwnProfile ? userSneakers || [] : userProfile?.sneakers || []),
-		[overrideSneakers, isOwnProfile, userSneakers, userProfile?.sneakers]
 	);
 
 	const shouldRender = useMemo(() => {
@@ -72,8 +66,8 @@ function ProfileInfo(props: ProfileInfoProps) {
 			</View>
 
 			<ProfileStats
-				sneakersCount={displaySneakers.length}
-				sneakers={displaySneakers}
+				sneakersCount={sneakersCount}
+				totalValue={totalValue}
 				user={displayUser}
 				isOwnProfile={isOwnProfile}
 				handleFollowToggle={handleFollowToggle}
@@ -83,16 +77,3 @@ function ProfileInfo(props: ProfileInfoProps) {
 		</View>
 	);
 }
-
-export default memo(ProfileInfo, (prevProps, nextProps) => {
-	return (
-		prevProps.user.id === nextProps.user.id &&
-		prevProps.user.username === nextProps.user.username &&
-		prevProps.user.profile_picture === nextProps.user.profile_picture &&
-		prevProps.user.followers_count === nextProps.user.followers_count &&
-		prevProps.user.following_count === nextProps.user.following_count &&
-		prevProps.isAnonymousUser === nextProps.isAnonymousUser &&
-		(prevProps.overrideSneakers?.length || 0) ===
-			(nextProps.overrideSneakers?.length || 0)
-	);
-});

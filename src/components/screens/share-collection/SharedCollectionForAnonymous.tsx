@@ -1,24 +1,25 @@
 import { View } from 'react-native';
 
 import ProfileDisplayContainer from '@/components/screens/app/profile/ProfileDisplayContainer';
+import { Item } from '@/modules/collection';
 import { SharedCollectionData } from '@/types/sharing';
 
 export function SharedCollectionForAnonymous({
 	collectionData,
 	loading,
 	onRefresh,
-	filteredSneakers,
+	items,
 }: {
 	collectionData: SharedCollectionData;
 	loading: boolean;
 	onRefresh: () => Promise<void>;
-	filteredSneakers: any[];
+	items: Item[];
 }) {
 	return (
 		<View className="flex-1 bg-background">
 			<ProfileDisplayContainer
 				user={collectionData.user_data}
-				userSneakers={filteredSneakers}
+				items={items}
 				refreshing={loading}
 				onRefresh={onRefresh}
 				showBackButton={false}

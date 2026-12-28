@@ -1,31 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { Reference } from '@/modules/catalog';
-
 import type { WishRepository } from '../domain/wish-repository';
-
-type SneakerRow = {
-	id: string;
-	model: string | null;
-	sku: string | null;
-	gender: string | null;
-	description: string | null;
-	image: { uri?: string } | null;
-	brands: { id: number; name: string } | null;
-};
-
-function toReference(row: SneakerRow): Reference {
-	return {
-		id: row.id,
-		brand: row.brands,
-		model: row.model ?? '',
-		sku: row.sku || null,
-		gender:
-			row.gender === 'men' || row.gender === 'women' ? row.gender : null,
-		description: row.description || null,
-		imageUrl: row.image?.uri || null,
-	};
-}
+import {
+	SNEAKER_COLUMNS,
+	type SneakerRow,
+	toReference,
+} from './supabase-references';
 
 export function createSupabaseWishes(supabase: SupabaseClient): WishRepository {
 	return {
@@ -41,9 +21,7 @@ export function createSupabaseWishes(supabase: SupabaseClient): WishRepository {
 
 			const { data: sneakers, error: sneakersError } = await supabase
 				.from('sneakers')
-				.select(
-					'id, model, sku, gender, description, image, brands (id, name)'
-				)
+				.select(SNEAKER_COLUMNS)
 				.in(
 					'id',
 					wishes.map((wish) => wish.sneaker_id)

@@ -15,7 +15,9 @@
 	},
 	"loading": "Chargement...",
 	"labels": {
-		"value": "Valeur estimée"
+		"value": "Valeur estimée",
+		"noPicture": "Aucune photo",
+		"unknownBrand": "Marque inconnue"
 	},
 	"errors": {
 		"global": "Veuillez corriger les erreurs dans le formulaire."

@@ -29,20 +29,6 @@ export interface SkuStepProps {
 	setSneaker: (sneaker: Sneaker | null) => void;
 }
 
-export interface FormStepProps {
-	sneaker: Sneaker | null;
-	setSneaker: (sneaker: Sneaker | null) => void;
-	userSneakers: Sneaker[] | null;
-	setUserSneakers: (sneakers: Sneaker[] | null) => void;
-}
-
-export interface ViewStepProps {
-	sneaker: Sneaker;
-	setSneaker: (sneaker: Sneaker | null) => void;
-	userSneakers: Sneaker[] | null;
-	setUserSneakers: (sneakers: Sneaker[] | null) => void;
-}
-
 export interface ValidationErrors {
 	[key: string]: string;
 }

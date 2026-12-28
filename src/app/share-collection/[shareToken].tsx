@@ -9,7 +9,6 @@ import SharedCollectionError from '@/components/screens/share-collection/SharedC
 import { useSharedCollectionFilters } from '@/components/screens/share-collection/SharedCollectionFilters';
 import { SharedCollectionForAnonymous } from '@/components/screens/share-collection/SharedCollectionForAnonymous';
 import SharedCollectionLoader from '@/components/screens/share-collection/SharedCollectionLoader';
-import { useModalNavigation } from '@/components/ui/modals/SneakersModal/hooks/useModalNavigation';
 import { useSession } from '@/contexts/authContext';
 import { shareHandler } from '@/d/Share';
 import { useAnonymousAuth } from '@/hooks/auth/useAnonymousAuth';
@@ -26,11 +25,9 @@ export default function SharedCollectionScreen() {
 	const { ensureAnonymousAuth } = useAnonymousAuth();
 	const { user: currentUser } = useSession();
 
-	const { filteredSneakers, contextSneakers } = useSharedCollectionFilters({
+	const items = useSharedCollectionFilters({
 		collectionData,
 	});
-
-	useModalNavigation({ contextSneakers });
 
 	useEffect(() => {
 		if (currentUser && !currentUser.is_anonymous) {
@@ -109,7 +106,7 @@ export default function SharedCollectionScreen() {
 				collectionData={collectionData}
 				loading={loading}
 				onRefresh={handleRefresh}
-				filteredSneakers={filteredSneakers}
+				items={items}
 			/>
 			<SneakersModalWrapper />
 		</View>

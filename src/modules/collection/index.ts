@@ -1,3 +1,10 @@
+export type { Item } from './domain/item';
+export { pictureUrls, totalValue } from './domain/item';
+export type { ItemFilters } from './domain/item-list';
+export { ItemsView } from './features/browse-items/ItemsView';
 export { WishlistScreen } from './features/browse-wishes/WishlistScreen';
 export { WishButton } from './features/toggle-wish/WishButton';
+export { ItemDetails } from './features/view-item/ItemDetails';
 export { CollectionProvider } from './shared/CollectionProvider';
+export { toItem, toLegacySneaker } from './shared/legacy-sneaker';
+export { useItems, useRefreshItems } from './shared/use-items';

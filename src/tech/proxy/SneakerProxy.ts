@@ -10,40 +10,6 @@ import { mapDbCollectionToSneaker } from '@/utils/mappers';
 import { sneakerBrandOptions } from '@/validation/utils';
 
 class SneakerProxy implements SneakerHandlerInterface {
-	async getByUserId(userId: string): Promise<Sneaker[]> {
-		const { data, error } = await supabase
-			.from('collections')
-			.select(
-				`
-				*,
-				sneakers (
-					id,
-					brand_id,
-					model,
-					gender,
-					sku,
-					description,
-					image,
-					brands (
-						id,
-						name
-					)
-				)
-			`
-			)
-			.eq('user_id', userId)
-			.order('created_at', { ascending: false });
-
-		if (error) throw error;
-
-		const result =
-			data?.map((dbCollection: DbCollectionWithSneaker) =>
-				mapDbCollectionToSneaker(dbCollection)
-			) || [];
-
-		return result;
-	}
-
 	async create(
 		sneakerData: Omit<Sneaker, 'id' | 'user_id' | 'size_eu' | 'size_us'> & {
 			size: number;
