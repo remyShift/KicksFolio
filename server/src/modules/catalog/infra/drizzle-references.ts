@@ -17,8 +17,11 @@ export function createDrizzleReferences({
 	database: Database | Transaction;
 	files: Files;
 }): References {
-	async function find(condition: SQL) {
-		const [row] = await database
+	async function find(
+		condition: SQL,
+		within: Database | Transaction = database
+	) {
+		const [row] = await within
 			.select({
 				product: products,
 				brand: brands,
@@ -86,22 +89,26 @@ export function createDrizzleReferences({
 
 		describe: (reference, createdBy) => insert({ ...reference, createdBy }),
 
-		async claimPictureSearch(referenceId) {
-			// One statement, so that two people wishing it make one search.
-			const [claimed] = await database
-				.update(products)
-				.set({ pictureSearchedAt: sql`now()` })
-				.where(
-					and(
-						eq(products.id, referenceId),
-						isNull(products.imagePath),
-						isNull(products.imageUrl),
-						isNull(products.pictureSearchedAt)
+		claimPictureSearch: (referenceId) =>
+			// Undoes the claim when the reference cannot be read.
+			database.transaction(async (transaction) => {
+				// One statement, so that two people wishing it make one search.
+				const [claimed] = await transaction
+					.update(products)
+					.set({ pictureSearchedAt: sql`now()` })
+					.where(
+						and(
+							eq(products.id, referenceId),
+							isNull(products.imagePath),
+							isNull(products.imageUrl),
+							isNull(products.pictureSearchedAt)
+						)
 					)
-				)
-				.returning({ id: products.id });
-			return claimed ? find(eq(products.id, claimed.id)) : null;
-		},
+					.returning({ id: products.id });
+				return claimed
+					? find(eq(products.id, claimed.id), transaction)
+					: null;
+			}),
 
 		async releasePictureSearch(referenceId) {
 			await database
