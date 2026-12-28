@@ -20,6 +20,7 @@ import { CollectionProvider } from '@/modules/collection';
 import { NotificationsProvider } from '@/modules/notifications';
 import { SharingProvider } from '@/modules/sharing';
 import { SocialProvider } from '@/modules/social';
+import { OpenIssueProvider } from '@/support/bug-report/open-issue';
 import { askForReviewFromTimeToTime } from '@/support/store-review';
 
 import { createServerBackend } from './server-backend';
@@ -58,6 +59,7 @@ const persistOptions = {
 // Our own server when its address is given, until it replaces Supabase.
 const serverUrl = process.env.EXPO_PUBLIC_SERVER_URL;
 const {
+	openIssue,
 	accounts,
 	profiles,
 	sessions,
@@ -99,7 +101,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
 				profiles={profiles}
 				sessions={sessions}
 			>
-				<SignedInProviders>{children}</SignedInProviders>
+				<OpenIssueProvider value={openIssue}>
+					<SignedInProviders>{children}</SignedInProviders>
+				</OpenIssueProvider>
 			</AccountProvider>
 		</PersistQueryClientProvider>
 	);

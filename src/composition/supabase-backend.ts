@@ -12,6 +12,7 @@ import { readPicture } from '@/platform/read-picture';
 import { askAppleToken, openSignInPage } from '@/platform/sign-in-with';
 
 export const createSupabaseBackend = () => ({
+	openIssue: null,
 	accounts: createSupabaseAccounts(supabase, {
 		readPicture,
 		openClient,

@@ -58,6 +58,27 @@ describe('the app on our own server', () => {
 		);
 	});
 
+	it('opens an issue with the device on one line', async () => {
+		const { backend, fetch } = launch(
+			null,
+			new Response('{"number":42}', { status: 201 })
+		);
+
+		await backend.openIssue({
+			title: 'Photos upside down',
+			description: 'It happens after a rotation.',
+			device: 'iPhone 17, iOS 26.0\nKicksFolio 1.1.0 (42)',
+		});
+
+		const [url, { body }] = fetch.mock.calls[0];
+		expect(url).toBe('https://server.test/v1/bug-reports');
+		expect(JSON.parse(body)).toEqual({
+			title: 'Photos upside down',
+			description: 'It happens after a rotation.',
+			device: 'iPhone 17, iOS 26.0, KicksFolio 1.1.0 (42)',
+		});
+	});
+
 	it('sends links that open in the app or in a browser', async () => {
 		const { backend } = launch(
 			COOKIE,

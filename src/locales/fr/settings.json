@@ -59,7 +59,8 @@
 		"modal": {
 			"title": "Signaler un bug",
 			"submitButton": "Envoyer",
-			"infoText": "L'envoi ouvre un email avec votre texte et le modèle de votre appareil. Vous pouvez le relire avant qu'il parte."
+			"infoText": "L'envoi ouvre un email avec votre texte et le modèle de votre appareil. Vous pouvez le relire avant qu'il parte.",
+			"publicInfoText": "Votre texte et le modèle de votre appareil seront publics, sur la page GitHub de l'app, sans votre nom. N'y mettez rien de personnel. Un email pour le support s'ouvre aussi."
 		},
 		"fields": {
 			"title": {
