@@ -219,7 +219,8 @@ This approach ensures:
 - **Edge Functions**: Serverless API endpoints
 
 ### Development Tools
-- **ESLint & Prettier**: Code formatting and linting
+- **ESLint & Prettier**: Import rules between contexts ([ARCHITECTURE.md](ARCHITECTURE.md)) and formatting
+- **Knip**: Unused files and dependencies
 - **Husky**: Git hooks for code quality
 - **Commitizen**: Conventional commit messages
 - **Madge**: Circular dependency detection
@@ -513,6 +514,8 @@ npm start
 - `npm test` - Run all tests, or `npm test -- src/__tests__/hooks` for one folder
 - `npm run test:coverage` - Generate test coverage reports
 - `npm run format` - Format code with Prettier
+- `npm run lint` - Check the import rules
+- `npm run knip` - Find unused files and dependencies
 - `npm run build:ios` - Build for iOS (production)
 - `npm run build:android` - Build for Android (production)
 - `npm run build:all:dev` - Build development versions for all platforms

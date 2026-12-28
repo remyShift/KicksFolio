@@ -1,0 +1,57 @@
+# Architecture
+
+The app is moving from technical folders (`components/`, `hooks/`, `domain/`, `tech/`) to one folder per business context. New code goes in the target structure. Old folders only shrink, and disappear with the last migrated slice.
+
+## Structure
+
+```
+src/
+├── app/                     Expo Router routes, no logic
+├── modules/<context>/
+│   ├── domain/              Types and rules, plain functions
+│   ├── features/<slice>/    One user intent: screen, hook, use case, tests
+│   ├── infra/               Adapters: backend and in-memory
+│   ├── shared/              What at least three slices of the context use
+│   └── index.ts             The only door into the context
+├── composition/             Chooses the adapters and gives them to the contexts
+├── kernel/                  ShoeSize, nothing else
+├── ui/                      Components that know no context
+├── platform/                Device and local storage
+└── support/                 Settings, changelog, bug report
+```
+
+A folder is created with the first file that needs it.
+
+## Contexts
+
+| Context         | Holds                                                               |
+| --------------- | ------------------------------------------------------------------- |
+| `collection`    | `Item`, what I own, and `Wish`, a reference I want                  |
+| `catalog`       | `Reference`, a sneaker model shared by everyone                     |
+| `sharing`       | `SharedCollection`, a read-only link, never with the price paid     |
+| `social`        | `Follow`, the feed and other collectors' profiles                   |
+| `notifications` | The list, the unread ones, the device registration                  |
+| `account`       | Identity and session. Other contexts receive an `accountId`         |
+
+## Import rules
+
+`npm run lint` checks them (`lint/module-boundaries.js`).
+
+- `domain/` and `kernel/` import no package. A domain imports only itself, the kernel and types from `catalog`.
+- A slice never imports another slice. Duplicate until the third occurrence, then move it to `shared/`.
+- A context is imported through its `index.ts`. Only `collection`, `sharing` and `social` import `catalog`.
+- Only `infra/` talks to the backend, and only `composition/` imports `infra/`. Tests can use the in-memory adapters.
+- A slice holds 15 files at most. Beyond that, split it by intention.
+
+## Ports
+
+- A port is a type written with business words, in the domain, created by the first slice that needs it.
+- No `update(id, partial)`: a use case changes the whole object, then the repository saves it.
+- An adapter turns a backend error into a business error. It is logged once, at the top.
+
+## Tests
+
+- Domain: every rule, without mocks.
+- Use case and screen: with the in-memory adapters, never a mocked backend client.
+- Adapter: the in-memory one and the backend one pass the same suite.
+- Untested code gets a test of its current behaviour before it moves. That test goes when the slice's own tests replace it.

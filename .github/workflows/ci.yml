@@ -25,6 +25,8 @@ jobs:
             - run: npm ci
             - run: npm run format:check
             - run: npm run typecheck
+            - run: npm run lint
+            - run: npm run knip
             - run: npm test
             # Metro resolves every import of the app, which neither tsc nor the tests do. No native build here.
             - run: npx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"

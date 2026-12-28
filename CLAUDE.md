@@ -4,13 +4,14 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 
 ## Rules
 
+- New code follows [ARCHITECTURE.md](ARCHITECTURE.md): one folder per business context, one per user intent inside it. Lint checks who imports whom.
 - Every string the app shows is in `src/locales/fr/` and `src/locales/en/`: a key added to one is added to the other.
 - An `EXPO_PUBLIC_` variable is compiled into the app, where anyone can read it: never put a secret in one.
 - Sizes exist in US and EU: a change that reads or writes one is checked in both units.
 
 ## Working
 
-- Done means `npm run format:check`, `npm run typecheck` and `npm test` all pass. CI runs the same three, then bundles the app with `npx expo export`. `npm run format` applies Prettier.
+- Done means `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run knip` and `npm test` all pass. CI runs the same five, then bundles the app with `npx expo export`. `npm run format` applies Prettier.
 - Jest runs every `*.test.ts(x)` file under `src/`. `src/__tests__/setup/` mocks the stores and some hooks for all of them: a test of one of those calls `jest.unmock` on it first.
 - A bug fix comes with the test that failed before it. Never skip a test to get a green run.
 - A mock only stands at a boundary the test cannot cross (network, native module, router). When a mocked file moves, its mocks move with it.
