@@ -127,9 +127,9 @@
 					"required": "Veuillez entrer un SKU.",
 					"notFound": "Aucune donnée trouvée pour ce SKU.",
 					"notFoundOptional": "Aucune paire trouvée pour ce SKU. Corrige-le ou laisse-le vide.",
-					"unavailable": "La recherche du SKU ne répond pas. Réessaie ou laisse-le vide.",
-					"women": "Ce SKU est un modèle femme. Coche « WMNS ? ».",
-					"men": "Ce SKU est un modèle homme. Décoche « WMNS ? »."
+					"unavailable": "Impossible de chercher ce SKU pour le moment. Laisse-le vide ou réessaie plus tard.",
+					"women": "Ce SKU est en tailles femme. Coche « WMNS ? » et vérifie la taille.",
+					"men": "Ce SKU est en tailles homme. Décoche « WMNS ? » et vérifie la taille."
 				},
 				"barcode": {
 					"notFound": "Aucune donnée trouvée pour ce code-barres."

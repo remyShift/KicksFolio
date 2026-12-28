@@ -1,4 +1,8 @@
+import { useRef } from 'react';
+
 import { useTranslation } from 'react-i18next';
+
+import { useMutation } from '@tanstack/react-query';
 
 import { type FoundReference, useReferenceSearch } from '@/modules/catalog';
 import { toast } from '@/ui/toast';
@@ -13,25 +17,37 @@ const errorOf = (key: string) =>
 export function useIdentify() {
 	const { t } = useTranslation();
 	const { bySku } = useReferenceSearch();
+	// Kept for the next submit: only the first answer for a new SKU has its price.
+	const last = useRef<{ sku: string; found: FoundReference } | null>(null);
+	// A mutation, so that a failure is logged with the others.
+	const search = useMutation({
+		mutationFn: (sku: string) => bySku(sku),
+		onMutate: () =>
+			toast.info(
+				t('collection.messages.searching.title'),
+				t('collection.messages.searching.description')
+			),
+	});
+
+	async function find(sku: string) {
+		if (last.current?.sku === sku) return last.current.found;
+
+		const found = await search.mutateAsync(sku).catch(() => {
+			throw errorOf('unavailable');
+		});
+		if (!found) throw errorOf('notFoundOptional');
+		last.current = { sku, found };
+		return found;
+	}
 
 	return async (draft: ItemDraft): Promise<ItemDraft> => {
 		if (!draft.typedSku) return draft;
 
-		toast.info(
-			t('collection.messages.searching.title'),
-			t('collection.messages.searching.description')
-		);
-		let found: FoundReference | null;
-		try {
-			found = await bySku(draft.typedSku);
-		} catch {
-			throw errorOf('unavailable');
-		}
-		if (!found) throw errorOf('notFoundOptional');
+		const found = await find(draft.typedSku);
+		// The catalogue keeps a unisex model as a model for men.
+		const gender = found.gender ?? 'men';
 		// The size was typed for the other one.
-		if (found.gender && found.gender !== genderOf(draft.isForWomen)) {
-			throw errorOf(found.gender);
-		}
+		if (gender !== genderOf(draft.isForWomen)) throw errorOf(gender);
 		return { ...draft, found };
 	};
 }

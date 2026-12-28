@@ -298,12 +298,12 @@ describe('AddItemForm, when the owner fills everything', () => {
 			async () => {
 				throw new Error('offline');
 			},
-			'The search of the SKU does not answer. Try again or leave it empty.',
+			'The SKU cannot be searched for now. Leave it empty or try again later.',
 		],
 		[
 			'is a model for women',
 			async () => ({ ...FOUND, gender: 'women' }),
-			'This SKU is a model for women. Tick "WMNS ?".',
+			'This SKU comes in women\'s sizes. Tick "WMNS ?" and check the size.',
 		],
 	])(
 		'says that the SKU %s, and adds without it once it is empty',
@@ -322,6 +322,38 @@ describe('AddItemForm, when the owner fills everything', () => {
 			expect(await added(context)).toMatchObject({
 				details: { reference: { model: 'My runner', sku: null } },
 			});
+		}
+	);
+
+	it('keeps the estimated value when the first submit does not go through', async () => {
+		// The catalogue, which answers the next searches, has no price.
+		bySku.mockResolvedValue({ ...FOUND, estimatedValue: null });
+		bySku.mockResolvedValueOnce(FOUND);
+		const context = await fillAll('TEST01-001');
+		context.add.mockRejectedValueOnce(new Error('offline'));
+
+		await press('add-button');
+		await waitFor(() => expect(error()).toBeTruthy());
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({ estimatedValue: 120 });
+	});
+
+	it.each(['men', null] as const)(
+		'asks for the size of men when the gender of the SKU is %s',
+		async (gender) => {
+			bySku.mockResolvedValue({ ...FOUND, gender });
+			const context = await fillAll('TEST01-001');
+			await press('isForWomen-checkbox');
+
+			await press('add-button');
+
+			await waitFor(() =>
+				expect(error()).toBe(
+					'This SKU comes in men\'s sizes. Untick "WMNS ?" and check the size.'
+				)
+			);
+			expect(context.add).not.toHaveBeenCalled();
 		}
 	);
 

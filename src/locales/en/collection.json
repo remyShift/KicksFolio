@@ -127,9 +127,9 @@
 					"required": "Please enter a SKU.",
 					"notFound": "No data found for this SKU.",
 					"notFoundOptional": "No sneaker found for this SKU. Correct it or leave it empty.",
-					"unavailable": "The search of the SKU does not answer. Try again or leave it empty.",
-					"women": "This SKU is a model for women. Tick \"WMNS ?\".",
-					"men": "This SKU is a model for men. Untick \"WMNS ?\"."
+					"unavailable": "The SKU cannot be searched for now. Leave it empty or try again later.",
+					"women": "This SKU comes in women's sizes. Tick \"WMNS ?\" and check the size.",
+					"men": "This SKU comes in men's sizes. Untick \"WMNS ?\" and check the size."
 				},
 				"barcode": {
 					"notFound": "No data found for this barcode."
