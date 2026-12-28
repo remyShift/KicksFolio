@@ -53,7 +53,8 @@ export function createAuth({
 			},
 		}),
 		// Counted from the last day it was used. The app has no reason to ask again.
-		session: { expiresIn: 365 * 24 * 60 * 60 },
+		// Without `freshAge`, deleting an account would need a session of less than a day.
+		session: { expiresIn: 365 * 24 * 60 * 60, freshAge: 0 },
 		emailAndPassword: {
 			enabled: true,
 			sendResetPassword: ({ user, url: link }, request) =>
@@ -81,7 +82,7 @@ export function createAuth({
 		account: { encryptOAuthTokens: true },
 		// Gives the session of the browser back to the app.
 		plugins: [expo()],
-		// Asks for the password, or for a session of less than a day.
+		// Checks the password when it is given. The app asks to confirm, for Google and Apple too.
 		user: {
 			deleteUser: {
 				enabled: true,

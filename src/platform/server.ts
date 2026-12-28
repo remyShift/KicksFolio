@@ -46,6 +46,9 @@ export const readSessionCookie = (cookies: string | null) =>
 		cookies ?? ''
 	)?.[0] ?? null;
 
+/** How the server says that it closed the session. */
+const CLOSED_SESSION = /better-auth\.session_token=(?:[;,]|$)/;
+
 async function readError(response: Response) {
 	try {
 		const answer = await response.json();
@@ -122,7 +125,11 @@ export function createServer({
 				}
 				throw error;
 			}
-			openSession(response.headers.get('set-cookie'));
+			const cookies = response.headers.get('set-cookie');
+			const isOpened = openSession(cookies);
+			if (!isOpened && CLOSED_SESSION.test(cookies ?? '')) {
+				saveCookie?.(null);
+			}
 			return response.status === 204
 				? (undefined as Answer)
 				: response.json();

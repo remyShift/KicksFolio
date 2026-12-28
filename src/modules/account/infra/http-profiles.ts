@@ -23,7 +23,7 @@ type Me = {
 export function createHttpProfiles(
 	server: Server,
 	readPicture: (address: string) => Promise<ArrayBuffer>
-): Omit<Profiles, 'change' | 'remove'> {
+): Profiles {
 	const readMe = () => server.call<Me>('GET', '/v1/me');
 
 	const takeProviderPicture = async () => {
@@ -48,11 +48,36 @@ export function createHttpProfiles(
 					size,
 					sizeUnit,
 					instagramUsername: null,
-					isInstagramVisible: false,
+					isInstagramVisible: true,
 				})
 				.catch(refuse);
 			// The profile is complete without it.
 			await takeProviderPicture().catch(() => {});
+		},
+
+		change: async (_accountId, { pictureUri, ...changes }) => {
+			if (Object.keys(changes).length > 0) {
+				const { profile } = await readMe();
+				if (!profile) throw new Error('No profile to change');
+				const { instagram = profile.instagramUsername, ...others } =
+					changes;
+				// The server replaces the whole profile.
+				await server
+					.call('PUT', '/v1/me/profile', {
+						...profile,
+						...others,
+						instagramUsername: instagram,
+					})
+					.catch(refuse);
+			}
+			if (pictureUri) {
+				const picture = await readPicture(pictureUri);
+				await server.call('PUT', '/v1/me/picture', picture);
+			}
+		},
+
+		remove: async () => {
+			await server.call('POST', '/api/auth/delete-user', {});
 		},
 	};
 }

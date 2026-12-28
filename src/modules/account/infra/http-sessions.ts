@@ -41,7 +41,6 @@ export function createHttpSessions(
 
 		signOut: async () => {
 			await server.call('POST', '/api/auth/sign-out', {});
-			cookie.save(null);
 		},
 	};
 }
