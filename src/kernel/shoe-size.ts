@@ -4,7 +4,8 @@ export type Gender = 'men' | 'women';
 
 const GENDERS: Gender[] = ['men', 'women'];
 
-const SIZE_CHART = [
+/** The sizes of Nike, where a US size has one EU size. */
+const NIKE_SIZES = [
 	{ usMen: 3, usWomen: 4.5, eu: 35 },
 	{ usMen: 3.5, usWomen: 5, eu: 35.5 },
 	{ usMen: 4, usWomen: 5.5, eu: 36 },
@@ -32,6 +33,18 @@ const SIZE_CHART = [
 	{ usMen: 15, usWomen: 16.5, eu: 49.5 },
 	{ usMen: 15.5, usWomen: 17, eu: 50 },
 ];
+
+/** The EU sizes that Nike does not make, as New Balance and Asics read them. */
+const OTHER_EU_SIZES = [
+	{ usMen: 4.5, usWomen: 6, eu: 37 },
+	{ usMen: 6.5, usWomen: 8, eu: 39.5 },
+	{ usMen: 8, usWomen: 9.5, eu: 41.5 },
+	{ usMen: 9.5, usWomen: 11, eu: 43.5 },
+	{ usMen: 12, usWomen: 13.5, eu: 46.5 },
+];
+
+/** The first match counts: a US size becomes the EU size of Nike. */
+const SIZE_CHART = [...NIKE_SIZES, ...OTHER_EU_SIZES];
 
 type SizeChartRow = (typeof SIZE_CHART)[number];
 

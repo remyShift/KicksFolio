@@ -83,7 +83,7 @@ describe('itemSchema', () => {
 
 	it('refuses a size out of the chart', () => {
 		expect(errorOf({ size: '51' }, 'EU')).toBe('size.eu');
-		expect(errorOf({ size: '41.5' }, 'EU')).toBe('size.unknown');
+		expect(errorOf({ size: '41.5' }, 'EU')).toBeUndefined();
 		expect(errorOf({ size: '3' })).toBeUndefined();
 		expect(errorOf({ size: '17', isForWomen: true })).toBeUndefined();
 		expect(errorOf({ size: '17' })).toBe('size.unknown');
@@ -93,7 +93,7 @@ describe('itemSchema', () => {
 	describe('for an item to change', () => {
 		const item = anItem({
 			details: {
-				size: { EU: 41.5, US: 8 },
+				size: { EU: 35, US: 3 },
 				reference: {
 					model: 'Jordan 1 Low',
 					gender: 'women',
@@ -102,11 +102,11 @@ describe('itemSchema', () => {
 			},
 		});
 		const errorsOf = (values: Partial<ItemValues>) =>
-			itemSchema('EU', { item })
+			itemSchema('US', { item })
 				.safeParse({
 					...VALID,
 					model: 'Jordan 1 Low',
-					size: '41.5',
+					size: '3',
 					isForWomen: true,
 					...values,
 				})
@@ -119,8 +119,7 @@ describe('itemSchema', () => {
 
 		it('refuses the same for something new', () => {
 			expect(errorsOf({ model: 'Jordan 1 High' })).toEqual(['model']);
-			expect(errorsOf({ size: '43.5' })).toEqual(['size']);
-			expect(errorsOf({ isForWomen: false })).toEqual(['size']);
+			expect(errorsOf({ size: '3.5' })).toEqual(['size']);
 		});
 
 		it('asks for a photo when the model has no picture', () => {

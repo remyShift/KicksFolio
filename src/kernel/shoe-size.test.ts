@@ -29,12 +29,30 @@ describe('convertSize', () => {
 		expect(convertSize(us, 'US', 'EU', 'women')).toBe(eu);
 	});
 
+	it.each([
+		[37, 4.5, 36.5],
+		[39.5, 6.5, 39],
+		[41.5, 8, 41],
+		[43.5, 9.5, 43],
+		[46.5, 12, 46],
+	])('reads EU %d as US men %d, which is EU %d first', (eu, us, nike) => {
+		expect(convertSize(eu, 'EU', 'US', 'men')).toBe(us);
+		expect(convertSize(eu, 'EU', 'US', 'women')).toBe(us + 1.5);
+		expect(convertSize(us, 'US', 'EU', 'men')).toBe(nike);
+	});
+
+	it('knows every half size of the EU range', () => {
+		for (let size = 35; size <= 50; size += 0.5) {
+			expect(isSize(size, 'EU', 'men')).toBe(true);
+		}
+	});
+
 	it('keeps a size already in the right unit, even outside the chart', () => {
-		expect(convertSize(37, 'EU', 'EU', 'men')).toBe(37);
+		expect(convertSize(51, 'EU', 'EU', 'men')).toBe(51);
 	});
 
 	it.each([
-		[37, 'EU', 'men'],
+		[51, 'EU', 'men'],
 		[3, 'US', 'women'],
 		[16, 'US', 'men'],
 	] as const)('refuses %d %s for %s', (size, unit, gender) => {
@@ -49,7 +67,8 @@ describe('convertSize', () => {
 describe('isSize', () => {
 	it.each([
 		[42, 'EU', 'men', true],
-		[37, 'EU', 'men', false],
+		[41.5, 'EU', 'men', true],
+		[41.2, 'EU', 'men', false],
 		[3, 'US', 'men', true],
 		[3, 'US', 'women', false],
 	] as const)('%d %s for %s: %s', (size, unit, gender, expected) => {
@@ -79,6 +98,7 @@ describe('toBothUnits', () => {
 	it('uses the given unit', () => {
 		expect(toBothUnits(44.5, 'men', 'EU')).toEqual({ eu: 44.5, us: 10.5 });
 		expect(toBothUnits(12, 'women', 'US')).toEqual({ eu: 44.5, us: 12 });
+		expect(toBothUnits(41.5, 'men', 'EU')).toEqual({ eu: 41.5, us: 8 });
 	});
 
 	it('guesses the unit when there is none', () => {
@@ -87,7 +107,7 @@ describe('toBothUnits', () => {
 	});
 
 	it('refuses a size outside the chart', () => {
-		expect(() => toBothUnits(41.5, 'men', 'EU')).toThrow('non supportée');
+		expect(() => toBothUnits(51, 'men', 'EU')).toThrow('non supportée');
 	});
 });
 

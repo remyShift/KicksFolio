@@ -60,10 +60,12 @@ describe('useAddItem', () => {
 
 	it('sends nothing for a size that does not exist', async () => {
 		const { result, add } = await setup();
-		const draft = aDraft({ size: { value: 41.5, unit: 'EU' } });
+		const draft = aDraft({ size: { value: 17, unit: 'US' } });
 
 		await act(async () => {
-			await expect(result.current.addItem(draft)).rejects.toThrow('41.5');
+			await expect(result.current.addItem(draft)).rejects.toThrow(
+				'17 US'
+			);
 		});
 
 		expect(add).not.toHaveBeenCalled();
