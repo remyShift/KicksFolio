@@ -37,7 +37,7 @@ function isInColor(node) {
 						: at.type === 'VariableDeclarator'
 							? at.id.name
 							: undefined;
-		if (name !== undefined) return /color$/i.test(String(name));
+		if (name !== undefined && /color$/i.test(String(name))) return true;
 		if (at.type.endsWith('Statement') || at.type.includes('Function')) {
 			return false;
 		}
