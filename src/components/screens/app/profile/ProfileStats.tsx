@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FollowButton } from '@/modules/social';
-import { useCurrencyStore } from '@/store/useCurrencyStore';
+import { useFormatPrice } from '@/platform/preferences/price';
 import { ProfileUser } from '@/types/user';
 
 interface ProfileStatsProps {
@@ -19,7 +19,7 @@ export default function ProfileStats({
 	canFollow,
 }: ProfileStatsProps) {
 	const { t } = useTranslation();
-	const { convertAndFormatdPrice } = useCurrencyStore();
+	const formatPrice = useFormatPrice();
 
 	return (
 		<View className="flex justify-center">
@@ -61,7 +61,7 @@ export default function ProfileStats({
 
 			<View className="p-3 rounded-lg">
 				<Text className="font-open-sans-bold text-xl text-gray-900">
-					{convertAndFormatdPrice(totalValue)}
+					{formatPrice(totalValue)}
 				</Text>
 				<Text className="font-open-sans text-base">
 					{t('ui.labels.value')}

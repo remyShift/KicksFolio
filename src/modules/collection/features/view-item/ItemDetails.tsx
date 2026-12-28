@@ -8,8 +8,8 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { PhotoCarousel } from '@/components/ui/images/photoCaroussel/PhotoCarousel';
 import { formatSize } from '@/kernel/shoe-size';
-import { useCurrencyStore } from '@/store/useCurrencyStore';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
+import { useFormatPrice } from '@/platform/preferences/price';
 
 import { type Item, pictureUrls } from '../../domain/item';
 import { ConditionBar } from './ConditionBar';
@@ -22,8 +22,8 @@ type ItemDetailsProps = {
 
 export function ItemDetails({ item, action }: ItemDetailsProps) {
 	const { t } = useTranslation();
-	const { currentUnit } = useSizeUnitStore();
-	const { convertAndFormatdPrice } = useCurrencyStore();
+	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
+	const formatPrice = useFormatPrice();
 	const { reference, size, hasOriginalBox, isDeadstock } = item.details;
 
 	const photos = pictureUrls(item).map((uri, index) => ({
@@ -89,7 +89,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 						name={t('collection.fields.value')}
 						value={
 							item.estimatedValue
-								? convertAndFormatdPrice(item.estimatedValue)
+								? formatPrice(item.estimatedValue)
 								: 'N/A'
 						}
 						isLast

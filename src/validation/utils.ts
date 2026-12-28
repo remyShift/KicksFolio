@@ -1,5 +1,5 @@
 import { isInSizeRange } from '@/kernel/shoe-size';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 
 export const validateSneakerSize = (val: string) =>
-	isInSizeRange(Number(val), useSizeUnitStore.getState().currentUnit);
+	isInSizeRange(Number(val), usePreferences.getState().sizeUnit);

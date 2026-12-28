@@ -12,7 +12,7 @@ import EditImagesButton from '@/components/ui/buttons/EditImagesButton';
 import NextButton from '@/components/ui/buttons/NextButton';
 import { PhotoCarousel } from '@/components/ui/images/photoCaroussel/PhotoCarousel';
 import ErrorMsg from '@/components/ui/text/ErrorMsg';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 
 import type { ItemDraft } from '../../domain/new-item';
 import { itemSchema, type ItemValues } from './item-schema';
@@ -58,7 +58,7 @@ export function ItemForm({
 	action,
 }: ItemFormProps) {
 	const { t } = useTranslation();
-	const { currentUnit: unit } = useSizeUnitStore();
+	const unit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const [step, setStep] = useState(firstStep);
 	const [isTyping, setIsTyping] = useState(false);
 

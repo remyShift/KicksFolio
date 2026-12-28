@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { cleanup } from '@testing-library/react-native';
 
 import i18n from '@/locales/i18n';
@@ -9,18 +11,15 @@ import './ui';
 
 afterEach(async () => {
 	await cleanup();
+	await AsyncStorage.clear();
 	jest.clearAllTimers();
 });
 
-jest.mock('@react-native-async-storage/async-storage', () => ({
-	__esModule: true,
-	default: {
-		getItem: jest.fn(),
-		setItem: jest.fn(),
-		removeItem: jest.fn(),
-		clear: jest.fn(),
-	},
-}));
+jest.mock('@react-native-async-storage/async-storage', () =>
+	jest.requireActual(
+		'@react-native-async-storage/async-storage/jest/async-storage-mock'
+	)
+);
 
 jest.mock('expo-secure-store', () => ({
 	getItemAsync: jest.fn().mockResolvedValue(null),

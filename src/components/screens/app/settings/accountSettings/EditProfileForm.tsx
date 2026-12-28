@@ -19,7 +19,7 @@ import { useAuth } from '@/hooks/auth/useAuth';
 import { useFormController } from '@/hooks/form/useFormController';
 import useToast from '@/hooks/ui/useToast';
 import { useSizeConversion } from '@/hooks/useSizeConversion';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 import {
 	createEditProfileSchema,
 	EditProfileFormData,
@@ -36,7 +36,7 @@ export default function EditProfileForm() {
 	const sizeInputRef = useRef<TextInputInstance>(null);
 
 	const storedSize = user!.sneaker_size;
-	const { currentUnit } = useSizeUnitStore();
+	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const defaultSize = currentUnit === 'EU' ? 42 : 9.5;
 	// Empty when the stored size has no equivalent in the unit on display.
 	const shownSize =

@@ -6,7 +6,7 @@ import { FlatList, RefreshControl, Text, View } from 'react-native';
 import MainButton from '@/components/ui/buttons/MainButton';
 import Title from '@/components/ui/text/Title';
 import { formatSize, type SizeUnit } from '@/kernel/shoe-size';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
+import { usePreferences } from '@/platform/preferences/preferences';
 import {
 	useViewDisplayStateStore,
 	ViewDisplayState,
@@ -55,7 +55,7 @@ export function ItemsView({
 	onAdd,
 	onRemove,
 }: ItemsViewProps) {
-	const { currentUnit } = useSizeUnitStore();
+	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const { viewDisplayState } = useViewDisplayStateStore();
 	const [sort, setSort] = useState(BY_NAME);
 	const [chosen, setChosen] = useState<{

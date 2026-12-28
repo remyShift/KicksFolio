@@ -3,10 +3,12 @@ import { Alert, Linking } from 'react-native';
 
 import { useSession } from '@/contexts/authContext';
 import useToast from '@/hooks/ui/useToast';
+import {
+	type Preferences,
+	setPreference,
+	usePreferences,
+} from '@/platform/preferences/preferences';
 import { useBugReportStore } from '@/store/useBugReportStore';
-import { useCurrencyStore } from '@/store/useCurrencyStore';
-import { useLanguageStore } from '@/store/useLanguageStore';
-import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 
 import SettingsCategory from '../shared/SettingsCategory';
 import SettingsMenuItem from '../shared/SettingsMenuItem';
@@ -18,22 +20,22 @@ import SizeUnitToggle from './SizeUnitToggle';
 export default function AppSettings() {
 	const { t } = useTranslation();
 	const { user } = useSession();
-	const { currentLanguage, setLanguage } = useLanguageStore();
-	const { currentUnit, setUnit } = useSizeUnitStore();
-	const { currentCurrency, setCurrency } = useCurrencyStore();
+	const { language, sizeUnit, currency } = usePreferences();
 	const { showSuccessToast, showErrorToast } = useToast();
 	const { setIsVisible } = useBugReportStore();
 
-	const handleLanguageChange = (newLanguage: 'en' | 'fr') => {
-		setLanguage(newLanguage);
+	const handleLanguageChange = async (
+		newLanguage: Preferences['language']
+	) => {
+		await setPreference('language', newLanguage);
 		showSuccessToast(
 			t('settings.language.title'),
 			t('settings.language.description')
 		);
 	};
 
-	const handleUnitChange = (newUnit: 'US' | 'EU') => {
-		setUnit(newUnit);
+	const handleUnitChange = (newUnit: Preferences['sizeUnit']) => {
+		setPreference('sizeUnit', newUnit);
 		showSuccessToast(
 			t('settings.sizeUnit.title'),
 			t('settings.sizeUnit.description', {
@@ -42,8 +44,8 @@ export default function AppSettings() {
 		);
 	};
 
-	const handleCurrencyChange = (newCurrency: 'USD' | 'EUR') => {
-		setCurrency(newCurrency);
+	const handleCurrencyChange = (newCurrency: Preferences['currency']) => {
+		setPreference('currency', newCurrency);
 		showSuccessToast(
 			t('settings.currency.title'),
 			t('settings.currency.description')
@@ -101,7 +103,7 @@ export default function AppSettings() {
 				label={t('settings.titles.language')}
 				rightElement={
 					<LanguageToggle
-						currentLanguage={currentLanguage}
+						currentLanguage={language}
 						onToggle={handleLanguageChange}
 					/>
 				}
@@ -115,7 +117,7 @@ export default function AppSettings() {
 				label={t('settings.titles.sizeUnit')}
 				rightElement={
 					<SizeUnitToggle
-						currentUnit={currentUnit}
+						currentUnit={sizeUnit}
 						onToggle={handleUnitChange}
 					/>
 				}
@@ -129,7 +131,7 @@ export default function AppSettings() {
 				label={t('settings.titles.currency')}
 				rightElement={
 					<CurrencyToggle
-						currentCurrency={currentCurrency}
+						currentCurrency={currency}
 						onToggle={handleCurrencyChange}
 					/>
 				}
