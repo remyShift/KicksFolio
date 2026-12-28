@@ -13,6 +13,13 @@ const SAMBA: NewReference = {
 	imageUrl: 'https://images.test/samba.jpg',
 };
 
+const DESCRIBED = {
+	brandId: 2,
+	model: 'Gazelle',
+	gender: 'men',
+	description: null,
+} as const;
+
 /** What every `References` does. `create` starts from an empty catalogue. */
 export function itBehavesLikeReferences(create: () => Promise<References>) {
 	it('finds a reference by its SKU', async () => {
@@ -51,5 +58,72 @@ export function itBehavesLikeReferences(create: () => Promise<References>) {
 		expect(await references.bySku('B75806')).toMatchObject({
 			model: 'Samba OG',
 		});
+	});
+
+	it('gives the models of a brand and a gender, the oldest first', async () => {
+		const references = await create();
+		const describe = (
+			model: string,
+			brandId = 2,
+			gender = 'men' as const
+		) =>
+			references.describe(
+				{ brandId, model, gender, description: null },
+				null
+			);
+		const first = await describe('Zebra');
+		const second = await describe('Alpha');
+		await describe('Of Nike', 1);
+		await references.add(SAMBA);
+
+		expect(await references.claimModels(2, 'men')).toEqual([
+			{ id: first, model: 'Zebra' },
+			{ id: second, model: 'Alpha' },
+		]);
+	});
+
+	it('gives a reference to complete to one caller only', async () => {
+		const references = await create();
+		const id = await references.describe(DESCRIBED, null);
+
+		const claims = await Promise.all([
+			references.claimPictureSearch(id),
+			references.claimPictureSearch(id),
+		]);
+
+		expect(claims.filter(Boolean)).toEqual([
+			{
+				id,
+				brand: { id: 2, name: 'Adidas' },
+				model: 'Gazelle',
+				sku: null,
+				gender: 'men',
+				description: null,
+				imageUrl: null,
+			},
+		]);
+		expect(await references.claimPictureSearch(id)).toBeNull();
+
+		await references.releasePictureSearch(id);
+		expect(await references.claimPictureSearch(id)).toMatchObject({ id });
+	});
+
+	it('fills what a reference misses', async () => {
+		const references = await create();
+		const id = await references.describe(DESCRIBED, null);
+
+		await references.complete(id, {
+			imageUrl: 'https://images.test/gazelle.jpg',
+			description: 'Green',
+			sku: 'BB5476',
+		});
+
+		expect(await references.bySku('BB5476')).toMatchObject({
+			id,
+			model: 'Gazelle',
+			description: 'Green',
+			imageUrl: 'https://images.test/gazelle.jpg',
+		});
+		expect(await references.claimPictureSearch(id)).toBeNull();
 	});
 }

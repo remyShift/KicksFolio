@@ -4,6 +4,7 @@ import type { Route } from '../http/route';
 import type { CountWithin } from '../kernel/limit';
 import { accountRoutes } from '../modules/account/routes';
 import {
+	completeReference,
 	dailyQuota,
 	searchReferenceRoute,
 	type SneakerSource,
@@ -40,12 +41,14 @@ export function createRoutes(dependencies: {
 	const notifier = createNotifier(dependencies);
 	const references = createDrizzleReferences(dependencies);
 	const maySearch = dailyQuota(countWithin);
+	const catalog = { references, source, maySearch };
+	const complete = completeReference(catalog);
 
 	return [
 		health,
 		...accountRoutes(dependencies),
-		searchReferenceRoute({ references, source, maySearch }),
-		...collectionRoutes({ ...dependencies, notifier, maySearch }),
+		searchReferenceRoute(catalog),
+		...collectionRoutes({ ...dependencies, notifier, complete }),
 		...sharingRoutes(dependencies),
 		...socialRoutes({ ...dependencies, notifier }),
 		...notificationRoutes(dependencies),

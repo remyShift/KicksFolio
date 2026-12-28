@@ -42,7 +42,7 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 `GET /v1/references/search` looks in the catalogue, then in KicksDB, whose answer joins the catalogue. A SKU or an outside picture gets in this way, or the one below: the app then names the SKU in the item it adds, and what it says of a picture is ignored. Without `KICKSDB_API_KEY`, only the catalogue is searched. The free plan of KicksDB gives 1,000 calls a month: the server stops at 900 over any 31 days (`search-quota.ts`), and then only the catalogue answers. Another source is another adapter: a `SneakerSource` beside `infra/kicksdb.ts`, chosen in `main.ts`.
 
-A reference described by hand has no picture. When someone wishes one, `complete-reference.ts` asks the source for it by its SKU, or else by its name, once for each reference. A name only counts when a single result has the same brand, model and gender: everyone sees the picture.
+A reference described by hand has no picture. When someone wishes one, `completeReference` asks the source for it by its SKU, or else by its name, once for each reference. A name only counts when a single result has the same brand, model and gender: everyone sees the picture.
 
 ## Pictures
 

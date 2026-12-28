@@ -6,9 +6,7 @@ import type { Files } from '../../files/files';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { BusinessError } from '../../kernel/business-error';
-import { completeReference } from '../catalog/complete-reference';
-import type { MaySearch } from '../catalog/domain/search-quota';
-import type { SneakerSource } from '../catalog/domain/sneaker-source';
+import type { CompleteReference } from '../catalog';
 import { toReference } from '../catalog/infra/rows';
 import { brands, products, sneakerDetails } from '../catalog/infra/schema';
 import type { Notifier } from '../notifications/notifier';
@@ -23,11 +21,10 @@ const itemAddress = z.object({ itemId: z.uuid() });
 export function collectionRoutes(dependencies: {
 	database: Database;
 	files: Files;
-	source: SneakerSource;
-	maySearch: MaySearch;
+	complete: CompleteReference;
 	notifier: Notifier;
 }): Route[] {
-	const { database, files, notifier } = dependencies;
+	const { database, files, notifier, complete } = dependencies;
 
 	return [
 		{
@@ -145,7 +142,7 @@ export function collectionRoutes(dependencies: {
 					}
 					throw error;
 				}
-				await completeReference(dependencies, account.id, referenceId);
+				await complete(account.id, referenceId);
 				res.status(204).end();
 			},
 		},
