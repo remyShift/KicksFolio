@@ -16,6 +16,7 @@
     "db:import": "tsx scripts/run-import.ts"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.32",
     "@vercel/blob": "^3.0.1",
     "@vercel/functions": "^4.0.8",
     "better-auth": "^1.7.32",

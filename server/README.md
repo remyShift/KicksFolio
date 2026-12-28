@@ -50,6 +50,12 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later, at the next photo of its owner. `PUT /v1/me/picture` replaces the picture of the profile. A file is removed after its row: if that fails, it stays in the storage and the error is logged.
 
+## Google and Apple
+
+The app gets a token from Apple by itself, and sends it to `POST /api/auth/sign-in/social`. For Google, the same route gives a page to open in the browser, which comes back to `kicksfolio://` with the session. It needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, whose redirect address at Google is `<BETTER_AUTH_URL>/api/auth/callback/google`.
+
+Someone who signs in this way joins the account that has the same address, but only if this address was confirmed. A new account has no profile until its owner chooses a username.
+
 ## Emails
 
 Resend sends the link to reset a password, and the one to confirm an address after signing up. It needs `RESEND_API_KEY` and `EMAIL_FROM`. Without them, a local server prints the emails, and a deployed one only logs that they did not leave. The app chooses where a link leads, with `redirectTo` or `callbackURL`: only `kicksfolio://` is accepted.
