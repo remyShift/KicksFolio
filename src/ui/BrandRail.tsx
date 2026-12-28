@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, View } from 'react-native';
 
-import BrandTitle from '@/components/ui/text/BrandTitle';
+import { Title } from './Title';
 
 const LOGOS: Record<string, number> = {
 	nike: require('@/assets/images/brands/nike.png'),
@@ -36,9 +36,9 @@ export function BrandRail<T>({
 
 	return (
 		<View className="pb-4">
-			<BrandTitle
-				content={brand ?? t('ui.labels.unknownBrand')}
-				brandLogo={brand ? LOGOS[brand.toLowerCase()] : undefined}
+			<Title
+				content={(brand ?? t('ui.labels.unknownBrand')).toUpperCase()}
+				logo={brand ? LOGOS[brand.toLowerCase()] : undefined}
 			/>
 			<FlatList
 				horizontal

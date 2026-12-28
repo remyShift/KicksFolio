@@ -5,9 +5,9 @@ import { Image } from 'expo-image';
 
 import Feather from '@expo/vector-icons/Feather';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import Title from '@/components/ui/text/Title';
+import { MainButton } from '@/ui/buttons/MainButton';
 import { CollectionCard } from '@/ui/CollectionCard';
+import { Title } from '@/ui/Title';
 
 import { type FollowedCollector, sortFeed } from '../../domain/feed';
 import { useFollowed } from '../../shared/follow-queries';
@@ -28,14 +28,10 @@ export function FollowedFeed({ onOpen, onBrowse }: FollowedFeedProps) {
 	if (followed.length === 0) {
 		return (
 			<View className="flex-1 gap-4 items-center justify-center pt-24">
-				<Title
-					content={t('search.noFollowingUsers')}
-					isTextCenter={true}
-				/>
+				<Title content={t('search.noFollowingUsers')} isCentered />
 				<MainButton
 					content={t('search.buttons.browse')}
-					onPressAction={onBrowse}
-					backgroundColor="bg-primary"
+					onPress={onBrowse}
 				/>
 			</View>
 		);

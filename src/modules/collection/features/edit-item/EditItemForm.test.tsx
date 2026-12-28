@@ -13,9 +13,6 @@ import {
 } from '../../shared/render-in-collection';
 import { EditItemForm } from './EditItemForm';
 
-// The setup file replaces it everywhere.
-jest.unmock('@/hooks/ui/useToast');
-
 const ITEM = anItem({
 	id: 'air-max',
 	condition: 7,

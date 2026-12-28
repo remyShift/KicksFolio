@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { AnimatedEntry } from '@/components/ui/animations/AnimatedEntry';
-import MainButton from '@/components/ui/buttons/MainButton';
-import PageTitle from '@/components/ui/text/PageTitle';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { PageTitle } from '@/ui/PageTitle';
 
 import { type AuthPurpose, AuthSheet } from './AuthSheet';
+import { SlideIn } from './SlideIn';
 import WelcomeImageCarousel from './WelcomeImageCarousel';
 
 export default function WelcomeScreen() {
@@ -16,39 +16,36 @@ export default function WelcomeScreen() {
 
 	return (
 		<View className="flex-1 bg-background gap-12">
-			<AnimatedEntry delay={0}>
+			<SlideIn>
 				<View className="items-center gap-8 mt-20">
 					<PageTitle content={t('auth.titles.welcome')} />
 					<Text className="text-gray-900 font-open-sans-bold text-lg text-center px-12">
 						{t('auth.welcome.subtitle')}
 					</Text>
 				</View>
-			</AnimatedEntry>
+			</SlideIn>
 
-			<AnimatedEntry delay={300}>
+			<SlideIn delay={300}>
 				<WelcomeImageCarousel />
-			</AnimatedEntry>
+			</SlideIn>
 
 			<View className="flex-1 justify-end items-center pb-10 w-full px-8">
-				<AnimatedEntry delay={600}>
+				<SlideIn delay={600}>
 					<View className="gap-4 w-full">
 						<MainButton
 							content={t('auth.buttons.signUp')}
-							backgroundColor="bg-primary"
-							onPressAction={() => setPurpose('signup')}
-							width="full"
+							onPress={() => setPurpose('signup')}
+							isWide
 						/>
 
 						<MainButton
 							content={t('auth.buttons.login')}
-							backgroundColor="bg-transparent"
-							borderColor="primary"
-							textColor="primary"
-							onPressAction={() => setPurpose('login')}
-							width="full"
+							isOutlined
+							onPress={() => setPurpose('login')}
+							isWide
 						/>
 					</View>
-				</AnimatedEntry>
+				</SlideIn>
 			</View>
 
 			<AuthSheet purpose={purpose} onClose={() => setPurpose(null)} />

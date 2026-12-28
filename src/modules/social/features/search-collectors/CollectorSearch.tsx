@@ -5,7 +5,7 @@ import { FlatList, RefreshControl, Text, TextInput, View } from 'react-native';
 
 import Feather from '@expo/vector-icons/Feather';
 
-import Title from '@/components/ui/text/Title';
+import { Title } from '@/ui/Title';
 
 import { toSearch } from '../../domain/collector-search';
 import { CollectorRow } from './CollectorRow';

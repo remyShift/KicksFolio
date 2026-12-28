@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import PrivacyPolicyLink from '../links/PrivacyPolicyLink';
-import TermOfUseLink from '../links/TermOfUseLink';
+import { Link } from 'expo-router';
 
-export default function LegalData() {
+const PAGES = 'https://remyshift.github.io/KicksFolio';
+
+/** What someone accepts by having an account. */
+export function LegalLinks() {
 	const { t } = useTranslation();
 
 	return (
@@ -13,11 +15,19 @@ export default function LegalData() {
 				<Text className="font-open-sans-bold text-xs text-gray-900">
 					{t('auth.data-privacy.title')}
 				</Text>
-				<TermOfUseLink />
+				<Link href={`${PAGES}/terms-of-use`}>
+					<Text className="text-primary font-open-sans-bold text-xs">
+						{t('auth.data-privacy.termsOfUse')}
+					</Text>
+				</Link>
 				<Text className="text-gray-900 font-open-sans-bold text-xs">
 					{t('auth.data-privacy.and')}
 				</Text>
-				<PrivacyPolicyLink />
+				<Link href={`${PAGES}/privacy-policy`}>
+					<Text className="text-primary font-open-sans-bold text-xs">
+						{t('auth.data-privacy.privacyPolicy')}
+					</Text>
+				</Link>
 			</View>
 		</View>
 	);

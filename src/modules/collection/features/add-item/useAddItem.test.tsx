@@ -8,9 +8,6 @@ import { collectionWrapper } from '../../shared/render-in-collection';
 import { useItems } from '../../shared/use-items';
 import { useAddItem } from './useAddItem';
 
-// The setup file replaces it everywhere.
-jest.unmock('@/hooks/ui/useToast');
-
 async function setup() {
 	const items = createMemoryItems([]);
 	const add = jest.spyOn(items, 'add');

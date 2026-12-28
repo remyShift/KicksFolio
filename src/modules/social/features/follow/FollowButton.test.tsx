@@ -14,9 +14,6 @@ import { useCollector } from '../../shared/follow-queries';
 import { ACCOUNT_ID, socialWrapper } from '../../shared/social-wrapper';
 import { FollowButton } from './FollowButton';
 
-// The setup file replaces it everywhere.
-jest.unmock('@/hooks/ui/useToast');
-
 function Followers() {
 	const { data } = useCollector(ALICE.id);
 	return <Text>{data?.followers} followers</Text>;

@@ -12,7 +12,10 @@
 		"close": "Fermer",
 		"follow": "Suivre",
 		"unfollow": "Se désabonner",
-		"retry": "Réessayer"
+		"retry": "Réessayer",
+		"previous": "Précédent",
+		"showPassword": "Afficher le mot de passe",
+		"hidePassword": "Masquer le mot de passe"
 	},
 	"loading": "Chargement...",
 	"labels": {

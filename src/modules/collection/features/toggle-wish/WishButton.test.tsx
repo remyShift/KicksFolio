@@ -10,9 +10,6 @@ import {
 } from '../../shared/render-in-collection';
 import { WishButton } from './WishButton';
 
-// The setup file replaces it everywhere.
-jest.unmock('@/hooks/ui/useToast');
-
 const wishedHeart = () =>
 	screen.findByRole('button', { name: 'Wishlist', selected: true });
 const emptyHeart = () =>

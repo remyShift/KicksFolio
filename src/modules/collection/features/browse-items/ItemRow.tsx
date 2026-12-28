@@ -4,13 +4,13 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Entypo from '@expo/vector-icons/Entypo';
 import Feather from '@expo/vector-icons/Feather';
 
-import SwipeableRow from '@/components/ui/swipe/SwipeableRow';
 import { formatSize } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
 import { useFormatPrice } from '@/platform/preferences/price';
 import { ListPicture } from '@/ui/photos/ListPicture';
 
 import { type Item, pictureUrls } from '../../domain/item';
+import { SwipeableRow } from '../../shared/SwipeableRow';
 
 type ItemRowProps = {
 	item: Item;
@@ -33,7 +33,6 @@ export function ItemRow({ item, onOpen, onRemove }: ItemRowProps) {
 
 	return (
 		<SwipeableRow
-			id={item.id}
 			actionCount={onRemove ? 2 : 1}
 			renderActions={(closeRow) => (
 				<View className="flex-row absolute top-0 left-0 right-0 bottom-0 justify-end items-center bg-[#f8f9fa] gap-1">

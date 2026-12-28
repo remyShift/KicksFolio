@@ -1,12 +1,12 @@
 import { Pressable, Text } from 'react-native';
 
-export default function NextButton({
-	onPressAction,
+export function NextButton({
+	onPress,
 	content,
 	disabled = false,
 	testID,
 }: {
-	onPressAction: () => void;
+	onPress: () => void;
 	content: string;
 	disabled?: boolean;
 	testID?: string;
@@ -14,7 +14,7 @@ export default function NextButton({
 	return (
 		<Pressable
 			className={`${disabled ? 'bg-primary/50' : 'bg-primary'} py-3 px-4 rounded-md flex flex-row items-center justify-between gap-2`}
-			onPress={onPressAction}
+			onPress={onPress}
 			disabled={disabled}
 			testID={`${testID}-button`}
 		>

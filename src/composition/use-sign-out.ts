@@ -2,14 +2,13 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
 import { useEndSession } from '@/modules/account';
 import { useRemoveDevice } from '@/modules/notifications';
+import { toast } from '@/ui/toast';
 
 /** This phone stops receiving the notifications of the account that leaves it. */
 export function useSignOut() {
 	const { t } = useTranslation();
-	const { showSuccessToast, showErrorToast } = useToast();
 	const removeDevice = useRemoveDevice();
 	const endSession = useEndSession();
 
@@ -20,12 +19,12 @@ export function useSignOut() {
 			await endSession();
 		},
 		onSuccess: () =>
-			showSuccessToast(
+			toast.success(
 				t('alert.titles.loggedOut'),
 				t('alert.descriptions.loggedOut')
 			),
 		onError: () =>
-			showErrorToast(
+			toast.error(
 				t('alert.titles.logoutFailed'),
 				t('alert.descriptions.logoutFailed')
 			),

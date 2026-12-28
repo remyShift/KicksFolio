@@ -6,8 +6,8 @@ import { Tabs } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-import TabAddButton from '@/components/ui/buttons/TabAddButton';
 import { useSheet } from '@/composition/item-sheet/sheet';
+import { TabAddButton } from '@/ui/buttons/TabAddButton';
 
 export const unstable_settings = {
 	anchor: 'index',
@@ -67,9 +67,7 @@ export default function TabLayout() {
 				name="add"
 				options={{
 					title: '',
-					tabBarIcon: () => (
-						<TabAddButton handleAddPress={handleAddPress} />
-					),
+					tabBarIcon: () => <TabAddButton onPress={handleAddPress} />,
 				}}
 				listeners={{
 					tabPress: (e) => {

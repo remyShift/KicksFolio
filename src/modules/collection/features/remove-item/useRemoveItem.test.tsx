@@ -12,9 +12,6 @@ import {
 import { useItems } from '../../shared/use-items';
 import { useRemoveItem } from './useRemoveItem';
 
-// The setup file replaces it everywhere.
-jest.unmock('@/hooks/ui/useToast');
-
 const onRemoved = jest.fn();
 
 function Items() {

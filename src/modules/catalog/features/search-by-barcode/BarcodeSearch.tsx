@@ -7,8 +7,8 @@ import { type BarcodeType, Camera, CameraView } from 'expo-camera';
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-import BackButton from '@/components/ui/buttons/BackButton';
-import ErrorMsg from '@/components/ui/text/ErrorMsg';
+import { BackButton } from '@/ui/buttons/BackButton';
+import { ErrorMessage } from '@/ui/ErrorMessage';
 
 import type { FoundReference } from '../../domain/reference-search';
 import { useReferenceSearch } from '../../shared/CatalogProvider';
@@ -48,7 +48,7 @@ export function BarcodeSearch({ onFound, onBack }: BarcodeSearchProps) {
 				<NoCamera isRefused={isAllowed === false} />
 			)}
 			<View className="flex-row justify-between w-full pb-6">
-				<BackButton onPressAction={onBack} />
+				<BackButton onPress={onBack} />
 			</View>
 		</View>
 	);
@@ -137,11 +137,10 @@ function Scanner({ onFound }: Pick<BarcodeSearchProps, 'onFound'>) {
 
 				{isUnknown && (
 					<View className="absolute bottom-10 bg-black/50 px-4 py-2 rounded-lg">
-						<ErrorMsg
+						<ErrorMessage
 							content={t(
 								'collection.modal.form.errors.barcode.notFound'
 							)}
-							display
 						/>
 					</View>
 				)}

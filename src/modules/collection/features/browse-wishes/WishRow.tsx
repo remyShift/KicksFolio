@@ -4,10 +4,10 @@ import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import Entypo from '@expo/vector-icons/Entypo';
 import Feather from '@expo/vector-icons/Feather';
 
-import SwipeableRow from '@/components/ui/swipe/SwipeableRow';
 import { ListPicture } from '@/ui/photos/ListPicture';
 
 import type { Wish } from '../../domain/wish';
+import { SwipeableRow } from '../../shared/SwipeableRow';
 import { useSetWished } from '../../shared/use-wishes';
 
 type WishRowProps = {
@@ -36,7 +36,6 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 
 	return (
 		<SwipeableRow
-			id={reference.id}
 			actionCount={2}
 			renderActions={(closeRow) => (
 				<View className="flex-row absolute top-0 left-0 right-0 bottom-0 justify-end items-center bg-[#f8f9fa] gap-1">

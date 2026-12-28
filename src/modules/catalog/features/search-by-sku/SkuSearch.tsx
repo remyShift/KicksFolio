@@ -11,9 +11,9 @@ import { Link } from 'expo-router';
 
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 
-import BackButton from '@/components/ui/buttons/BackButton';
-import NextButton from '@/components/ui/buttons/NextButton';
-import ErrorMsg from '@/components/ui/text/ErrorMsg';
+import { BackButton } from '@/ui/buttons/BackButton';
+import { NextButton } from '@/ui/buttons/NextButton';
+import { ErrorMessage } from '@/ui/ErrorMessage';
 
 import {
 	type FoundReference,
@@ -78,7 +78,7 @@ export function SkuSearch({ onFound, onBack }: SkuSearchProps) {
 					</View>
 
 					<View className="w-full gap-2">
-						<ErrorMsg content={error} display={!!error} />
+						<ErrorMessage content={error} />
 
 						<View className="w-full px-12">
 							<TextInput
@@ -111,10 +111,10 @@ export function SkuSearch({ onFound, onBack }: SkuSearchProps) {
 					className="flex-row justify-between w-full bg-background"
 					style={{ paddingBottom: BUTTONS_MARGIN }}
 				>
-					<BackButton onPressAction={onBack} />
+					<BackButton onPress={onBack} />
 					<NextButton
 						content={t('collection.modal.buttons.search')}
-						onPressAction={search}
+						onPress={search}
 						disabled={isPending}
 						testID="search"
 					/>

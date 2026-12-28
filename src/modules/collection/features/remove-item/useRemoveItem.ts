@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 
 import { useMutation } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
+import { toast } from '@/ui/toast';
 
 import { useCollectionDependencies } from '../../shared/CollectionProvider';
 import { useRefreshItems } from '../../shared/use-items';
@@ -15,7 +15,6 @@ export function useRemoveItem() {
 	const { t } = useTranslation();
 	const { accountId, items } = useCollectionDependencies();
 	const refreshItems = useRefreshItems();
-	const { showInfoToast, showSuccessToast, showErrorToast } = useToast();
 
 	const { mutate } = useMutation({
 		mutationFn: async ({ itemId }: Removal) => {
@@ -23,7 +22,7 @@ export function useRemoveItem() {
 			await items.remove(accountId, itemId);
 		},
 		onMutate: () =>
-			showInfoToast(
+			toast.info(
 				t('collection.messages.deleting.title'),
 				t('collection.messages.deleting.description')
 			),
@@ -33,14 +32,14 @@ export function useRemoveItem() {
 			// `onRemoved` may close a sheet that shows its own toasts: once it is
 			// gone, this one goes to the screen below.
 			setTimeout(() =>
-				showSuccessToast(
+				toast.success(
 					t('collection.messages.deleted.title'),
 					t('collection.messages.deleted.description')
 				)
 			);
 		},
 		onError: () =>
-			showErrorToast(
+			toast.error(
 				t('collection.messages.deletionFailed.title'),
 				t('collection.messages.deletionFailed.description')
 			),

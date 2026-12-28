@@ -7,9 +7,6 @@ import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
 
 import { announceArrival, useGreetArrival } from './arrival';
 
-// The setup file replaces it.
-jest.unmock('@/hooks/ui/useToast');
-
 const show = jest.spyOn(Toast, 'show').mockReturnValue(undefined);
 
 async function setup(sessions = createMemorySessions({ accountId: ME.id })) {

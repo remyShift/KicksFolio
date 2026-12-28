@@ -3,9 +3,9 @@ import { type ComponentRef, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, TextInput } from 'react-native';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormPasswordInput from '@/components/ui/inputs/FormPasswordInput';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { PasswordField } from '@/ui/form/PasswordField';
+import { TextField } from '@/ui/form/TextField';
 import { useTextForm } from '@/ui/form/useTextForm';
 
 import { AccountError } from '../../domain/accounts';
@@ -47,7 +47,7 @@ export function IdentityStep({ onNext, onSignIn, onBack }: IdentityStepProps) {
 			onBack={onBack}
 			error={error}
 		>
-			<FormTextInput
+			<TextField
 				{...field('username')}
 				label={t('auth.form.username.label')}
 				placeholder={t('auth.form.username.placeholder')}
@@ -56,7 +56,7 @@ export function IdentityStep({ onNext, onSignIn, onBack }: IdentityStepProps) {
 				maxLength={12}
 				testID="username"
 			/>
-			<FormTextInput
+			<TextField
 				{...field('email')}
 				ref={emailRef}
 				label={t('auth.form.email.label')}
@@ -66,7 +66,7 @@ export function IdentityStep({ onNext, onSignIn, onBack }: IdentityStepProps) {
 				autoComplete="email"
 				testID="email"
 			/>
-			<FormPasswordInput
+			<PasswordField
 				{...field('password')}
 				ref={passwordRef}
 				label={t('auth.form.password.label')}
@@ -74,7 +74,7 @@ export function IdentityStep({ onNext, onSignIn, onBack }: IdentityStepProps) {
 				placeholder={t('auth.form.password.placeholder')}
 				nextInputRef={confirmRef}
 			/>
-			<FormPasswordInput
+			<PasswordField
 				{...field('confirmPassword')}
 				ref={confirmRef}
 				label={t('auth.form.confirmPassword.label')}
@@ -83,9 +83,8 @@ export function IdentityStep({ onNext, onSignIn, onBack }: IdentityStepProps) {
 			/>
 			<MainButton
 				content={t('auth.buttons.nextStep')}
-				onPressAction={submit}
+				onPress={submit}
 				isDisabled={isSubmitting}
-				backgroundColor="bg-primary"
 			/>
 			<Pressable onPress={onSignIn}>
 				<Text className="text-gray-900 font-open-sans text-center">

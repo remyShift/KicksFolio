@@ -8,9 +8,6 @@ import { createMemorySharedCollections } from '../../infra/memory-shared-collect
 import { ACCOUNT_ID, sharingWrapper } from '../../shared/sharing-wrapper';
 import { useShareCollection } from './useShareCollection';
 
-// The setup file replaces it everywhere.
-jest.unmock('@/hooks/ui/useToast');
-
 async function setup() {
 	const sharedCollections = createMemorySharedCollections();
 	const share = jest.spyOn(sharedCollections, 'share');

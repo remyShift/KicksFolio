@@ -8,11 +8,11 @@ import {
 	useQueryClient,
 } from '@tanstack/react-query';
 
-import useToast from '@/hooks/ui/useToast';
 import { useMayPush } from '@/platform/push';
 import SettingsCategory from '@/ui/settings/SettingsCategory';
 import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 import Spacer from '@/ui/settings/Spacer';
+import { toast } from '@/ui/toast';
 import Toggle from '@/ui/Toggle';
 
 import type { NotificationSettings as Settings } from '../../domain/notifications';
@@ -38,25 +38,24 @@ const ITEMS = [
 /** What someone wants to be told, if their phone allows it. */
 export function NotificationSettings() {
 	const { t } = useTranslation();
-	const { showSuccessToast, showErrorToast } = useToast();
 	const mayPush = useMayPush();
 	const { settings, change } = useSettings({
 		onChanged: (text, isOn) =>
-			showSuccessToast(
+			toast.success(
 				t(`settings.notifications.${text}Title`),
 				t(
 					`settings.notifications.${text}${isOn ? 'Enabled' : 'Disabled'}`
 				)
 			),
 		onError: () =>
-			showErrorToast(
+			toast.error(
 				t('settings.notifications.error'),
 				t('settings.notifications.errorDescription')
 			),
 	});
 
 	const askPermission = () =>
-		showErrorToast(
+		toast.error(
 			t('settings.notifications.permissionRequired'),
 			t('settings.notifications.permissionDescription')
 		);

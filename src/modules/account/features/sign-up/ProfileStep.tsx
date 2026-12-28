@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 
 import { useTranslation } from 'react-i18next';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
 import { usePreferences } from '@/platform/preferences/preferences';
-import { PictureInput } from '@/ui/form/PictureInput';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { PictureField } from '@/ui/form/PictureField';
+import { TextField } from '@/ui/form/TextField';
 import { useTextForm } from '@/ui/form/useTextForm';
 
 import { profileSchema } from '../../shared/account-schemas';
@@ -53,12 +53,12 @@ export function ProfileStep({ onSignedUp, onBack }: ProfileStepProps) {
 			onBack={onBack}
 			error={error}
 		>
-			<PictureInput
+			<PictureField
 				name="pictureUri"
 				control={control}
 				label={t('auth.form.profilePicture.label')}
 			/>
-			<FormTextInput
+			<TextField
 				{...field('size')}
 				label={`${t('auth.form.sneakerSize.label')} (${sizeUnit})`}
 				placeholder={sizeUnit === 'EU' ? '42' : '9.5'}
@@ -68,9 +68,8 @@ export function ProfileStep({ onSignedUp, onBack }: ProfileStepProps) {
 			/>
 			<MainButton
 				content={t('auth.buttons.signUp')}
-				onPressAction={submit}
+				onPress={submit}
 				isDisabled={isSubmitting}
-				backgroundColor="bg-primary"
 			/>
 		</AccountPage>
 	);

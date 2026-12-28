@@ -2,10 +2,10 @@ import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Switch, Text, View } from 'react-native';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
-import useToast from '@/hooks/ui/useToast';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { TextField } from '@/ui/form/TextField';
 import { useTextForm } from '@/ui/form/useTextForm';
+import { toast } from '@/ui/toast';
 
 import type { Profile } from '../../domain/profiles';
 import { socialMediaSchema } from '../../shared/account-schemas';
@@ -30,7 +30,6 @@ function EditForm({
 }: SocialMediaFormProps & { profile: Profile }) {
 	const { t } = useTranslation();
 	const changeProfile = useChangeProfile();
-	const { showSuccessToast } = useToast();
 	const { control, field, error, isSubmitting, submitWith } = useTextForm(
 		socialMediaSchema,
 		{
@@ -44,7 +43,7 @@ function EditForm({
 			instagram: instagram || null,
 			isInstagramVisible,
 		});
-		showSuccessToast(
+		toast.success(
 			t('settings.socialMedia.updated'),
 			t('settings.socialMedia.updatedDescription')
 		);
@@ -57,7 +56,7 @@ function EditForm({
 			onBack={onBack}
 			error={error}
 		>
-			<FormTextInput
+			<TextField
 				{...field('instagram')}
 				label={t('settings.socialMedia.instagram.label')}
 				placeholder={t('settings.socialMedia.instagramPlaceholder')}
@@ -93,9 +92,8 @@ function EditForm({
 			</View>
 			<MainButton
 				content={t('settings.buttons.save')}
-				onPressAction={submit}
+				onPress={submit}
 				isDisabled={isSubmitting}
-				backgroundColor="bg-primary"
 			/>
 		</AccountPage>
 	);

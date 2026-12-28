@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import MainButton from '@/components/ui/buttons/MainButton';
+import { MainButton } from '@/ui/buttons/MainButton';
 
 import { useRefreshMyAccount } from '../../shared/my-account';
 
@@ -17,15 +17,12 @@ export function UnreachableAccount({ onSignOut }: { onSignOut: () => void }) {
 			</Text>
 			<MainButton
 				content={t('ui.buttons.retry')}
-				backgroundColor="bg-primary"
-				onPressAction={() => void refresh()}
+				onPress={() => void refresh()}
 			/>
 			<MainButton
 				content={t('settings.titles.logout')}
-				backgroundColor="bg-transparent"
-				borderColor="primary"
-				textColor="primary"
-				onPressAction={onSignOut}
+				isOutlined
+				onPress={onSignOut}
 			/>
 		</View>
 	);

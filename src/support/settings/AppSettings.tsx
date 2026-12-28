@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking } from 'react-native';
 
-import useToast from '@/hooks/ui/useToast';
 import {
 	type Preferences,
 	setPreference,
@@ -12,6 +11,7 @@ import {
 import SettingsCategory from '@/ui/settings/SettingsCategory';
 import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 import Spacer from '@/ui/settings/Spacer';
+import { toast } from '@/ui/toast';
 import Toggle from '@/ui/Toggle';
 
 import { BugReportForm } from '../bug-report/BugReportForm';
@@ -28,7 +28,6 @@ type AppSettingsProps = {
 export default function AppSettings({ username }: AppSettingsProps) {
 	const { t } = useTranslation();
 	const { language, sizeUnit, currency } = usePreferences();
-	const { showSuccessToast } = useToast();
 	const [isReportingBug, setIsReportingBug] = useState(false);
 
 	const change =
@@ -36,7 +35,7 @@ export default function AppSettings({ username }: AppSettingsProps) {
 		async (value: Preferences[N]) => {
 			await setPreference(name, value);
 			const texts: string = `settings.${name}`;
-			showSuccessToast(
+			toast.success(
 				t(`${texts}.title`),
 				t(`${texts}.description`, { unit: value })
 			);

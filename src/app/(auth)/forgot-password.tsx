@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 
-import LegalData from '@/components/ui/text/LegalData';
 import { AskResetLinkForm } from '@/modules/account';
 import { goBackOr } from '@/platform/go-back-or';
+import { LegalLinks } from '@/support/LegalLinks';
 
 export default function ForgotPassword() {
 	return (
@@ -11,7 +11,7 @@ export default function ForgotPassword() {
 				onSent={() => router.replace('/login')}
 				onBack={() => goBackOr('/login')}
 			/>
-			<LegalData />
+			<LegalLinks />
 		</>
 	);
 }

@@ -15,9 +15,6 @@ import { usePreferences } from '@/platform/preferences/preferences';
 import { OpenIssueProvider } from '../bug-report/open-issue';
 import AppSettings from './AppSettings';
 
-// The setup file replaces it.
-jest.unmock('@/hooks/ui/useToast');
-
 jest.mock('expo-application', () => ({
 	nativeApplicationVersion: '1.1.0',
 	nativeBuildVersion: '42',

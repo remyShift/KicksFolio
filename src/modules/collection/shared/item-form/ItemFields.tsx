@@ -9,11 +9,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Text, type TextInput, View } from 'react-native';
 
-import CheckBoxInput from '@/components/ui/inputs/CheckBoxInput';
-import FormSelectInput from '@/components/ui/inputs/FormSelectInput';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
 import type { SizeUnit } from '@/kernel/shoe-size';
 import { BRANDS } from '@/modules/catalog';
+import { CheckBox } from '@/ui/form/CheckBox';
+import { SelectField } from '@/ui/form/SelectField';
+import { TextField } from '@/ui/form/TextField';
 
 import type { ItemDraft } from '../../domain/new-item';
 import { type ItemValues, toBrand } from './item-schema';
@@ -95,7 +95,7 @@ export function ItemFields({
 
 	return (
 		<>
-			<FormTextInput
+			<TextField
 				{...textField('model')}
 				placeholder="Air Max 1 x Patta"
 				nextInputRef={sizeRef}
@@ -104,13 +104,13 @@ export function ItemFields({
 			/>
 
 			<View className="flex flex-row gap-1" style={{ zIndex: 10 }}>
-				<FormSelectInput
+				<SelectField
 					{...field('brandId')}
 					placeholder={t('collection.modal.form.placeholders.brand')}
 					options={BRAND_OPTIONS}
 					testID="brand"
 				/>
-				<FormSelectInput
+				<SelectField
 					{...field('status')}
 					placeholder={t('collection.modal.form.placeholders.status')}
 					options={STATUS_OPTIONS}
@@ -126,10 +126,10 @@ export function ItemFields({
 								control={control}
 								name={name}
 								render={({ field: { value, onChange } }) => (
-									<CheckBoxInput
+									<CheckBox
 										label={label}
-										checked={value}
-										onToggle={onChange}
+										isChecked={value}
+										onChange={onChange}
 										testID={`${name}-checkbox`}
 									/>
 								)}
@@ -143,7 +143,7 @@ export function ItemFields({
 						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
 							{t('collection.fields.size')}*
 						</Text>
-						<FormTextInput
+						<TextField
 							{...textField('size')}
 							placeholder={unit === 'EU' ? '43' : '9.5'}
 							ref={sizeRef}
@@ -157,7 +157,7 @@ export function ItemFields({
 						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
 							{t('collection.fields.condition')}*
 						</Text>
-						<FormTextInput
+						<TextField
 							{...textField('condition')}
 							placeholder="9"
 							keyboardType="numeric"
@@ -170,7 +170,7 @@ export function ItemFields({
 						<Text className="text-base font-open-sans-semibold mt-2 text-gray-900">
 							{t('collection.fields.price_paid')}
 						</Text>
-						<FormTextInput
+						<TextField
 							{...textField('pricePaid')}
 							placeholder="150€"
 							ref={pricePaidRef}
@@ -182,7 +182,7 @@ export function ItemFields({
 				</View>
 			</View>
 
-			<FormTextInput
+			<TextField
 				{...textField('description')}
 				placeholder={t(
 					'collection.modal.form.placeholders.description'

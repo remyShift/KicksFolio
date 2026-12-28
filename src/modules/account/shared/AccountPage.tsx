@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-import BackButton from '@/components/ui/buttons/BackButton';
-import ErrorMsg from '@/components/ui/text/ErrorMsg';
-import PageTitle from '@/components/ui/text/PageTitle';
+import { BackButton } from '@/ui/buttons/BackButton';
+import { ErrorMessage } from '@/ui/ErrorMessage';
+import { PageTitle } from '@/ui/PageTitle';
 
 /** From the cursor to under the field, so that the keyboard hides none of it. */
 const FIELD_MARGIN = 37;
@@ -37,15 +37,15 @@ export function AccountPage({
 				<View className="gap-2">
 					<View className="self-start">
 						<BackButton
-							onPressAction={onBack}
-							backgroundColor="bg-transparent"
-							border={false}
+							onPress={onBack}
+							isTransparent
+							hasBorder={false}
 						/>
 					</View>
 					<PageTitle content={title} />
 				</View>
 				<View className="flex-1 justify-center items-center gap-8 w-full px-12">
-					<ErrorMsg content={error} display />
+					<ErrorMessage content={error} />
 					{children}
 				</View>
 			</View>

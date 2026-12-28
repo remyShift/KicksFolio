@@ -3,9 +3,9 @@ import { type ComponentRef, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import MainButton from '@/components/ui/buttons/MainButton';
-import FormPasswordInput from '@/components/ui/inputs/FormPasswordInput';
-import FormTextInput from '@/components/ui/inputs/FormTextInput';
+import { MainButton } from '@/ui/buttons/MainButton';
+import { PasswordField } from '@/ui/form/PasswordField';
+import { TextField } from '@/ui/form/TextField';
 import { useTextForm } from '@/ui/form/useTextForm';
 
 import { signInSchema } from '../../shared/account-schemas';
@@ -45,7 +45,7 @@ export function SignInForm({
 			onBack={onBack}
 			error={error}
 		>
-			<FormTextInput
+			<TextField
 				{...field('email')}
 				label={t('auth.form.email.label')}
 				placeholder={t('auth.form.email.placeholder')}
@@ -54,7 +54,7 @@ export function SignInForm({
 				autoComplete="email"
 				testID="email"
 			/>
-			<FormPasswordInput
+			<PasswordField
 				{...field('password')}
 				ref={passwordRef}
 				label={t('auth.form.password.label')}
@@ -63,9 +63,8 @@ export function SignInForm({
 			/>
 			<MainButton
 				content={t('auth.buttons.login')}
-				onPressAction={submit}
+				onPress={submit}
 				isDisabled={isSubmitting}
-				backgroundColor="bg-primary"
 			/>
 			<View className="gap-3 items-center">
 				<Pressable onPress={onSignUp}>

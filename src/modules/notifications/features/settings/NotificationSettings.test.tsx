@@ -18,9 +18,6 @@ import {
 } from '../../shared/notifications-wrapper';
 import { NotificationSettings } from './NotificationSettings';
 
-// The setup file replaces it everywhere.
-jest.unmock('@/hooks/ui/useToast');
-
 async function setup({
 	mayPush = true,
 	notifications = createMemoryNotifications(),
