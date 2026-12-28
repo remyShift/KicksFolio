@@ -14,6 +14,8 @@ type Address = {
 	path: string;
 	/** How often one address may call it. */
 	limit?: Limit;
+	/** How often everyone together may call it. */
+	totalLimit?: Limit;
 };
 
 /**
@@ -46,7 +48,13 @@ export function createRouter(
 
 	for (const route of routes) {
 		router[route.method](route.path, async (req, res) => {
-			if (route.limit && !(await countCall(req, route.limit))) {
+			// The total comes last: a refused call does not use it up.
+			const isAllowed =
+				(!route.limit ||
+					(await countCall(req, route.limit, 'address'))) &&
+				(!route.totalLimit ||
+					(await countCall(req, route.totalLimit, 'everyone')));
+			if (!isAllowed) {
 				throw new HttpError(
 					'too_many_requests',
 					'Too many calls. Try again later.'

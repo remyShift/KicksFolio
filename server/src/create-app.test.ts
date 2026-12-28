@@ -5,6 +5,7 @@ import { createTestDatabase } from './database/test-database';
 import { HttpError } from './http/errors';
 import type { Route } from './http/route';
 import { noKicksDb } from './modules/catalog/kicksdb';
+import { openNoIssue } from './modules/support/github-issues';
 import { createRoutes } from './routes';
 import { createTestFiles, startApi } from './test-api';
 
@@ -17,6 +18,7 @@ beforeAll(async () => {
 		database,
 		files: createTestFiles(),
 		kicksDb: noKicksDb,
+		openIssue: openNoIssue,
 	});
 });
 
@@ -66,7 +68,11 @@ describe('the API', () => {
 			.filter((route) => route.access === 'public')
 			.map((route) => `${route.method} ${route.path}`);
 
-		expect(open).toEqual(['get /health', 'get /usernames/:username']);
+		expect(open).toEqual([
+			'get /health',
+			'get /usernames/:username',
+			'post /bug-reports',
+		]);
 	});
 });
 
@@ -138,6 +144,46 @@ describe('a limited route', () => {
 
 		expect(statuses(mine)).toEqual([200, 200, 429]);
 		expect(theirs.status).toBe(200);
+	});
+
+	it.each([
+		['2001:db8:1:2::1', '2001:db8:1:2:ffff::9', 429],
+		['2001:db8:1:3::1', '2001:0db8:1:3:0:0:0:9', 429],
+		['2001:db8::1', '2001:db8:0:1::1', 200],
+		['192.0.2.7', '::ffff:192.0.2.7', 429],
+		['192.0.2.8', '192.0.2.9', 200],
+	])('after %s used its calls, %s gets %i', async (one, other, status) => {
+		const { call } = await startApi(database, {
+			routes: [
+				{ ...limited, path: '/from', limit: { calls: 2, seconds: 60 } },
+			],
+		});
+		const callFrom = (ip: string) => call('/v1/from', { ip });
+
+		await callFrom(one);
+		await callFrom(one);
+
+		expect((await callFrom(other)).status).toBe(status);
+	});
+
+	it('can count everyone together', async () => {
+		const { call } = await startApi(database, {
+			routes: [
+				{
+					...limited,
+					path: '/total',
+					totalLimit: { calls: 3, seconds: 60 },
+				},
+			],
+		});
+		const callFrom = async (ip: string) =>
+			(await call('/v1/total', { ip })).status;
+
+		// The third call from the first address is refused, and does not count.
+		for (let calls = 0; calls < 3; calls += 1) await callFrom('192.0.2.1');
+
+		expect(await callFrom('192.0.2.2')).toBe(200);
+		expect(await callFrom('192.0.2.3')).toBe(429);
 	});
 
 	it('opens again once the time has passed', async () => {

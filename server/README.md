@@ -22,7 +22,7 @@ Add it to `src/routes.ts`. Its `access` is required:
 - `public`: anyone can call it. Also list it in the test `opens only these routes to anyone`.
 - `account`: refused with a 401 without a session. The handler receives the account, and never reads an account id from the request.
 
-A public route that reads the database also has a `limit`, counted for each address.
+A public route that reads the database also has a `limit`, counted for each address (each /64 in IPv6). A `totalLimit` counts everyone together.
 
 An error meant for the caller is thrown as an `HttpError`, and every error leaves as `{ "error": { "code", "message" } }`. Data that belongs to another account answers 404, not 403, so as not to reveal that it exists.
 
@@ -49,6 +49,10 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 `src/files/files.ts` keeps them in Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, or in `FILES_FOLDER` to work locally. `FILES_URL` is their public address. The database only holds their path.
 
 An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later, at the next photo of its owner. `PUT /v1/me/picture` replaces the picture of the profile. A file is removed after its row: if that fails, it stays in the storage and the error is logged.
+
+## Bug reports
+
+`POST /v1/bug-reports` opens an issue in this repository, which everyone can read: nothing in it says who sent it. It needs `GITHUB_ISSUES_TOKEN`, a fine-grained token limited to the issues of the repository.
 
 ## Import from Supabase
 

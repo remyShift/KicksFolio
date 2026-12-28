@@ -12,6 +12,8 @@ const variables = z
 		BETTER_AUTH_SECRET: z.string().min(32),
 		/** Without it, only the catalogue is searched. */
 		KICKSDB_API_KEY: z.string().optional(),
+		/** Opens the bug reports as issues. It must only have access to the issues of the repository. */
+		GITHUB_ISSUES_TOKEN: z.string().optional(),
 		/** Keeps the pictures in Vercel Blob. */
 		BLOB_READ_WRITE_TOKEN: z.string().optional(),
 		/** Or in a folder, to work locally: this server then serves it under /files. */
