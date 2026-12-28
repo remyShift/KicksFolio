@@ -8,6 +8,7 @@ import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
 import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 import { createMemorySearch } from '@/modules/catalog/infra/memory-search';
 import type { Item, Wish } from '@/modules/collection';
+import type { ItemRepository } from '@/modules/collection/domain/item-repository';
 import {
 	AIR_MAX,
 	JORDAN,
@@ -50,6 +51,19 @@ async function setup(
 		await new Promise((resolve) => setTimeout(resolve, 0));
 	});
 	return items;
+}
+
+/** What someone does while the item is being saved. */
+function duringSave(items: ItemRepository, whatHappens: () => void) {
+	const { add, save } = items;
+	jest.spyOn(items, 'add').mockImplementation(async (...args) => {
+		whatHappens();
+		return add(...args);
+	});
+	jest.spyOn(items, 'save').mockImplementation(async (...args) => {
+		whatHappens();
+		return save(...args);
+	});
 }
 
 const wishOf = (reference: Wish['reference']): Wish => ({
@@ -95,6 +109,21 @@ describe('ItemSheet', () => {
 			expect(await screen.findByText('8/10')).toBeOnTheScreen();
 			expect(screen.getByText(RUNNER.model)).toBeOnTheScreen();
 			expect(await items.ownedBy(ME.id)).toHaveLength(1);
+		});
+
+		it('stays closed when it was closed before the item is added', async () => {
+			const items = await findRunner();
+			duringSave(items, () => useSheet.getState().close());
+
+			await fireEvent.press(screen.getByTestId('next-to-details-button'));
+			await fillAndBlurInput(screen.getByTestId('size-input'), '9.5');
+			await fillAndBlurInput(screen.getByTestId('condition-input'), '8');
+			await fireEvent.press(screen.getByTestId('add-button'));
+
+			await waitFor(async () =>
+				expect(await items.ownedBy(ME.id)).toHaveLength(1)
+			);
+			expect(useSheet.getState().step).toBeNull();
 		});
 
 		it('forgets what was found when going back', async () => {
@@ -185,6 +214,37 @@ describe('ItemSheet', () => {
 
 			expect(await screen.findByText('3/10')).toBeOnTheScreen();
 		});
+
+		it.each([
+			['the item again', { name: 'item', item: JORDAN }, '3/10'],
+			[
+				'a wish',
+				{ name: 'wish', wish: wishOf(SAMBA), shown: [] },
+				'Samba OG',
+			],
+		] as [string, Step, string][])(
+			'can show %s before the change is saved',
+			async (_, opened, shown) => {
+				const items = await setup(
+					{ name: 'edit', item: JORDAN },
+					{ mine: [JORDAN] }
+				);
+				duringSave(items, () => useSheet.getState().open(opened));
+				await fillAndBlurInput(
+					await screen.findByTestId('condition-input'),
+					'3'
+				);
+
+				await fireEvent.press(screen.getByTestId('edit-button'));
+
+				await waitFor(async () =>
+					expect(await items.ownedBy(ME.id)).toMatchObject([
+						{ condition: 3 },
+					])
+				);
+				expect(await screen.findByText(shown)).toBeOnTheScreen();
+			}
+		);
 
 		it('keeps the price paid when a shared link opened my item without it', async () => {
 			const items = await setup(

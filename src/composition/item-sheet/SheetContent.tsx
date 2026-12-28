@@ -33,6 +33,9 @@ export function SheetContent() {
 	);
 }
 
+/** The sheet may be closed, or show something else, once a form is saved. */
+const stepNow = () => useSheet.getState().step;
+
 function Step() {
 	const { step, open, close } = useSheet();
 	const profile = useMyProfile();
@@ -61,7 +64,9 @@ function Step() {
 			return (
 				<AddItemForm
 					found={step.found}
-					onAdded={(item) => open({ name: 'item', item })}
+					onAdded={(item) => {
+						if (stepNow() === step) open({ name: 'item', item });
+					}}
 					onBack={backToStart}
 				/>
 			);
@@ -69,7 +74,12 @@ function Step() {
 			return (
 				<EditItemForm
 					itemId={step.item.id}
-					onEdited={(item) => open({ ...step, name: 'item', item })}
+					onEdited={(item) => {
+						const now = stepNow();
+						if (now && 'item' in now && now.item.id === item.id) {
+							open({ ...step, name: 'item', item });
+						}
+					}}
 					onRemove={() => removeItem(step.item.id, close)}
 					onBack={() => open({ ...step, name: 'item' })}
 				/>
