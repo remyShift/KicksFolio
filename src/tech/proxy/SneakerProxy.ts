@@ -1,11 +1,11 @@
 import { t } from 'i18next';
 
 import { supabase } from '@/config/supabase/supabase';
-import { sneakerSizeConverter } from '@/d/SneakerSizeConverter';
 import { SneakerHandlerInterface } from '@/domain/SneakerHandler';
+import { Gender, SizeUnit, toBothUnits } from '@/kernel/shoe-size';
 import { imageStorageProxy } from '@/tech/proxy/ImageProxy';
 import { DbCollectionWithSneaker } from '@/types/database';
-import { GenderType, SizeUnit, Sneaker } from '@/types/sneaker';
+import { Sneaker } from '@/types/sneaker';
 import { mapDbCollectionToSneaker } from '@/utils/mappers';
 import { sneakerBrandOptions } from '@/validation/utils';
 
@@ -66,13 +66,13 @@ class SneakerProxy implements SneakerHandlerInterface {
 		let size_eu: number, size_us: number;
 
 		try {
-			const result = sneakerSizeConverter.generateBothSizes(
+			const result = toBothUnits(
 				sneakerData.size,
-				(sneakerData.gender as GenderType) || 'men',
+				(sneakerData.gender as Gender) || 'men',
 				currentUnit
 			);
-			size_eu = result.size_eu;
-			size_us = result.size_us;
+			size_eu = result.eu;
+			size_us = result.us;
 		} catch (error) {
 			if (error instanceof Error) {
 				throw new Error(`Error converting size: ${error.message}`);
@@ -306,13 +306,13 @@ class SneakerProxy implements SneakerHandlerInterface {
 			let size_eu: number, size_us: number;
 
 			try {
-				const result = sneakerSizeConverter.generateBothSizes(
+				const result = toBothUnits(
 					updates.size,
-					(updates.gender as GenderType) || 'men',
+					(updates.gender as Gender) || 'men',
 					currentUnit
 				);
-				size_eu = result.size_eu;
-				size_us = result.size_us;
+				size_eu = result.eu;
+				size_us = result.us;
 				collectionUpdates.size_eu = size_eu;
 				collectionUpdates.size_us = size_us;
 			} catch (error) {

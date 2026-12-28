@@ -1,4 +1,4 @@
-import { findViolation } from './module-boundaries';
+import { findViolation, locate } from './module-boundaries';
 
 const addItem = 'modules/collection/features/add-item/AddItemScreen.tsx';
 const item = 'modules/collection/domain/item.ts';
@@ -38,6 +38,11 @@ describe('module boundaries', () => {
 		[
 			'the backend client',
 			'@/config/supabase/supabase',
+			/talks to the backend/,
+		],
+		[
+			'the backend client by its path',
+			'../../../../config/supabase/supabase',
 			/talks to the backend/,
 		],
 		[
@@ -117,6 +122,22 @@ describe('module boundaries', () => {
 		expect(
 			findViolation({ file, source: '../features/add-item/add-item' })
 		).toMatch(/cannot import a slice/);
+	});
+
+	it.each(['ui/Button.tsx', 'platform/storage.ts', 'support/BugReport.tsx'])(
+		'keeps the backend out of %s',
+		(file) => {
+			expect(
+				findViolation({ file, source: '@/config/supabase/supabase' })
+			).toMatch(/talks to the backend/);
+		}
+	);
+
+	it('has no slice for a file at the root of features', () => {
+		expect(locate('modules/collection/features/index.ts').slice).toBe(
+			undefined
+		);
+		expect(locate(addItem).slice).toBe('add-item');
 	});
 
 	it('keeps routes on the index of a context', () => {

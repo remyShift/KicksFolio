@@ -1,5 +1,5 @@
 import Toggle from '@/components/ui/buttons/Toggle';
-import { SizeUnit } from '@/types/sneaker';
+import { SizeUnit } from '@/kernel/shoe-size';
 
 interface SizeUnitToggleProps {
 	onToggle: (newUnit: SizeUnit) => void;

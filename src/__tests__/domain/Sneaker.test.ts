@@ -2,8 +2,8 @@ import {
 	SneakerHandler,
 	SneakerHandlerInterface,
 } from '@/domain/SneakerHandler';
+import { SizeUnit } from '@/kernel/shoe-size';
 import { BrandId, SneakerStatus } from '@/types/sneaker';
-import { SizeUnit } from '@/types/sneaker';
 import { Sneaker } from '@/types/sneaker';
 
 describe('SneakerHandler', () => {
