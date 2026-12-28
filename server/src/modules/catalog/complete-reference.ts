@@ -82,7 +82,7 @@ async function findOnKicksDb(
 		(result) =>
 			(result.brand?.id ?? OTHER_BRAND_ID) === brand.id &&
 			(result.gender ?? DEFAULT_GENDER) === gender &&
-			isSameModel(withoutGender(result.model), model)
+			isSameModel(withoutGender(result.model), withoutGender(model))
 	);
 	// Several colours can share one name: nothing says which one it is.
 	return matches.length === 1 ? matches[0]! : null;

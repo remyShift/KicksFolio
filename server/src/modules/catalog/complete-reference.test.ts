@@ -99,20 +99,33 @@ describe('wishing a reference without a picture', () => {
 		expect(kicksDb.byName).not.toHaveBeenCalled();
 	});
 
-	it('knows a model for women by its name on KicksDB', async () => {
-		kicksDb.byName.mockResolvedValue([
-			RUNNER,
-			{ ...RUNNER, model: `${RUNNER.model} (Women's)`, gender: 'women' },
-		]);
+	it.each([RUNNER.model, `${RUNNER.model} (Women's)`])(
+		'knows the model for women when it is called "%s"',
+		async (model) => {
+			kicksDb.byName.mockResolvedValue([
+				RUNNER,
+				{
+					...RUNNER,
+					model: `${RUNNER.model} (Women's)`,
+					gender: 'women',
+				},
+			]);
 
-		expect(await wished(await given({ gender: 'women' }))).toMatchObject({
-			imageUrl: PICTURE,
-		});
-	});
+			expect(
+				await wished(await given({ model, gender: 'women' }))
+			).toMatchObject({
+				imageUrl: PICTURE,
+			});
+		}
+	);
 
 	it.each<[string, FoundReference[]]>([
 		['nothing', []],
 		['another model', [{ ...RUNNER, model: 'Test Runner 1 Low' }]],
+		[
+			'the model for children',
+			[{ ...RUNNER, model: `${RUNNER.model} (GS)`, gender: null }],
+		],
 		['another brand', [{ ...RUNNER, brand: { id: 2, name: 'Adidas' } }]],
 		['the model for women', [{ ...RUNNER, gender: 'women' }]],
 		['two of the same name', [RUNNER, { ...RUNNER, sku: 'TEST01-002' }]],
