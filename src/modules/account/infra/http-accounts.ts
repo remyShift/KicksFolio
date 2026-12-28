@@ -17,11 +17,14 @@ function refuse(error: unknown): never {
 	throw refusal ? new AccountError(refusal) : error;
 }
 
-/** `server` keeps the session that signing in opens. */
+/**
+ * `server` keeps the session that signing in opens. Google and Apple are not
+ * written yet: the app does not use this adapter before they are.
+ */
 export function createHttpAccounts(
 	server: Server,
 	readPicture: (address: string) => Promise<ArrayBuffer>
-): Accounts {
+): Omit<Accounts, 'signInWith'> {
 	const post = (path: string, body: object) =>
 		server
 			.call<unknown>('POST', `/api/auth${path}`, body)
