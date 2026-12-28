@@ -1,12 +1,16 @@
 import { Alert, TextInput } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
+import Toast from 'react-native-toast-message';
 
 import * as Permissions from 'expo-image-picker';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
-import { assureFocusedInputVisible } from '@/__tests__/support/KeyboardAwareScrollView';
+import {
+	assureFocusedInputVisible,
+	scrollTo,
+} from '@/__tests__/support/KeyboardAwareScrollView';
 import { CatalogProvider, type FoundReference } from '@/modules/catalog';
 
 import { createMemoryItems } from '../../infra/memory-items';
@@ -32,7 +36,10 @@ const FOUND: FoundReference = {
 
 const bySku = jest.fn<Promise<FoundReference | null>, [string]>();
 
-beforeEach(() => bySku.mockReset().mockResolvedValue(null));
+beforeEach(() => {
+	bySku.mockReset().mockResolvedValue(null);
+	scrollTo.mockClear();
+});
 
 async function setup(found: FoundReference | null = FOUND) {
 	const items = createMemoryItems([]);
@@ -309,11 +316,16 @@ describe('AddItemForm, when the owner fills everything', () => {
 		'says that the SKU %s, and adds without it once it is empty',
 		async (_, search, message) => {
 			bySku.mockImplementation(search);
+			const toast = jest.spyOn(Toast, 'show');
 			const context = await fillAll('TEST01-001');
 
 			await press('add-button');
 
 			await waitFor(() => expect(error()).toBe(message));
+			expect(scrollTo).toHaveBeenCalledWith({ y: 0 });
+			expect(toast).toHaveBeenLastCalledWith(
+				expect.objectContaining({ type: 'error', text2: message })
+			);
 			expect(context.add).not.toHaveBeenCalled();
 
 			await fill('sku-input', '');
@@ -356,6 +368,38 @@ describe('AddItemForm, when the owner fills everything', () => {
 			expect(context.add).not.toHaveBeenCalled();
 		}
 	);
+
+	it('scrolls up to the message when a field is wrong', async () => {
+		await fillAll('');
+		await fill('size-input', '');
+		scrollTo.mockClear();
+
+		await press('add-button');
+
+		await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ y: 0 }));
+	});
+
+	it('leaves the SKU as it is typed', async () => {
+		await fillAll('');
+
+		expect(screen.getByTestId('sku-input').props.autoCorrect).toBe(false);
+	});
+
+	it('closes the description once there is a SKU, which has its own', async () => {
+		await fillAll('');
+		const isOpen = () =>
+			screen.getByTestId('description-input').props.editable;
+		expect(isOpen()).toBe(true);
+
+		await fill('sku-input', 'TEST01-001');
+
+		expect(isOpen()).toBe(false);
+		expect(
+			screen.getByText(
+				'Everyone who has this model shares its description.'
+			)
+		).toBeOnTheScreen();
+	});
 
 	it('goes from the model to the SKU with the keyboard, then to the size', async () => {
 		await fillAll('');

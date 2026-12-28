@@ -100,10 +100,14 @@ export function ItemForm({
 			? 'ui.errors.global'
 			: (messages[0] ?? root?.message);
 
-	const submit = form.handleSubmit(async (draft) => {
+	// The message is above the fields, out of sight from the last ones.
+	const showError = () => scrollRef.current?.scrollTo({ y: 0 });
+
+	const save = async (draft: ItemDraft) => {
 		try {
 			await onSubmit(draft);
 		} catch (cause) {
+			showError();
 			if (cause instanceof FieldError) {
 				form.setError(cause.field, { message: cause.message });
 				return;
@@ -112,7 +116,8 @@ export function ItemForm({
 				message: 'collection.modal.form.errors.sneaker.error',
 			});
 		}
-	});
+	};
+	const submit = () => form.handleSubmit(save, showError)();
 
 	const showDetails = async () => {
 		if (await form.trigger('photos')) setStep('details');

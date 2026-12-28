@@ -4,14 +4,12 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation } from '@tanstack/react-query';
 
+import type { Gender } from '@/kernel/shoe-size';
 import { type FoundReference, useReferenceSearch } from '@/modules/catalog';
 import { toast } from '@/ui/toast';
 
 import { genderOf, type ItemDraft } from '../../domain/new-item';
 import { FieldError } from '../../shared/item-form/ItemForm';
-
-const errorOf = (key: string) =>
-	new FieldError('sku', `collection.modal.form.errors.sku.${key}`);
 
 /** Gives the draft with the model that its SKU names. Throws what is wrong with this SKU. */
 export function useIdentify() {
@@ -28,6 +26,13 @@ export function useIdentify() {
 				t('collection.messages.searching.description')
 			),
 	});
+
+	/** Said in a toast too: the form may be closed by now. */
+	function errorOf(reason: 'unavailable' | 'notFoundOptional' | Gender) {
+		const message = `collection.modal.form.errors.sku.${reason}`;
+		toast.error(t('collection.messages.error.title'), t(message));
+		return new FieldError('sku', message);
+	}
 
 	async function find(sku: string) {
 		if (last.current?.sku === sku) return last.current.found;

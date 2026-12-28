@@ -10,6 +10,7 @@ type TextFieldProps<Values extends FieldValues> = TypingProps<Values> &
 		| 'accessibilityLabel'
 		| 'autoCapitalize'
 		| 'autoComplete'
+		| 'autoCorrect'
 		| 'editable'
 		| 'keyboardType'
 		| 'maxLength'
@@ -26,6 +27,8 @@ export function TextField<Values extends FieldValues>({
 	accessibilityLabel = label,
 	autoCapitalize = 'none',
 	autoComplete = 'off',
+	// Only what is not an address nor a name.
+	autoCorrect = autoComplete === 'off',
 	editable = true,
 	multiline = false,
 	scrollEnabled = false,
@@ -53,8 +56,7 @@ export function TextField<Values extends FieldValues>({
 				accessibilityLabel={accessibilityLabel}
 				autoCapitalize={autoCapitalize}
 				autoComplete={autoComplete}
-				// Only what is not an address nor a name.
-				autoCorrect={autoComplete === 'off'}
+				autoCorrect={autoCorrect}
 				editable={editable}
 				keyboardType={keyboardType}
 				maxLength={maxLength}

@@ -60,15 +60,14 @@ export function ItemFields({
 	const { t } = useTranslation();
 	const { control, clearErrors, setValue, trigger } = form;
 	const { errors } = useFormState({ control });
-	const [isDeadstock, brandId, model, isForWomen] = useWatch({
+	const [isDeadstock, brandId, model, sku, isForWomen] = useWatch({
 		control,
-		name: ['isDeadstock', 'brandId', 'model', 'isForWomen'],
+		name: ['isDeadstock', 'brandId', 'model', 'sku', 'isForWomen'],
 	});
-	const isDescriptionOpen = canDescribe({
-		brand: toBrand(brandId),
-		model,
-		isForWomen,
-	});
+	// A SKU names a model of the catalogue, which has its own description.
+	const isDescriptionOpen =
+		!sku.trim() &&
+		canDescribe({ brand: toBrand(brandId), model, isForWomen });
 	const skuRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const conditionRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -114,6 +113,7 @@ export function ItemFields({
 					ref={skuRef}
 					nextInputRef={sizeRef}
 					autoCapitalize="characters"
+					autoCorrect={false}
 					testID="sku"
 				/>
 			)}
