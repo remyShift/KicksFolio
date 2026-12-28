@@ -3,6 +3,9 @@ import type { InferSelectModel } from 'drizzle-orm';
 import type { Files } from '../../files/files';
 import type { brands, products, sneakerDetails } from './schema';
 
+/** For every brand the app does not know. */
+export const OTHER_BRAND_ID = 10;
+
 type Row = {
 	product: InferSelectModel<typeof products>;
 	brand: InferSelectModel<typeof brands>;

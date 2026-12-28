@@ -1,0 +1,204 @@
+import { createServer as createHttpServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import {
+	afterAll,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from 'vitest';
+
+import { createHttpSearch } from '@/modules/catalog/infra/http-search';
+import {
+	itBehavesLikeAReferenceSearch,
+	RUNNER_BARCODE,
+} from '@/modules/catalog/infra/reference-search.contract';
+import { createServer } from '@/platform/server';
+
+import type { Database } from '../../database/database';
+import { createTestDatabase } from '../../database/test-database';
+import { startApi } from '../../test-api';
+import { users } from '../account/schema';
+import { createKicksDb } from './kicksdb';
+import { brands, products } from './schema';
+
+const KEY = 'kicksdb-key';
+
+const RUNNER_IN_KICKSDB = {
+	title: 'Nike Test Runner 1',
+	brand: 'Nike',
+	sku: 'test01-001',
+	gender: 'men',
+	description: 'Made up',
+	image: 'https://images.test/small.jpg',
+	gallery: ['https://images.test/runner.jpg'],
+	avg_price: 120,
+};
+
+/** Answers in place of KicksDB, over the network. */
+let answer: (filter: string) => { status?: number; body: unknown };
+let filters: string[];
+const kicksDbServer = createHttpServer((req, res) => {
+	const filter = new URL(req.url!, 'http://kicksdb').searchParams.get(
+		'filters'
+	)!;
+	filters.push(filter);
+	const { status = 200, body } =
+		req.headers.authorization === KEY
+			? answer(filter)
+			: { status: 401, body: {} };
+	res.writeHead(status).end(JSON.stringify(body));
+});
+
+let database: Database;
+let api: Awaited<ReturnType<typeof startApi>>;
+let ada: string;
+
+beforeAll(async () => {
+	await new Promise<void>((resolve) =>
+		kicksDbServer.listen(0, '127.0.0.1', resolve)
+	);
+	database = await createTestDatabase();
+	await database.insert(brands).values([
+		{ id: 1, name: 'Nike' },
+		{ id: 10, name: 'Other' },
+	]);
+});
+
+afterAll(() => kicksDbServer.close());
+
+beforeEach(async () => {
+	vi.restoreAllMocks();
+	filters = [];
+	const known = ['sku = TEST01-001', `barcodes IN [${RUNNER_BARCODE}]`];
+	answer = (filter) => ({
+		body: { data: known.includes(filter) ? [RUNNER_IN_KICKSDB] : [] },
+	});
+
+	await database.delete(users);
+	await database.delete(products);
+	const { port } = kicksDbServer.address() as AddressInfo;
+	api = await startApi(database, {
+		kicksDb: createKicksDb(`http://127.0.0.1:${port}/products`, KEY),
+	});
+	ada = await api.signUp('ada@example.com');
+});
+
+const search = (query: string) =>
+	api.call(`/v1/references/search?${query}`, { cookie: ada });
+
+describe('HTTP search', () => {
+	itBehavesLikeAReferenceSearch(async () =>
+		createHttpSearch(createServer({ url: api.url, readCookie: () => ada }))
+	);
+});
+
+describe('the search', () => {
+	it('asks KicksDB once, then answers from the catalogue', async () => {
+		const first = await (await search('sku=TEST01-001')).json();
+		const second = await (await search('sku=%20test01-001')).json();
+
+		// The catalogue does not keep prices.
+		expect(second).toEqual({ ...first, estimatedValue: null });
+		expect(filters).toEqual(['sku = TEST01-001']);
+	});
+
+	it('keeps one reference, however many people look for it', async () => {
+		const responses = await Promise.all([
+			search('sku=TEST01-001'),
+			search('sku=TEST01-001'),
+			search(`barcode=${RUNNER_BARCODE}`),
+		]);
+
+		expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
+		expect(await database.$count(products)).toBe(1);
+	});
+
+	it('gives its picture and its SKU to the item added afterwards', async () => {
+		const found = await (await search(`barcode=${RUNNER_BARCODE}`)).json();
+
+		const response = await api.call('/v1/items', {
+			method: 'POST',
+			cookie: ada,
+			body: {
+				condition: 9,
+				status: 'rocking',
+				pricePaid: null,
+				estimatedValue: found.estimatedValue,
+				photos: [],
+				details: {
+					size: { EU: 42, US: 8.5 },
+					hasOriginalBox: false,
+					isDeadstock: false,
+					reference: found,
+				},
+			},
+		});
+
+		const { reference } = (await response.json()).details;
+		expect(reference).toMatchObject({
+			sku: 'TEST01-001',
+			imageUrl: 'https://images.test/runner.jpg',
+		});
+	});
+
+	it('reads an answer with almost nothing in it', async () => {
+		answer = () => ({
+			body: {
+				data: [
+					{
+						title: 'Salomon XT-6',
+						sku: 'L41086600',
+						gender: 'unisex',
+						image: 'javascript:alert(1)',
+						avg_price: 'unknown',
+					},
+				],
+			},
+		});
+
+		expect(await (await search('sku=L41086600')).json()).toEqual({
+			brand: null,
+			model: 'Salomon XT-6',
+			sku: 'L41086600',
+			gender: null,
+			description: null,
+			imageUrl: null,
+			estimatedValue: null,
+		});
+	});
+
+	it('finds nothing when KicksDB answers 404', async () => {
+		answer = () => ({ status: 404, body: {} });
+
+		expect(await (await search('sku=TEST01-001')).json()).toBeNull();
+	});
+
+	it.each([
+		['too many calls', { status: 429, body: { key: KEY } }],
+		['another shape', { body: { products: [] } }],
+	])('says when it cannot answer, on %s', async (_, reply) => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		answer = () => reply;
+
+		const response = await search('sku=TEST01-001');
+
+		expect(response.status).toBe(503);
+		expect(await response.json()).toMatchObject({
+			error: { code: 'search_unavailable' },
+		});
+	});
+
+	it.each([
+		'',
+		'sku=',
+		'barcode=abc',
+		`sku=${encodeURIComponent('A OR 1 = 1')}`,
+		`sku=TEST01-001&barcode=${RUNNER_BARCODE}`,
+	])('refuses "%s"', async (query) => {
+		expect((await search(query)).status).toBe(400);
+		expect(filters).toEqual([]);
+	});
+});

@@ -2,6 +2,8 @@ import type { Database } from './database/database';
 import type { Files } from './files/files';
 import type { Route } from './http/route';
 import { accountRoutes } from './modules/account/routes';
+import type { KicksDb } from './modules/catalog/kicksdb';
+import { catalogRoutes } from './modules/catalog/routes';
 import { collectionRoutes } from './modules/collection/routes';
 
 const health: Route = {
@@ -18,10 +20,12 @@ const health: Route = {
 export function createRoutes(dependencies: {
 	database: Database;
 	files: Files;
+	kicksDb: KicksDb;
 }): Route[] {
 	return [
 		health,
 		...accountRoutes(dependencies.database),
+		...catalogRoutes(dependencies),
 		...collectionRoutes(dependencies),
 	];
 }

@@ -4,6 +4,7 @@ import type { Database } from './database/database';
 import { createTestDatabase } from './database/test-database';
 import { HttpError } from './http/errors';
 import type { Route } from './http/route';
+import { noKicksDb } from './modules/catalog/kicksdb';
 import { createRoutes } from './routes';
 import { createTestFiles, startApi } from './test-api';
 
@@ -12,7 +13,11 @@ let routes: Route[];
 
 beforeAll(async () => {
 	database = await createTestDatabase();
-	routes = createRoutes({ database, files: createTestFiles() });
+	routes = createRoutes({
+		database,
+		files: createTestFiles(),
+		kicksDb: noKicksDb,
+	});
 });
 
 beforeEach(() => {

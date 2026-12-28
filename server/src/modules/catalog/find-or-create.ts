@@ -4,9 +4,8 @@ import { z } from 'zod';
 import { isSameModel } from '@/modules/catalog/domain/reference';
 
 import type { Transaction } from '../../database/database';
+import { OTHER_BRAND_ID } from './reference';
 import { products, sneakerDetails } from './schema';
-
-const OTHER_BRAND_ID = 10;
 
 /** What someone says of a sneaker. Its picture is not read: the catalogue is shared by everyone. */
 export const describedReference = z.object({
