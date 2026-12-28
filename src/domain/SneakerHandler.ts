@@ -2,13 +2,6 @@ import { SizeUnit } from '@/kernel/shoe-size';
 import { Sneaker } from '@/types/sneaker';
 
 export interface SneakerHandlerInterface {
-	create: (
-		sneakerData: Omit<Sneaker, 'id' | 'user_id' | 'size_eu' | 'size_us'> & {
-			size: number;
-			fetchedImage?: string;
-		},
-		currentUnit?: SizeUnit
-	) => Promise<Sneaker>;
 	update: (
 		collectionId: string,
 		updates: Partial<Sneaker & { size?: number }>,
@@ -19,27 +12,6 @@ export interface SneakerHandlerInterface {
 
 export class SneakerHandler {
 	constructor(private readonly sneakerProxy: SneakerHandlerInterface) {}
-
-	create = async (
-		sneakerData: Omit<Sneaker, 'id' | 'user_id' | 'size_eu' | 'size_us'> & {
-			size: number;
-			fetchedImage?: string;
-		},
-		currentUnit: SizeUnit = 'EU'
-	) => {
-		return this.sneakerProxy
-			.create(sneakerData, currentUnit)
-			.then((sneaker) => {
-				return sneaker;
-			})
-			.catch((error) => {
-				console.error(
-					'❌ SneakerHandler.create: Error occurred:',
-					error
-				);
-				throw error;
-			});
-	};
 
 	update = async (
 		collectionId: string,

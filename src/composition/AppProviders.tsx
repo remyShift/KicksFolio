@@ -15,7 +15,10 @@ import { createSupabaseSearch } from '@/modules/catalog/infra/supabase-search';
 import { CollectionProvider } from '@/modules/collection';
 import { createSupabaseItems } from '@/modules/collection/infra/supabase-items';
 import { createSupabaseWishes } from '@/modules/collection/infra/supabase-wishes';
+import { readPicture } from '@/platform/read-picture';
 import { QUERY_CACHE_KEY } from '@/services/StorageService';
+
+import { useAnnounceItem } from './use-announce-item';
 
 // The one place where a failed read or write is logged.
 function logError(error: Error) {
@@ -41,7 +44,7 @@ const persistOptions = {
 };
 
 const search = createSupabaseSearch(supabase);
-const items = createSupabaseItems(supabase);
+const items = createSupabaseItems(supabase, readPicture);
 const wishes = createSupabaseWishes(supabase);
 
 /** Forgets everything when the account signs out. */
@@ -60,6 +63,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 	const { user } = useSession();
 	const accountId = user?.id ?? null;
 	useForgetOnSignOut(accountId);
+	const announceItem = useAnnounceItem();
 
 	return (
 		<PersistQueryClientProvider
@@ -70,6 +74,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 				accountId={accountId}
 				items={items}
 				wishes={wishes}
+				onItemAdded={announceItem}
 			>
 				<CatalogProvider search={search}>{children}</CatalogProvider>
 			</CollectionProvider>

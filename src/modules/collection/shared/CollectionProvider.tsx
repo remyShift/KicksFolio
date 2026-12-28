@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext } from 'react';
 
+import type { Item } from '../domain/item';
 import type { ItemRepository } from '../domain/item-repository';
 import type { WishRepository } from '../domain/wish-repository';
 
@@ -8,6 +9,8 @@ type CollectionDependencies = {
 	accountId: string | null;
 	items: ItemRepository;
 	wishes: WishRepository;
+	/** What the rest of the app does about it. */
+	onItemAdded: (item: Item) => void;
 };
 
 const CollectionContext = createContext<CollectionDependencies | null>(null);
@@ -18,9 +21,10 @@ export function CollectionProvider({
 	accountId,
 	items,
 	wishes,
+	onItemAdded,
 }: CollectionDependencies & { children: ReactNode }) {
 	return (
-		<CollectionContext value={{ accountId, items, wishes }}>
+		<CollectionContext value={{ accountId, items, wishes, onItemAdded }}>
 			{children}
 		</CollectionContext>
 	);

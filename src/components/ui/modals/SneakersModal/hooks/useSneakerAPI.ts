@@ -3,15 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useSession } from '@/contexts/authContext';
 import { ImageStorage } from '@/domain/ImageStorage';
 import { SneakerHandler } from '@/domain/SneakerHandler';
-import { useNotifications } from '@/hooks/notifications/useNotifications';
 import useToast from '@/hooks/ui/useToast';
-import { useStoreReview } from '@/hooks/useStoreReview';
 import { useRefreshItems } from '@/modules/collection';
 import { useSizeUnitStore } from '@/store/useSizeUnitStore';
 import { imageStorageProxy } from '@/tech/proxy/ImageProxy';
 import { sneakerProxy } from '@/tech/proxy/SneakerProxy';
 import { SneakerPhoto } from '@/types/image';
-import { NotificationType } from '@/types/notification';
 import { Sneaker } from '@/types/sneaker';
 import {
 	createSneakerSchema,
@@ -33,9 +30,6 @@ export const useSneakerAPI = () => {
 	const { showSuccessToast, showErrorToast } = useToast();
 	const { t } = useTranslation();
 	const { currentUnit } = useSizeUnitStore();
-	const { sendNotificationToFollowers } = useNotifications();
-	const { shouldRequestReview, requestReview, incrementSneakerCount } =
-		useStoreReview();
 
 	const imageHandler = new ImageStorage(imageStorageProxy);
 	const sneakerHandler = new SneakerHandler(sneakerProxy);
@@ -82,196 +76,6 @@ export const useSneakerAPI = () => {
 				});
 			}
 		});
-	};
-
-	const handleAddSneaker = async (
-		formData: SneakerFormData,
-		callbacks?: Callbacks,
-		estimatedValue?: number | null,
-		gender?: string | null,
-		sku?: string | null,
-		fetchedImage?: string | null
-	) => {
-		if (!user) {
-			callbacks?.setErrorMsg(
-				t('collection.modal.form.errors.user.required')
-			);
-			return Promise.reject('No user authenticated');
-		}
-
-		return validateSneakerData(formData)
-			.then((validationResult) => {
-				if (!validationResult.isValid) {
-					const firstError = Object.values(
-						validationResult.errors
-					)[0];
-					callbacks?.setErrorMsg(
-						(firstError as string) || 'Validation failed'
-					);
-					return Promise.reject('Validation failed');
-				}
-
-				const validatedData = validationResult.validatedData!;
-
-				const sneakerToAdd: Omit<
-					Sneaker,
-					'id' | 'user_id' | 'size_eu' | 'size_us'
-				> & { size: number; fetchedImage?: string } = {
-					model: validatedData.model,
-					brand_id: validatedData.brand_id,
-					status_id: validatedData.status_id,
-					size: parseFloat(validatedData.size),
-					condition: parseInt(validatedData.condition),
-					images: [],
-					price_paid: validatedData.price_paid
-						? parseFloat(validatedData.price_paid)
-						: undefined,
-					description: validatedData.description || '',
-					estimated_value: estimatedValue || 0,
-					gender: gender || (formData.is_women ? 'women' : 'men'),
-					sku: sku || '',
-					og_box: validatedData.og_box || false,
-					ds: validatedData.ds || false,
-					fetchedImage: fetchedImage || undefined,
-				};
-
-				return sneakerHandler
-					.create(sneakerToAdd, currentUnit)
-					.then((createdSneaker: Sneaker) => {
-						const personalImages = formData.images.filter(
-							(img) => img.uri !== fetchedImage
-						);
-
-						if (personalImages.length > 0) {
-							return imageHandler
-								.processAndUploadSneaker(
-									personalImages.map((img) => ({
-										uri: img.uri,
-										id: img.id,
-									})),
-									user.id,
-									createdSneaker.id
-								)
-								.then((processedImages: SneakerPhoto[]) => {
-									return sneakerHandler.update(
-										createdSneaker.id,
-										{
-											images: processedImages.map(
-												(img) => ({
-													id: img.id,
-													uri: img.uri,
-													type: 'personal',
-												})
-											),
-										},
-										currentUnit
-									);
-								});
-						} else {
-							return createdSneaker;
-						}
-					});
-			})
-			.then((response: Sneaker) => {
-				if (response && callbacks) {
-					const sneakerWithAltText = {
-						...response,
-						images: response.images.map((img, index) => ({
-							...img,
-							alt:
-								img.alt ||
-								`${response.model} image ${index + 1}`,
-						})),
-					};
-
-					callbacks.setCurrentSneaker?.(sneakerWithAltText);
-					callbacks.setModalStep('view');
-					refreshItems().then(() => {
-						showSuccessToast(
-							`➕ ${sneakerWithAltText.model} ${t(
-								'collection.modal.form.success.added'
-							)}`,
-							t('collection.modal.form.success.addedDescription')
-						);
-
-						incrementSneakerCount();
-
-						if (shouldRequestReview()) {
-							setTimeout(() => {
-								requestReview().catch((error) => {
-									console.warn(
-										'Failed to request store review:',
-										error
-									);
-								});
-							}, 2000);
-						}
-
-						if (user?.id && sneakerWithAltText.id) {
-							sendNotificationToFollowers(
-								user.id,
-								NotificationType.SINGLE_SNEAKER_ADDED,
-								{
-									type: NotificationType.SINGLE_SNEAKER_ADDED,
-									sneaker: {
-										id: sneakerWithAltText.id,
-										model: sneakerWithAltText.model,
-										brand_name: 'Unknown',
-										image: sneakerWithAltText.images?.[0]
-											?.uri,
-									},
-									user_id: user.id,
-									username: user.username || '',
-									user_avatar: user.profile_picture,
-								}
-							).catch((error) => {
-								console.warn(
-									'Failed to send notifications:',
-									error
-								);
-							});
-						}
-					});
-				}
-				return response;
-			})
-			.catch((error) => {
-				console.error('❌ handleAddSneaker error:', error);
-
-				let errorMessage = 'Failed to add sneaker';
-
-				if (typeof error === 'string') {
-					errorMessage = error;
-				} else if (error?.message) {
-					errorMessage = error.message;
-				} else if (error?.details) {
-					errorMessage = error.details;
-				} else if (error?.hint) {
-					errorMessage = error.hint;
-				} else if (error?.code) {
-					const pgErrors: { [key: string]: string } = {
-						'42703':
-							'Erreur de configuration de la base de données',
-						'23505': 'Cette sneaker existe déjà',
-						'23503': 'Données manquantes ou invalides',
-						'42P01': 'Erreur de structure de base de données',
-						PGRST116: "Erreur lors de la sauvegarde de l'image",
-					};
-					errorMessage =
-						pgErrors[error.code] ||
-						`Erreur de base de données (${error.code})`;
-				} else if (typeof error === 'object') {
-					errorMessage =
-						"Une erreur inattendue est survenue lors de l'ajout de la sneaker";
-				}
-
-				callbacks?.setErrorMsg?.(errorMessage);
-				showErrorToast(
-					t('collection.modal.form.errors.sneaker.error'),
-					t('collection.modal.form.errors.sneaker.errorDescription')
-				);
-				throw error;
-			});
 	};
 
 	const handleFormUpdate = async (
@@ -389,7 +193,6 @@ export const useSneakerAPI = () => {
 	};
 
 	return {
-		handleAddSneaker,
 		handleFormUpdate,
 	};
 };

@@ -1,6 +1,8 @@
 export type { Item } from './domain/item';
 export { pictureUrls, totalValue } from './domain/item';
 export type { ItemFilters } from './domain/item-list';
+export type { ItemDraft } from './domain/new-item';
+export { useAddItem } from './features/add-item/useAddItem';
 export { ItemsView } from './features/browse-items/ItemsView';
 export { WishlistScreen } from './features/browse-wishes/WishlistScreen';
 export { useRemoveItem } from './features/remove-item/useRemoveItem';
