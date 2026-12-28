@@ -1,3 +1,4 @@
+import { expo } from '@better-auth/expo';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { betterAuth } from 'better-auth/minimal';
 import { fromNodeHeaders } from 'better-auth/node';
@@ -12,6 +13,11 @@ import { CLIENT_IP_HEADER } from '../../http/rate-limit';
 import type { ReadAccount } from '../../http/route';
 import { accounts, rateLimits, sessions, users, verifications } from './schema';
 
+/** Apple writes a token for this app only. The same as in app.json. */
+const APP_ID = 'app.kicksfolio';
+
+export type GoogleKeys = { clientId: string; clientSecret: string };
+
 type Settings = {
 	database: Database;
 	url: string;
@@ -19,6 +25,8 @@ type Settings = {
 	/** What the database cannot delete with the account. Throwing stops the deletion. */
 	beforeDelete: (accountId: string) => Promise<void>;
 	sendEmail: SendEmail;
+	/** Without them, nobody signs in with Google. */
+	google?: GoogleKeys;
 };
 
 export function createAuth({
@@ -27,6 +35,7 @@ export function createAuth({
 	secret,
 	beforeDelete,
 	sendEmail,
+	google,
 }: Settings) {
 	return betterAuth({
 		baseURL: url,
@@ -62,6 +71,14 @@ export function createAuth({
 					...confirmAddressEmail(link, request),
 				}),
 		},
+		// Google opens a page in the browser. The app gets the token of Apple by itself.
+		socialProviders: {
+			apple: { clientId: APP_ID },
+			...(google && { google }),
+		},
+		account: { encryptOAuthTokens: true },
+		// Gives the session of the browser back to the app.
+		plugins: [expo()],
 		// Asks for the password, or for a session of less than a day.
 		user: {
 			deleteUser: {

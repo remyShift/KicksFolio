@@ -31,12 +31,18 @@ const sendEmail =
 		: isLocal
 			? printEmail
 			: sendNoEmail;
+const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = config;
+const google =
+	GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+		? { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET }
+		: undefined;
 const auth = createAuth({
 	database,
 	url: BETTER_AUTH_URL,
 	secret: config.BETTER_AUTH_SECRET,
 	beforeDelete: (accountId) => removeFilesOf({ database, files }, accountId),
 	sendEmail,
+	google,
 });
 
 createApp({

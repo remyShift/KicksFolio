@@ -17,6 +17,9 @@ const variables = z
 		/** Sends the emails, from an address of a domain verified at Resend. */
 		RESEND_API_KEY: z.string().optional(),
 		EMAIL_FROM: z.string().optional(),
+		/** Lets people sign in with Google. */
+		GOOGLE_CLIENT_ID: z.string().optional(),
+		GOOGLE_CLIENT_SECRET: z.string().optional(),
 		/** Keeps the pictures in Vercel Blob. */
 		BLOB_READ_WRITE_TOKEN: z.string().optional(),
 		/** Or in a folder, to work locally: this server then serves it under /files. */
@@ -32,6 +35,11 @@ const variables = z
 		({ RESEND_API_KEY, EMAIL_FROM }) =>
 			Boolean(RESEND_API_KEY) === Boolean(EMAIL_FROM),
 		'Set both RESEND_API_KEY and EMAIL_FROM, or neither.'
+	)
+	.refine(
+		({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
+			Boolean(GOOGLE_CLIENT_ID) === Boolean(GOOGLE_CLIENT_SECRET),
+		'Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither.'
 	);
 
 /** Throws when a variable is missing, so that the server does not start without it. */

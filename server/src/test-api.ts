@@ -7,7 +7,7 @@ import type { SendEmail } from './email/send-email';
 import type { Files } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
 import type { Route } from './http/route';
-import { createAuth } from './modules/account/auth';
+import { createAuth, type GoogleKeys } from './modules/account/auth';
 import { type KicksDb, noKicksDb } from './modules/catalog/kicksdb';
 import type { SendPush } from './modules/notifications/expo-push';
 import { type OpenIssue, openNoIssue } from './modules/support/github-issues';
@@ -59,6 +59,7 @@ export async function startApi(
 		openIssue = openNoIssue,
 		sendPush = async () => [],
 		sendEmail = async () => {},
+		google,
 		routes = createRoutes({
 			database,
 			files,
@@ -72,6 +73,7 @@ export async function startApi(
 		openIssue?: OpenIssue;
 		sendPush?: SendPush;
 		sendEmail?: SendEmail;
+		google?: GoogleKeys;
 		routes?: Route[];
 	} = {}
 ) {
@@ -82,6 +84,7 @@ export async function startApi(
 		beforeDelete: (accountId) =>
 			removeFilesOf({ database, files }, accountId),
 		sendEmail,
+		google,
 	});
 	const server = createApp({ auth, database, routes }).listen(0, '127.0.0.1');
 	servers.push(server);
