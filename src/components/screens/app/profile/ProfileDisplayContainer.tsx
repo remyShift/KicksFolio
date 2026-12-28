@@ -180,6 +180,7 @@ export default function ProfileDisplayContainer(
 		return (
 			<ScrollView
 				className="flex-1 mt-16"
+				testID="scroll-view"
 				showsVerticalScrollIndicator={false}
 				refreshControl={
 					<RefreshControl

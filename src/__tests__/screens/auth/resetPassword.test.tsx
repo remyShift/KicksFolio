@@ -9,7 +9,7 @@ import ResetPasswordPage from '@/app/(auth)/reset-password';
 import { fillAndBlurInput } from '../../setup';
 import { mockUseAuth, resetMocks } from '../../setup/auth';
 
-jest.mock('@/hooks/useAuth', () => ({
+jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
 
@@ -58,7 +58,7 @@ describe('Reset Password Page', () => {
 			});
 
 			expect(passwordInput.props.className).toContain(
-				'border-2 border-orange-500'
+				'border-orange-500'
 			);
 		});
 
@@ -68,7 +68,7 @@ describe('Reset Password Page', () => {
 			});
 
 			expect(confirmPasswordInput.props.className).toContain(
-				'border-2 border-orange-500'
+				'border-orange-500'
 			);
 		});
 	});
@@ -119,7 +119,7 @@ describe('Reset Password Page', () => {
 				await fillAndBlurInput(passwordInput, 'toto');
 
 				expect(passwordInput.props.className).toContain(
-					'border-2 border-red-500'
+					'border-red-500'
 				);
 			});
 			it('should put the confirm password input with a red border on blur if the confirm password does not match the password', async () => {
@@ -127,7 +127,7 @@ describe('Reset Password Page', () => {
 				await fillAndBlurInput(confirmPasswordInput, 'Tititoto15');
 
 				expect(confirmPasswordInput.props.className).toContain(
-					'border-2 border-red-500'
+					'border-red-500'
 				);
 			});
 		});

@@ -11,10 +11,13 @@ export default defineConfig({
 		setupFiles: ['./src/__tests__/vitest-setup.ts'],
 
 		include: [
+			'.claude/hooks/**/*.test.ts',
 			'src/__tests__/interfaces/**/*.(test|spec).(js|jsx|ts|tsx)',
 			'src/__tests__/hooks/**/*.(test|spec).(js|jsx|ts|tsx)',
 			'src/__tests__/domain/**/*.(test|spec).(js|jsx|ts|tsx)',
 			'src/__tests__/store/**/*.(test|spec).(js|jsx|ts|tsx)',
+			'src/__tests__/tech/**/*.(test|spec).(js|jsx|ts|tsx)',
+			'src/__tests__/services/**/*.(test|spec).(js|jsx|ts|tsx)',
 		],
 
 		exclude: [

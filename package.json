@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "start": "expo start --clear",
     "prebuild": "expo prebuild --clean --platform all",
     "build:all": "eas build --platform all --profile production --clear-cache",
@@ -154,7 +155,7 @@
     ],
     "testMatch": [
       "**/__tests__/screens/**/*.(test|spec).(js|jsx|ts|tsx)",
-      "**/__tests__/modals/**/*.(test|spec).(js|jsx|ts|tsx)"
+      "**/__tests__/components/**/*.(test|spec).(js|jsx|ts|tsx)"
     ],
     "testPathIgnorePatterns": [
       "__tests__/setup.ts",

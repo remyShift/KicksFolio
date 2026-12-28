@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ImageService } from '@/services/ImageService';
 
-const mockImagePicker = {
+const mockImagePicker = vi.hoisted(() => ({
 	openPicker: vi.fn(),
 	openCamera: vi.fn(),
 	clean: vi.fn(),
-};
+}));
 
 vi.mock('react-native-image-crop-picker', () => ({
 	default: mockImagePicker,

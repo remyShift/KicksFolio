@@ -18,7 +18,7 @@ const mockUseAuth = {
 	isLoading: false,
 };
 
-vi.mock('@/hooks/useAuth', () => ({
+vi.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
 
