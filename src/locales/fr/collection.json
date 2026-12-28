@@ -7,6 +7,10 @@
 		"empty": {
 			"title": "Aucune sneaker !",
 			"description": "Commence à construire ta collection en ajoutant ta première sneaker !"
+		},
+		"loadFailed": {
+			"title": "Impossible de charger ta collection",
+			"description": "Tire vers le bas pour réessayer"
 		}
 	},
 	"stats": {
@@ -187,8 +191,8 @@
 		"all": "Tout",
 		"clearAll": "Effacer tous les filtres"
 	},
-	"cards": {
-		"ownedBy": "Possédée par",
-		"me": "moi"
+	"details": {
+		"noDescription": "Aucune description",
+		"wear": "WEAR"
 	}
 }

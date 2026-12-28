@@ -64,20 +64,6 @@ describe('useSizeConversion', () => {
 		});
 	});
 
-	describe('formatSizeForDisplay', () => {
-		it('should format size for display directly', async () => {
-			useSizeUnitStore.mockReturnValue({
-				currentUnit: 'EU',
-			});
-
-			const { result } = await renderHook(() => useSizeConversion());
-			const formattedSize =
-				result.current.formatSizeForDisplay(mockSneaker);
-
-			expect(formattedSize).toBe('42 EU');
-		});
-	});
-
 	describe('convertToCurrentUnit', () => {
 		it('should convert size to current unit directly', async () => {
 			useSizeUnitStore.mockReturnValue({

@@ -3,25 +3,18 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import ProfileDisplayContainer from '@/components/screens/app/profile/ProfileDisplayContainer';
-import { useModalContext } from '@/components/ui/modals/SneakersModal/hooks/useModalContext';
 import { useSession } from '@/contexts/authContext';
-import { Sneaker } from '@/types/sneaker';
+import { useItems } from '@/modules/collection';
 
 export default function Profile() {
-	const { user, userSneakers, refreshUserData } = useSession();
-	const { openSneakerModal } = useModalContext();
+	const { user, refreshUserData } = useSession();
+	const { data: items, isError, refetch } = useItems();
 	const [refreshing, setRefreshing] = useState(false);
 
 	const onRefresh = async () => {
 		setRefreshing(true);
-		if (user) {
-			await refreshUserData();
-		}
+		await Promise.all([refreshUserData(), refetch()]);
 		setRefreshing(false);
-	};
-
-	const handleSneakerPress = (sneaker: Sneaker) => {
-		openSneakerModal(sneaker);
 	};
 
 	if (!user) {
@@ -32,11 +25,10 @@ export default function Profile() {
 		<View className="flex-1 bg-background">
 			<ProfileDisplayContainer
 				user={user}
-				userSneakers={userSneakers || []}
+				items={items}
+				hasFailed={isError}
 				refreshing={refreshing}
 				onRefresh={onRefresh}
-				onSneakerPress={handleSneakerPress}
-				showBackButton={false}
 				showSettingsButton={true}
 			/>
 		</View>

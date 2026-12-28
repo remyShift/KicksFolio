@@ -6,8 +6,8 @@ import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import ProfileDisplayContainer from '@/components/screens/app/profile/ProfileDisplayContainer';
-import { useModalNavigation } from '@/components/ui/modals/SneakersModal/hooks/useModalNavigation';
 import { useUserProfile } from '@/hooks/useUserProfile';
+import { toItem } from '@/modules/collection';
 
 export default function UserProfileScreen() {
 	const { userId } = useLocalSearchParams<{ userId: string }>();
@@ -17,11 +17,10 @@ export default function UserProfileScreen() {
 	const { userProfile, hasError, refreshUserProfile } =
 		useUserProfile(userId);
 
-	const contextSneakers = useMemo(() => {
-		return userProfile?.sneakers || [];
-	}, [userProfile?.sneakers]);
-
-	useModalNavigation({ contextSneakers });
+	const items = useMemo(
+		() => userProfile?.sneakers.map(toItem),
+		[userProfile?.sneakers]
+	);
 
 	useEffect(() => {
 		if (hasError && !userProfile) {
@@ -60,13 +59,13 @@ export default function UserProfileScreen() {
 			setRefreshing(false);
 		};
 
-		const { userSearch, sneakers } = userProfile;
+		const { userSearch } = userProfile;
 
 		return (
 			<View className="flex-1 bg-background">
 				<ProfileDisplayContainer
 					user={userSearch}
-					userSneakers={sneakers || []}
+					items={items}
 					refreshing={refreshing}
 					onRefresh={onRefresh}
 					showBackButton={true}

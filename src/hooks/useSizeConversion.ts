@@ -1,6 +1,5 @@
 import {
 	convertSize,
-	formatSize,
 	Gender,
 	guessSizeUnit,
 	SizeUnit,
@@ -16,9 +15,6 @@ export const useSizeConversion = () => {
 		return size || 0;
 	};
 
-	const formatSizeForDisplay = (sneaker: Sneaker): string =>
-		formatSize(getSizeForCurrentUnit(sneaker), currentUnit);
-
 	const convertToCurrentUnit = (
 		size: number,
 		originalUnit: SizeUnit,
@@ -28,7 +24,6 @@ export const useSizeConversion = () => {
 	return {
 		currentUnit,
 		getSizeForCurrentUnit,
-		formatSizeForDisplay,
 		convertToCurrentUnit,
 		getOriginalUnit: guessSizeUnit,
 	};

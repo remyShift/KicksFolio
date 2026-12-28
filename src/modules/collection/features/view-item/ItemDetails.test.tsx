@@ -1,0 +1,62 @@
+import { Text } from 'react-native';
+
+import { render, screen } from '@testing-library/react-native';
+
+import { anItem, JORDAN } from '../../domain/item.fixtures';
+import { ItemDetails } from './ItemDetails';
+
+describe('ItemDetails', () => {
+	it('shows what I know about the item', async () => {
+		await render(
+			<ItemDetails item={JORDAN} action={<Text>Wish it</Text>} />
+		);
+
+		for (const text of [
+			'Air Jordan 1',
+			'JORDAN',
+			'8.5 US',
+			'STOCKING',
+			'€250.00',
+			'9/10',
+			'No description',
+			'Wish it',
+		]) {
+			expect(screen.getByText(text)).toBeOnTheScreen();
+		}
+	});
+
+	it('marks a women model and a deadstock pair', async () => {
+		await render(
+			<ItemDetails
+				item={anItem({
+					condition: 10,
+					details: {
+						isDeadstock: true,
+						reference: {
+							model: 'Dunk Low',
+							gender: 'women',
+							sku: 'dd1503-101',
+						},
+					},
+				})}
+			/>
+		);
+
+		expect(screen.getByText('Dunk Low - WMNS')).toBeOnTheScreen();
+		expect(screen.getByText('DS')).toBeOnTheScreen();
+		expect(screen.getByText('| DD1503-101')).toBeOnTheScreen();
+	});
+
+	it('says what is missing', async () => {
+		await render(
+			<ItemDetails
+				item={anItem({ details: { size: { EU: 0, US: 0 } } })}
+			/>
+		);
+
+		expect(screen.getByText('No picture')).toBeOnTheScreen();
+		expect(screen.getByText('Unknown brand')).toBeOnTheScreen();
+		// The size and the value.
+		expect(screen.getAllByText('N/A')).toHaveLength(2);
+	});
+});

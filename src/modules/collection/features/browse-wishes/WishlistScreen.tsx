@@ -5,7 +5,6 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { FlashList } from '@shopify/flash-list';
 
-import SneakersCardByBrand from '@/components/screens/app/profile/displayState/card/SneakersCardByBrand';
 import ToggleDisplayState from '@/components/ui/buttons/ToggleDisplayState';
 import { useModalContext } from '@/components/ui/modals/SneakersModal/hooks/useModalContext';
 import Title from '@/components/ui/text/Title';
@@ -13,7 +12,10 @@ import {
 	useViewDisplayStateStore,
 	ViewDisplayState,
 } from '@/store/useViewDisplayStateStore';
+import { BrandRail } from '@/ui/BrandRail';
+import { PictureCard } from '@/ui/PictureCard';
 
+import { groupByBrand } from '../../domain/group-by-brand';
 import { sortByModel, type Wish } from '../../domain/wish';
 import { useWishes } from '../../shared/use-wishes';
 import { toLegacySneaker } from './to-legacy-sneaker';
@@ -56,9 +58,18 @@ export function WishlistScreen() {
 function Wishes({ wishes }: { wishes: Wish[] }) {
 	const { t } = useTranslation();
 	const { viewDisplayState } = useViewDisplayStateStore();
+	const { openSneakerModal } = useModalContext();
+	const isList = viewDisplayState === ViewDisplayState.List;
+
 	const sorted = useMemo(() => sortByModel(wishes), [wishes]);
-	const sneakers = useMemo(() => sorted.map(toLegacySneaker), [sorted]);
-	const { openSneakerModal } = useModalContext({ contextSneakers: sneakers });
+	const groups = useMemo(
+		() => groupByBrand(sorted, (wish) => wish.reference),
+		[sorted]
+	);
+	const shown = isList ? sorted : groups.flatMap((group) => group.entries);
+
+	const open = (wish: Wish) =>
+		openSneakerModal(toLegacySneaker(wish), shown.map(toLegacySneaker));
 
 	return (
 		<>
@@ -67,23 +78,31 @@ function Wishes({ wishes }: { wishes: Wish[] }) {
 				<ToggleDisplayState />
 			</View>
 
-			{viewDisplayState === ViewDisplayState.Card ? (
-				<SneakersCardByBrand
-					sneakers={sneakers}
-					onSneakerPress={openSneakerModal}
-				/>
+			{!isList ? (
+				groups.map((group) => (
+					<BrandRail
+						key={group.brand}
+						brand={group.brand}
+						entries={group.entries}
+						keyOf={(wish) => wish.reference.id}
+						renderCard={(wish) => (
+							<PictureCard
+								title={wish.reference.model}
+								pictureUrl={
+									wish.reference.imageUrl ?? undefined
+								}
+								onPress={() => open(wish)}
+							/>
+						)}
+					/>
+				))
 			) : (
 				<FlashList
 					data={sorted}
 					keyExtractor={(wish) => wish.reference.id}
 					renderItem={({ item }) => (
 						<View className="bg-white border-b border-gray-100">
-							<WishRow
-								wish={item}
-								onView={() =>
-									openSneakerModal(toLegacySneaker(item))
-								}
-							/>
+							<WishRow wish={item} onView={() => open(item)} />
 						</View>
 					)}
 					ListHeaderComponent={

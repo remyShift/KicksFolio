@@ -8,6 +8,7 @@ import { Sneaker } from '@/types/sneaker';
 import { SneakerFormData } from '@/validation/sneaker';
 
 import { useSneakerAPI } from './useSneakerAPI';
+import { useSneakerNeighbours } from './useSneakerNeighbours';
 
 export const useModalFooterActions = () => {
 	const { t } = useTranslation();
@@ -29,11 +30,11 @@ export const useModalFooterActions = () => {
 		setCurrentSneaker,
 		setIsVisible,
 		currentSneaker,
-		nextSneaker,
-		prevSneaker,
 		isLoading,
 		setIsLoading,
 	} = useModalStore();
+
+	const { previous, next } = useSneakerNeighbours();
 
 	const isAnonymous = !user || user.is_anonymous === true;
 
@@ -41,8 +42,6 @@ export const useModalFooterActions = () => {
 		handleSkuSearch,
 		handleAddSneaker,
 		handleFormUpdate,
-		handleNext,
-		handlePrevious,
 		handleSneakerDelete,
 	} = useSneakerAPI();
 
@@ -303,14 +302,7 @@ export const useModalFooterActions = () => {
 				break;
 			case 'view':
 			case 'wishlist-view':
-				if (nextSneaker) {
-					if (isAnonymous) {
-						setCurrentSneaker(nextSneaker);
-					} else {
-						handleNext(nextSneaker, setCurrentSneaker);
-					}
-				}
-
+				if (next) setCurrentSneaker(next);
 				break;
 		}
 	};
@@ -343,13 +335,7 @@ export const useModalFooterActions = () => {
 				break;
 			case 'view':
 			case 'wishlist-view':
-				if (prevSneaker) {
-					if (isAnonymous) {
-						setCurrentSneaker(prevSneaker);
-					} else {
-						handlePrevious(prevSneaker, setCurrentSneaker);
-					}
-				}
+				if (previous) setCurrentSneaker(previous);
 				break;
 		}
 	};

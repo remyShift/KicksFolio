@@ -4,13 +4,7 @@ import { useSession } from '@/contexts/authContext';
 import { useModalStore } from '@/store/useModalStore';
 import { Sneaker } from '@/types/sneaker';
 
-interface UseModalContextProps {
-	contextSneakers?: Sneaker[];
-}
-
-export const useModalContext = ({
-	contextSneakers,
-}: UseModalContextProps = {}) => {
+export const useModalContext = () => {
 	const setCurrentSneaker = useModalStore((state) => state.setCurrentSneaker);
 	const setModalStep = useModalStore((state) => state.setModalStep);
 	const setIsVisible = useModalStore((state) => state.setIsVisible);
@@ -30,9 +24,10 @@ export const useModalContext = ({
 		);
 	}, []);
 
+	/** The arrows of the modal go through `contextSneakers`, in this order. */
 	const openSneakerModal = useCallback(
-		(sneaker: Sneaker) => {
-			setContextSneakers(contextSneakers || null);
+		(sneaker: Sneaker, contextSneakers: Sneaker[]) => {
+			setContextSneakers(contextSneakers);
 			setCurrentSneaker(sneaker);
 			const modalStep = isWishlistSneaker(sneaker)
 				? 'wishlist-view'
@@ -45,7 +40,6 @@ export const useModalContext = ({
 			setModalStep,
 			setIsVisible,
 			setContextSneakers,
-			contextSneakers,
 			isWishlistSneaker,
 		]
 	);

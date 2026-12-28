@@ -7,6 +7,10 @@
 		"empty": {
 			"title": "No sneakers yet !",
 			"description": "Start building your collection by adding your first sneaker !"
+		},
+		"loadFailed": {
+			"title": "Your collection could not be loaded",
+			"description": "Pull down to try again"
 		}
 	},
 	"stats": {
@@ -187,8 +191,8 @@
 		"all": "All",
 		"clearAll": "Clear all filters"
 	},
-	"cards": {
-		"ownedBy": "Owned by",
-		"me": "me"
+	"details": {
+		"noDescription": "No description",
+		"wear": "WEAR"
 	}
 }

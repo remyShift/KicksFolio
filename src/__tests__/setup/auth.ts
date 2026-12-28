@@ -61,7 +61,6 @@ export const mockUseValidation = {
 export const mockUseSizeConversion = {
 	currentUnit: 'US',
 	getSizeForCurrentUnit: jest.fn().mockReturnValue(10.5),
-	formatSizeForDisplay: jest.fn().mockReturnValue('10.5 US'),
 	convertToCurrentUnit: jest.fn().mockReturnValue(10),
 	getOriginalUnit: jest.fn().mockReturnValue('US'),
 };
@@ -143,11 +142,8 @@ jest.mock('@/contexts/authContext', () => ({
 	useSession: jest.fn().mockReturnValue({
 		user: mockUser,
 		isLoading: false,
-		userSneakers: [],
-		setUserSneakers: jest.fn(),
 		setUser: jest.fn(),
 		refreshUserData: jest.fn(),
-		refreshUserSneakers: jest.fn(),
 	}),
 }));
 

@@ -111,29 +111,24 @@ export default function SwipeableRow({
 	}));
 
 	return (
+		// No flex here: in a list, a flexible row drops to a height of 0 as soon as
+		// the header changes size.
 		<View
-			className="flex-1 relative overflow-hidden"
+			className="relative overflow-hidden"
 			style={{ width: screenWidth }}
 		>
 			{renderActions(handleSwipeClose)}
 			<GestureDetector gesture={panGesture}>
 				<Animated.View
-					className="flex-1"
 					style={[
 						{
 							width: screenWidth,
 							backgroundColor: '#ffffff',
-							flex: 1,
 						},
 						animatedStyle,
 					]}
 				>
-					<View
-						className="flex-1 bg-white"
-						style={{ backgroundColor: '#ffffff', flex: 1 }}
-					>
-						{children}
-					</View>
+					{children}
 				</Animated.View>
 			</GestureDetector>
 		</View>

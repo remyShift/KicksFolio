@@ -29,14 +29,18 @@ describe('WishButton', () => {
 		const wishes = createMemoryWishes([SAMBA, KAYANO]);
 		await wishes.add(ACCOUNT_ID, SAMBA.id);
 
-		await renderInCollection(<WishButton referenceId={SAMBA.id} />, wishes);
+		await renderInCollection(<WishButton referenceId={SAMBA.id} />, {
+			wishes,
+		});
 
 		expect(await wishedHeart()).toBeOnTheScreen();
 	});
 
 	it('wishes the reference, then stops', async () => {
 		const wishes = createMemoryWishes([SAMBA]);
-		await renderInCollection(<WishButton referenceId={SAMBA.id} />, wishes);
+		await renderInCollection(<WishButton referenceId={SAMBA.id} />, {
+			wishes,
+		});
 
 		await fireEvent.press(await emptyHeart());
 		await waitFor(async () =>
@@ -63,7 +67,9 @@ describe('WishButton', () => {
 					fail = () => reject(new Error('offline'));
 				}),
 		};
-		await renderInCollection(<WishButton referenceId={SAMBA.id} />, wishes);
+		await renderInCollection(<WishButton referenceId={SAMBA.id} />, {
+			wishes,
+		});
 
 		await fireEvent.press(await emptyHeart());
 		expect(await wishedHeart()).toBeDisabled();

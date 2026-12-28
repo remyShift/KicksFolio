@@ -3,7 +3,6 @@ import { act } from 'react';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { SneakersModal } from '@/components/ui/modals/SneakersModal';
-import { createMemoryWishes } from '@/modules/collection/infra/memory-wishes';
 import { renderInCollection } from '@/modules/collection/shared/render-in-collection';
 
 import { fillAndBlurInput } from '../../setup';
@@ -24,8 +23,6 @@ const setup = async (overrides = {}) => {
 		modalStep: 'index',
 		isVisible: true,
 		currentSneaker: null,
-		nextSneaker: null,
-		prevSneaker: null,
 		sneakerSKU: '',
 		fetchedSneaker: null,
 		sneakerToAdd: null,
@@ -35,8 +32,6 @@ const setup = async (overrides = {}) => {
 		setModalStep: mockSetModalStep,
 		setIsVisible: jest.fn(),
 		setCurrentSneaker: jest.fn(),
-		setNextSneaker: jest.fn(),
-		setPrevSneaker: jest.fn(),
 		setSneakerSKU: jest.fn(),
 		setFetchedSneaker: jest.fn(),
 		setSneakerToAdd: jest.fn(),
@@ -56,7 +51,7 @@ const setup = async (overrides = {}) => {
 	});
 
 	mockUseModalStoreFn.mockReturnValue(mockStore);
-	return await renderInCollection(<SneakersModal />, createMemoryWishes([]));
+	return await renderInCollection(<SneakersModal />);
 };
 
 describe('SneakersModal', () => {
@@ -68,8 +63,6 @@ describe('SneakersModal', () => {
 			modalStep: 'index',
 			isVisible: true,
 			currentSneaker: null,
-			nextSneaker: null,
-			prevSneaker: null,
 			sneakerSKU: '',
 			fetchedSneaker: null,
 			sneakerToAdd: null,
@@ -80,8 +73,6 @@ describe('SneakersModal', () => {
 			setModalStep: mockSetModalStep,
 			setIsVisible: jest.fn(),
 			setCurrentSneaker: jest.fn(),
-			setNextSneaker: jest.fn(),
-			setPrevSneaker: jest.fn(),
 			setSneakerSKU: jest.fn(),
 			setFetchedSneaker: jest.fn(),
 			setSneakerToAdd: jest.fn(),

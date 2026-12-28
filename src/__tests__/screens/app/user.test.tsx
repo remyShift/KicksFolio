@@ -2,11 +2,18 @@ import { act } from 'react';
 
 import { router } from 'expo-router';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { TestInstance } from 'test-renderer';
 
 import UserPage from '@/app/(app)/(tabs)/profile';
 import { useSession } from '@/contexts/authContext';
+import { type Item, toItem } from '@/modules/collection';
+import { createMemoryItems } from '@/modules/collection/infra/memory-items';
+import {
+	ACCOUNT_ID,
+	renderInCollection,
+} from '@/modules/collection/shared/render-in-collection';
+import { useModalStore } from '@/store/useModalStore';
 
 import { mockUseAuth } from '../../setup/auth';
 import { mockSneakers } from './appSetup';
@@ -15,18 +22,29 @@ jest.mock('@/hooks/auth/useAuth', () => ({
 	useAuth: () => mockUseAuth,
 }));
 
+// The setup file replaces it.
+jest.unmock('@/store/useModalStore');
+
+const MINE = mockSneakers.map((sneaker) =>
+	toItem({ ...sneaker, user_id: ACCOUNT_ID })
+);
+
+async function setup(items: Item[] = []) {
+	const repository = createMemoryItems(items);
+	const ownedBy = jest.spyOn(repository, 'ownedBy');
+	await renderInCollection(<UserPage />, { items: repository });
+	return { ownedBy };
+}
+
 const mockSessionWith = (refreshUserData: () => Promise<void>) => {
 	(useSession as jest.Mock).mockReturnValue({
 		user: {
 			id: '1',
 			username: 'testuser',
 		},
-		userSneakers: [],
 		refreshUserData,
 		isLoading: false,
-		setUserSneakers: jest.fn(),
 		setUser: jest.fn(),
-		refreshUserSneakers: jest.fn(),
 	});
 };
 
@@ -38,7 +56,7 @@ describe('User', () => {
 
 		beforeEach(async () => {
 			jest.clearAllMocks();
-			await render(<UserPage />);
+			await setup();
 
 			profileHeader = screen.getByTestId('profile-header');
 			profileInfo = screen.getByTestId('profile-info');
@@ -54,9 +72,9 @@ describe('User', () => {
 
 	describe('User sneakers display', () => {
 		it('should display the main button to add a sneaker if the user has no sneakers', async () => {
-			await render(<UserPage />);
+			await setup();
 
-			const addSneakerButton = screen.getByTestId('main-button');
+			const addSneakerButton = await screen.findByTestId('main-button');
 			expect(addSneakerButton).toBeTruthy();
 		});
 
@@ -66,70 +84,29 @@ describe('User', () => {
 					id: 'test-user-id',
 					username: 'testuser',
 				},
-				userSneakers: mockSneakers,
 				refreshUserData: jest.fn(),
 				isLoading: false,
-				setUserSneakers: jest.fn(),
 				setUser: jest.fn(),
-				refreshUserSneakers: jest.fn(),
 			});
 
-			await render(<UserPage />);
+			await setup(MINE);
 
-			const sneakers = screen.getAllByTestId('sneaker-card');
+			const sneakers = await screen.findAllByTestId('picture-card');
 			expect(sneakers).toHaveLength(mockSneakers.length);
 
 			expect(screen.queryByTestId('main-button')).toBeNull();
 		});
 
-		it('should call modal store functions when the card is pressed', async () => {
-			const setModalStep = jest.fn();
-			const setIsVisible = jest.fn();
-			const setCurrentSneaker = jest.fn();
+		it('should open the modal when the card is pressed', async () => {
+			await setup(MINE);
 
-			const modalState = {
-				modalStep: 'index',
-				isVisible: false,
-				currentSneaker: null,
-				setModalStep,
-				setIsVisible,
-				setCurrentSneaker,
-				setContextSneakers: jest.fn(),
-				resetModalData: jest.fn(),
-			};
+			await fireEvent.press(await screen.findByText('Sneaker 1'));
 
-			jest.spyOn(
-				require('@/store/useModalStore'),
-				'useModalStore'
-			).mockImplementation((...args: unknown[]) => {
-				const [selector] = args as [
-					((state: unknown) => unknown) | undefined,
-				];
-				return selector ? selector(modalState) : modalState;
+			expect(useModalStore.getState()).toMatchObject({
+				isVisible: true,
+				modalStep: 'view',
+				currentSneaker: { id: '1', model: 'Sneaker 1' },
 			});
-
-			(useSession as jest.Mock).mockReturnValue({
-				user: {
-					id: 'test-user-id',
-					username: 'testuser',
-				},
-				userSneakers: mockSneakers,
-				refreshUserData: jest.fn(),
-				isLoading: false,
-				setUserSneakers: jest.fn(),
-				setUser: jest.fn(),
-				refreshUserSneakers: jest.fn(),
-			});
-
-			await render(<UserPage />);
-
-			const firstSneakerCard = screen.getAllByTestId('sneaker-card')[0];
-
-			await fireEvent.press(firstSneakerCard);
-
-			expect(setCurrentSneaker).toHaveBeenCalledWith(mockSneakers[0]);
-			expect(setModalStep).toHaveBeenCalledWith('view');
-			expect(setIsVisible).toHaveBeenCalledWith(true);
 		});
 	});
 
@@ -139,7 +116,7 @@ describe('User', () => {
 		beforeEach(async () => {
 			jest.clearAllMocks();
 
-			await render(<UserPage />);
+			await setup();
 			menuButton = screen.getByTestId('menu-button');
 		});
 
@@ -152,18 +129,20 @@ describe('User', () => {
 
 	describe('Pull to refresh functionality', () => {
 		const getRefreshControl = () =>
-			screen.getByTestId('scroll-view').props.refreshControl;
+			screen.getByTestId('items-view').props.refreshControl;
 
 		it('should refresh user data when pull-to-refresh is triggered', async () => {
 			const refreshUserData = jest.fn().mockResolvedValue(undefined);
 			mockSessionWith(refreshUserData);
-			await render(<UserPage />);
+			const { ownedBy } = await setup();
 
 			await act(async () => {
 				await getRefreshControl().props.onRefresh();
 			});
 
 			expect(refreshUserData).toHaveBeenCalledTimes(1);
+			// Once on arrival, once more on pull.
+			expect(ownedBy).toHaveBeenCalledTimes(2);
 			expect(getRefreshControl().props.refreshing).toBe(false);
 		});
 
@@ -175,7 +154,7 @@ describe('User', () => {
 						endRefresh = resolve;
 					})
 			);
-			await render(<UserPage />);
+			await setup();
 			expect(getRefreshControl().props.refreshing).toBe(false);
 
 			await act(async () => {
@@ -191,7 +170,7 @@ describe('User', () => {
 
 		it('should have correct refresh control properties', async () => {
 			mockSessionWith(jest.fn());
-			await render(<UserPage />);
+			await setup();
 
 			expect(getRefreshControl().props.tintColor).toBe('#FF6B6B');
 			expect(getRefreshControl().props.progressViewOffset).toBe(60);

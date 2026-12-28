@@ -1,224 +1,100 @@
 import { router } from 'expo-router';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { TestInstance } from 'test-renderer';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import Index from '@/app/(app)/(tabs)/index';
 import { useSession } from '@/contexts/authContext';
+import { type Item, toItem } from '@/modules/collection';
+import { createMemoryItems } from '@/modules/collection/infra/memory-items';
+import {
+	ACCOUNT_ID,
+	renderInCollection,
+} from '@/modules/collection/shared/render-in-collection';
+import { useModalStore } from '@/store/useModalStore';
+
+import { mockSneakers } from './appSetup';
+
+// The setup file replaces it.
+jest.unmock('@/store/useModalStore');
+
+const itemsOf = (count: number): Item[] =>
+	Array.from({ length: count }, (_, index) =>
+		toItem({
+			...mockSneakers[0],
+			id: `${index}`,
+			user_id: ACCOUNT_ID,
+		})
+	);
+
+const stillLoading = { ownedBy: () => new Promise<never>(() => {}) };
+
+async function setup(items: Item[]) {
+	await renderInCollection(<Index />, { items: createMemoryItems(items) });
+}
 
 describe('Index', () => {
-	let collectionCard: TestInstance;
-	let mainButton: TestInstance;
-
-	beforeEach(async () => {
+	beforeEach(() => {
 		jest.clearAllMocks();
 		(useSession as jest.Mock).mockReturnValue({
-			user: { id: 'test-user-id' },
-			userSneakers: [],
+			user: { id: ACCOUNT_ID },
 		});
-		await render(<Index />);
-		collectionCard = screen.getByTestId('collection-card');
-		mainButton = screen.getByTestId('main-button');
+		useModalStore.setState({ isVisible: false });
 	});
 
-	it('should render index page', () => {
-		expect(collectionCard).toBeTruthy();
-	});
+	it('should render the browse button if user havent friends', async () => {
+		await setup([]);
 
-	it('should render the browse button if user havent friends', () => {
-		expect(mainButton).toBeTruthy();
-		expect(screen.getByText('Browse')).toBeTruthy();
+		expect(screen.getByTestId('main-button')).toBeOnTheScreen();
+		expect(screen.getByText('Browse')).toBeOnTheScreen();
 	});
 
 	it('should navigate to user page when collection card is pressed', async () => {
-		await fireEvent.press(collectionCard);
+		await setup([]);
+
+		await fireEvent.press(screen.getByTestId('collection-card'));
+
 		expect(router.push).toHaveBeenCalledWith('/(app)/(tabs)/profile');
 	});
 
-	describe('CollectionCard display', () => {
-		it('should display empty slots when no sneakers', () => {
-			const emptySlots = screen.getAllByTestId('empty-slot');
-			expect(emptySlots).toHaveLength(4);
-		});
+	it.each([
+		[0, 0, 4],
+		[1, 1, 3],
+		[2, 2, 2],
+		[3, 3, 1],
+		[4, 4, 0],
+		[5, 4, 0],
+	])(
+		'should display %i sneakers as %i pictures and %i empty slots',
+		async (count, pictures, emptySlots) => {
+			await setup(itemsOf(count));
 
-		it('should display 1 sneaker and 3 empty slots', async () => {
-			(useSession as jest.Mock).mockReturnValue({
-				user: { id: 'test-user-id' },
-				userSneakers: [
-					{
-						images: [
-							{
-								url: 'test-url-1',
-							},
-						],
-					},
-				],
+			await waitFor(() =>
+				expect(screen.queryAllByTestId('sneaker-image')).toHaveLength(
+					pictures
+				)
+			);
+			expect(screen.queryAllByTestId('empty-slot')).toHaveLength(
+				emptySlots
+			);
+		}
+	);
+
+	describe('invitation to add a first sneaker', () => {
+		beforeEach(() => jest.useFakeTimers());
+		afterEach(() => jest.useRealTimers());
+
+		it.each([
+			['opens on an empty collection', createMemoryItems([]), true],
+			['waits for the collection to load', stillLoading, false],
+			['leaves a collector alone', createMemoryItems(itemsOf(1)), false],
+		])('%s', async (_, items, isVisible) => {
+			await renderInCollection(<Index />, { items });
+
+			await act(async () => {
+				await jest.runAllTimersAsync();
 			});
-			await render(<Index />);
 
-			const images = screen.getAllByTestId('sneaker-image');
-			const emptySlots = screen.getAllByTestId('empty-slot');
-
-			expect(images).toHaveLength(1);
-			expect(emptySlots).toHaveLength(3);
-		});
-
-		it('should display 2 sneakers and 2 empty slots', async () => {
-			(useSession as jest.Mock).mockReturnValue({
-				user: { id: 'test-user-id' },
-				userSneakers: [
-					{
-						images: [
-							{
-								url: 'test-url-1',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-2',
-							},
-						],
-					},
-				],
-			});
-			await render(<Index />);
-
-			const images = screen.getAllByTestId('sneaker-image');
-			const emptySlots = screen.getAllByTestId('empty-slot');
-
-			expect(images).toHaveLength(2);
-			expect(emptySlots).toHaveLength(2);
-		});
-
-		it('should display 3 sneakers and 1 empty slot', async () => {
-			(useSession as jest.Mock).mockReturnValue({
-				user: { id: 'test-user-id' },
-				userSneakers: [
-					{
-						images: [
-							{
-								url: 'test-url-1',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-2',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-3',
-							},
-						],
-					},
-				],
-			});
-			await render(<Index />);
-
-			const images = screen.getAllByTestId('sneaker-image');
-			const emptySlots = screen.getAllByTestId('empty-slot');
-
-			expect(images).toHaveLength(3);
-			expect(emptySlots).toHaveLength(1);
-		});
-
-		it('should display 4 sneakers and no empty slots', async () => {
-			(useSession as jest.Mock).mockReturnValue({
-				user: { id: 'test-user-id' },
-				userSneakers: [
-					{
-						images: [
-							{
-								url: 'test-url-1',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-2',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-3',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-4',
-							},
-						],
-					},
-				],
-			});
-			await render(<Index />);
-
-			const images = screen.getAllByTestId('sneaker-image');
-			const emptySlots = screen.queryAllByTestId('empty-slot');
-
-			expect(images).toHaveLength(4);
-			expect(emptySlots).toHaveLength(0);
-		});
-
-		it('should display only first 4 sneakers when more than 4 sneakers', async () => {
-			(useSession as jest.Mock).mockReturnValue({
-				user: { id: 'test-user-id' },
-				userSneakers: [
-					{
-						images: [
-							{
-								url: 'test-url-1',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-2',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-3',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-4',
-							},
-						],
-					},
-					{
-						images: [
-							{
-								url: 'test-url-5',
-							},
-						],
-					},
-				],
-			});
-			await render(<Index />);
-
-			const images = screen.getAllByTestId('sneaker-image');
-			const emptySlots = screen.queryAllByTestId('empty-slot');
-
-			expect(images).toHaveLength(4);
-			expect(emptySlots).toHaveLength(0);
+			expect(useModalStore.getState().isVisible).toBe(isVisible);
 		});
 	});
 });

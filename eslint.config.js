@@ -27,6 +27,13 @@ export default tseslint.config(
 			tseslint.configs.recommended,
 			reactHooks.configs.flat.recommended,
 		],
-		rules: { 'no-console': 'error' },
+		rules: {
+			'no-console': 'error',
+			// How React Native loads an image that ships with the app.
+			'@typescript-eslint/no-require-imports': [
+				'error',
+				{ allow: ['\\.(png|jpg|svg)$'] },
+			],
+		},
 	}
 );

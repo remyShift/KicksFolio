@@ -15,7 +15,9 @@
 	},
 	"loading": "Loading...",
 	"labels": {
-		"value": "Estimated value"
+		"value": "Estimated value",
+		"noPicture": "No picture",
+		"unknownBrand": "Unknown brand"
 	},
 	"errors": {
 		"global": "Please correct the errors in the form."

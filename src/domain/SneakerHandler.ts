@@ -14,7 +14,6 @@ interface SkuSearchResponse {
 }
 
 export interface SneakerHandlerInterface {
-	getByUserId: (userId: string) => Promise<Sneaker[]>;
 	create: (
 		sneakerData: Omit<Sneaker, 'id' | 'user_id' | 'size_eu' | 'size_us'> & {
 			size: number;
@@ -35,21 +34,6 @@ export interface SneakerHandlerInterface {
 
 export class SneakerHandler {
 	constructor(private readonly sneakerProxy: SneakerHandlerInterface) {}
-
-	getByUserId = async (userId: string) => {
-		return this.sneakerProxy
-			.getByUserId(userId)
-			.then((sneakers) => {
-				return sneakers;
-			})
-			.catch((error) => {
-				console.error(
-					'❌ SneakerHandler.getByUserId: Error occurred:',
-					error
-				);
-				throw error;
-			});
-	};
 
 	create = async (
 		sneakerData: Omit<Sneaker, 'id' | 'user_id' | 'size_eu' | 'size_us'> & {

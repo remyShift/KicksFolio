@@ -86,8 +86,9 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 
 					<View className="flex-1 mr-4">
 						<Text className="text-base font-semibold text-gray-900 mb-1">
-							{reference.brand?.name ?? 'Unknown'} -{' '}
-							{reference.model}
+							{reference.brand?.name ??
+								t('ui.labels.unknownBrand')}{' '}
+							- {reference.model}
 						</Text>
 
 						<Text className="text-xs text-gray-500">
