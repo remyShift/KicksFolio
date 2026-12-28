@@ -1,0 +1,25 @@
+import { create } from 'zustand';
+
+import type { FoundReference } from '@/modules/catalog';
+import type { Item, Wish } from '@/modules/collection';
+
+type SheetStep =
+	| { name: 'waysToAdd' | 'sku' | 'barcode' }
+	| { name: 'add'; found: FoundReference | null }
+	/** `shown` is what the arrows go through: my own items without it. */
+	| { name: 'item' | 'edit'; item: Item; shown?: Item[] }
+	| { name: 'wish'; wish: Wish; shown: Wish[] };
+
+type Sheet = {
+	/** Null when the sheet is closed. */
+	step: SheetStep | null;
+	open: (step: SheetStep) => void;
+	close: () => void;
+};
+
+/** What the sheet over the screens shows. */
+export const useSheet = create<Sheet>((set) => ({
+	step: null,
+	open: (step) => set({ step }),
+	close: () => set({ step: null }),
+}));

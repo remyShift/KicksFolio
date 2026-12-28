@@ -3,20 +3,15 @@ import { Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { usePreferences } from '@/platform/preferences/preferences';
-import {
-	useViewDisplayStateStore,
-	ViewDisplayState,
-} from '@/store/useViewDisplayStateStore';
 
 import type { Item } from '../../domain/item';
 import { AIR_MAX, JORDAN, PEGASUS } from '../../domain/item.fixtures';
+import { useDisplayMode } from '../../shared/display-mode';
 import { ItemsView } from './ItemsView';
 
 // The setup file replaces them.
-jest.unmock('@/store/useViewDisplayStateStore');
 
-const showAs = (viewDisplayState: ViewDisplayState) =>
-	useViewDisplayStateStore.setState({ viewDisplayState });
+const showAs = (mode: 'cards' | 'list') => useDisplayMode.setState({ mode });
 
 const ALL = [JORDAN, PEGASUS, AIR_MAX];
 
@@ -51,7 +46,7 @@ const models = () =>
 describe('ItemsView', () => {
 	describe('as cards', () => {
 		beforeEach(() => {
-			showAs(ViewDisplayState.Card);
+			showAs('cards');
 		});
 
 		it('groups the items by brand, with their size', async () => {
@@ -82,7 +77,7 @@ describe('ItemsView', () => {
 
 	describe('as a list', () => {
 		beforeEach(() => {
-			showAs(ViewDisplayState.List);
+			showAs('list');
 		});
 
 		it('sorts, and reverses on a second press', async () => {

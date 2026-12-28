@@ -4,17 +4,24 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import Constants from 'expo-constants';
 
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { act, render, screen, waitFor } from '@testing-library/react-native';
 
-import { mockSneakers } from '@/__tests__/screens/app/appSetup';
 import type { createFakeSupabase } from '@/__tests__/support/fake-supabase';
-import { useSession } from '@/contexts/authContext';
-import { toItem, useItems } from '@/modules/collection';
+import {
+	SESSION,
+	USER,
+} from '@/modules/account/infra/supabase-session.fixtures';
+import { useItems } from '@/modules/collection';
+import { JORDAN } from '@/modules/collection/domain/item.fixtures';
 import { SharedCollectionView } from '@/modules/sharing';
 
 import { AppProviders, QUERY_CACHE_KEY } from './AppProviders';
 
-const STORED = toItem({ ...mockSneakers[0], model: 'Air Jordan 1' });
+const STORED = JORDAN;
+const ITEMS = '/rest/v1/collections';
+const PROFILE = {
+	body: [{ ...USER, username: 'ada', sneaker_size: 42 }],
+};
 /** What the backend answers. */
 const ONE_AIR_MAX = {
 	body: [{ id: '2', sneakers: { id: '2', model: 'Air Max 90' } }],
@@ -27,7 +34,7 @@ jest.mock('@/config/supabase/supabase', () => {
 		.createFakeSupabase();
 	return { supabase: backend.client, backend };
 });
-const { replies } = jest.requireMock('@/config/supabase/supabase')
+const { client, routes } = jest.requireMock('@/config/supabase/supabase')
 	.backend as ReturnType<typeof createFakeSupabase>;
 
 function Models() {
@@ -43,19 +50,35 @@ const app = (
 	</AppProviders>
 );
 
-const signIn = (id: string | null) =>
-	(useSession as jest.Mock).mockReturnValue({ user: id ? { id } : null });
+const signIn = () =>
+	act(async () => {
+		await client.auth.signInWithPassword({ email: 'ada', password: 'x' });
+	});
+
+const signOut = () =>
+	act(async () => {
+		await client.auth.signOut();
+	});
 
 const stored = async () => (await AsyncStorage.getItem(QUERY_CACHE_KEY)) ?? '';
 
 describe('AppProviders', () => {
+	beforeEach(() => {
+		Object.assign(routes, {
+			'/auth/v1/token': { body: SESSION },
+			'/auth/v1/logout': { status: 204 },
+			'/rest/v1/users': PROFILE,
+			[ITEMS]: ONE_AIR_MAX,
+		});
+	});
+	// While the app is still there, so that it forgets the account.
+	afterEach(signOut);
+
 	it('shows the items of the last visit, then those of the backend', async () => {
 		let answer: (reply: typeof ONE_AIR_MAX) => void = () => {};
-		replies.push(
-			new Promise((resolve) => {
-				answer = resolve;
-			})
-		);
+		routes[ITEMS] = new Promise((resolve) => {
+			answer = resolve;
+		});
 		await AsyncStorage.setItem(
 			QUERY_CACHE_KEY,
 			JSON.stringify({
@@ -65,8 +88,8 @@ describe('AppProviders', () => {
 					mutations: [],
 					queries: [
 						{
-							queryKey: ['items', 'me'],
-							queryHash: '["items","me"]',
+							queryKey: ['items', USER.id],
+							queryHash: JSON.stringify(['items', USER.id]),
 							state: {
 								data: [STORED],
 								dataUpdatedAt: 1,
@@ -78,16 +101,10 @@ describe('AppProviders', () => {
 				},
 			})
 		);
-		signIn(null);
-		const { rerender } = await render(app);
+		await render(app);
 
-		// The stored user comes back a moment after the launch.
-		signIn('me');
-		await rerender(
-			<AppProviders>
-				<Models />
-			</AppProviders>
-		);
+		// The stored session comes back a moment after the launch.
+		await signIn();
 		expect(await screen.findByText('Air Jordan 1')).toBeOnTheScreen();
 
 		answer(ONE_AIR_MAX);
@@ -98,16 +115,19 @@ describe('AppProviders', () => {
 	});
 
 	it('keeps a shared collection off the phone, even while it is open', async () => {
-		replies.push(ONE_AIR_MAX, {
+		const { rerender } = await render(app);
+		await signIn();
+		expect(await screen.findByText('Air Max 90')).toBeOnTheScreen();
+
+		routes['/rest/v1/rpc/get_shared_collection'] = {
 			body: [
 				{
 					user_data: { id: 'ada', username: 'ada_kicks' },
 					sneakers_data: [],
 				},
 			],
-		});
-		signIn('me');
-		await render(
+		};
+		await rerender(
 			<AppProviders>
 				<Models />
 				<SharedCollectionView
@@ -130,19 +150,15 @@ describe('AppProviders', () => {
 	});
 
 	it('forgets everything when the account signs out', async () => {
-		replies.push(ONE_AIR_MAX);
-		signIn('me');
-		const { rerender } = await render(app);
+		await render(app);
+		await signIn();
 		expect(await screen.findByText('Air Max 90')).toBeOnTheScreen();
 
-		signIn(null);
-		await rerender(
-			<AppProviders>
-				<Models />
-			</AppProviders>
-		);
+		await signOut();
 
-		expect(screen.queryByText('Air Max 90')).toBeNull();
+		await waitFor(() =>
+			expect(screen.queryByText('Air Max 90')).toBeNull()
+		);
 		await waitFor(
 			async () => expect(await stored()).not.toContain('Air Max'),
 			{ timeout: 3000 }

@@ -11,17 +11,11 @@ export default function AnonymousSettings() {
 	const { t } = useTranslation();
 
 	const handleLogin = () => {
-		router.push({
-			pathname: '/(auth)/login',
-			params: { redirectSource: 'share-collection' },
-		});
+		router.push('/(auth)/login');
 	};
 
 	const handleSignUp = () => {
-		router.push({
-			pathname: '/(auth)/(signup)/sign-up',
-			params: { redirectSource: 'share-collection' },
-		});
+		router.push('/(auth)/(signup)/sign-up');
 	};
 
 	return (

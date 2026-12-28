@@ -1,5 +1,5 @@
-import WelcomeScreen from '@/components/screens/auth/welcome/WelcomeScreen';
 import LegalData from '@/components/ui/text/LegalData';
+import WelcomeScreen from '@/composition/welcome/WelcomeScreen';
 
 export default function Welcome() {
 	return (

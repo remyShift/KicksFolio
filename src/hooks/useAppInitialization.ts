@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Image } from 'expo-image';
 
-import { useSession } from '@/contexts/authContext';
 import { deviceLanguage } from '@/locales/i18n';
+import { useMyAccount, useMyProfile } from '@/modules/account';
 import { pictureUrls, useItems } from '@/modules/collection';
 import { useFollowed } from '@/modules/social';
 import { loadPreferences } from '@/platform/preferences/preferences';
@@ -102,7 +102,8 @@ async function prefetchImagesInBackground(
 }
 
 export function useAppInitialization(fontsLoaded: boolean) {
-	const { user, isLoading: sessionLoading } = useSession();
+	const sessionLoading = useMyAccount().status === 'loading';
+	const pictureUrl = useMyProfile()?.pictureUrl;
 	const { data: items } = useItems();
 	const itemsRef = useRef(items);
 	itemsRef.current = items;
@@ -181,8 +182,8 @@ export function useAppInitialization(fontsLoaded: boolean) {
 					)
 				);
 
-				if (user?.profile_picture) {
-					allImageUris.push(user.profile_picture);
+				if (pictureUrl) {
+					allImageUris.push(pictureUrl);
 				}
 
 				allImageUris.push(

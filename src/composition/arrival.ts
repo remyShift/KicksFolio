@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { create } from 'zustand';
 
-import { useSession } from '@/contexts/authContext';
 import useToast from '@/hooks/ui/useToast';
+import { useMyProfile } from '@/modules/account';
 
 type Arrival = 'signedIn' | 'signedUp' | 'signedUpWithoutPicture';
 
@@ -21,17 +21,17 @@ export const announceArrival = (arrival: Arrival) =>
  */
 export function useGreetArrival() {
 	const { t } = useTranslation();
-	const { user } = useSession();
+	const username = useMyProfile()?.username;
 	const { showSuccessToast, showErrorToast } = useToast();
 	const arrival = useArrival((state) => state.arrival);
 
 	useEffect(() => {
-		if (!user || !arrival) return;
+		if (!username || !arrival) return;
 		useArrival.setState({ arrival: null });
 
 		if (arrival === 'signedIn') {
 			showSuccessToast(
-				t('auth.login.welcomeBack', { name: user.username }),
+				t('auth.login.welcomeBack', { name: username }),
 				t('auth.login.gladToSeeYou')
 			);
 		} else if (arrival === 'signedUp') {
@@ -45,5 +45,5 @@ export function useGreetArrival() {
 				t('auth.signUp.pictureNotSaved')
 			);
 		}
-	}, [user, arrival, t, showSuccessToast, showErrorToast]);
+	}, [username, arrival, t, showSuccessToast, showErrorToast]);
 }

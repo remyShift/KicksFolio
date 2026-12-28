@@ -5,8 +5,7 @@ import Constants from 'expo-constants';
 
 import { AccountSettings } from '@/composition/AccountSettings';
 import { useSignOut } from '@/composition/use-sign-out';
-import { useSession } from '@/contexts/authContext';
-import { DeleteAccountItem } from '@/modules/account';
+import { DeleteAccountItem, useMyProfile } from '@/modules/account';
 import { NotificationSettings } from '@/modules/notifications';
 import { ChangelogMenuItem } from '@/support/changelog/ChangelogMenuItem';
 import AppSettings from '@/support/settings/AppSettings';
@@ -15,7 +14,7 @@ import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 
 export default function Settings() {
 	const { t } = useTranslation();
-	const { user } = useSession();
+	const profile = useMyProfile();
 	const signOut = useSignOut();
 
 	return (
@@ -35,7 +34,7 @@ export default function Settings() {
 				<View className="gap-4" testID="settings-content">
 					<AccountSettings />
 					<NotificationSettings />
-					<AppSettings username={user?.username} />
+					<AppSettings username={profile?.username} />
 				</View>
 
 				<View className="gap-3 mt-6 mb-6">

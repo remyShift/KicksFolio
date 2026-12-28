@@ -53,8 +53,10 @@ export function findViolation({ file, source }) {
 
 	const to = locate(imported);
 
-	// Tests of the old folders build a context from its in-memory adapters.
-	if (from.zone === '__tests__') return null;
+	// Tests of what joins several contexts build each from its in-memory adapters.
+	if (from.zone === '__tests__' || (from.zone === 'composition' && isTest)) {
+		return null;
+	}
 
 	if (from.zone === 'kernel' && to.zone !== 'kernel') {
 		return 'The kernel imports nothing from the app.';

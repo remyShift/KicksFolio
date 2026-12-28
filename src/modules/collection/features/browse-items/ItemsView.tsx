@@ -7,10 +7,6 @@ import MainButton from '@/components/ui/buttons/MainButton';
 import Title from '@/components/ui/text/Title';
 import { formatSize, type SizeUnit } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
-import {
-	useViewDisplayStateStore,
-	ViewDisplayState,
-} from '@/store/useViewDisplayStateStore';
 import { BrandRail } from '@/ui/BrandRail';
 import { PictureCard } from '@/ui/PictureCard';
 
@@ -23,6 +19,7 @@ import {
 	type ItemSort,
 	sortItems,
 } from '../../domain/item-list';
+import { useDisplayMode } from '../../shared/display-mode';
 import { ItemRow } from './ItemRow';
 import { ListControls } from './ListControls';
 
@@ -56,7 +53,6 @@ export function ItemsView({
 	onRemove,
 }: ItemsViewProps) {
 	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
-	const { viewDisplayState } = useViewDisplayStateStore();
 	const [sort, setSort] = useState(BY_NAME);
 	const [chosen, setChosen] = useState<{
 		filters: ItemFilters;
@@ -72,7 +68,7 @@ export function ItemsView({
 		[chosen, currentUnit]
 	);
 
-	const isList = viewDisplayState === ViewDisplayState.List;
+	const isList = useDisplayMode(({ mode }) => mode) === 'list';
 
 	const list = useMemo(
 		() =>

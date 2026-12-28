@@ -5,23 +5,23 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { FlashList } from '@shopify/flash-list';
 
-import ToggleDisplayState from '@/components/ui/buttons/ToggleDisplayState';
-import { useModalContext } from '@/components/ui/modals/SneakersModal/hooks/useModalContext';
 import Title from '@/components/ui/text/Title';
-import {
-	useViewDisplayStateStore,
-	ViewDisplayState,
-} from '@/store/useViewDisplayStateStore';
 import { BrandRail } from '@/ui/BrandRail';
 import { PictureCard } from '@/ui/PictureCard';
 
 import { groupByBrand } from '../../domain/group-by-brand';
 import { sortByModel, type Wish } from '../../domain/wish';
+import { useDisplayMode } from '../../shared/display-mode';
+import { DisplayToggle } from '../../shared/DisplayToggle';
 import { useWishes } from '../../shared/use-wishes';
-import { toLegacySneaker } from './to-legacy-sneaker';
 import { WishRow } from './WishRow';
 
-export function WishlistScreen() {
+type WishlistScreenProps = {
+	/** `shown` is every wish on screen, in the order of the screen. */
+	onOpen: (wish: Wish, shown: Wish[]) => void;
+};
+
+export function WishlistScreen({ onOpen }: WishlistScreenProps) {
 	const { data, isError, refetch } = useWishes();
 	const [refreshing, setRefreshing] = useState(false);
 
@@ -46,7 +46,9 @@ export function WishlistScreen() {
 				}
 			>
 				<View className="pt-32">
-					{data && data.length > 0 && <Wishes wishes={data} />}
+					{data && data.length > 0 && (
+						<Wishes wishes={data} onOpen={onOpen} />
+					)}
 					{data?.length === 0 && <Notice name="empty" />}
 					{!data && isError && <Notice name="loadFailed" />}
 				</View>
@@ -55,11 +57,9 @@ export function WishlistScreen() {
 	);
 }
 
-function Wishes({ wishes }: { wishes: Wish[] }) {
+function Wishes({ wishes, onOpen }: WishlistScreenProps & { wishes: Wish[] }) {
 	const { t } = useTranslation();
-	const { viewDisplayState } = useViewDisplayStateStore();
-	const { openSneakerModal } = useModalContext();
-	const isList = viewDisplayState === ViewDisplayState.List;
+	const isList = useDisplayMode(({ mode }) => mode) === 'list';
 
 	const sorted = useMemo(() => sortByModel(wishes), [wishes]);
 	const groups = useMemo(
@@ -68,14 +68,13 @@ function Wishes({ wishes }: { wishes: Wish[] }) {
 	);
 	const shown = isList ? sorted : groups.flatMap((group) => group.entries);
 
-	const open = (wish: Wish) =>
-		openSneakerModal(toLegacySneaker(wish), shown.map(toLegacySneaker));
+	const open = (wish: Wish) => onOpen(wish, shown);
 
 	return (
 		<>
 			<View className="flex-row mb-8 items-center">
 				<Title content={t('collection.pages.titles.wishlist')} />
-				<ToggleDisplayState />
+				<DisplayToggle />
 			</View>
 
 			{!isList ? (

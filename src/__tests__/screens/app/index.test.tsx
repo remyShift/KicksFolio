@@ -3,26 +3,18 @@ import { router } from 'expo-router';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import Index from '@/app/(app)/(tabs)/index';
-import { useSession } from '@/contexts/authContext';
-import { type Item, toItem } from '@/modules/collection';
+import { useSheet } from '@/composition/item-sheet/sheet';
+import type { Item } from '@/modules/collection';
+import { JORDAN } from '@/modules/collection/domain/item.fixtures';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
-import { ACCOUNT_ID } from '@/modules/collection/shared/render-in-collection';
-import { useModalStore } from '@/store/useModalStore';
 
 import { renderInApp } from '../../support/render-in-app';
-import { mockSneakers } from './appSetup';
-
-// The setup file replaces it.
-jest.unmock('@/store/useModalStore');
 
 const itemsOf = (count: number): Item[] =>
-	Array.from({ length: count }, (_, index) =>
-		toItem({
-			...mockSneakers[0],
-			id: `${index}`,
-			user_id: ACCOUNT_ID,
-		})
-	);
+	Array.from({ length: count }, (_, index) => ({
+		...JORDAN,
+		id: `${index}`,
+	}));
 
 const stillLoading = {
 	...createMemoryItems([]),
@@ -36,10 +28,7 @@ async function setup(items: Item[]) {
 describe('Index', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
-		(useSession as jest.Mock).mockReturnValue({
-			user: { id: ACCOUNT_ID },
-		});
-		useModalStore.setState({ isVisible: false });
+		useSheet.getState().close();
 	});
 
 	it('should render the browse button if user havent friends', async () => {
@@ -87,32 +76,28 @@ describe('Index', () => {
 			['opens on an empty collection', createMemoryItems([]), true],
 			['waits for the collection to load', stillLoading, false],
 			['leaves a collector alone', createMemoryItems(itemsOf(1)), false],
-		])('%s', async (_, items, isVisible) => {
+		])('%s', async (_, items, isOpen) => {
 			await renderInApp(<Index />, { items });
 
 			await act(async () => {
 				await jest.runAllTimersAsync();
 			});
 
-			expect(useModalStore.getState().isVisible).toBe(isVisible);
+			expect(useSheet.getState().step !== null).toBe(isOpen);
 		});
 
 		it('stays closed once closed', async () => {
-			// A new object each time, as the real session gives.
-			(useSession as jest.Mock).mockImplementation(() => ({
-				user: { id: ACCOUNT_ID },
-			}));
 			await renderInApp(<Index />, { items: createMemoryItems([]) });
 			await act(async () => {
 				await jest.runAllTimersAsync();
 			});
 
-			await act(async () => useModalStore.setState({ isVisible: false }));
+			await act(async () => useSheet.getState().close());
 			await act(async () => {
 				await jest.runAllTimersAsync();
 			});
 
-			expect(useModalStore.getState().isVisible).toBe(false);
+			expect(useSheet.getState().step).toBeNull();
 		});
 	});
 });

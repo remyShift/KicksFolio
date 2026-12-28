@@ -30,6 +30,12 @@ export function useMyAccount(): MyAccount {
 	return { status: isError ? 'unreachable' : 'loading' };
 }
 
+/** Null until someone is signed in, with a profile. */
+export function useMyProfile(): Profile | null {
+	const account = useMyAccount();
+	return account.status === 'signedIn' ? account.profile : null;
+}
+
 /** The screens show the new profile once it is done. */
 export function useChangeProfile() {
 	const { accountId, profiles } = useAccountDependencies();

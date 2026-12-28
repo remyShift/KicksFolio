@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Tabs } from 'expo-router';
@@ -8,8 +7,7 @@ import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import TabAddButton from '@/components/ui/buttons/TabAddButton';
-import { useSession } from '@/contexts/authContext';
-import { useModalStore } from '@/store/useModalStore';
+import { useSheet } from '@/composition/item-sheet/sheet';
 
 export const unstable_settings = {
 	anchor: 'index',
@@ -17,18 +15,10 @@ export const unstable_settings = {
 
 export default function TabLayout() {
 	const { t } = useTranslation();
-	const { setIsVisible, setModalStep } = useModalStore();
-	const { user: currentUser } = useSession();
+	const openSheet = useSheet(({ open }) => open);
 	const insets = useSafeAreaInsets();
 
-	const handleAddPress = () => {
-		if (!currentUser) {
-			Alert.alert('Vous devez être connecté pour ajouter un modèle.');
-			return;
-		}
-		setModalStep('barcode');
-		setIsVisible(true);
-	};
+	const handleAddPress = () => openSheet({ name: 'barcode' });
 
 	return (
 		<Tabs
@@ -59,16 +49,6 @@ export default function TabLayout() {
 						/>
 					),
 				}}
-				listeners={{
-					tabPress: (e) => {
-						if (!currentUser) {
-							e.preventDefault();
-							Alert.alert(
-								'Vous devez être connecté pour accéder à cette page.'
-							);
-						}
-					},
-				}}
 			/>
 			<Tabs.Screen
 				name="search"
@@ -81,13 +61,6 @@ export default function TabLayout() {
 							color={color as string}
 						/>
 					),
-				}}
-				listeners={{
-					tabPress: (e) => {
-						if (!currentUser) {
-							e.preventDefault();
-						}
-					},
 				}}
 			/>
 			<Tabs.Screen
@@ -117,13 +90,6 @@ export default function TabLayout() {
 						/>
 					),
 				}}
-				listeners={{
-					tabPress: (e) => {
-						if (!currentUser) {
-							e.preventDefault();
-						}
-					},
-				}}
 			/>
 			<Tabs.Screen
 				name="profile"
@@ -136,13 +102,6 @@ export default function TabLayout() {
 							color={color as string}
 						/>
 					),
-				}}
-				listeners={{
-					tabPress: (e) => {
-						if (!currentUser) {
-							e.preventDefault();
-						}
-					},
 				}}
 			/>
 		</Tabs>
