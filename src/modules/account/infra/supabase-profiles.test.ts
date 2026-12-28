@@ -172,7 +172,13 @@ describe('Supabase profiles', () => {
 	});
 
 	describe('removing', () => {
-		it('removes the files in every folder, then the account, and signs out', async () => {
+		const DONE = { status: 204 };
+		const NO_FILES = { body: [] };
+		const ONE_FILE = { body: [{ id: 'file', name: 'loose.jpg' }] };
+		const calls = (requests: { method: string; url: URL }[]) =>
+			requests.map(({ method, url }) => `${method} ${url.pathname}`);
+
+		it('removes the account, then the files in every folder, and signs out', async () => {
 			const { profiles, client, requests } = await setup(
 				{
 					body: [
@@ -181,43 +187,79 @@ describe('Supabase profiles', () => {
 					],
 				},
 				{ body: [{ id: 'file', name: 'left.jpg' }] },
+				NO_FILES,
+				DONE,
 				{ body: [] },
+				DONE,
 				{ body: [] },
-				{ status: 204 },
-				{ status: 204 },
-				{ status: 204 }
+				DONE
 			);
 
 			await profiles.remove('ada');
 
-			expect(
-				requests.map(({ method, url }) => `${method} ${url.pathname}`)
-			).toEqual([
+			expect(calls(requests)).toEqual([
 				'POST /storage/v1/object/list/sneakers',
 				'POST /storage/v1/object/list/sneakers',
-				'DELETE /storage/v1/object/sneakers',
 				'POST /storage/v1/object/list/profiles',
 				'DELETE /rest/v1/users',
+				'GET /rest/v1/users',
 				'POST /rest/v1/rpc/delete_user_account',
+				'DELETE /storage/v1/object/sneakers',
 				'POST /auth/v1/logout',
 			]);
 			expect(requests[1].body).toMatchObject({ prefix: 'ada/pair-1' });
-			expect(requests[2].body).toEqual({
+			expect(requests[5].body).toEqual({ user_id: 'ada' });
+			expect(requests[6].body).toEqual({
 				prefixes: ['ada/loose.jpg', 'ada/pair-1/left.jpg'],
 			});
-			expect(requests[5].body).toEqual({ user_id: 'ada' });
 			const { data } = await client.auth.getSession();
 			expect(data.session).toBeNull();
 		});
 
-		it('leaves the account when its files cannot be removed', async () => {
+		it('keeps the files of an account that could not be removed', async () => {
 			const { profiles, requests } = await setup(
-				{ body: [{ id: 'file', name: 'loose.jpg' }] },
-				{ status: 403, body: { message: 'refused' } }
+				ONE_FILE,
+				NO_FILES,
+				DONE,
+				{ body: [] },
+				{ status: 409, body: { code: '23503', message: 'refused' } }
 			);
 
-			await expect(profiles.remove('ada')).rejects.toThrow('refused');
-			expect(requests).toHaveLength(2);
+			await expect(profiles.remove('ada')).rejects.toMatchObject({
+				message: 'refused',
+			});
+			expect(calls(requests)).not.toContain(
+				'DELETE /storage/v1/object/sneakers'
+			);
+		});
+
+		it('stops when the profile is still there', async () => {
+			const { profiles, requests } = await setup(
+				ONE_FILE,
+				NO_FILES,
+				DONE,
+				{ body: [ROW] }
+			);
+
+			await expect(profiles.remove('ada')).rejects.toThrow('not deleted');
+			expect(requests).toHaveLength(4);
+		});
+
+		it('signs out even when files are left behind', async () => {
+			const { profiles, client } = await setup(
+				ONE_FILE,
+				NO_FILES,
+				DONE,
+				{ body: [] },
+				DONE,
+				{ status: 403, body: { message: 'refused' } },
+				DONE
+			);
+
+			await profiles.remove('ada');
+
+			const { data } = await client.auth.getSession();
+			expect(data.session).toBeNull();
 		});
 	});
 });

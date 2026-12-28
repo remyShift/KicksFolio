@@ -73,8 +73,7 @@ export function createSupabaseProfiles(
 		return paths.flat();
 	};
 
-	const removeFiles = async (bucket: string, accountId: string) => {
-		const paths = await pathsIn(bucket, accountId);
+	const removeFiles = async (bucket: string, paths: string[]) => {
 		// The storage takes no more at once.
 		for (let start = 0; start < paths.length; start += MOST_FILES) {
 			const { error } = await supabase.storage
@@ -140,14 +139,25 @@ export function createSupabaseProfiles(
 		},
 
 		remove: async (accountId) => {
-			// First, because nobody may delete them once the account is gone.
-			for (const bucket of BUCKETS) await removeFiles(bucket, accountId);
+			const files: [bucket: string, paths: string[]][] = [];
+			for (const bucket of BUCKETS) {
+				files.push([bucket, await pathsIn(bucket, accountId)]);
+			}
 			check(await supabase.from('users').delete().eq('id', accountId));
+			// A refused delete answers like one that worked.
+			if (await readMine(accountId)) {
+				throw new Error('The profile was not deleted');
+			}
 			check(
 				await supabase.rpc('delete_user_account', {
 					user_id: accountId,
 				})
 			);
+			// Last, so that an account that stays keeps its pictures. The account is
+			// gone, even if some are left behind.
+			for (const [bucket, paths] of files) {
+				await removeFiles(bucket, paths).catch(() => {});
+			}
 			await supabase.auth.signOut();
 		},
 	};
