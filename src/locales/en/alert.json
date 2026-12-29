@@ -19,7 +19,7 @@
 		"bugReport": "Are you sure you want to leave the bug report ?",
 		"logoutFailed": "Check your connection, then try again.",
 		"leaveForm": "What you typed will be lost.",
-		"anotherModel": "“{{next}}” is not “{{previous}}”: the sneaker will lose its SKU and its estimated value."
+		"anotherModel": "The SKU and the estimated value are those of the current model. The sneaker will lose them."
 	},
 	"choices": {
 		"cancel": "Cancel",

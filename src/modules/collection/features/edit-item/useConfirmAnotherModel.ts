@@ -15,10 +15,7 @@ export function useConfirmAnotherModel(item: Item) {
 		return new Promise((resolve) =>
 			Alert.alert(
 				t('alert.titles.anotherModel'),
-				t('alert.descriptions.anotherModel', {
-					previous: item.details.reference.model,
-					next: draft.model,
-				}),
+				t('alert.descriptions.anotherModel'),
 				[
 					{
 						text: t('alert.choices.cancel'),

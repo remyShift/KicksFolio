@@ -199,13 +199,25 @@ describe('EditItemForm', () => {
 			const [title, message] = alert.mock.lastCall;
 			expect(title).toBe('Another model?');
 			expect(message).toBe(
-				'“Dunk Low Panda” is not “Air Max 90”: the sneaker will lose its SKU and its estimated value.'
+				'The SKU and the estimated value are those of the current model. The sneaker will lose them.'
 			);
 			const [saved] = await items.ownedBy(ACCOUNT_ID);
 			expect(saved).toMatchObject({
 				estimatedValue: null,
 				details: { reference: { model: 'Dunk Low Panda', sku: null } },
 			});
+		});
+
+		it('asks for another gender in words that are true for it too', async () => {
+			const { save } = await setup(KNOWN);
+			answerWith('cancel');
+
+			await press('isForWomen-checkbox');
+			await press('edit-button');
+
+			expect(alert).toHaveBeenCalledTimes(1);
+			expect(alert.mock.lastCall[1]).not.toContain('Air Max 90');
+			expect(save).not.toHaveBeenCalled();
 		});
 
 		it.each(['cancel', 'dismiss'] as const)(

@@ -19,7 +19,7 @@
 		"bugReport": "Es-tu sûr de vouloir quitter le rapport de bug ?",
 		"logoutFailed": "Vérifie ta connexion, puis réessaie.",
 		"leaveForm": "Ce que tu as saisi sera perdu.",
-		"anotherModel": "« {{next}} » n’est pas « {{previous}} » : la paire perdra son SKU et sa valeur estimée."
+		"anotherModel": "Le SKU et la valeur estimée sont ceux du modèle actuel. La paire les perdra."
 	},
 	"choices": {
 		"cancel": "Annuler",
