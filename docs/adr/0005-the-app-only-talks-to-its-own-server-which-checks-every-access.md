@@ -12,5 +12,4 @@ The app talked to the Supabase database directly, so its whole security rested o
 - One test goes through every route without a session, and another lists the public ones: opening a new one means adding it there.
 - Data that belongs to another account answers 404, not 403, so as not to reveal that it exists.
 - What others see of a profile or an item is named field by field (`toPublicProfile`, `toPublicItem`): a new field stays private until it is added there. The `details` of an item go out whole: nothing private belongs in them.
-- Usage statistics are outside this decision: a release build sends them to Vexo directly.
 - A secret stays on the server. The app holds none, since anyone can read what it is built with.
