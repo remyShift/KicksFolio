@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { renderInApp } from '@/__tests__/support/render-in-app';
@@ -24,6 +26,16 @@ describe('WelcomeScreen', () => {
 		await act(() => giveRoom(height));
 
 		expect(rows()).toHaveLength(count);
+	});
+
+	it('should leave the pictures out of the height, which can then shrink', async () => {
+		await renderInApp(<WelcomeScreen />);
+		await act(() => giveRoom(400));
+
+		const flow = screen.getByTestId('welcome-picture-rows');
+		expect(StyleSheet.flatten(flow.props.style)).toMatchObject({
+			position: 'absolute',
+		});
 	});
 
 	it('should give the sign up and sign in buttons without waiting for the pictures', async () => {

@@ -24,19 +24,25 @@ export default function WelcomeImageCarousel() {
 			testID="welcome-pictures"
 		>
 			{rows.length > 0 && (
-				<SlideIn delay={300}>
-					<View style={{ gap: GAP }}>
-						{rows.map((images, index) => (
-							<View key={index} testID="welcome-picture-row">
-								<ScrollingImageRow
-									images={images}
-									direction={index % 2 ? 'right' : 'left'}
-									imageSize={PICTURE_SIZE}
-								/>
-							</View>
-						))}
-					</View>
-				</SlideIn>
+				// Out of the flow: they would hold the height that decides how many fit.
+				<View
+					style={{ position: 'absolute', top: 0, left: 0, right: 0 }}
+					testID="welcome-picture-rows"
+				>
+					<SlideIn delay={300}>
+						<View style={{ gap: GAP }}>
+							{rows.map((images, index) => (
+								<View key={index} testID="welcome-picture-row">
+									<ScrollingImageRow
+										images={images}
+										direction={index % 2 ? 'right' : 'left'}
+										imageSize={PICTURE_SIZE}
+									/>
+								</View>
+							))}
+						</View>
+					</SlideIn>
+				</View>
 			)}
 		</View>
 	);
