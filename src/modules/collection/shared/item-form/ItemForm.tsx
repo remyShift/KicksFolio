@@ -164,7 +164,9 @@ export function ItemForm({
 							edition={{
 								max: MAX_PICTURES - (referencePicture ? 1 : 0),
 								onChange: (changed) => {
-									form.setValue('photos', changed);
+									form.setValue('photos', changed, {
+										shouldDirty: true,
+									});
 									form.clearErrors('photos');
 								},
 							}}
