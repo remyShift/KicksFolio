@@ -180,4 +180,24 @@ export function itBehavesLikeReferences(create: () => Promise<References>) {
 
 		expect(await references.byBarcode('123456789012')).toBeNull();
 	});
+
+	it('keeps the last price of a model, with the day it was asked', async () => {
+		const references = await create();
+		await references.add(SAMBA);
+		expect(await references.priceOf('B75806')).toBeNull();
+
+		await references.keepPrice('B75806', 119.99);
+		expect(await references.priceOf('B75806')).toEqual({
+			value: 119.99,
+			askedAt: expect.any(Date),
+		});
+
+		await references.keepPrice('B75806', null);
+		const price = await references.priceOf('B75806');
+		expect(price?.value).toBeNull();
+		expect(Date.now() - price!.askedAt.getTime()).toBeLessThan(60_000);
+
+		await references.keepPrice('NOPE-000', 10);
+		expect(await references.priceOf('NOPE-000')).toBeNull();
+	});
 }

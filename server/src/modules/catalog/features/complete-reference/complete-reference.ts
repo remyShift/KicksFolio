@@ -56,6 +56,10 @@ export function completeReference({
 			});
 			if (reference.sku && sourced) {
 				await references.keepBarcodes(reference.sku, sourced.barcodes);
+				await references.keepPrice(
+					reference.sku,
+					sourced.estimatedValue
+				);
 			}
 		} catch (error) {
 			// Nobody knows yet: the next wish asks again.

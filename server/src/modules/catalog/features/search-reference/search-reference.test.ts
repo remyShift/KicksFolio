@@ -1,5 +1,6 @@
 import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 
+import { BusinessError } from '../../../../kernel/business-error';
 import type { SneakerSource } from '../../domain/sneaker-source';
 import { createMemoryReferences } from '../../infra/memory-references';
 import { searchReference } from './search-reference';
@@ -27,11 +28,7 @@ describe('searching a reference', () => {
 		const { search, source } = setUp();
 
 		expect(await search('ada', { sku: RUNNER.sku! })).toEqual(RUNNER);
-		// The catalogue does not keep prices.
-		expect(await search('ada', { sku: RUNNER.sku! })).toEqual({
-			...RUNNER,
-			estimatedValue: null,
-		});
+		expect(await search('ada', { sku: RUNNER.sku! })).toEqual(RUNNER);
 
 		expect(source.bySku).toHaveBeenCalledTimes(1);
 	});
@@ -54,10 +51,7 @@ describe('searching a reference', () => {
 		await search('ada', { barcode: BARCODE });
 		maySearch.mockResolvedValue(false);
 
-		expect(await search('bob', { barcode })).toEqual({
-			...RUNNER,
-			estimatedValue: null,
-		});
+		expect(await search('bob', { barcode })).toEqual(RUNNER);
 
 		expect(source.byBarcode).toHaveBeenCalledTimes(1);
 	});
@@ -104,5 +98,90 @@ describe('searching a reference', () => {
 		expect(source.bySku).not.toHaveBeenCalled();
 		expect(await search('ada', { sku: RUNNER.sku! })).not.toBeNull();
 		expect(await search('bob', { sku: 'NOPE-000' })).toBeNull();
+	});
+});
+
+describe('the price of a model of the catalogue', () => {
+	const sku = RUNNER.sku!;
+	const DAY = 86_400_000;
+
+	beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
+	afterEach(() => vi.useRealTimers());
+
+	/** In the catalogue since before we kept the prices. */
+	async function withoutPrice() {
+		const context = setUp();
+		await context.references.add({
+			...RUNNER,
+			model: 'Our own name',
+			brandId: 1,
+			sku,
+			gender: 'men',
+		});
+		return context;
+	}
+
+	it('is asked when we never had it, then kept with the barcodes', async () => {
+		const { search, source } = await withoutPrice();
+		const expected = { ...RUNNER, model: 'Our own name' };
+
+		expect(await search('ada', { sku })).toEqual(expected);
+		expect(await search('ada', { sku })).toEqual(expected);
+		expect(await search('ada', { barcode: ANOTHER_SIZE })).toEqual(
+			expected
+		);
+
+		expect(source.bySku).toHaveBeenCalledTimes(1);
+		expect(source.byBarcode).not.toHaveBeenCalled();
+	});
+
+	it('is asked again after 30 days', async () => {
+		const { search, source } = setUp();
+		await search('ada', { sku });
+		source.bySku.mockResolvedValue({ ...SOURCED, estimatedValue: 150 });
+
+		vi.setSystemTime(Date.now() + 29 * DAY);
+		expect(await search('ada', { sku })).toMatchObject({
+			estimatedValue: 120,
+		});
+		vi.setSystemTime(Date.now() + 2 * DAY);
+		expect(await search('ada', { barcode: ANOTHER_SIZE })).toMatchObject({
+			estimatedValue: 150,
+		});
+
+		expect(source.bySku).toHaveBeenCalledTimes(2);
+	});
+
+	it.each([
+		['the source gives none', { ...SOURCED, estimatedValue: null }],
+		['the source lost the model', null],
+	])('stays the last one known when %s, asked once', async (_, answer) => {
+		const { search, source } = setUp();
+		await search('ada', { sku });
+		source.bySku.mockResolvedValue(answer);
+		vi.setSystemTime(Date.now() + 31 * DAY);
+
+		await search('ada', { sku });
+
+		expect(await search('ada', { sku })).toEqual(RUNNER);
+		expect(source.bySku).toHaveBeenCalledTimes(2);
+	});
+
+	it('never stops a search: without the source, the model is still found', async () => {
+		const { search, source, maySearch } = await withoutPrice();
+		const expected = { model: 'Our own name', estimatedValue: null };
+		maySearch.mockResolvedValueOnce(false);
+		expect(await search('ada', { sku })).toMatchObject(expected);
+		expect(source.bySku).not.toHaveBeenCalled();
+
+		source.bySku.mockRejectedValueOnce(
+			new BusinessError('searches_used_up', 'No more')
+		);
+		expect(await search('ada', { sku })).toMatchObject(expected);
+
+		// Asked again as soon as the source answers.
+		expect(await search('ada', { sku })).toMatchObject({
+			estimatedValue: 120,
+		});
 	});
 });

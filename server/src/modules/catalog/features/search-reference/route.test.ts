@@ -89,8 +89,8 @@ describe('the search', () => {
 		const first = await (await search('sku=TEST01-001')).json();
 		const second = await (await search('sku=%20test01-001')).json();
 
-		// The catalogue does not keep prices.
-		expect(second).toEqual({ ...first, estimatedValue: null });
+		expect(first).toMatchObject({ estimatedValue: 120 });
+		expect(second).toEqual(first);
 		// One search, then the sneaker it found.
 		expect(pckt.requests).toHaveLength(2);
 	});
@@ -114,10 +114,9 @@ describe('the search', () => {
 		const first = await (await search(`barcode=${RUNNER_BARCODE}`)).json();
 
 		for (const barcode of [RUNNER_BARCODE, '0123456789029']) {
-			expect(await (await search(`barcode=${barcode}`)).json()).toEqual({
-				...first,
-				estimatedValue: null,
-			});
+			expect(await (await search(`barcode=${barcode}`)).json()).toEqual(
+				first
+			);
 		}
 		expect(first).not.toHaveProperty('barcodes');
 		expect(pckt.requests).toHaveLength(2);

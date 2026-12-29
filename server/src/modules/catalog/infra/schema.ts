@@ -4,6 +4,7 @@ import {
 	date,
 	index,
 	integer,
+	numeric,
 	pgTable,
 	text,
 	timestamp,
@@ -31,6 +32,10 @@ export const products = pgTable(
 		imagePath: text(),
 		/** A picture hosted by someone else. */
 		imageUrl: text(),
+		/** In dollars, on the resale market. Null when the source knew none. */
+		estimatedValue: numeric({ precision: 10, scale: 2, mode: 'number' }),
+		/** When the source was asked for this price. Null when it never was. */
+		priceAskedAt: timestamp({ withTimezone: true }),
 		/** When the source was asked for a picture. Null when it was not, or did not answer. */
 		pictureSearchedAt: timestamp({ withTimezone: true }),
 		/** Null once the account is deleted, or when the product was imported. */
