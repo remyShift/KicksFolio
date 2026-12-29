@@ -12,6 +12,10 @@ import { failureMessage } from '@/platform/unreachable';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { NextButton } from '@/ui/buttons/NextButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
+import {
+	BUTTONS_HEIGHT,
+	ButtonsAboveKeyboard,
+} from '@/ui/form/ButtonsAboveKeyboard';
 import { FIELD_MARGIN, TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
 import { useVisibleField } from '@/ui/form/use-visible-field';
 
@@ -144,6 +148,7 @@ export function ItemForm({
 				alwaysBounceVertical={false}
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ flexGrow: 1, padding: 8 }}
+				testID="item-form"
 			>
 				<View className="flex-1 gap-4">
 					<Thumbnails
@@ -164,7 +169,7 @@ export function ItemForm({
 				</View>
 			</KeyboardAwareScrollView>
 
-			<View className="flex-row justify-between w-full pb-6">
+			<ButtonsAboveKeyboard>
 				<View className="flex-row gap-3">
 					<BackButton onPress={goBack} />
 					{action}
@@ -175,7 +180,7 @@ export function ItemForm({
 					disabled={isSubmitting}
 					testID={submitTestID}
 				/>
-			</View>
+			</ButtonsAboveKeyboard>
 		</View>
 	);
 }
@@ -190,7 +195,7 @@ function useTellUnsavedInput({
 	}, [hasUnsavedInput, onUnsavedInput]);
 }
 
-/** Keeps the field being typed in above the keyboard, with a margin that suits it. */
+/** Keeps the field being typed in above the keyboard and the buttons, with a margin that suits it. */
 function useTypedField() {
 	const [margin, setMargin] = useState(FIELD_MARGIN);
 	const { showField, scrollToTop, scrollProps } = useVisibleField();
@@ -203,7 +208,10 @@ function useTypedField() {
 	return {
 		follow,
 		scrollToTop,
-		scrollViewProps: { ...scrollProps, bottomOffset: margin },
+		scrollViewProps: {
+			...scrollProps,
+			bottomOffset: margin + BUTTONS_HEIGHT,
+		},
 	};
 }
 

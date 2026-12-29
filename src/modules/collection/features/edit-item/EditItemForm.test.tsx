@@ -6,6 +6,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { fillAndBlurInput } from '@/__tests__/setup';
 import { usePreferences } from '@/platform/preferences/preferences';
 import { UnreachableError } from '@/platform/unreachable';
+import { BUTTONS_HEIGHT } from '@/ui/form/ButtonsAboveKeyboard';
+import { FIELD_MARGIN, TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
 
 import type { Item } from '../../domain/item';
 import { anItem } from '../../domain/item.fixtures';
@@ -70,6 +72,33 @@ describe('EditItemForm', () => {
 	beforeEach(() => {
 		showToast = jest.spyOn(Toast, 'show').mockImplementation(() => {});
 	});
+
+	it('keeps its buttons above the keyboard', async () => {
+		await setup();
+
+		const aboveKeyboard = screen.getByTestId('above-keyboard');
+		for (const name of ['edit-button', 'delete-button', 'back-button']) {
+			expect(aboveKeyboard).toContainElement(screen.getByTestId(name));
+		}
+	});
+
+	it.each([
+		['size', FIELD_MARGIN],
+		['description', TEXT_AREA_MARGIN],
+	])(
+		'keeps the %s above these buttons while it is typed',
+		async (name, margin) => {
+			await setup();
+			// Only a new model can be described.
+			await fill('model', 'Dunk Low');
+
+			await fireEvent(screen.getByTestId(`${name}-input`), 'focus');
+
+			expect(screen.getByTestId('item-form').props.bottomOffset).toBe(
+				margin + BUTTONS_HEIGHT
+			);
+		}
+	);
 
 	it('opens on what the item is, and saves it as it was', async () => {
 		const { onEdited } = await setup();
