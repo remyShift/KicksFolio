@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 /**
@@ -26,6 +27,13 @@ export function useTextForm<Values extends FieldValues, Output>(
 		reValidateMode: 'onBlur',
 		shouldFocusError: false,
 		defaultValues,
+	});
+	// A mutation, so that a failure is logged with the others.
+	const { mutateAsync } = useMutation({
+		mutationFn: async (sendOutput: () => Promise<void> | void) =>
+			sendOutput(),
+		// What is sent can hold a password: it goes with the form.
+		gcTime: 0,
 	});
 	const isSending = useRef(false);
 	const { errors, isSubmitting } = form.formState;
@@ -69,7 +77,7 @@ export function useTextForm<Values extends FieldValues, Output>(
 				if (isSending.current) return;
 				isSending.current = true;
 				try {
-					await send(output);
+					await mutateAsync(() => send(output));
 				} catch (error) {
 					form.setError('root', { message: explain(error) });
 				} finally {

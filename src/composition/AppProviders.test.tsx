@@ -11,7 +11,7 @@ import {
 	waitFor,
 } from '@testing-library/react-native';
 
-import { SignInForm, useEndSession } from '@/modules/account';
+import { FinishSignUpForm, SignInForm, useEndSession } from '@/modules/account';
 import { fill, send } from '@/modules/account/shared/render-with-accounts';
 import { useItems, useRemoveItem } from '@/modules/collection';
 import { anItem, JORDAN } from '@/modules/collection/domain/item.fixtures';
@@ -223,6 +223,51 @@ describe('AppProviders', () => {
 		await fireEvent.press(screen.getByText('remove'));
 
 		expect(await screen.findByText('0 shared')).toBeOnTheScreen();
+	});
+
+	it('logs a form of the account that the server fails to answer', async () => {
+		const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+		delete answers['POST /api/auth/sign-in/email'];
+		await render(app);
+
+		await signIn();
+
+		expect(
+			await screen.findByText('You could not be signed in. Try again.')
+		).toBeOnTheScreen();
+		expect(log.mock.calls).toEqual([
+			[
+				expect.objectContaining({
+					name: 'ServerError',
+					message: 'POST /api/auth/sign-in/email',
+				}),
+			],
+		]);
+		log.mockRestore();
+	});
+
+	it('logs once a failed read that also fails a form', async () => {
+		const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+		answers['GET /v1/me'] = { body: { ...ME, profile: null } };
+		answers['GET /v1/usernames/ada'] = { body: { isAvailable: true } };
+		answers['PUT /v1/me/profile'] = { body: {} };
+		const { rerender } = await render(app);
+		await signIn();
+		await rerender(
+			<AppProviders>
+				<FinishSignUpForm onFinished={() => {}} onBack={() => {}} />
+			</AppProviders>
+		);
+		delete answers['GET /v1/me'];
+
+		await fill({ 'Username*': 'ada', 'Sneaker Size* (US)': '9' });
+		await send('Sign Up');
+
+		await waitFor(() => expect(log).toHaveBeenCalled(), { timeout: 3000 });
+		await screen.findByTestId('error-message');
+		expect(log).toHaveBeenCalledTimes(1);
+		log.mockRestore();
+		await rerender(app);
 	});
 
 	it('forgets everything when the account signs out', async () => {
