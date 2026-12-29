@@ -3,7 +3,10 @@ import { nameToSearch, surelyTheSame } from '../../domain/missing-picture';
 import { freshPrice } from '../../domain/price';
 import type { References } from '../../domain/references';
 import type { MaySearch } from '../../domain/search-quota';
-import type { SneakerSource } from '../../domain/sneaker-source';
+import type {
+	SneakerSource,
+	SourcedReference,
+} from '../../domain/sneaker-source';
 
 type Ports = {
 	references: References;
@@ -26,6 +29,17 @@ export function completeReference({
 	source,
 	maySearch,
 }: Ports): CompleteReference {
+	/** A search by name gives neither the description, nor the price, nor the barcodes. */
+	async function readWhole(sku: string): Promise<SourcedReference | null> {
+		try {
+			return await source.bySku(sku);
+		} catch (error) {
+			// The picture is already found. The source logs its own failures.
+			if (!(error instanceof BusinessError)) console.error(error);
+			return null;
+		}
+	}
+
 	async function complete(accountId: string, referenceId: string) {
 		const reference = await references.claimPictureSearch(referenceId);
 		if (!reference) return;
@@ -37,28 +51,36 @@ export function completeReference({
 					'No more search today.'
 				);
 			}
-			const sourced = reference.sku
+			const bySku = reference.sku
 				? await source.bySku(reference.sku)
 				: null;
 			const found = reference.sku
-				? sourced
+				? bySku
 				: surelyTheSame(
 						reference,
 						await source.byName(nameToSearch(reference))
 					);
 			if (!found) return;
 
-			const isFree =
-				found.sku !== null && !(await references.bySku(found.sku));
+			const known =
+				found.sku !== null ? await references.bySku(found.sku) : null;
+			const sku = reference.sku ?? (known ? null : found.sku);
+			const description =
+				reference.description ??
+				known?.description ??
+				found.description;
+			const sourced =
+				bySku ?? (sku && !description ? await readWhole(sku) : null);
+
 			await references.complete(referenceId, {
-				imageUrl: found.imageUrl,
-				description: reference.description ?? found.description,
-				sku: reference.sku ?? (isFree ? found.sku : null),
+				imageUrl: sourced?.imageUrl ?? found.imageUrl,
+				description: description ?? sourced?.description ?? null,
+				sku,
 			});
-			if (reference.sku && sourced) {
-				await references.keepBarcodes(reference.sku, sourced.barcodes);
+			if (sku && sourced) {
+				await references.keepBarcodes(sku, sourced.barcodes);
 				await references.keepPrice(
-					reference.sku,
+					sku,
 					freshPrice(sourced.estimatedValue)
 				);
 			}

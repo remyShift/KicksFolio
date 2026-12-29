@@ -16,6 +16,9 @@ const DESCRIBED: Reference = {
 	imageUrl: null,
 };
 
+/** A search by name leaves these out. */
+const BY_NAME = { ...RUNNER, description: null, estimatedValue: null };
+
 const WITH_THIS_SKU: Reference = { ...DESCRIBED, id: 'other', sku: RUNNER.sku };
 
 function setUp(...known: Reference[]) {
@@ -25,7 +28,7 @@ function setUp(...known: Reference[]) {
 			barcodes: ['0123456789012'],
 		})),
 		byBarcode: vi.fn<SneakerSource['byBarcode']>(),
-		byName: vi.fn<SneakerSource['byName']>(async () => [RUNNER]),
+		byName: vi.fn<SneakerSource['byName']>(async () => [BY_NAME]),
 	};
 	const maySearch = vi.fn(async (_accountId: string) => true);
 	const references = createMemoryReferences(known);
@@ -44,6 +47,46 @@ describe('a reference without a picture', () => {
 			imageUrl: RUNNER.imageUrl,
 			description: RUNNER.description,
 		});
+		expect(await references.byBarcode('0123456789012')).not.toBeNull();
+		expect(await references.priceOf(RUNNER.sku!)).toMatchObject({
+			value: 120,
+		});
+	});
+
+	it.each<[string, () => Promise<null>]>([
+		['fails', () => Promise.reject(searchUnavailable())],
+		['no longer finds it', async () => null],
+	])(
+		'keeps what its name gave when reading the rest %s',
+		async (_, answer) => {
+			const { complete, source, references } = setUp(DESCRIBED);
+			source.bySku.mockImplementation(answer);
+
+			await complete('ada', 'runner');
+
+			expect(await references.bySku(RUNNER.sku!)).toMatchObject({
+				id: 'runner',
+				imageUrl: RUNNER.imageUrl,
+				description: null,
+			});
+		}
+	);
+
+	it('takes the description of the same model in the catalogue, for free', async () => {
+		const { complete, source, references } = setUp(DESCRIBED, {
+			...WITH_THIS_SKU,
+			description: 'Known',
+		});
+		const fill = vi.spyOn(references, 'complete');
+
+		await complete('ada', 'runner');
+
+		expect(fill).toHaveBeenCalledWith('runner', {
+			imageUrl: RUNNER.imageUrl,
+			description: 'Known',
+			sku: null,
+		});
+		expect(source.bySku).not.toHaveBeenCalled();
 	});
 
 	it('is searched by its SKU when it has one', async () => {
