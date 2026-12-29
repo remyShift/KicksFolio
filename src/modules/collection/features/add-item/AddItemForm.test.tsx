@@ -346,20 +346,51 @@ describe('AddItemForm, when the owner fills everything', () => {
 		}
 	);
 
-	it('adds what the owner typed when there is no search for now', async () => {
+	it('says that the SKU is left out when there is no search for now, and lets the owner describe the pair', async () => {
 		bySku.mockRejectedValue(new SearchUnavailable());
-		const toast = jest.spyOn(Toast, 'show');
-		const context = await fillAll('TEST01-001');
+		const context = await fillAll(' test01-001 ');
 
+		await press('add-button');
+
+		await waitFor(() =>
+			expect(error()).toBe(
+				'The search is taking a break, so this SKU will be left out. Describe your pair if you like, then add it.'
+			)
+		);
+		expect(context.add).not.toHaveBeenCalled();
+
+		expect(screen.getByTestId('description-input').props.editable).toBe(
+			true
+		);
+		await fill('description-input', 'Found in Seoul');
 		await press('add-button');
 
 		expect(await added(context)).toMatchObject({
 			photos: [{ url: 'file:///side.jpg' }],
+			details: {
+				reference: {
+					model: 'My runner',
+					sku: null,
+					description: 'Found in Seoul',
+				},
+			},
+		});
+	});
+
+	it('adds at once when the search already left this SKU without an answer', async () => {
+		bySku.mockRejectedValue(new SearchUnavailable());
+		const context = await setup(null, 'TEST01-001');
+		await takePhoto();
+		await press('next-to-details-button');
+		await fill('model-input', 'My runner');
+		await fill('size-input', '9.5');
+		await fill('condition-input', '8');
+
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({
 			details: { reference: { model: 'My runner', sku: null } },
 		});
-		expect(toast).not.toHaveBeenCalledWith(
-			expect.objectContaining({ type: 'error' })
-		);
 	});
 
 	it('starts with the SKU of a search that could not be made', async () => {

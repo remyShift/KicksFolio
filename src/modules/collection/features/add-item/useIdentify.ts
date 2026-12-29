@@ -16,11 +16,16 @@ import { genderOf, type ItemDraft } from '../../domain/new-item';
 import { FieldError } from '../../shared/item-form/ItemForm';
 
 /**
- * Gives the draft with the model that its SKU names, or as it is when there is no search for
- * now: nothing proves then that the SKU is the right one, so it is left out. Throws what is
- * wrong with this SKU.
+ * Gives the draft with the model that its SKU names. Throws what is wrong with this SKU.
+ *
+ * When there is no search for now, nothing proves that the SKU is the right one, so it is left
+ * out. The owner is told so once, and can describe the pair before adding it.
  */
-export function useIdentify() {
+export function useIdentify(
+	/** The owner knows already that this one is left out. */
+	unansweredSku: string | undefined,
+	onUnanswered: (sku: string) => void
+) {
 	const { t } = useTranslation();
 	const { bySku } = useReferenceSearch();
 	// Kept for the next submit: only the first answer for a new SKU has its price.
@@ -36,9 +41,15 @@ export function useIdentify() {
 	});
 
 	/** Said in a toast too: the form may be closed by now. */
-	function errorOf(reason: 'unavailable' | 'notFoundOptional' | Gender) {
+	function errorOf(
+		reason: 'unavailable' | 'leftOut' | 'notFoundOptional' | Gender
+	) {
 		const message = `collection.modal.form.errors.sku.${reason}`;
-		toast.error(t('collection.messages.error.title'), t(message));
+		if (reason === 'leftOut') {
+			toast.info(t('collection.messages.noSearch.title'), t(message));
+		} else {
+			toast.error(t('collection.messages.error.title'), t(message));
+		}
 		return new FieldError('sku', message);
 	}
 
@@ -50,8 +61,12 @@ export function useIdentify() {
 		try {
 			found = await search.mutateAsync(sku);
 		} catch (error) {
-			if (error instanceof SearchUnavailable) return null;
-			throw errorOf('unavailable');
+			if (!(error instanceof SearchUnavailable)) {
+				throw errorOf('unavailable');
+			}
+			if (sku === unansweredSku) return null;
+			onUnanswered(sku);
+			throw errorOf('leftOut');
 		}
 		if (!found) throw errorOf('notFoundOptional');
 		last.current = { sku, found };

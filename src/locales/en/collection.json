@@ -131,6 +131,7 @@
 					"notFound": "No data found for this SKU.",
 					"notFoundOptional": "No sneaker found for this SKU. Correct it or leave it empty.",
 					"unavailable": "The SKU cannot be searched for now. Leave it empty or try again later.",
+					"leftOut": "The search is taking a break, so this SKU will be left out. Describe your pair if you like, then add it.",
 					"women": "This SKU comes in women's sizes. Tick \"WMNS ?\" and check the size.",
 					"men": "This SKU comes in men's sizes. Untick \"WMNS ?\" and check the size."
 				},

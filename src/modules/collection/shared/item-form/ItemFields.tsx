@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, type TextInput, View } from 'react-native';
 
 import type { SizeUnit } from '@/kernel/shoe-size';
-import { BRANDS } from '@/modules/catalog';
+import { BRANDS, normalizeSku } from '@/modules/catalog';
 import { CheckBox } from '@/ui/form/CheckBox';
 import { SelectField } from '@/ui/form/SelectField';
 import { TextField } from '@/ui/form/TextField';
@@ -76,7 +76,7 @@ export function ItemFields({
 	// A SKU names a model of the catalogue, which has its own description. Without an answer,
 	// the model may have none.
 	const isDescriptionOpen =
-		(!sku.trim() || sku.trim() === unansweredSku) &&
+		(!sku.trim() || normalizeSku(sku) === unansweredSku) &&
 		canDescribe({ brand: toBrand(brandId), model, isForWomen });
 	const skuRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);

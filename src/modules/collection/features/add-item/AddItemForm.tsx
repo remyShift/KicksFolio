@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { useTranslation } from 'react-i18next';
 
 import type { FoundReference } from '@/modules/catalog';
@@ -21,7 +23,8 @@ type AddItemFormProps = {
 export function AddItemForm({ found, sku, onAdded, onBack }: AddItemFormProps) {
 	const { t } = useTranslation();
 	const addItem = useAddItem();
-	const identify = useIdentify();
+	const [unansweredSku, setUnansweredSku] = useState(sku);
+	const identify = useIdentify(unansweredSku, setUnansweredSku);
 
 	return (
 		<ItemForm
@@ -29,7 +32,7 @@ export function AddItemForm({ found, sku, onAdded, onBack }: AddItemFormProps) {
 			initialValues={initialValues(found, sku)}
 			firstStep="photos"
 			asksSku={!found}
-			unansweredSku={sku}
+			unansweredSku={unansweredSku}
 			onSubmit={async (draft) =>
 				onAdded(await addItem(await identify(draft)))
 			}

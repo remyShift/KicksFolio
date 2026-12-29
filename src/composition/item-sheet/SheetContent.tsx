@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useMyProfile } from '@/modules/account';
@@ -15,6 +16,7 @@ import {
 	WishButton,
 	WishDetails,
 } from '@/modules/collection';
+import { toast } from '@/ui/toast';
 
 import { neighboursOf } from './neighbours';
 import { useSheet } from './sheet';
@@ -37,6 +39,7 @@ export function SheetContent() {
 const stepNow = () => useSheet.getState().step;
 
 function Step() {
+	const { t } = useTranslation();
 	const { step, open, close } = useSheet();
 	const profile = useMyProfile();
 	const { data: mine = [] } = useItems();
@@ -53,6 +56,13 @@ function Step() {
 	const addFound = unlessLeft((found: FoundReference) =>
 		open({ name: 'add', found })
 	);
+	const goOnByHand = unlessLeft((sku?: string) => {
+		toast.info(
+			t('collection.messages.noSearch.title'),
+			t('collection.messages.noSearch.description')
+		);
+		addByHand(sku);
+	});
 	const wishButton = (referenceId: string) =>
 		profile && <WishButton referenceId={referenceId} />;
 
@@ -69,7 +79,7 @@ function Step() {
 			return (
 				<SkuSearch
 					onFound={addFound}
-					onUnavailable={unlessLeft(addByHand)}
+					onUnavailable={goOnByHand}
 					onBack={backToStart}
 				/>
 			);
@@ -77,7 +87,7 @@ function Step() {
 			return (
 				<BarcodeSearch
 					onFound={addFound}
-					onUnavailable={unlessLeft(() => addByHand())}
+					onUnavailable={() => goOnByHand()}
 					onBack={backToStart}
 				/>
 			);

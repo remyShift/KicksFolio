@@ -1,5 +1,3 @@
-import Toast from 'react-native-toast-message';
-
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { SearchUnavailable } from '../../domain/reference-search';
@@ -93,7 +91,6 @@ describe('SkuSearch', () => {
 	});
 
 	it('gives the SKU back when there is no search for now', async () => {
-		const toast = jest.spyOn(Toast, 'show');
 		const { bySku, onUnavailable, type, pressSearch } = await setup();
 		bySku.mockRejectedValueOnce(new SearchUnavailable());
 		await type(' test01-001 ');
@@ -102,12 +99,6 @@ describe('SkuSearch', () => {
 
 		await waitFor(() =>
 			expect(onUnavailable).toHaveBeenCalledWith('TEST01-001')
-		);
-		expect(toast).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				type: 'info',
-				text2: 'Fill in your pair by hand.',
-			})
 		);
 	});
 

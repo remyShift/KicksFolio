@@ -13,7 +13,7 @@ import {
 export function useSearch(
 	search: (code: string) => Promise<FoundReference | null>,
 	onFound: (reference: FoundReference) => void,
-	/** Goes on without the search. */
+	/** Goes on without the search, and says so. */
 	onUnavailable: (code: string) => void
 ) {
 	const { t } = useTranslation();
@@ -35,10 +35,6 @@ export function useSearch(
 		},
 		onError: (error, code) => {
 			if (error instanceof SearchUnavailable) {
-				toast.info(
-					t('collection.messages.noSearch.title'),
-					t('collection.messages.noSearch.description')
-				);
 				onUnavailable(code);
 				return;
 			}
