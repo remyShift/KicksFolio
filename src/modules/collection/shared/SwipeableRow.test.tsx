@@ -7,11 +7,16 @@ import { SwipeableRow } from './SwipeableRow';
 
 type Swipe = { translationX: number; velocityX: number };
 
-/** The setup file has no gesture: this one is ended by hand. */
+/** The setup file has no gesture: this one is made by hand. */
 async function setup() {
 	const onPress = jest.fn();
-	let end: (swipe: Swipe) => void = () => {};
+	let move: (swipe: Swipe) => void = () => {};
+	let end = move;
 	const pan = Object.assign(Gesture.Pan(), {
+		onUpdate(callback: typeof move) {
+			move = callback;
+			return pan;
+		},
 		onEnd(callback: typeof end) {
 			end = callback;
 			return pan;
@@ -33,7 +38,11 @@ async function setup() {
 		onPress,
 		/** How far a finger goes, each way, before it swipes and no longer presses. */
 		swipesFrom: () => activeOffsetX.mock.lastCall?.[0],
-		swipeLeft: () => end({ translationX: -80, velocityX: 0 }),
+		swipeLeft: () => {
+			const swipe = { translationX: -80, velocityX: 0 };
+			move(swipe);
+			end(swipe);
+		},
 		press: () =>
 			fireEvent.press(screen.getByRole('button', { name: 'Samba OG' })),
 	};
