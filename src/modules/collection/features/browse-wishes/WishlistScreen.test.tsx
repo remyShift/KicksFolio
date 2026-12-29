@@ -86,6 +86,21 @@ describe('WishlistScreen', () => {
 		);
 	});
 
+	it('opens a wish when its row is pressed', async () => {
+		await renderInCollection(<WishlistScreen onOpen={onOpen} />, {
+			wishes: await wishBoth(),
+		});
+
+		await fireEvent.press(
+			await screen.findByRole('button', { name: /Samba OG/ })
+		);
+
+		expect(onOpen).toHaveBeenCalledWith(
+			expect.objectContaining({ reference: SAMBA }),
+			expect.anything()
+		);
+	});
+
 	it('opens a wish', async () => {
 		await renderInCollection(<WishlistScreen onOpen={onOpen} />, {
 			wishes: await wishBoth(),

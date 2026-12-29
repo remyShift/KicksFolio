@@ -35,6 +35,7 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 	return (
 		<SwipeableRow
 			actionCount={2}
+			onPress={onView}
 			renderActions={(closeRow) => (
 				<View className="flex-row absolute top-0 left-0 right-0 bottom-0 justify-end items-center bg-surface-muted gap-1">
 					<TouchableOpacity

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
 	useAnimatedStyle,
@@ -10,22 +10,26 @@ import Animated, {
 
 import { useColors } from '@/ui/theme/use-colors';
 
+import { follow, staysOpen } from './swipe';
+
 const ACTION_WIDTH = 80;
 const ACTION_GAP = 8;
 const DURATION = 250;
-/** Beyond this, the finger scrolls the list. */
-const MAX_VERTICAL_MOVE = 30;
+/** The first way the finger goes this far decides: it swipes, or scrolls the list. */
+const MIN_MOVE = 10;
 
 type SwipeableRowProps = {
 	/** Number of buttons behind the row, which sets how far it opens. */
 	actionCount: number;
 	renderActions: (close: () => void) => ReactNode;
+	onPress: () => void;
 	children: ReactNode;
 };
 
 export function SwipeableRow({
 	actionCount,
 	renderActions,
+	onPress,
 	children,
 }: SwipeableRowProps) {
 	const colors = useColors();
@@ -33,21 +37,27 @@ export function SwipeableRow({
 	const openWidth =
 		actionCount * ACTION_WIDTH + (actionCount - 1) * ACTION_GAP;
 	const translateX = useSharedValue(0);
+	/** Where the finger found it: closed, or already open. */
+	const start = useSharedValue(0);
 
 	const swipe = Gesture.Pan()
-		.activeOffsetX([-openWidth / 3, openWidth / 3])
-		.failOffsetY([-MAX_VERTICAL_MOVE, MAX_VERTICAL_MOVE])
-		.onUpdate(({ translationX }) => {
-			translateX.set(Math.min(0, Math.max(-openWidth, translationX)));
+		.activeOffsetX([-MIN_MOVE, MIN_MOVE])
+		.failOffsetY([-MIN_MOVE, MIN_MOVE])
+		.onBegin(() => {
+			start.set(translateX.get());
 		})
-		.onEnd(({ translationX, velocityX }) => {
-			const opens = translationX < -openWidth / 2 || velocityX < -500;
+		.onUpdate(({ translationX }) => {
+			translateX.set(follow(start.get(), translationX, openWidth));
+		})
+		.onEnd(({ velocityX }) => {
+			const opens = staysOpen(translateX.get(), velocityX, openWidth);
 			translateX.set(
 				withTiming(opens ? -openWidth : 0, { duration: DURATION })
 			);
 		});
 
 	const close = () => translateX.set(withTiming(0, { duration: DURATION }));
+	const press = () => (translateX.get() < 0 ? close() : onPress());
 
 	const style = useAnimatedStyle(() => ({
 		transform: [{ translateX: translateX.get() }],
@@ -62,7 +72,9 @@ export function SwipeableRow({
 				<Animated.View
 					style={[{ width, backgroundColor: colors.surface }, style]}
 				>
-					{children}
+					<Pressable onPress={press} accessibilityRole="button">
+						{children}
+					</Pressable>
 				</Animated.View>
 			</GestureDetector>
 		</View>
