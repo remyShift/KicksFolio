@@ -126,4 +126,58 @@ export function itBehavesLikeReferences(create: () => Promise<References>) {
 		});
 		expect(await references.claimPictureSearch(id)).toBeNull();
 	});
+
+	it('finds a reference by any of its barcodes, whatever the zeros in front', async () => {
+		const references = await create();
+		await references.add(SAMBA);
+
+		await references.keepBarcodes('B75806', [
+			'0123456789012',
+			'4066746641234',
+		]);
+
+		for (const barcode of ['123456789012', '00123456789012']) {
+			expect(await references.byBarcode(barcode)).toMatchObject({
+				sku: 'B75806',
+			});
+		}
+		expect(await references.byBarcode('4066746641234')).toMatchObject({
+			sku: 'B75806',
+		});
+		expect(await references.byBarcode('9999999999999')).toBeNull();
+	});
+
+	it('keeps the first reference of a barcode, and what is a barcode only', async () => {
+		const references = await create();
+		await references.add(SAMBA);
+		await references.add({ ...SAMBA, sku: 'B75807' });
+		await references.keepBarcodes('B75806', ['123456789012']);
+
+		await references.keepBarcodes('B75807', [
+			'0123456789012',
+			'4066746641234',
+			'4066746641234',
+			'00000000',
+			'unknown',
+			'',
+		]);
+
+		expect(await references.byBarcode('123456789012')).toMatchObject({
+			sku: 'B75806',
+		});
+		expect(await references.byBarcode('4066746641234')).toMatchObject({
+			sku: 'B75807',
+		});
+		expect(await references.byBarcode('00000000')).toBeNull();
+	});
+
+	it('keeps no barcode of a SKU that is not there', async () => {
+		const references = await create();
+
+		await references.keepBarcodes('NOPE-000', ['123456789012']);
+		await references.add(SAMBA);
+		await references.keepBarcodes('B75806', []);
+
+		expect(await references.byBarcode('123456789012')).toBeNull();
+	});
 }

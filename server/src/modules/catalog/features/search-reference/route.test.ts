@@ -22,7 +22,12 @@ import { createTestDatabase } from '../../../../database/test-database';
 import { startApi } from '../../../../test-api';
 import { rateLimits, users } from '../../../account/schema';
 import { DAILY_SEARCHES } from '../../domain/search-quota';
-import { PCKT_KEY, RUNNER_IN_PCKT, startFakePckt } from '../../infra/fake-pckt';
+import {
+	PCKT_KEY,
+	RUNNER_IN_PCKT,
+	sizeWith,
+	startFakePckt,
+} from '../../infra/fake-pckt';
 import { createPckt } from '../../infra/pckt';
 import { products } from '../../infra/schema';
 
@@ -87,6 +92,34 @@ describe('the search', () => {
 		// The catalogue does not keep prices.
 		expect(second).toEqual({ ...first, estimatedValue: null });
 		// One search, then the sneaker it found.
+		expect(pckt.requests).toHaveLength(2);
+	});
+
+	it('asks the source once for a barcode, then for no size of the model', async () => {
+		pckt.sneakers = [
+			{
+				...RUNNER_IN_PCKT,
+				variants: [
+					sizeWith('123456789012'),
+					{
+						barcodes: [
+							...sizeWith('123456789029').barcodes,
+							{ identifier_type: 'UPC' },
+						],
+					},
+					{ barcodes: null },
+				],
+			},
+		];
+		const first = await (await search(`barcode=${RUNNER_BARCODE}`)).json();
+
+		for (const barcode of [RUNNER_BARCODE, '0123456789029']) {
+			expect(await (await search(`barcode=${barcode}`)).json()).toEqual({
+				...first,
+				estimatedValue: null,
+			});
+		}
+		expect(first).not.toHaveProperty('barcodes');
 		expect(pckt.requests).toHaveLength(2);
 	});
 

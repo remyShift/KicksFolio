@@ -67,6 +67,26 @@ export const sneakerDetails = pgTable(
 	]
 );
 
+/** Every size of a model has its own. Without the zeros in front, see normalizeBarcode. */
+export const sneakerBarcodes = pgTable(
+	'sneaker_barcodes',
+	{
+		barcode: text().primaryKey(),
+		productId: uuid()
+			.notNull()
+			.references(() => sneakerDetails.productId, {
+				onDelete: 'cascade',
+			}),
+	},
+	(table) => [
+		index().on(table.productId),
+		check(
+			'sneaker_barcodes_normalized',
+			sql`${table.barcode} ~ '^[1-9][0-9]{0,13}$'`
+		),
+	]
+);
+
 /** What we asked the source of sneakers each day, to stay under what its free plan gives. */
 export const sourceCalls = pgTable('kicksdb_calls', {
 	day: date().primaryKey(),

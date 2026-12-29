@@ -1,12 +1,15 @@
 import { BRANDS } from '@/modules/catalog/domain/brand';
 import type { Reference } from '@/modules/catalog/domain/reference';
 
+import { normalizeBarcode, toBarcodes } from '../domain/barcode';
 import type { NewReference, References } from '../domain/references';
 
 /** For tests. */
 export function createMemoryReferences(known: Reference[] = []): References {
 	const all = [...known];
 	const searched = new Set<string>();
+	/** The id of the reference of each. */
+	const byBarcode = new Map<string, string>();
 	const bySku = (sku: string) =>
 		all.find((reference) => reference.sku === sku) ?? null;
 
@@ -26,9 +29,24 @@ export function createMemoryReferences(known: Reference[] = []): References {
 
 	return {
 		bySku: async (sku) => bySku(sku),
+
+		async byBarcode(barcode) {
+			const known = byBarcode.get(normalizeBarcode(barcode));
+			return all.find(({ id }) => id === known) ?? null;
+		},
 		async add(reference) {
 			if (!bySku(reference.sku)) insert(reference);
 		},
+		async keepBarcodes(sku, barcodes) {
+			const reference = bySku(sku);
+			if (!reference) return;
+			for (const barcode of toBarcodes(barcodes)) {
+				if (!byBarcode.has(barcode)) {
+					byBarcode.set(barcode, reference.id);
+				}
+			}
+		},
+
 		claimModels: async (brandId, gender) =>
 			all
 				.filter(
