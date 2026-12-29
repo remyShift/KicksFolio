@@ -14,7 +14,7 @@ import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { BusinessError } from '../../kernel/business-error';
 import type { Files } from '../../kernel/files';
-import { toPublicProfile } from '../account/profile';
+import { toPublicProfile } from '../account/infra/rows';
 import { profiles } from '../account/schema';
 import { type Items, toPublicItem } from '../collection';
 import { shareLinks } from './schema';
