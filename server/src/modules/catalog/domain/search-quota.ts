@@ -17,7 +17,7 @@ const MONTH_IN_DAYS = 31;
 /** For one account, since everyone shares the searches of the month. */
 export const DAILY_SEARCHES: Limit = { calls: 100, seconds: 86_400 };
 
-/** The searches that the source answered, day by day. */
+/** The searches that may have cost credits, day by day. */
 export type SearchCount = {
 	/** Today is the last of these days. */
 	overLast(days: number): Promise<number>;
@@ -56,6 +56,18 @@ export function oncePerDay(
 	};
 }
 
+/** Nobody waits for the warning to get their search. `waitUntil` lets it end after the answer. */
+export function inBackground(
+	warnOwner: WarnOwner,
+	waitUntil: (work: Promise<unknown>) => void
+): WarnOwner {
+	return async (warning) =>
+		waitUntil(warnOwner(warning).catch(console.error));
+}
+
+const isSourceEmpty = (error: unknown) =>
+	error instanceof BusinessError && error.reason === 'searches_used_up';
+
 /** Stops asking the source before its quota ends. */
 export function withinMonthlyQuota(
 	source: SneakerSource,
@@ -76,22 +88,28 @@ export function withinMonthlyQuota(
 			throw searchesUsedUp();
 		}
 
-		await count.add();
-		const searches = past + 1;
-		if (searches >= WARNING_SEARCHES) {
-			await warn({ level: 'running_low', searches });
+		async function countIt() {
+			await count.add();
+			const searches = past + 1;
+			if (searches >= WARNING_SEARCHES) {
+				await warn({ level: 'running_low', searches });
+			}
 		}
+
+		let answer: T;
 		try {
-			return await search();
+			answer = await search();
 		} catch (error) {
-			if (
-				error instanceof BusinessError &&
-				error.reason === 'searches_used_up'
-			) {
-				await warn({ level: 'source_empty', searches });
+			// A refusal costs nothing. Another failure may have come after the source answered.
+			if (isSourceEmpty(error)) {
+				await warn({ level: 'source_empty', searches: past });
+			} else {
+				await countIt();
 			}
 			throw error;
 		}
+		await countIt();
+		return answer;
 	}
 
 	return {

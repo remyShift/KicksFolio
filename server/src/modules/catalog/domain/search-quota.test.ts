@@ -4,6 +4,7 @@ import { createMemorySearchCount } from '../infra/memory-search-count';
 import {
 	DAILY_SEARCHES,
 	dailyQuota,
+	inBackground,
 	MONTHLY_SEARCHES,
 	oncePerDay,
 	WARNING_SEARCHES,
@@ -55,6 +56,32 @@ describe('the monthly quota', () => {
 
 		expect(await source.bySku('TEST01-001')).toEqual(RUNNER);
 	});
+
+	it.each([
+		[
+			'not a search that the source refused, since it cost nothing',
+			searchesUsedUp(),
+			0,
+		],
+		[
+			'one that failed, since it may have cost something',
+			new Error('timeout'),
+			1,
+		],
+	])('counts %s', async (_, error, expected) => {
+		const count = createMemorySearchCount();
+		const failing = {
+			...answering,
+			bySku: async () => {
+				throw error;
+			},
+		};
+		const source = withinMonthlyQuota(failing, count, warnOwner);
+
+		await expect(source.bySku('TEST01-001')).rejects.toBe(error);
+
+		expect(await count.overLast(31)).toBe(expected);
+	});
 });
 
 describe('the owner', () => {
@@ -105,7 +132,7 @@ describe('the owner', () => {
 
 		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
 			level: 'source_empty',
-			searches: 4,
+			searches: 3,
 		});
 	});
 
@@ -115,6 +142,37 @@ describe('the owner', () => {
 		expect(await after(WARNING_SEARCHES).bySku('TEST01-001')).toEqual(
 			RUNNER
 		);
+	});
+
+	it('is warned after the answer, which does not wait', async () => {
+		let end = () => {};
+		warnOwner.mockReturnValue(new Promise((resolve) => (end = resolve)));
+		const waitUntil = vi.fn<(work: Promise<unknown>) => void>();
+		const source = withinMonthlyQuota(
+			answering,
+			createMemorySearchCount([
+				{ daysAgo: 0, searches: WARNING_SEARCHES },
+			]),
+			inBackground(warnOwner, waitUntil)
+		);
+
+		expect(await source.bySku('TEST01-001')).toEqual(RUNNER);
+
+		expect(waitUntil).toHaveBeenCalledOnce();
+		end();
+		await waitUntil.mock.calls[0]![0];
+	});
+
+	it('breaks nothing when the warning fails after the answer', async () => {
+		warnOwner.mockRejectedValue(new Error('GitHub is down'));
+		const waitUntil = vi.fn<(work: Promise<unknown>) => void>();
+
+		await inBackground(
+			warnOwner,
+			waitUntil
+		)({ level: 'running_low', searches: 480 });
+
+		await expect(waitUntil.mock.calls[0]![0]).resolves.toBeUndefined();
 	});
 
 	it('is warned once a day of each level', async () => {
