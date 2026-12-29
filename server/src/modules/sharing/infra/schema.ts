@@ -21,6 +21,8 @@ export const shareLinks = pgTable(
 			.notNull()
 			.references(() => profiles.userId, { onDelete: 'cascade' }),
 		filters: jsonb().$type<ShareFilters>().notNull(),
+		/** Null for a permanent link. */
+		expiresAt: timestamp({ withTimezone: true }),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [index().on(table.ownerId)]

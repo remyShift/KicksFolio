@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+import { SafeArea } from '@/__tests__/support/SafeArea';
+
 import type { SharedCollections } from '../domain/shared-collections';
 import { SharingProvider } from './SharingProvider';
 
@@ -18,14 +20,16 @@ export function sharingWrapper(sharedCollections: SharedCollections) {
 
 	return function Wrapper({ children }: { children: ReactNode }) {
 		return (
-			<QueryClientProvider client={queryClient}>
-				<SharingProvider
-					accountId={ACCOUNT_ID}
-					sharedCollections={sharedCollections}
-				>
-					{children}
-				</SharingProvider>
-			</QueryClientProvider>
+			<SafeArea>
+				<QueryClientProvider client={queryClient}>
+					<SharingProvider
+						accountId={ACCOUNT_ID}
+						sharedCollections={sharedCollections}
+					>
+						{children}
+					</SharingProvider>
+				</QueryClientProvider>
+			</SafeArea>
 		);
 	};
 }

@@ -31,7 +31,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 ## 3. Who sees your data
 
 -   **Everyone with an account** can find your profile and see your collection, with its photos and estimated values, but never the price you paid. Your Instagram username shows only if you allow it
--   **Everyone who has a link you created** sees the items it shares, your username, your profile picture, and your Instagram username if you allow it, even without an account. A link works as long as your account. Write to contact@kicksfolio.com to disable one
+-   **Everyone who has a link you created** sees the items it shares, your username, your profile picture, and your Instagram username if you allow it, even without an account. You choose how long a link works: a day, a week (unless you change it), a month, or as long as your account. Write to contact@kicksfolio.com to disable one
 -   **Nobody else** sees your wishlist
 
 ## 4. Storage and security

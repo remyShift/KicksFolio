@@ -1,7 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
 
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-
 import { render } from '@testing-library/react-native';
 
 import { AccountProvider } from '@/modules/account';
@@ -22,6 +20,8 @@ import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-sh
 import { SocialProvider } from '@/modules/social';
 import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
 
+import { SafeArea } from './SafeArea';
+
 /** Who is signed in, unless the test says otherwise. */
 export const ME = {
 	id: ACCOUNT_ID,
@@ -33,12 +33,6 @@ export const ME = {
 	instagram: null,
 	isInstagramVisible: true,
 } as const;
-
-/** A phone with a home indicator. */
-const PHONE = {
-	frame: { x: 0, y: 0, width: 390, height: 844 },
-	insets: { top: 47, right: 0, bottom: 34, left: 0 },
-};
 
 type Dependencies = {
 	items?: ReturnType<typeof createMemoryItems>;
@@ -65,7 +59,7 @@ export function appWrapper({
 
 	return function Wrapper({ children }: { children: ReactNode }) {
 		return (
-			<SafeAreaProvider initialMetrics={PHONE}>
+			<SafeArea>
 				<Collection>
 					<AccountProvider
 						accounts={accounts}
@@ -92,7 +86,7 @@ export function appWrapper({
 						</SharingProvider>
 					</AccountProvider>
 				</Collection>
-			</SafeAreaProvider>
+			</SafeArea>
 		);
 	};
 }

@@ -20,10 +20,14 @@ const createCollections = () =>
 	});
 
 async function setup(sharedCollections = createCollections()) {
-	const address = await sharedCollections.share('owner', {
-		...EVERYTHING,
-		brands: ['Nike'],
-	});
+	const address = await sharedCollections.share(
+		'owner',
+		{
+			...EVERYTHING,
+			brands: ['Nike'],
+		},
+		'week'
+	);
 	const token = new URL(address).searchParams.get('token') ?? '';
 	const open = jest.spyOn(sharedCollections, 'open');
 

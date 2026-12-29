@@ -6,16 +6,19 @@ import {
 
 import { openLink } from './open-link';
 
-const setUp = (filters = EVERYTHING) =>
+const NOW = new Date('2026-12-29T10:00:00Z');
+
+const setUp = (filters = EVERYTHING, expiresAt: Date | null = null) =>
 	openLink({
 		links: {
 			find: async (token) =>
-				token === 'known' ? { owner: OWNER, filters } : null,
+				token === 'known' ? { owner: OWNER, filters, expiresAt } : null,
 		},
 		items: {
 			list: async (ownerId) =>
 				ownerId === OWNER.id ? [JORDAN, AIR_MAX] : [],
 		},
+		now: () => NOW,
 	});
 
 describe('opening a link', () => {
@@ -38,6 +41,13 @@ describe('opening a link', () => {
 		);
 
 		expect(collection!.items.map(({ id }) => id)).toEqual([AIR_MAX.id]);
+	});
+
+	it('gives nothing from the moment the link ends', async () => {
+		const aMomentLater = new Date(NOW.getTime() + 1);
+
+		expect(await setUp(EVERYTHING, aMomentLater)('known')).not.toBeNull();
+		expect(await setUp(EVERYTHING, NOW)('known')).toBeNull();
 	});
 
 	it('gives nothing for an unknown token', async () => {

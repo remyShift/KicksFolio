@@ -466,6 +466,16 @@ describe('ItemSheet', () => {
 			}
 		);
 
+		it('stays closed when the item is gone before the answer', async () => {
+			await typeCondition();
+			await fireEvent.press(screen.getByTestId('back-button'));
+
+			await act(async () => useSheet.getState().close());
+			await leaveAnyway();
+
+			expect(useSheet.getState().step).toBeNull();
+		});
+
 		it('has nothing left to ask once the form is left', async () => {
 			await typeCondition();
 			await fireEvent.press(screen.getByTestId('back-button'));

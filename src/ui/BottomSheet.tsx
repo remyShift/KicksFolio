@@ -39,6 +39,8 @@ type BottomSheetProps = {
 	onClose: () => void;
 	/** Given when closing would lose something: the sheet stays up until it calls `close`. */
 	askToClose?: (close: () => void) => void;
+	/** Called when it starts to go down. */
+	onClosing?: () => void;
 	/**
 	 * The part of the screen that it covers, up to 1. Without it, the sheet is as
 	 * tall as its content, and scrolls it when the screen is too small.
@@ -55,6 +57,7 @@ export function BottomSheet({
 	isOpen,
 	onClose,
 	askToClose,
+	onClosing,
 	coverage,
 	children,
 }: BottomSheetProps) {
@@ -62,19 +65,24 @@ export function BottomSheet({
 	/** What it takes to hide it: the most, until it is laid out. */
 	const height = useSharedValue(tallest);
 	const translateY = useSharedValue(tallest);
+	/** Its handle no longer holds it: it would stay up once said to close. */
+	const isLeaving = useSharedValue(false);
 
 	useEffect(() => {
 		if (!isOpen) return;
+		isLeaving.set(false);
 		translateY.set(
 			withSequence(
 				withTiming(tallest, { duration: 0 }),
 				withTiming(0, { duration: 300 })
 			)
 		);
-	}, [isOpen, tallest, translateY]);
+	}, [isOpen, tallest, translateY, isLeaving]);
 
 	const slideDown = () => {
 		'worklet';
+		isLeaving.set(true);
+		if (onClosing) scheduleOnRN(onClosing);
 		translateY.set(
 			withTiming(height.get(), { duration: 200 }, (isFinished) => {
 				if (isFinished) scheduleOnRN(onClose);
@@ -87,9 +95,11 @@ export function BottomSheet({
 
 	const pan = Gesture.Pan()
 		.onUpdate(({ translationY }) => {
+			if (isLeaving.get()) return;
 			translateY.set(Math.max(0, translationY));
 		})
 		.onEnd(({ translationY, velocityY }) => {
+			if (isLeaving.get()) return;
 			const isPulledDown =
 				translationY > height.get() * 0.25 || velocityY > FLICK;
 			if (isPulledDown && !isGuarded) {

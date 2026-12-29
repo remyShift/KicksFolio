@@ -55,14 +55,19 @@ describe('CollectionProfile', () => {
 		await fireEvent.press(screen.getByRole('button', { name: 'SELLING' }));
 
 		await fireEvent.press(await screen.findByTestId('share-button'));
-		await pressAlertButton(1);
+		await fireEvent.press(screen.getByRole('radio', { name: '1 day' }));
+		await fireEvent.press(screen.getByRole('button', { name: 'Share' }));
 
-		expect(share).toHaveBeenCalledWith(ME.id, {
-			brands: [],
-			sizes: [],
-			conditions: [],
-			statuses: ['selling'],
-		});
+		expect(share).toHaveBeenCalledWith(
+			ME.id,
+			{
+				brands: [],
+				sizes: [],
+				conditions: [],
+				statuses: ['selling'],
+			},
+			'day'
+		);
 	});
 
 	it('deletes one of my items once confirmed', async () => {
