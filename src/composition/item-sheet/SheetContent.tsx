@@ -21,6 +21,7 @@ import { toast } from '@/ui/toast';
 import { neighboursOf } from './neighbours';
 import { useSheet } from './sheet';
 import { SheetFooter } from './SheetFooter';
+import { useLeaveForm } from './use-leave-form';
 import { WaysToAdd } from './WaysToAdd';
 
 export function SheetContent() {
@@ -40,12 +41,15 @@ const stepNow = () => useSheet.getState().step;
 
 function Step() {
 	const { t } = useTranslation();
-	const { step, open, close } = useSheet();
+	const { step, open, close, setHasUnsavedInput } = useSheet();
+	const askToLeave = useLeaveForm();
 	const profile = useMyProfile();
 	const { data: mine = [] } = useItems();
 	const removeItem = useRemoveItem();
 
 	const backToStart = () => open({ name: 'waysToAdd' });
+	const leaveTo = (goBack: () => void) =>
+		askToLeave ? askToLeave(goBack) : goBack();
 	const addByHand = (sku?: string) => open({ name: 'add', found: null, sku });
 	/** A search may end once its screen is gone: what replaced it stays. */
 	const unlessLeft =
@@ -103,7 +107,8 @@ function Step() {
 					onAdded={(item) => {
 						if (stepNow() === step) open({ name: 'item', item });
 					}}
-					onBack={backToStart}
+					onUnsavedInput={setHasUnsavedInput}
+					onBack={() => leaveTo(backToStart)}
 				/>
 			);
 		case 'edit':
@@ -117,7 +122,10 @@ function Step() {
 						}
 					}}
 					onRemove={() => removeItem(step.item.id, close)}
-					onBack={() => open({ ...step, name: 'item' })}
+					onUnsavedInput={setHasUnsavedInput}
+					onBack={() =>
+						leaveTo(() => open({ ...step, name: 'item' }))
+					}
 				/>
 			);
 		case 'item': {

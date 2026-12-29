@@ -6,7 +6,8 @@
 		"deleteSneaker": "Supprimer la sneaker",
 		"deleteWishlist": "Retirer de la wishlist",
 		"bugReport": "Quitter le rapport de bug",
-		"logoutFailed": "Tu es toujours connecté"
+		"logoutFailed": "Tu es toujours connecté",
+		"leaveForm": "Quitter le formulaire"
 	},
 	"descriptions": {
 		"deleteAccount": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.",
@@ -15,7 +16,8 @@
 		"deleteSneaker": "Êtes-vous sûr de vouloir supprimer cette sneaker ? Cette action est irréversible.",
 		"deleteWishlist": "Êtes-vous sûr de vouloir retirer cette sneaker de votre wishlist ?",
 		"bugReport": "Êtes-vous sûr de vouloir quitter le rapport de bug ?",
-		"logoutFailed": "Vérifie ta connexion, puis réessaie."
+		"logoutFailed": "Vérifie ta connexion, puis réessaie.",
+		"leaveForm": "Ce que tu as saisi sera perdu."
 	},
 	"choices": {
 		"cancel": "Annuler",

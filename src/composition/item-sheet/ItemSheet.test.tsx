@@ -364,6 +364,92 @@ describe('ItemSheet', () => {
 		});
 	});
 
+	describe('leaving a form', () => {
+		const WAYS_OUT = [
+			[
+				'the back button of Android',
+				() =>
+					fireEvent(screen.getByTestId('item-sheet'), 'requestClose'),
+			],
+			[
+				'a press around the sheet',
+				() => fireEvent.press(screen.getByTestId('around-sheet')),
+			],
+		] as const;
+
+		const alert = jest.spyOn(Alert, 'alert');
+		const leaveAnyway = () =>
+			act(async () => alert.mock.lastCall?.[2]?.[1].onPress?.());
+
+		beforeEach(() => alert.mockReset().mockImplementation());
+		afterAll(() => alert.mockRestore());
+
+		async function typeCondition() {
+			await setup({ name: 'edit', item: JORDAN }, { mine: [JORDAN] });
+			await fillAndBlurInput(
+				await screen.findByTestId('condition-input'),
+				'3'
+			);
+		}
+
+		it.each(WAYS_OUT)(
+			'asks before %s loses what is typed',
+			async (_, leave) => {
+				await typeCondition();
+
+				await leave();
+
+				expect(alert).toHaveBeenCalledTimes(1);
+				expect(screen.getByDisplayValue('3')).toBeOnTheScreen();
+
+				await leaveAnyway();
+
+				await waitFor(() =>
+					expect(useSheet.getState().step).toBeNull()
+				);
+			}
+		);
+
+		it('asks before the back arrow of the first step loses what is typed', async () => {
+			await typeCondition();
+
+			await fireEvent.press(screen.getByTestId('back-button'));
+
+			expect(alert).toHaveBeenCalledTimes(1);
+			expect(useSheet.getState().step?.name).toBe('edit');
+
+			await leaveAnyway();
+
+			expect(useSheet.getState().step?.name).toBe('item');
+		});
+
+		it.each(WAYS_OUT)(
+			'closes at once with %s when nothing is typed',
+			async (_, leave) => {
+				await setup({ name: 'add', found: null });
+
+				await leave();
+
+				await waitFor(() =>
+					expect(useSheet.getState().step).toBeNull()
+				);
+				expect(alert).not.toHaveBeenCalled();
+			}
+		);
+
+		it('has nothing left to ask once the form is left', async () => {
+			await typeCondition();
+			await fireEvent.press(screen.getByTestId('back-button'));
+			await leaveAnyway();
+			alert.mockClear();
+
+			await fireEvent.press(screen.getByTestId('around-sheet'));
+
+			await waitFor(() => expect(useSheet.getState().step).toBeNull());
+			expect(alert).not.toHaveBeenCalled();
+		});
+	});
+
 	it('goes from a wish to the next', async () => {
 		const [samba, kayano] = [SAMBA, KAYANO].map(wishOf);
 		await setup({ name: 'wish', wish: samba, shown: [samba, kayano] });

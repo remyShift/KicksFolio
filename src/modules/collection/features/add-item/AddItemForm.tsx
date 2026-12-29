@@ -16,11 +16,18 @@ type AddItemFormProps = {
 	/** What the owner searched already, without an answer. */
 	sku?: string;
 	onAdded: (item: Item) => void;
+	onUnsavedInput?: (hasUnsavedInput: boolean) => void;
 	onBack: () => void;
 };
 
 /** The photos first, then the rest. */
-export function AddItemForm({ found, sku, onAdded, onBack }: AddItemFormProps) {
+export function AddItemForm({
+	found,
+	sku,
+	onAdded,
+	onUnsavedInput,
+	onBack,
+}: AddItemFormProps) {
 	const { t } = useTranslation();
 	const addItem = useAddItem();
 	const [unansweredSku, setUnansweredSku] = useState(sku);
@@ -36,6 +43,7 @@ export function AddItemForm({ found, sku, onAdded, onBack }: AddItemFormProps) {
 			onSubmit={async (draft) =>
 				onAdded(await addItem(await identify(draft)))
 			}
+			onUnsavedInput={onUnsavedInput}
 			onBack={onBack}
 			texts={{
 				photosTitle: t('collection.modal.titles.addImages'),
