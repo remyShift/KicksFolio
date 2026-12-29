@@ -1,9 +1,11 @@
 import { TouchableOpacity, View } from 'react-native';
 
+import {
+	setPreference,
+	usePreferences,
+} from '@/platform/preferences/preferences';
 import { Icon } from '@/ui/Icon';
 import { useColors } from '@/ui/theme/use-colors';
-
-import { useDisplayMode } from './display-mode';
 
 const MODES = [
 	{ mode: 'cards', icon: 'cards' },
@@ -13,7 +15,7 @@ const MODES = [
 /** Goes from cards to a list, and back. */
 export function DisplayToggle() {
 	const colors = useColors();
-	const current = useDisplayMode(({ mode }) => mode);
+	const current = usePreferences(({ displayMode }) => displayMode);
 
 	return (
 		<View className="flex-row bg-surface-muted rounded-lg overflow-hidden absolute right-5">
@@ -26,7 +28,7 @@ export function DisplayToggle() {
 						paddingHorizontal: 16,
 						paddingVertical: 8,
 					}}
-					onPress={() => useDisplayMode.setState({ mode })}
+					onPress={() => void setPreference('displayMode', mode)}
 					activeOpacity={0.7}
 					hitSlop={10}
 				>

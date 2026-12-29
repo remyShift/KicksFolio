@@ -6,8 +6,10 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useSheet } from '@/composition/item-sheet/sheet';
+import { useMyProfile } from '@/modules/account';
 import { pictureUrls, useItems } from '@/modules/collection';
 import { FollowedFeed } from '@/modules/social';
+import { isFirstTime } from '@/platform/first-time';
 import { TAB_BUTTON_OVERHANG } from '@/ui/buttons/TabAddButton';
 import { CollectionCard } from '@/ui/CollectionCard';
 import { PageTitle } from '@/ui/PageTitle';
@@ -16,18 +18,20 @@ import { Title } from '@/ui/Title';
 export default function Index() {
 	const { t } = useTranslation();
 	const { data: items } = useItems();
+	const accountId = useMyProfile()?.id;
 	const openSheet = useSheet(({ open }) => open);
 
 	useEffect(() => {
-		if (items?.length === 0) {
-			const timeoutId = setTimeout(
-				() => openSheet({ name: 'waysToAdd' }),
-				1000
-			);
+		if (items?.length === 0 && accountId) {
+			const timeoutId = setTimeout(async () => {
+				if (await isFirstTime(`invitation_to_add_${accountId}`)) {
+					openSheet({ name: 'waysToAdd' });
+				}
+			}, 1000);
 
 			return () => clearTimeout(timeoutId);
 		}
-	}, [items, openSheet]);
+	}, [items, accountId, openSheet]);
 
 	return (
 		<View className="flex-1 bg-background">

@@ -3,7 +3,6 @@ import { screen } from '@testing-library/react-native';
 import { ME, renderInApp } from '@/__tests__/support/render-in-app';
 import { createMemoryProfiles } from '@/modules/account/infra/memory-profiles';
 import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
-import { useDisplayMode } from '@/modules/collection/shared/display-mode';
 import type { SharedCollection } from '@/modules/sharing';
 import {
 	DUNK,
@@ -11,6 +10,7 @@ import {
 } from '@/modules/sharing/domain/shared-collection.fixtures';
 import { ALICE } from '@/modules/social/domain/collector.fixtures';
 import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
+import { usePreferences } from '@/platform/preferences/preferences';
 
 import { SharedCollectionProfile } from './SharedCollectionProfile';
 
@@ -42,7 +42,7 @@ const show = ({
 
 describe('SharedCollectionProfile', () => {
 	beforeEach(() => {
-		useDisplayMode.setState({ mode: 'list' });
+		usePreferences.setState({ displayMode: 'list' });
 	});
 
 	it('shows the owner and the items to a visitor, read-only', async () => {

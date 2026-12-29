@@ -60,7 +60,6 @@ const ICONS = {
 	list: glyph(Ionicons, 'list'),
 	'load-failed': glyph(Feather, 'alert-circle'),
 	'log-in': glyph(Ionicons, 'log-in-outline'),
-	'log-out': glyph(Ionicons, 'log-out-outline'),
 	mail: glyph(Ionicons, 'mail-outline'),
 	news: glyph(Ionicons, 'sparkles'),
 	next: glyph(Ionicons, 'arrow-forward'),

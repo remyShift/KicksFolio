@@ -80,7 +80,8 @@
 			"requesting": "Requesting camera permission...",
 			"noPermission": "Camera access denied.",
 			"enablePermission": "Please enable camera access in app settings.",
-			"description": "Make sure the barcode is clearly visible and well-lit."
+			"description": "Make sure the barcode is clearly visible and well-lit.",
+			"openSettings": "Open settings"
 		},
 		"descriptions": {
 			"howProceed": "How do you want to proceed?",
