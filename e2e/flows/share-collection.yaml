@@ -1,0 +1,46 @@
+appId: app.kicksfolio
+name: Share the collection
+---
+- runScript:
+      file: scripts/create-account.js
+      env:
+          OWNED_MODEL: Paper Runner
+          OWNED_SKU: E2E001-100
+- runFlow: steps/sign-in.yaml
+
+# The owner sees the price paid.
+- tapOn: Profile, tab.*
+- tapOn: .*Paper Runner.*
+- assertVisible:
+      id: price-paid
+- assertVisible: \$120
+
+- runFlow: steps/relaunch.yaml
+- tapOn: Profile, tab.*
+- tapOn:
+      id: share-button
+- assertVisible: Share my collection
+- waitForAnimationToEnd
+- tapOn: Share
+
+# The sheet of iOS shows the message with its link. The address is the one of the
+# online server, so only its token is kept.
+- copyTextFrom: Check out @${output.account.username}'s.*token=.*
+- evalScript: ${output.token = /token=([\w-]+)/.exec(maestro.copiedText)[1]}
+
+# Someone without an account opens it.
+- runFlow: steps/start.yaml
+- openLink: kicksfolio://share-collection/${output.token}
+- runFlow:
+      when:
+          visible: Open in .KicksFolio.\?
+      commands:
+          - tapOn: Open
+- assertVisible: '@${output.account.username}'
+- tapOn: .*Paper Runner.*
+- assertVisible:
+      id: condition-bar
+- assertVisible: '\| E2E001-100'
+- assertNotVisible:
+      id: price-paid
+- assertNotVisible: \$120

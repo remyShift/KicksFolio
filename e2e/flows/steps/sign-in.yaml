@@ -1,0 +1,9 @@
+# Opens the app signed in to the account that create-account.js made.
+appId: app.kicksfolio
+---
+- runFlow: start.yaml
+- runFlow:
+      file: fill-sign-in.yaml
+      env:
+          EMAIL: ${output.account.email}
+          PASSWORD: ${output.account.password}

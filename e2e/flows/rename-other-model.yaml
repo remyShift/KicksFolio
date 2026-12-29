@@ -1,0 +1,47 @@
+appId: app.kicksfolio
+name: Rename a pair to another model
+env:
+    SKU: E2E001-102
+---
+- runScript:
+      file: scripts/create-account.js
+      env:
+          OWNED_MODEL: Air Max 1 Patta
+          OWNED_SKU: ${SKU}
+- runFlow: steps/sign-in.yaml
+- runFlow:
+      file: steps/open-pair.yaml
+      env:
+          MODEL: Air Max 1 Patta
+
+# Cancelled, it stays in the form and nothing is saved.
+- runFlow:
+      file: steps/rename.yaml
+      env:
+          MODEL: Dunk Low Panda
+- assertVisible: Another model\?
+- tapOn: Cancel
+- assertVisible:
+      id: model-input
+      text: Dunk Low Panda
+- tapOn:
+      id: back-button
+- tapOn: Leave
+- runFlow:
+      file: steps/see-pair.yaml
+      env:
+          MODEL: Air Max 1 Patta
+
+# Confirmed, it is another sneaker: the SKU and the value are gone.
+- runFlow:
+      file: steps/rename.yaml
+      env:
+          MODEL: Dunk Low Panda
+- assertVisible: Another model\?
+- tapOn: Change the model
+- assertVisible:
+      id: condition-bar
+- assertVisible: Dunk Low Panda
+- assertVisible: N/A
+- assertNotVisible: '\| ${SKU}'
+- assertNotVisible: \$240
