@@ -1,8 +1,8 @@
 import { and, desc, eq } from 'drizzle-orm';
 
 import { type Database, violatedConstraint } from '../../../database/database';
-import type { Files } from '../../../files/files';
 import { BusinessError } from '../../../kernel/business-error';
+import type { Files } from '../../../kernel/files';
 import { toReference } from '../../catalog/infra/rows';
 import { brands, products, sneakerDetails } from '../../catalog/infra/schema';
 import type { Wishes } from '../domain/wishes';

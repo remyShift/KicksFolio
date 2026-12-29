@@ -37,7 +37,7 @@ export type References = {
 		brandId: number,
 		gender: NewReference['gender']
 	): Promise<{ id: string; model: string }[]>;
-	/** Adds a reference as someone described it, and gives its id. */
+	/** Adds a reference as someone described it, and gives its id. Refuses an unknown brand. */
 	describe(
 		reference: Omit<NewReference, 'sku' | 'imageUrl'>,
 		createdBy: string | null

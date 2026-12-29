@@ -1,3 +1,10 @@
+import {
+	KAYANO,
+	SAMBA,
+} from '@/modules/collection/infra/wish-repository.contract';
+
+import { itBehavesLikeItems } from './items.contract';
+import { createMemoryCollection } from './memory-collection';
 import { createMemoryWishes } from './memory-wishes';
 import { itBehavesLikeWishes } from './wishes.contract';
 
@@ -6,5 +13,16 @@ describe('in-memory wishes', () => {
 		wishes: createMemoryWishes(known),
 		accountId: 'ada',
 		otherAccountId: 'bob',
+	}));
+});
+
+describe('in-memory items and photos', () => {
+	itBehavesLikeItems(async () => ({
+		...createMemoryCollection({
+			findReference: (id) =>
+				[SAMBA, KAYANO].find((reference) => reference.id === id),
+		}),
+		ada: 'ada',
+		bob: 'bob',
 	}));
 });

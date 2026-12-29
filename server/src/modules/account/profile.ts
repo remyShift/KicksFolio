@@ -1,7 +1,7 @@
 import type { InferSelectModel } from 'drizzle-orm';
 import { z } from 'zod';
 
-import type { Files } from '../../files/files';
+import type { Files } from '../../kernel/files';
 import type { profiles } from './schema';
 
 export const usernameSchema = z.string().regex(/^[A-Za-z0-9_]{3,12}$/);

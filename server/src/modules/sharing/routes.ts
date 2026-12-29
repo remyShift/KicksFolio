@@ -9,14 +9,14 @@ import {
 } from '@/modules/sharing/domain/shared-collection';
 
 import { type Database, violatedConstraint } from '../../database/database';
-import type { Files } from '../../files/files';
 import { languageFrom } from '../../http/language';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { BusinessError } from '../../kernel/business-error';
+import type { Files } from '../../kernel/files';
 import { toPublicProfile } from '../account/profile';
 import { profiles } from '../account/schema';
-import { readItems, toPublicItem } from '../collection/items';
+import { type Items, toPublicItem } from '../collection';
 import { shareLinks } from './schema';
 import { missingSharePage, sharePage } from './share-page';
 
@@ -31,11 +31,11 @@ const filtersSchema = z.object({
 
 const linkAddress = z.object({ token: z.string().max(100) });
 
-type Dependencies = { database: Database; files: Files };
+type Dependencies = { database: Database; files: Files; items: Items };
 
 /** Null when no link has this token. */
 async function openLink(
-	{ database, files }: Dependencies,
+	{ database, files, items }: Dependencies,
 	token: string
 ): Promise<SharedCollection | null> {
 	const [link] = await database
@@ -46,10 +46,10 @@ async function openLink(
 	if (!link) return null;
 
 	const { filters, owner } = link;
-	const items = await readItems(database, files, { ownerId: owner.userId });
+	const owned = await items.list(owner.userId);
 	return {
 		owner: toPublicProfile(owner, files),
-		items: keepShared(items.map(toPublicItem), filters),
+		items: keepShared(owned.map(toPublicItem), filters),
 	};
 }
 
