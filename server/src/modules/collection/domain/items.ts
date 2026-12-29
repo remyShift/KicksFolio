@@ -5,7 +5,11 @@ export type SavedItem = Pick<
 	Item,
 	'condition' | 'status' | 'pricePaid' | 'estimatedValue'
 > & {
-	details: Omit<Item['details'], 'reference'> & { referenceId: string };
+	details: Omit<Item['details'], 'reference'> & {
+		referenceId: string;
+		/** When its owner corrects the name that the catalogue gives. */
+		modelName?: string;
+	};
 };
 
 /** The pieces that each account owns. */

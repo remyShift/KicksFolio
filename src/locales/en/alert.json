@@ -7,7 +7,8 @@
 		"deleteWishlist": "Remove from wishlist",
 		"bugReport": "Leaving the bug report",
 		"logoutFailed": "You are still signed in",
-		"leaveForm": "Leave the form"
+		"leaveForm": "Leave the form",
+		"anotherModel": "Another model?"
 	},
 	"descriptions": {
 		"deleteAccount": "Are you sure you want to delete your account ? This action is irreversible.",
@@ -17,12 +18,14 @@
 		"deleteWishlist": "Are you sure you want to remove this sneaker from your wishlist ?",
 		"bugReport": "Are you sure you want to leave the bug report ?",
 		"logoutFailed": "Check your connection, then try again.",
-		"leaveForm": "What you typed will be lost."
+		"leaveForm": "What you typed will be lost.",
+		"anotherModel": "The SKU and the estimated value are those of the current model. The sneaker will lose them."
 	},
 	"choices": {
 		"cancel": "Cancel",
 		"delete": "Delete",
 		"logout": "Logout",
-		"leave": "Leave"
+		"leave": "Leave",
+		"changeModel": "Change the model"
 	}
 }

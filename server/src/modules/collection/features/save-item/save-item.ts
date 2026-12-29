@@ -13,9 +13,12 @@ import type { Photos } from '../../domain/photos';
 export type ItemToSave = Omit<SavedItem, 'details'> & {
 	/** The ids of photos already sent, in order. */
 	photos: string[];
-	details: Omit<SavedItem['details'], 'referenceId'> & {
-		/** One of the catalogue, or a description to find or create it. */
-		reference: { id: string } | DescribedReference;
+	details: Omit<SavedItem['details'], 'referenceId' | 'modelName'> & {
+		/**
+		 * One of the catalogue, with the name its owner gives it, or a description to find or
+		 * create it.
+		 */
+		reference: { id: string; model?: string } | DescribedReference;
 	};
 };
 
@@ -59,6 +62,8 @@ export function saveItem({ together, files, tellFollowers }: Ports) {
 				if (itemId) await items.claim(ownerId, itemId);
 
 				const { reference, ...sneaker } = details;
+				const modelName =
+					'id' in reference ? reference.model : undefined;
 				const referenceId =
 					'id' in reference
 						? reference.id
@@ -71,7 +76,7 @@ export function saveItem({ together, files, tellFollowers }: Ports) {
 				const id = itemId ?? crypto.randomUUID();
 				await items.save(ownerId, id, {
 					...piece,
-					details: { ...sneaker, referenceId },
+					details: { ...sneaker, referenceId, modelName },
 				});
 				const lostPaths = await setPhotos(
 					photos,

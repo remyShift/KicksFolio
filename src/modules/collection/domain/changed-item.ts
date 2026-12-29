@@ -1,6 +1,7 @@
 import { type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
 import { type Brand, BRANDS } from '@/modules/catalog/domain/brand';
 import {
+	isMisspelling,
 	isSameModel,
 	type Reference,
 } from '@/modules/catalog/domain/reference';
@@ -29,7 +30,7 @@ function knownBrandId(brand: Brand | null): number | null {
 
 const isForWomen = ({ details }: Item) => details.reference.gender === 'women';
 
-/** Whether the owner now talks about another sneaker than the reference of the item. */
+/** Whether the owner now talks about another sneaker, and did not just correct its name. */
 export function isAnotherModel(
 	item: Item,
 	draft: Pick<ItemDraft, 'brand' | 'model' | 'isForWomen'>
@@ -37,9 +38,20 @@ export function isAnotherModel(
 	const { brand, model } = item.details.reference;
 	return (
 		knownBrandId(draft.brand) !== knownBrandId(brand) ||
-		!isSameModel(draft.model, model) ||
+		!isMisspelling(draft.model, model) ||
 		draft.isForWomen !== isForWomen(item)
 	);
+}
+
+const hasValue = ({ details, estimatedValue }: Item) =>
+	details.reference.sku !== null || estimatedValue !== null;
+
+/** Whether saving takes away what is only true of the previous model. */
+export function losesValue(
+	item: Item,
+	draft: Parameters<typeof isAnotherModel>[1]
+): boolean {
+	return hasValue(item) && isAnotherModel(item, draft);
 }
 
 /** Whether the item already has this size, which may be missing from the chart. */
@@ -64,7 +76,8 @@ function changeSize(item: Item, { size, isForWomen }: ItemDraft) {
 }
 
 /**
- * Everyone shares the references. So the owner never changes one: their item moves to another.
+ * Everyone shares the references. So the owner never changes one: another model moves their item
+ * to another reference, and a corrected name that keeps a SKU or a value is for their item only.
  * Throws when the size does not exist.
  */
 export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
@@ -84,8 +97,22 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 		isDeadstock: draft.isDeadstock,
 	};
 
-	if (!isAnotherModel(item, draft)) {
-		return { ...changed, photos, details: { ...details, reference } };
+	const isAnother = isAnotherModel(item, draft);
+	// Without a SKU nor a value, a misspelled name has nothing to keep, and the right model may
+	// be in the catalogue with both.
+	const staysOnReference =
+		!isAnother &&
+		(hasValue(item) || isSameModel(draft.model, reference.model));
+
+	if (staysOnReference) {
+		return {
+			...changed,
+			photos,
+			details: {
+				...details,
+				reference: { ...reference, model: draft.model },
+			},
+		};
 	}
 
 	return {
@@ -102,10 +129,11 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 				// It was the one of the previous model.
 				sku: null,
 				gender: genderOf(draft.isForWomen),
-				// Everyone will read it: not the one of the previous model.
+				// Everyone will read it: not the one of another model.
 				description:
+					isAnother &&
 					draft.description ===
-					plainDescription(reference.description)
+						plainDescription(reference.description)
 						? null
 						: draft.description,
 				imageUrl: null,
