@@ -2,7 +2,7 @@ import type { InferSelectModel } from 'drizzle-orm';
 
 import type { Reference } from '@/modules/catalog/domain/reference';
 
-import type { Files } from '../../../files/files';
+import type { Files } from '../../../kernel/files';
 import type { brands, products, sneakerDetails } from './schema';
 
 type Row = {

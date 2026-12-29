@@ -8,7 +8,7 @@ import {
 } from '@/modules/social/domain/feed';
 
 import type { Database } from '../../database/database';
-import type { Files } from '../../files/files';
+import type { Files } from '../../kernel/files';
 import { toPublicProfile } from '../account/profile';
 import { profiles } from '../account/schema';
 import { products } from '../catalog/infra/schema';

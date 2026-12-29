@@ -1,10 +1,19 @@
 import { BRANDS } from '@/modules/catalog/domain/brand';
 import type { Reference } from '@/modules/catalog/domain/reference';
 
-import type { NewReference, References } from '../domain/references';
+import { BusinessError } from '../../../kernel/business-error';
+import {
+	type NewReference,
+	OTHER_BRAND_ID,
+	type References,
+} from '../domain/references';
+
+const OTHER_BRAND = { id: OTHER_BRAND_ID, name: 'Other' };
 
 /** For tests. */
-export function createMemoryReferences(known: Reference[] = []): References {
+export function createMemoryReferences(
+	known: Reference[] = []
+): References & { byId(id: string): Reference | undefined } {
 	const all = [...known];
 	const searched = new Set<string>();
 	const bySku = (sku: string) =>
@@ -14,17 +23,15 @@ export function createMemoryReferences(known: Reference[] = []): References {
 		brandId,
 		...reference
 	}: Omit<NewReference, 'sku'> & { sku: string | null }) {
+		const brand = [...BRANDS, OTHER_BRAND].find(({ id }) => id === brandId);
+		if (!brand) throw new BusinessError('invalid', 'Unknown brand.');
 		const id = crypto.randomUUID();
-		const brand = BRANDS.find((other) => other.id === brandId);
-		all.push({
-			id,
-			brand: brand ?? { id: brandId, name: 'Other' },
-			...reference,
-		});
+		all.push({ id, brand, ...reference });
 		return id;
 	}
 
 	return {
+		byId: (id) => all.find((reference) => reference.id === id),
 		bySku: async (sku) => bySku(sku),
 		async add(reference) {
 			if (!bySku(reference.sku)) insert(reference);

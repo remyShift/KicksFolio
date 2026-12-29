@@ -4,11 +4,11 @@ import { z } from 'zod';
 import type { VisitedItem } from '@/modules/social/domain/collector';
 
 import { type Database, violatedConstraint } from '../../database/database';
-import type { Files } from '../../files/files';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { BusinessError } from '../../kernel/business-error';
-import { readItems, toPublicItem } from '../collection/items';
+import type { Files } from '../../kernel/files';
+import { type Items, toPublicItem } from '../collection';
 import type { Notifier } from '../notifications/notifier';
 import { findCollector, readFollowed, searchCollectors } from './collectors';
 import { follows } from './schema';
@@ -26,9 +26,10 @@ const noSuchCollector = () =>
 export function socialRoutes(dependencies: {
 	database: Database;
 	files: Files;
+	items: Items;
 	notifier: Notifier;
 }): Route[] {
-	const { database, files, notifier } = dependencies;
+	const { database, notifier } = dependencies;
 
 	return [
 		{
@@ -68,9 +69,7 @@ export function socialRoutes(dependencies: {
 			access: 'account',
 			handle: async (req, res) => {
 				const { collectorId } = parse(address, req.params);
-				const items = await readItems(database, files, {
-					ownerId: collectorId,
-				});
+				const items = await dependencies.items.list(collectorId);
 				res.json(
 					items.map((item): VisitedItem => ({
 						...toPublicItem(item),
