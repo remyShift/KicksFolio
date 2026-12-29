@@ -32,9 +32,9 @@ const LAYERS = ['domain', 'features', 'infra', 'index'];
 const DATABASE_PACKAGE = /^(drizzle-orm|pg)(\/|$)/;
 const SHARED_WITH_APP = /^@\/(kernel|modules\/[^/]+\/domain)\//;
 /** They know no context. Only the list of tables, in database/, names them all. */
-const WITHOUT_CONTEXT = ['http', 'files', 'email', 'database'];
+const WITHOUT_CONTEXT = ['http', 'files', 'email', 'github', 'database'];
 
-const SHARED_ADAPTERS = ['files', 'email'];
+const SHARED_ADAPTERS = ['files', 'email', 'github'];
 
 const isRoute = (file) => path.posix.basename(file) === 'route.ts';
 const isTest = (file) =>

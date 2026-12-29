@@ -22,6 +22,8 @@ const CODE_BY_REFUSAL: Record<Refusal, ErrorCode> = {
 	username_taken: 'username_taken',
 	limit_reached: 'too_many_requests',
 	search_unavailable: 'search_unavailable',
+	// The same for who searches: only the owner of the server can do something.
+	searches_used_up: 'search_unavailable',
 	reports_unavailable: 'reports_unavailable',
 };
 

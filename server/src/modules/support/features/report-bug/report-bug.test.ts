@@ -13,6 +13,7 @@ import {
 
 import type { Database } from '../../../../database/database';
 import { createTestDatabase } from '../../../../database/test-database';
+import { githubIssues } from '../../../../github/issues';
 import { startApi } from '../../../../test-api';
 import { openIssuesWith } from '../../infra/github-issues';
 
@@ -53,7 +54,9 @@ beforeEach(async () => {
 	received = [];
 	const { port } = github.address() as AddressInfo;
 	api = await startApi(database, {
-		openIssue: openIssuesWith('token', `http://127.0.0.1:${port}`),
+		openIssue: openIssuesWith(
+			githubIssues('token', `http://127.0.0.1:${port}`)
+		),
 	});
 });
 

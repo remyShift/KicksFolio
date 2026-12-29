@@ -14,7 +14,7 @@ server/src/
 ├── composition/             Chooses the adapters and gives them to the contexts
 ├── http/                    Express, validation, and errors turned into statuses
 ├── database/                Connection and list of the tables
-├── files/, email/           Adapters that several contexts use
+├── files/, email/, github/  Adapters that several contexts use
 └── kernel/                  What every domain needs, such as `BusinessError`
 ```
 

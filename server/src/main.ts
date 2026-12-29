@@ -6,11 +6,13 @@ import { openDatabase } from './database/database';
 import { printEmail, sendNoEmail, sendWithResend } from './email/send-email';
 import { createBlobFiles, createFolderFiles } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
+import { githubIssues } from './github/issues';
 import { createAuth } from './modules/account/auth';
-import { withinMonthlyQuota } from './modules/catalog';
+import { oncePerDay, withinMonthlyQuota } from './modules/catalog';
 import { createDrizzleSearchCount } from './modules/catalog/infra/drizzle-search-count';
 import { noSource } from './modules/catalog/infra/no-source';
 import { createPckt } from './modules/catalog/infra/pckt';
+import { openSearchLimitIssue } from './modules/catalog/infra/search-limit-issue';
 import { createExpoPush } from './modules/notifications/expo-push';
 import {
 	openIssuesWith,
@@ -23,16 +25,19 @@ const { FILES_URL, FILES_FOLDER, BLOB_STORE_ID } = config;
 const files = FILES_FOLDER
 	? createFolderFiles(FILES_URL, FILES_FOLDER)
 	: createBlobFiles(FILES_URL, BLOB_STORE_ID!);
+const countWithin = createCountWithin(database);
+const issues =
+	config.GITHUB_ISSUES_TOKEN && githubIssues(config.GITHUB_ISSUES_TOKEN);
 const source = config.PCKT_API_KEY
 	? withinMonthlyQuota(
 			createPckt(config.PCKT_API_KEY),
-			createDrizzleSearchCount(database)
+			createDrizzleSearchCount(database),
+			issues
+				? oncePerDay(openSearchLimitIssue(issues), countWithin)
+				: async () => {}
 		)
 	: noSource;
-const countWithin = createCountWithin(database);
-const openIssue = config.GITHUB_ISSUES_TOKEN
-	? openIssuesWith(config.GITHUB_ISSUES_TOKEN)
-	: openNoIssue;
+const openIssue = issues ? openIssuesWith(issues) : openNoIssue;
 const { RESEND_API_KEY, EMAIL_FROM, BETTER_AUTH_URL } = config;
 const isLocal = new URL(BETTER_AUTH_URL).hostname === 'localhost';
 const sendEmail =

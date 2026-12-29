@@ -77,7 +77,6 @@ describe('pckt.sh', () => {
 
 	it.each([
 		['a refused key', { status: 401, body: {} }],
-		['no more credits', { status: 426, body: {} }],
 		['another shape', { body: { products: [] } }],
 	])('says that it cannot answer, on %s', async (_, reply) => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -91,6 +90,14 @@ describe('pckt.sh', () => {
 		);
 		// Neither will be fixed by asking again.
 		expect(pckt.requests).toHaveLength(1);
+	});
+
+	it('says when there are no more credits', async () => {
+		pckt.replies = [{ status: 426, body: {} }];
+
+		await expect(create().bySku('TEST01-001')).rejects.toMatchObject({
+			reason: 'searches_used_up',
+		});
 	});
 
 	it('gives every result of a name for a single call, in its order', async () => {

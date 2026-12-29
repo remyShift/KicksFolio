@@ -5,6 +5,7 @@ export type Refusal =
 	| 'username_taken'
 	| 'limit_reached'
 	| 'search_unavailable'
+	| 'searches_used_up'
 	| 'reports_unavailable';
 
 /** An error the caller may read: its message is sent as is. */
