@@ -63,6 +63,16 @@ describe('BarcodeSearch', () => {
 		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
 	});
 
+	it('writes that nothing was found in white, over the picture of the camera', async () => {
+		const { scan } = await setup();
+
+		await scan('999');
+
+		expect((await screen.findByText(NOT_FOUND)).props.className).toContain(
+			'text-on-primary'
+		);
+	});
+
 	it('does not repeat a search that failed', async () => {
 		const { byBarcode, onFound, scan } = await setup();
 		byBarcode.mockRejectedValueOnce(new Error('offline'));

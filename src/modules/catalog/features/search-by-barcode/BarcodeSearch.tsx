@@ -7,7 +7,6 @@ import { type BarcodeType, Camera, CameraView } from 'expo-camera';
 
 import { AppText } from '@/ui/AppText';
 import { BackButton } from '@/ui/buttons/BackButton';
-import { ErrorMessage } from '@/ui/ErrorMessage';
 import { Icon } from '@/ui/Icon';
 
 import type { FoundReference } from '../../domain/reference-search';
@@ -144,11 +143,13 @@ function Scanner({
 
 				{isUnknown && (
 					<View className="absolute bottom-10 bg-overlay/50 px-4 py-2 rounded-lg">
-						<ErrorMessage
-							content={t(
-								'collection.modal.form.errors.barcode.notFound'
-							)}
-						/>
+						<AppText
+							variant="label-small"
+							tone="on-primary"
+							className="text-center"
+						>
+							{t('collection.modal.form.errors.barcode.notFound')}
+						</AppText>
 					</View>
 				)}
 			</View>
