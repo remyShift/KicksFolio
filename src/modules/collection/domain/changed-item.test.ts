@@ -130,6 +130,13 @@ describe('changeItem', () => {
 		expect(changed.estimatedValue).toBeNull();
 	});
 
+	it.each([
+		{ hasOriginalBox: true, isDeadstock: false },
+		{ hasOriginalBox: false, isDeadstock: true },
+	])('changes the box and the deadstock apart: %j', (said) => {
+		expect(changeItem(ITEM, aDraft(said)).details).toMatchObject(said);
+	});
+
 	it('reads the size again when the gender changes', () => {
 		const draft = aDraft({
 			isForWomen: true,

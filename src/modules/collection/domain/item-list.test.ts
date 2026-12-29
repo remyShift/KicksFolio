@@ -32,14 +32,17 @@ describe('filterItems', () => {
 });
 
 describe('sortItems', () => {
+	/** In the order of no key, or its test would pass without sorting. */
+	const UNSORTED = [AIR_MAX, PEGASUS, JORDAN];
+
 	it.each<[SortKey, string[]]>([
 		['name', ['jordan', 'air-max', 'pegasus']],
-		['brand', ['jordan', 'pegasus', 'air-max']],
+		['brand', ['jordan', 'air-max', 'pegasus']],
 		['size', ['pegasus', 'jordan', 'air-max']],
 		['condition', ['air-max', 'jordan', 'pegasus']],
 		['value', ['pegasus', 'air-max', 'jordan']],
 	])('sorts by %s', (key, expected) => {
-		const sorted = sortItems(ALL, { key, descending: false }, 'EU');
+		const sorted = sortItems(UNSORTED, { key, descending: false }, 'EU');
 
 		expect(ids(sorted)).toEqual(expected);
 	});

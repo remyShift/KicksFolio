@@ -7,6 +7,7 @@ import {
 	render,
 	renderHook,
 	screen,
+	waitFor,
 } from '@testing-library/react-native';
 
 import { BottomSheet } from './BottomSheet';
@@ -42,32 +43,80 @@ describe('BottomSheet', () => {
 		);
 	});
 
-	// Otherwise it would stay up, for who was told that it closes.
-	it('should no longer be held by its handle once it goes down', async () => {
-		let letGo: (pull: {
-			translationY: number;
-			velocityY: number;
-		}) => void = () => {};
-		const pan = Object.assign(Gesture.Pan(), {
-			onEnd(callback: typeof letGo) {
-				letGo = callback;
-				return pan;
-			},
+	describe('pulled by its handle', () => {
+		type Pull = { translationY: number; velocityY: number };
+		const FAR = { translationY: 5000, velocityY: 0 };
+
+		afterEach(() => jest.restoreAllMocks());
+
+		async function showToPull(
+			props: Partial<Parameters<typeof BottomSheet>[0]> = {}
+		) {
+			let letGo: (pull: Pull) => void = () => {};
+			const pan = Object.assign(Gesture.Pan(), {
+				onEnd(callback: typeof letGo) {
+					letGo = callback;
+					return pan;
+				},
+			});
+			jest.spyOn(Gesture, 'Pan').mockReturnValue(pan);
+			const onClose = jest.fn();
+			const onClosing = jest.fn();
+			await render(
+				<BottomSheet
+					isOpen
+					onClose={onClose}
+					onClosing={onClosing}
+					{...props}
+				>
+					<Text>Share</Text>
+				</BottomSheet>
+			);
+			const pull = (how: Pull) => act(async () => letGo(how));
+			return { pull, onClose, onClosing };
+		}
+
+		it.each([
+			['far', FAR],
+			['fast', { translationY: 1, velocityY: 2000 }],
+		])('should close when it is pulled %s', async (_, how) => {
+			const { pull, onClose } = await showToPull();
+
+			await pull(how);
+
+			await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 		});
-		jest.spyOn(Gesture, 'Pan').mockReturnValue(pan);
-		const onClosing = jest.fn();
-		await render(
-			<BottomSheet isOpen onClose={jest.fn()} onClosing={onClosing}>
-				<Text>Share</Text>
-			</BottomSheet>
-		);
-		await fireEvent.press(screen.getByTestId('around-sheet'));
-		expect(onClosing).toHaveBeenCalledTimes(1);
 
-		await act(async () => letGo({ translationY: 5000, velocityY: 0 }));
+		it('should stay up when it is hardly pulled', async () => {
+			const { pull, onClosing } = await showToPull();
 
-		expect(onClosing).toHaveBeenCalledTimes(1);
-		jest.restoreAllMocks();
+			await pull({ translationY: 1, velocityY: 0 });
+
+			expect(onClosing).not.toHaveBeenCalled();
+		});
+
+		it('should ask before it closes on something to lose', async () => {
+			const askToClose = jest.fn();
+			const { pull, onClosing } = await showToPull({ askToClose });
+
+			await pull(FAR);
+			expect(askToClose).toHaveBeenCalledTimes(1);
+			expect(onClosing).not.toHaveBeenCalled();
+
+			await act(async () => askToClose.mock.lastCall[0]());
+			expect(onClosing).toHaveBeenCalledTimes(1);
+		});
+
+		// Otherwise it would stay up, for who was told that it closes.
+		it('should no longer be held once it goes down', async () => {
+			const { pull, onClosing } = await showToPull();
+			await fireEvent.press(screen.getByTestId('around-sheet'));
+			expect(onClosing).toHaveBeenCalledTimes(1);
+
+			await pull(FAR);
+
+			expect(onClosing).toHaveBeenCalledTimes(1);
+		});
 	});
 
 	it('should cover the part of the screen it is asked to, and leave the scroll to its content', async () => {

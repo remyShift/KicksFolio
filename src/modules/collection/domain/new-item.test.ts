@@ -39,6 +39,13 @@ describe('toNewItem', () => {
 		});
 	});
 
+	it.each([
+		{ hasOriginalBox: true, isDeadstock: false },
+		{ hasOriginalBox: false, isDeadstock: true },
+	])('keeps the box and the deadstock apart: %j', (said) => {
+		expect(toNewItem(aDraft(said)).details).toMatchObject(said);
+	});
+
 	it('converts the size for women when the owner says so', () => {
 		const draft = aDraft({
 			isForWomen: true,

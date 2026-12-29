@@ -4,6 +4,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { colorScheme } from 'nativewind';
 
 import { usePreferences } from '@/platform/preferences/preferences';
+import { palettes } from '@/ui/theme/tokens';
 
 import { anItem, JORDAN } from '../../domain/item.fixtures';
 import { ItemDetails } from './ItemDetails';
@@ -28,6 +29,32 @@ describe('ItemDetails', () => {
 		]) {
 			expect(screen.getByText(text)).toBeOnTheScreen();
 		}
+	});
+
+	it.each([
+		['EU', '42 EU'],
+		['US', '8.5 US'],
+	] as const)('shows the size in %s when I chose it', async (unit, size) => {
+		usePreferences.setState({ sizeUnit: unit });
+		await render(<ItemDetails item={JORDAN} />);
+
+		expect(screen.getByText(size)).toBeOnTheScreen();
+	});
+
+	it('lights the box of a pair that has it, and only then', async () => {
+		const boxColor = async (hasOriginalBox: boolean) => {
+			const { unmount } = await render(
+				<ItemDetails item={anItem({ details: { hasOriginalBox } })} />
+			);
+			const { color } = StyleSheet.flatten(
+				screen.getByTestId('original-box').props.style
+			);
+			await unmount();
+			return color;
+		};
+
+		expect(await boxColor(true)).toBe(palettes.light.primary);
+		expect(await boxColor(false)).toBe(palettes.light['ink-muted']);
 	});
 
 	it('writes what is worn in a color that can be read', async () => {
