@@ -11,25 +11,15 @@ import { createServer } from '@/platform/server';
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
+import { insertReference } from '../../test-items';
 import { users } from '../account/schema';
-import { products, sneakerDetails } from '../catalog/infra/schema';
 
 let database: Database;
 
 beforeAll(async () => {
 	database = await createTestDatabase();
-	for (const { id, brand, model, description, imageUrl, sku, gender } of [
-		SAMBA,
-		KAYANO,
-	]) {
-		if (!brand || !gender) throw new Error('Required by the database');
-		await database
-			.insert(products)
-			.values({ id, brandId: brand.id, model, description, imageUrl });
-		await database
-			.insert(sneakerDetails)
-			.values({ productId: id, sku, gender });
-	}
+	await insertReference(database, SAMBA);
+	await insertReference(database, KAYANO);
 });
 
 async function start() {

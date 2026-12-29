@@ -138,6 +138,9 @@ describe('ItemSheet', () => {
 			throw new SearchUnavailable();
 		};
 		const search = { bySku: noSearch, byBarcode: noSearch };
+		const NO_SEARCH = expect.objectContaining({
+			text1: 'The search is taking a break',
+		});
 		const BY_HAND = expect.objectContaining({
 			type: 'info',
 			text2: 'Fill in your pair by hand.',
@@ -159,10 +162,16 @@ describe('ItemSheet', () => {
 				found: null,
 				sku: 'TEST01-001',
 			});
-			expect(toast).toHaveBeenLastCalledWith(BY_HAND);
+			expect(toast).toHaveBeenLastCalledWith(
+				expect.objectContaining({
+					type: 'info',
+					text2: 'Fill in your pair by hand. Its SKU will be left out.',
+				})
+			);
 		});
 
 		it('goes on by hand after a barcode too', async () => {
+			const toast = jest.spyOn(Toast, 'show');
 			await setup({ name: 'barcode' }, { search });
 			const camera = await screen.findByTestId('camera');
 
@@ -171,6 +180,7 @@ describe('ItemSheet', () => {
 			);
 
 			expect(await screen.findByText('Add a photo')).toBeOnTheScreen();
+			expect(toast).toHaveBeenLastCalledWith(BY_HAND);
 		});
 
 		it.each([
@@ -198,7 +208,7 @@ describe('ItemSheet', () => {
 				await act(async () => finish());
 
 				expect(useSheet.getState().step).toEqual({ name: 'waysToAdd' });
-				expect(toast).not.toHaveBeenCalledWith(BY_HAND);
+				expect(toast).not.toHaveBeenCalledWith(NO_SEARCH);
 			}
 		);
 

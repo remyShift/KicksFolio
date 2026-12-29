@@ -14,8 +14,12 @@ import { DEFAULT_GENDER, findOrCreateReference, MAX_LENGTH } from '../catalog';
 import { createDrizzleReferences } from '../catalog/infra/drizzle-references';
 import { toReference } from '../catalog/infra/rows';
 import { brands, products, sneakerDetails } from '../catalog/infra/schema';
+import {
+	collectionItems,
+	itemPhotos,
+	sneakerItemDetails,
+} from './infra/schema';
 import { setPhotos } from './photos';
-import { collectionItems, itemPhotos, sneakerItemDetails } from './schema';
 
 const amount = z.number().min(0).max(99_999_999).nullable();
 

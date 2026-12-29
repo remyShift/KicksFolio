@@ -5,6 +5,7 @@ export {
 } from './domain/references';
 export {
 	dailyQuota,
+	inBackground,
 	oncePerDay,
 	withinMonthlyQuota,
 } from './domain/search-quota';

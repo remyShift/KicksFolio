@@ -1,30 +1,21 @@
-import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { type Database, violatedConstraint } from '../../database/database';
+import type { Database } from '../../database/database';
 import type { Files } from '../../files/files';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
-import { BusinessError } from '../../kernel/business-error';
-import type { CompleteReference } from '../catalog';
-import { toReference } from '../catalog/infra/rows';
-import { brands, products, sneakerDetails } from '../catalog/infra/schema';
 import type { Notifier } from '../notifications/notifier';
 import { itemSchema, readItems, removeItem, writeItem } from './items';
 import { receivePhoto } from './photos';
-import { wishlistItems } from './schema';
-
-const wishAddress = z.object({ referenceId: z.uuid() });
 
 const itemAddress = z.object({ itemId: z.uuid() });
 
 export function collectionRoutes(dependencies: {
 	database: Database;
 	files: Files;
-	complete: CompleteReference;
 	notifier: Notifier;
 }): Route[] {
-	const { database, files, notifier, complete } = dependencies;
+	const { database, files, notifier } = dependencies;
 
 	return [
 		{
@@ -85,82 +76,6 @@ export function collectionRoutes(dependencies: {
 				res.status(201).json(
 					await receivePhoto(dependencies, account.id, req, res)
 				);
-			},
-		},
-		{
-			method: 'get',
-			path: '/wishes',
-			access: 'account',
-			handle: async (_req, res, account) => {
-				const rows = await database
-					.select({
-						product: products,
-						brand: brands,
-						sneaker: sneakerDetails,
-						addedAt: wishlistItems.addedAt,
-					})
-					.from(wishlistItems)
-					.innerJoin(
-						products,
-						eq(products.id, wishlistItems.productId)
-					)
-					.innerJoin(brands, eq(brands.id, products.brandId))
-					.innerJoin(
-						sneakerDetails,
-						eq(sneakerDetails.productId, products.id)
-					)
-					.where(eq(wishlistItems.ownerId, account.id))
-					.orderBy(desc(wishlistItems.addedAt));
-				res.json(
-					rows.map(({ addedAt, ...row }) => ({
-						reference: toReference(row, files),
-						addedAt,
-					}))
-				);
-			},
-		},
-		{
-			method: 'put',
-			path: '/wishes/:referenceId',
-			access: 'account',
-			handle: async (req, res, account) => {
-				const { referenceId } = parse(wishAddress, req.params);
-				try {
-					await database
-						.insert(wishlistItems)
-						.values({ ownerId: account.id, productId: referenceId })
-						.onConflictDoNothing();
-				} catch (error) {
-					if (
-						violatedConstraint(error) ===
-						'wishlist_items_product_id_products_id_fk'
-					) {
-						throw new BusinessError(
-							'not_found',
-							'No such reference.'
-						);
-					}
-					throw error;
-				}
-				await complete(account.id, referenceId);
-				res.status(204).end();
-			},
-		},
-		{
-			method: 'delete',
-			path: '/wishes/:referenceId',
-			access: 'account',
-			handle: async (req, res, account) => {
-				const { referenceId } = parse(wishAddress, req.params);
-				await database
-					.delete(wishlistItems)
-					.where(
-						and(
-							eq(wishlistItems.ownerId, account.id),
-							eq(wishlistItems.productId, referenceId)
-						)
-					);
-				res.status(204).end();
 			},
 		},
 	];

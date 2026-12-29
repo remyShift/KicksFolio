@@ -13,7 +13,7 @@ import {
 } from '../../test-api';
 import { users } from '../account/schema';
 import { products, sneakerDetails } from '../catalog/infra/schema';
-import { collectionItems, itemPhotos } from './schema';
+import { collectionItems, itemPhotos } from './infra/schema';
 
 const SAMBA = randomUUID();
 
