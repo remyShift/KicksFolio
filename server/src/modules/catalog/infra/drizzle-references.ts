@@ -1,6 +1,10 @@
-import { eq } from 'drizzle-orm';
+import { and, asc, eq, isNull, type SQL, sql } from 'drizzle-orm';
 
-import { type Database, violatedConstraint } from '../../../database/database';
+import {
+	type Database,
+	type Transaction,
+	violatedConstraint,
+} from '../../../database/database';
 import type { Files } from '../../../files/files';
 import type { References } from '../domain/references';
 import { toReference } from './rows';
@@ -10,35 +14,49 @@ export function createDrizzleReferences({
 	database,
 	files,
 }: {
-	database: Database;
+	database: Database | Transaction;
 	files: Files;
 }): References {
-	return {
-		async bySku(sku) {
-			const [row] = await database
-				.select({
-					product: products,
-					brand: brands,
-					sneaker: sneakerDetails,
-				})
-				.from(sneakerDetails)
-				.innerJoin(products, eq(products.id, sneakerDetails.productId))
-				.innerJoin(brands, eq(brands.id, products.brandId))
-				.where(eq(sneakerDetails.sku, sku));
-			return row ? toReference(row, files) : null;
-		},
+	async function find(
+		condition: SQL,
+		within: Database | Transaction = database
+	) {
+		const [row] = await within
+			.select({
+				product: products,
+				brand: brands,
+				sneaker: sneakerDetails,
+			})
+			.from(sneakerDetails)
+			.innerJoin(products, eq(products.id, sneakerDetails.productId))
+			.innerJoin(brands, eq(brands.id, products.brandId))
+			.where(condition);
+		return row ? toReference(row, files) : null;
+	}
 
-		async add({ sku, gender, ...product }) {
+	const insert = ({
+		sku,
+		gender,
+		...product
+	}: typeof products.$inferInsert &
+		Pick<typeof sneakerDetails.$inferInsert, 'sku' | 'gender'>) =>
+		database.transaction(async (transaction) => {
+			const [added] = await transaction
+				.insert(products)
+				.values(product)
+				.returning({ id: products.id });
+			await transaction
+				.insert(sneakerDetails)
+				.values({ productId: added!.id, sku, gender });
+			return added!.id;
+		});
+
+	return {
+		bySku: (sku) => find(eq(sneakerDetails.sku, sku)),
+
+		async add(reference) {
 			try {
-				await database.transaction(async (transaction) => {
-					const [added] = await transaction
-						.insert(products)
-						.values(product)
-						.returning({ id: products.id });
-					await transaction
-						.insert(sneakerDetails)
-						.values({ productId: added!.id, sku, gender });
-				});
+				await insert(reference);
 			} catch (error) {
 				// From another search, or found by its barcode.
 				if (
@@ -47,6 +65,69 @@ export function createDrizzleReferences({
 					throw error;
 				}
 			}
+		},
+
+		async claimModels(brandId, gender) {
+			await database.execute(
+				sql`select pg_advisory_xact_lock(hashtext('new reference'), ${brandId})`
+			);
+			return database
+				.select({ id: products.id, model: products.model })
+				.from(products)
+				.innerJoin(
+					sneakerDetails,
+					eq(sneakerDetails.productId, products.id)
+				)
+				.where(
+					and(
+						eq(products.brandId, brandId),
+						eq(sneakerDetails.gender, gender)
+					)
+				)
+				.orderBy(asc(products.createdAt));
+		},
+
+		describe: (reference, createdBy) => insert({ ...reference, createdBy }),
+
+		claimPictureSearch: (referenceId) =>
+			// Undoes the claim when the reference cannot be read.
+			database.transaction(async (transaction) => {
+				// One statement, so that two people wishing it make one search.
+				const [claimed] = await transaction
+					.update(products)
+					.set({ pictureSearchedAt: sql`now()` })
+					.where(
+						and(
+							eq(products.id, referenceId),
+							isNull(products.imagePath),
+							isNull(products.imageUrl),
+							isNull(products.pictureSearchedAt)
+						)
+					)
+					.returning({ id: products.id });
+				return claimed
+					? find(eq(products.id, claimed.id), transaction)
+					: null;
+			}),
+
+		async releasePictureSearch(referenceId) {
+			await database
+				.update(products)
+				.set({ pictureSearchedAt: null })
+				.where(eq(products.id, referenceId));
+		},
+
+		async complete(referenceId, { sku, ...product }) {
+			await database.transaction(async (transaction) => {
+				await transaction
+					.update(products)
+					.set(product)
+					.where(eq(products.id, referenceId));
+				await transaction
+					.update(sneakerDetails)
+					.set({ sku })
+					.where(eq(sneakerDetails.productId, referenceId));
+			});
 		},
 	};
 }

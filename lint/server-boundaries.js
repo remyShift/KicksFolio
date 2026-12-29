@@ -12,8 +12,6 @@ export const NOT_LAYERED_YET = [
 	'modules/account/profile.ts',
 	'modules/account/routes.ts',
 	'modules/account/schema.ts',
-	'modules/catalog/complete-reference.ts',
-	'modules/catalog/find-or-create.ts',
 	'modules/collection/items.ts',
 	'modules/collection/photos.ts',
 	'modules/collection/routes.ts',

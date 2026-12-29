@@ -25,6 +25,27 @@ export type References = {
 	bySku(sku: string): Promise<Reference | null>;
 	/** Does nothing when a reference already has this SKU. */
 	add(reference: NewReference): Promise<void>;
+	/**
+	 * The oldest first. Until the end of the transaction, nobody else can claim them, nor
+	 * so add one.
+	 */
+	claimModels(
+		brandId: number,
+		gender: NewReference['gender']
+	): Promise<{ id: string; model: string }[]>;
+	/** Adds a reference as someone described it, and gives its id. */
+	describe(
+		reference: Omit<NewReference, 'sku' | 'imageUrl'>,
+		createdBy: string | null
+	): Promise<string>;
+	/** Null when it has a picture, or when someone already searched for one. */
+	claimPictureSearch(referenceId: string): Promise<Reference | null>;
+	/** The search did not finish: it can be claimed again. */
+	releasePictureSearch(referenceId: string): Promise<void>;
+	complete(
+		referenceId: string,
+		missing: Pick<Reference, 'imageUrl' | 'description' | 'sku'>
+	): Promise<void>;
 };
 
 /** Null without a SKU or a model: nobody could find it again. */

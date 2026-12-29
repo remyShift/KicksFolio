@@ -4,13 +4,13 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 
-import type { Database } from '../../database/database';
-import { createTestDatabase } from '../../database/test-database';
-import { startApi } from '../../test-api';
-import { rateLimits, users } from '../account/schema';
-import { DAILY_SEARCHES } from './domain/search-quota';
-import type { SneakerSource } from './domain/sneaker-source';
-import { products, sneakerDetails } from './infra/schema';
+import type { Database } from '../../../../database/database';
+import { createTestDatabase } from '../../../../database/test-database';
+import { startApi } from '../../../../test-api';
+import { rateLimits, users } from '../../../account/schema';
+import { DAILY_SEARCHES } from '../../domain/search-quota';
+import type { SneakerSource } from '../../domain/sneaker-source';
+import { products, sneakerDetails } from '../../infra/schema';
 
 const PICTURE = RUNNER.imageUrl;
 const NIKE = 1;

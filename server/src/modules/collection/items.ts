@@ -10,16 +10,26 @@ import {
 } from '../../database/database';
 import { type Files, forgetFiles } from '../../files/files';
 import { BusinessError } from '../../kernel/business-error';
-import {
-	describedReference,
-	findOrCreateReference,
-} from '../catalog/find-or-create';
+import { DEFAULT_GENDER, findOrCreateReference, MAX_LENGTH } from '../catalog';
+import { createDrizzleReferences } from '../catalog/infra/drizzle-references';
 import { toReference } from '../catalog/infra/rows';
 import { brands, products, sneakerDetails } from '../catalog/infra/schema';
 import { setPhotos } from './photos';
 import { collectionItems, itemPhotos, sneakerItemDetails } from './schema';
 
 const amount = z.number().min(0).max(99_999_999).nullable();
+
+/** What someone says of a sneaker. Its picture is not read: the catalogue is shared by everyone. */
+const describedReference = z.object({
+	brand: z.object({ id: z.int() }).nullable(),
+	model: z.string().trim().min(1).max(MAX_LENGTH.model),
+	sku: z.string().trim().toUpperCase().max(MAX_LENGTH.sku).nullable(),
+	gender: z
+		.enum(['men', 'women'])
+		.nullable()
+		.transform((gender) => gender ?? DEFAULT_GENDER),
+	description: z.string().trim().max(MAX_LENGTH.description).nullable(),
+});
 
 export const itemSchema = z.object({
 	condition: z.int().min(1).max(10),
@@ -135,7 +145,10 @@ export async function writeItem(
 					'id' in reference
 						? reference.id
 						: await findOrCreateReference(
-								transaction,
+								createDrizzleReferences({
+									database: transaction,
+									files,
+								}),
 								ownerId,
 								reference
 							);
