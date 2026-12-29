@@ -18,6 +18,7 @@ import { insertItem } from '../../test-items';
 import { profiles, users } from '../account/infra/schema';
 import { OTHER_BRAND_ID } from '../catalog';
 import { products } from '../catalog/infra/schema';
+import { itemPhotos } from '../collection/infra/schema';
 import { shareLinks } from './infra/schema';
 
 /** Where the pictures of the fixtures are. */
@@ -182,6 +183,21 @@ describe('the page of a share link', () => {
 		expect(text).toContain('https://images.test/dunk.png');
 		expect(text).toContain('https://images.test/gazelle-side.jpg');
 		expect(text).toContain(`href="kicksfolio://share-collection/${token}"`);
+	});
+
+	it('shows the picture of the catalogue before the photo of the owner, like the app', async () => {
+		const started = await start();
+		await database.insert(itemPhotos).values({
+			ownerId: started.ownerId,
+			itemId: DUNK.id,
+			path: 'my-dunk.jpg',
+			position: 0,
+		});
+
+		const { text } = await openPage(started);
+
+		expect(text).toContain('https://images.test/dunk.png');
+		expect(text).not.toContain('https://images.test/my-dunk.jpg');
 	});
 
 	it('only shows what the filters keep, and never the price paid', async () => {
