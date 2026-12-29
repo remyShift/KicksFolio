@@ -9,7 +9,9 @@ export function initialValues(
 	sku = ''
 ): ItemValues {
 	return {
-		photos: found?.imageUrl ? [{ id: 'found', uri: found.imageUrl }] : [],
+		photos: found?.imageUrl
+			? [{ id: 'found', uri: found.imageUrl, isWhole: true }]
+			: [],
 		model: found?.model ?? '',
 		sku,
 		brandId: found?.brand?.id.toString() ?? '',

@@ -48,7 +48,13 @@ export function itemSchema(
 	return z
 		.object({
 			photos: z
-				.array(z.object({ id: z.string().optional(), uri: z.string() }))
+				.array(
+					z.object({
+						id: z.string().optional(),
+						uri: z.string(),
+						isWhole: z.boolean().optional(),
+					})
+				)
 				.min(reference?.imageUrl ? 0 : 1, error('images.required')),
 			model: z
 				.string()

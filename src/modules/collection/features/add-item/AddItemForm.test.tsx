@@ -120,6 +120,21 @@ describe('AddItemForm', () => {
 		});
 	});
 
+	it('shows the picture of the model whole, and fills the frame with mine', async () => {
+		await setup();
+		expect(screen.getByTestId('photo').props.contentFit).toBe('contain');
+		await press('next-to-details-button');
+		expect(screen.getByTestId('thumbnail').props.resizeMode).toBe(
+			'contain'
+		);
+		await screen.unmount();
+
+		await setup(null);
+		await takePhoto();
+		await press('next-to-details-button');
+		expect(screen.getByTestId('thumbnail').props.resizeMode).toBe('cover');
+	});
+
 	it('asks for a photo first, and takes one from the camera', async () => {
 		await setup(null);
 
