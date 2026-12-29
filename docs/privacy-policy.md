@@ -1,6 +1,6 @@
 # KicksFolio Privacy Policy
 
-Last update : 28/12/2026
+Last update : 29/12/2026
 
 ## 1. Collected data
 
@@ -40,7 +40,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 -   The app keeps a copy of your collection on your phone until you sign out, and your session in the secure storage of the phone
 -   The app and our server only talk over HTTPS, and the server checks every request, so that an account can only change its own data
 -   A session ends when you sign out, or after a year without using the app
--   We keep the data of your account as long as your account. Your bug reports stay public after that, and the usage statistics are not deleted with it: write to contact@kicksfolio.com to have them removed
+-   We keep the data of your account as long as your account. Your bug reports stay public after that: write to contact@kicksfolio.com to have them removed
 -   When you are the first to add a sneaker, its model and the description you write join a catalogue shared by everyone. They stay there without your name after you delete your account, so do not write personal information in a description
 
 ## 5. Service providers
@@ -52,7 +52,6 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 -   **Expo** delivers the push notifications and the updates of the app: it receives the token of your phone, an identifier of the installation, and the text of the notification
 -   **pckt.sh** finds a sneaker from the reference or the barcode you search, and the picture of a sneaker you wish, from its name. It does not receive who you are
 -   **Other sites** host some pictures of the catalogue. They see the IP address of whoever opens one, in the app or from a link
--   **Vexo** measures how the app is used: the screens you open, what you tap, a blurred picture of each screen to show the taps on it, errors and crashes, the messages of the app, the addresses it calls, its speed, and technical information about your phone
 -   **GitHub** receives your bug reports: the title and the text you write, the model of your phone and the version of the app. **Everyone can read them**, so do not write personal information in one. We do not add your username nor your email address
 
 Some of these companies are outside the European Union, or may process data there.
