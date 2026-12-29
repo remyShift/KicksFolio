@@ -91,7 +91,7 @@ describe('The tabs', () => {
 		await act(async () => router.replace(path));
 		expect(app.getPathname()).toBe(path);
 
-		await fireEvent(await screen.findByText('Back'), 'touchEnd');
+		await fireEvent.press(await screen.findByText('Back'));
 		await fireEvent.press(screen.getByLabelText(/^Search/));
 
 		expect(app.getPathname()).toBe('/search');

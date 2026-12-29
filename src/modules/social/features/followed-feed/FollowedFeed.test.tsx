@@ -39,7 +39,7 @@ describe('FollowedFeed', () => {
 		const { onBrowse } = await setup();
 
 		expect(await screen.findByText('No following users')).toBeOnTheScreen();
-		await fireEvent(screen.getByText('Browse'), 'touchEnd');
+		await fireEvent.press(screen.getByText('Browse'));
 
 		expect(onBrowse).toHaveBeenCalled();
 	});

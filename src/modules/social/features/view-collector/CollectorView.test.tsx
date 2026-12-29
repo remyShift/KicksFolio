@@ -47,7 +47,7 @@ describe('CollectorView', () => {
 		await show('nobody');
 
 		expect(await screen.findByText('User not found')).toBeOnTheScreen();
-		await fireEvent(screen.getByText('Back'), 'touchEnd');
+		await fireEvent.press(screen.getByText('Back'));
 		expect(onLeave).toHaveBeenCalled();
 	});
 

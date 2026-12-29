@@ -63,4 +63,4 @@ export async function fill(values: Record<string, string>) {
 }
 
 export const send = (button: string) =>
-	fireEvent(screen.getByText(button), 'touchEnd');
+	fireEvent.press(screen.getByText(button));

@@ -59,7 +59,7 @@ describe('WelcomeScreen', () => {
 		async (button) => {
 			await renderInApp(<WelcomeScreen />);
 
-			await fireEvent(screen.getByText(button), 'touchEnd');
+			await fireEvent.press(screen.getByText(button));
 
 			expect(screen.getByTestId('sheet-scroll')).toContainElement(
 				screen.getByText('Continue with Email')
