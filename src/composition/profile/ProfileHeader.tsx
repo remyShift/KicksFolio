@@ -36,11 +36,15 @@ export default function ProfileHeader({
 	return (
 		<View className="flex gap-16 mb-8">
 			<View className="flex gap-12">
-				{showBackButton && <LeaveButton />}
-				{onShare && <ShareButton onPress={onShare} />}
-				{showSettingsButton && (
-					<SettingsButton isAnonymousUser={isVisitor} />
-				)}
+				<View testID="profile-header">
+					{showBackButton && <LeaveButton />}
+					<View className="absolute right-0 top-0 z-50 flex-row items-center">
+						{onShare && <ShareButton onPress={onShare} />}
+						{showSettingsButton && (
+							<SettingsButton isAnonymousUser={isVisitor} />
+						)}
+					</View>
+				</View>
 				<ProfileInfo
 					owner={owner}
 					isVisitor={isVisitor}

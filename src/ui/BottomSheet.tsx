@@ -1,7 +1,8 @@
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import {
 	Modal,
+	Platform,
 	Pressable,
 	ScrollView,
 	useWindowDimensions,
@@ -69,6 +70,7 @@ export function BottomSheet({
 	const translateY = useSharedValue(tallest);
 	/** Its handle no longer holds it: it would stay up once said to close. */
 	const isLeaving = useSharedValue(false);
+	const { animationType, skipFade } = useWindowAnimation(isOpen);
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -81,10 +83,15 @@ export function BottomSheet({
 		);
 	}, [isOpen, tallest, translateY, isLeaving]);
 
+	const startToLeave = () => {
+		skipFade();
+		onClosing?.();
+	};
+
 	const slideDown = () => {
 		'worklet';
 		isLeaving.set(true);
-		if (onClosing) scheduleOnRN(onClosing);
+		scheduleOnRN(startToLeave);
 		translateY.set(
 			withTiming(height.get(), { duration: 200 }, (isFinished) => {
 				if (isFinished) scheduleOnRN(onClose);
@@ -126,9 +133,10 @@ export function BottomSheet({
 
 	return (
 		<Modal
-			animationType="fade"
+			animationType={animationType}
 			transparent={true}
 			visible={isOpen}
+			testID="sheet-window"
 			onRequestClose={leave}
 			statusBarTranslucent={true}
 		>
@@ -183,4 +191,27 @@ export function BottomSheet({
 			</GestureHandlerRootView>
 		</Modal>
 	);
+}
+
+/**
+ * The window fades, unless the sheet went down first: the fade would take the
+ * presses for half a second more, with nothing left to see. Android keeps it,
+ * because it opens another window when the animation changes.
+ */
+function useWindowAnimation(isOpen: boolean) {
+	const [wasOpen, setWasOpen] = useState(isOpen);
+	const [isFadeSkipped, setIsFadeSkipped] = useState(false);
+
+	if (isOpen !== wasOpen) {
+		setWasOpen(isOpen);
+		if (isOpen) setIsFadeSkipped(false);
+	}
+
+	return {
+		animationType:
+			isFadeSkipped && Platform.OS === 'ios'
+				? ('none' as const)
+				: ('fade' as const),
+		skipFade: () => setIsFadeSkipped(true),
+	};
 }

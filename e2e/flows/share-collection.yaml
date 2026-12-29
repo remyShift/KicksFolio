@@ -10,15 +10,22 @@ name: Share the collection
 
 # The owner sees the price paid.
 - tapOn: Profile, tab.*
+# What greets me covers the header for a few seconds, and takes its presses.
+- extendedWaitUntil:
+      notVisible: .*Welcome back.*
+      timeout: 10000
 - tapOn: .*Paper Runner.*
 - assertVisible:
       id: price-paid
 - assertVisible: \$120
 
-- runFlow: steps/relaunch.yaml
-- tapOn: Profile, tab.*
+# Closes the pair by a press above it.
+- tapOn:
+      point: 10%,10%
+# The edge of the button, next to the one of the settings.
 - tapOn:
       id: share-button
+      point: 90%,50%
 - assertVisible: Share my collection
 - waitForAnimationToEnd
 - tapOn: Share

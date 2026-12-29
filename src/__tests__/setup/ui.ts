@@ -48,8 +48,15 @@ jest.mock('react-native-gesture-handler', () => {
 
 jest.mock('react-native-reanimated', () => {
 	const Reanimated = require('react-native-reanimated/mock');
+	const { useState } = require('react');
+	const { useSharedValue: createSharedValue } = Reanimated;
 	Reanimated.default.call = () => {};
-	return Reanimated;
+	return {
+		...Reanimated,
+		// Theirs starts again at each render, the real one keeps its value.
+		useSharedValue: (initial: unknown) =>
+			useState(() => createSharedValue(initial))[0],
+	};
 });
 
 jest.mock('expo-haptics', () => ({

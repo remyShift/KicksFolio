@@ -1,4 +1,4 @@
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 
 import {
@@ -116,6 +116,53 @@ describe('BottomSheet', () => {
 			await pull(FAR);
 
 			expect(onClosing).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	// The window takes every press until it is gone, which a fade delays.
+	describe('its window', () => {
+		const animation = () =>
+			screen.getByTestId('sheet-window').props.animationType;
+		const sheet = (isOpen: boolean) => (
+			<BottomSheet isOpen={isOpen} onClose={jest.fn()}>
+				<Text>Share</Text>
+			</BottomSheet>
+		);
+
+		afterEach(() => jest.restoreAllMocks());
+
+		it('should fade with a sheet that is still up', async () => {
+			await render(sheet(true));
+
+			expect(animation()).toBe('fade');
+		});
+
+		it('should leave at once under a sheet that went down', async () => {
+			await render(sheet(true));
+
+			await fireEvent.press(screen.getByTestId('around-sheet'));
+
+			expect(animation()).toBe('none');
+		});
+
+		// It would open another window there, over the sheet that goes down.
+		it('should keep its fade on Android', async () => {
+			jest.replaceProperty(Platform, 'OS', 'android');
+			await render(sheet(true));
+
+			await fireEvent.press(screen.getByTestId('around-sheet'));
+
+			expect(animation()).toBe('fade');
+		});
+
+		it('should fade again at the next opening', async () => {
+			const { rerender } = await render(sheet(true));
+			await fireEvent.press(screen.getByTestId('around-sheet'));
+			await rerender(sheet(false));
+
+			await rerender(sheet(true));
+
+			expect(animation()).toBe('fade');
 		});
 	});
 
