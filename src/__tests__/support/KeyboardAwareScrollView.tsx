@@ -10,10 +10,6 @@ export function KeyboardAwareScrollView({
 	ref,
 	...props
 }: ScrollViewProps & { ref?: Ref<unknown> }) {
-	useImperativeHandle(ref, () => ({
-		assureFocusedInputVisible,
-		scrollTo,
-		getInnerViewRef: () => ({}),
-	}));
+	useImperativeHandle(ref, () => ({ assureFocusedInputVisible, scrollTo }));
 	return <ScrollView {...props} />;
 }

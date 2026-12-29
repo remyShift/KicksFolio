@@ -7,26 +7,25 @@ import { KeyboardStickyView } from 'react-native-keyboard-controller';
 export const BUTTONS_HEIGHT = 50;
 /** Under them. The keyboard covers it. */
 const MARGIN = 24;
-/** The one that holds "Next" over the number keyboard of iOS, which lets the form be seen. */
-const KEYBOARD_BAR_HEIGHT = 48;
+
+type ButtonsAboveKeyboardProps = {
+	/** When false, the keyboard covers them. */
+	isRaised?: boolean;
+	children: ReactNode;
+};
 
 /** The buttons at the bottom of a form, which go up with the keyboard. */
-export function ButtonsAboveKeyboard({ children }: { children: ReactNode }) {
+export function ButtonsAboveKeyboard({
+	isRaised = true,
+	children,
+}: ButtonsAboveKeyboardProps) {
 	return (
-		<KeyboardStickyView offset={{ opened: MARGIN }}>
+		<KeyboardStickyView enabled={isRaised} offset={{ opened: MARGIN }}>
 			<View
 				className="flex-row justify-between w-full bg-background"
 				style={{ paddingBottom: MARGIN }}
 			>
 				{children}
-				<View
-					className="absolute left-0 right-0 bg-background"
-					style={{
-						bottom: -KEYBOARD_BAR_HEIGHT,
-						height: KEYBOARD_BAR_HEIGHT,
-					}}
-					testID="behind-keyboard-bar"
-				/>
 			</View>
 		</KeyboardStickyView>
 	);

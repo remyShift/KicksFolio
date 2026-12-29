@@ -85,7 +85,8 @@ export function ItemForm({
 	const { t } = useTranslation();
 	const { sizeUnit: unit, currency } = usePreferences();
 	const [step, setStep] = useState(firstStep);
-	const { follow, scrollToTop, scrollViewProps } = useTypedField();
+	const { follow, isDescribing, scrollToTop, scrollViewProps } =
+		useTypedField();
 
 	const form = useForm<ItemValues, unknown, ItemDraft>({
 		resolver: zodResolver(itemSchema({ unit, currency }, subject)),
@@ -169,7 +170,7 @@ export function ItemForm({
 				</View>
 			</KeyboardAwareScrollView>
 
-			<ButtonsAboveKeyboard>
+			<ButtonsAboveKeyboard isRaised={isDescribing}>
 				<View className="flex-row gap-3">
 					<BackButton onPress={goBack} />
 					{action}
@@ -195,22 +196,28 @@ function useTellUnsavedInput({
 	}, [hasUnsavedInput, onUnsavedInput]);
 }
 
-/** Keeps the field being typed in above the keyboard and the buttons, with a margin that suits it. */
+/**
+ * Keeps the field being typed in above the keyboard. The description has no key
+ * to go on, so the buttons come above the keyboard too, and it stays over them.
+ */
 function useTypedField() {
-	const [margin, setMargin] = useState(FIELD_MARGIN);
+	const [isDescribing, setIsDescribing] = useState(false);
 	const { showField, scrollToTop, scrollProps } = useVisibleField();
 
 	const follow = (field: Field | null) => {
 		if (field === null) return;
-		setMargin(field === 'description' ? TEXT_AREA_MARGIN : FIELD_MARGIN);
+		setIsDescribing(field === 'description');
 		showField();
 	};
 	return {
 		follow,
+		isDescribing,
 		scrollToTop,
 		scrollViewProps: {
 			...scrollProps,
-			bottomOffset: margin + BUTTONS_HEIGHT,
+			bottomOffset: isDescribing
+				? TEXT_AREA_MARGIN + BUTTONS_HEIGHT
+				: FIELD_MARGIN,
 		},
 	};
 }
