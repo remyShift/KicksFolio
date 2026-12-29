@@ -5,7 +5,8 @@ import { parse } from '../../../../http/validation';
 import type { Follows } from '../../domain/follows';
 import { follow } from './follow';
 
-const addressSchema = z.object({ collectorId: z.uuid() });
+// As the database writes it, so that two ids of the same person are equal.
+const addressSchema = z.object({ collectorId: z.uuid().toLowerCase() });
 
 export function followRoutes({
 	follows,

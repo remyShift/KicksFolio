@@ -156,6 +156,17 @@ describe('a notification', () => {
 		expect(pushed).toHaveLength(1);
 	});
 
+	it('respects the settings, however the id is written', async () => {
+		const [ada, bob] = [await signUp('ada'), await signUp('bob')];
+		await ada.call('PATCH', '/v1/me/notification-settings', {
+			newFollowers: false,
+		});
+
+		await bob.follow({ id: ada.id.toUpperCase() });
+
+		expect(pushed).toEqual([]);
+	});
+
 	it('does not come from someone who already follows', async () => {
 		const [ada, bob] = [await signUp('ada'), await signUp('bob')];
 		await bob.follow(ada);

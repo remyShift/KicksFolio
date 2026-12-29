@@ -26,6 +26,12 @@ export function createDrizzleFollows(database: Database): Follows {
 						'Choose a username first.'
 					);
 				}
+				if (constraint === 'follows_not_oneself') {
+					throw new BusinessError(
+						'invalid',
+						'Nobody follows themselves.'
+					);
+				}
 				throw error;
 			}
 		},

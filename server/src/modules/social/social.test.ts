@@ -170,6 +170,7 @@ describe('the collectors', () => {
 		expect(await follow(bob.id)).toBe(204);
 		expect(await follow(bob.id)).toBe(204);
 		expect(await follow(ada.id)).toBe(400);
+		expect(await follow(ada.id.toUpperCase())).toBe(400);
 		expect(await follow(crypto.randomUUID())).toBe(404);
 		const followed = await ada.call('GET', '/v1/follows');
 		expect(await followed.json()).toHaveLength(1);

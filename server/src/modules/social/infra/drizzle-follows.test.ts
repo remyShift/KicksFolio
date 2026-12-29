@@ -29,6 +29,9 @@ it('refuses someone who does not exist, or has no username yet', async () => {
 	const cleo = await insertProfile(database, 'cleo');
 	const nameless = await insertAccount(database);
 
+	await expect(follows.add(cleo, cleo)).rejects.toMatchObject({
+		reason: 'invalid',
+	});
 	await expect(follows.add(cleo, crypto.randomUUID())).rejects.toMatchObject({
 		reason: 'not_found',
 		message: 'No such collector.',
