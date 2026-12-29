@@ -22,7 +22,7 @@ const TONES = {
 	'ink-faint': 'text-ink-faint',
 	primary: 'text-primary',
 	'on-primary': 'text-on-primary',
-	danger: 'text-danger',
+	'danger-ink': 'text-danger-ink',
 } as const;
 
 export type TextTone = keyof typeof TONES;

@@ -24,6 +24,8 @@ export const palettes = {
 		'ink-faint': '#9CA3AF',
 
 		danger: '#EF4444',
+		/** For a text: the other one is too light on the background. */
+		'danger-ink': '#DC2626',
 		success: '#69C779',
 		info: '#3B82F6',
 		/** The toast that only tells something. */
@@ -57,6 +59,7 @@ export const palettes = {
 		'ink-faint': '#8C8078',
 
 		danger: '#F87171',
+		'danger-ink': '#F87171',
 		success: '#69C779',
 		info: '#60A5FA',
 		'info-bright': '#87CEFA',

@@ -49,7 +49,7 @@ export function DeleteAccountItem() {
 			label={t('settings.titles.deleteAccount')}
 			onPress={confirm}
 			isLoading={isPending}
-			tone="danger"
+			tone="danger-ink"
 			testID="delete-account"
 		/>
 	);

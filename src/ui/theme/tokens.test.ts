@@ -44,6 +44,19 @@ describe('palettes', () => {
 		}
 	);
 
+	// The red that fills a button is too light for a text on the background.
+	it.each(Object.entries(palettes))(
+		'has a red for the texts that reads better than the one of the buttons in %s',
+		(_, palette) => {
+			const onBackground = (color: string) =>
+				contrast(color, palette.background);
+			expect(onBackground(palette['danger-ink'])).toBeGreaterThan(4);
+			expect(onBackground(palette['danger-ink'])).toBeGreaterThanOrEqual(
+				onBackground(palette.danger)
+			);
+		}
+	);
+
 	// 4.5 is what WCAG AA asks of a text.
 	it.each(['ink', 'ink-soft', 'ink-muted'] as const)(
 		'keeps %s readable in dark',

@@ -6,7 +6,7 @@ export function ErrorMessage({ content }: { content?: string | null }) {
 	return (
 		<AppText
 			variant="label-small"
-			tone="danger"
+			tone="danger-ink"
 			className="text-center"
 			testID="error-message"
 		>

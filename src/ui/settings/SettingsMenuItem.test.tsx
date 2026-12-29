@@ -28,13 +28,13 @@ describe('SettingsMenuItem', () => {
 			<SettingsMenuItem
 				icon="delete-account"
 				label="Delete"
-				tone="danger"
+				tone="danger-ink"
 			/>
 		);
 
 		expect(screen.getByText('Delete').props.className).toContain(
-			'text-danger'
+			'text-danger-ink'
 		);
-		expect(iconColors()).toEqual([light.danger, light.ink]);
+		expect(iconColors()).toEqual([light['danger-ink'], light.ink]);
 	});
 });
