@@ -34,7 +34,8 @@
 		},
 		"noSearch": {
 			"title": "The search is taking a break",
-			"description": "Fill in your pair by hand."
+			"description": "Fill in your pair by hand.",
+			"withoutSku": "Fill in your pair by hand. Its SKU will be left out."
 		},
 		"adding": {
 			"title": "🔍 Adding sneaker to your collection...",
