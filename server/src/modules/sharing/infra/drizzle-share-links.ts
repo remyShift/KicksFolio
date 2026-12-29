@@ -35,7 +35,11 @@ export function createDrizzleShareLinks({
 
 		async find(token) {
 			const [link] = await database
-				.select({ filters: shareLinks.filters, owner: profiles })
+				.select({
+					filters: shareLinks.filters,
+					expiresAt: shareLinks.expiresAt,
+					owner: profiles,
+				})
 				.from(shareLinks)
 				.innerJoin(profiles, eq(profiles.userId, shareLinks.ownerId))
 				.where(eq(shareLinks.token, token));
@@ -43,6 +47,7 @@ export function createDrizzleShareLinks({
 				? {
 						owner: readPublicProfile(link.owner, files),
 						filters: link.filters,
+						expiresAt: link.expiresAt,
 					}
 				: null;
 		},

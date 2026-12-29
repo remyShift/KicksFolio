@@ -96,7 +96,7 @@ The "Selling" status is purely informational. KicksFolio does not facilitate any
 
 ### Collection Sharing
 - You can generate sharing links for your collections
-- A link works as long as your account: write to contact@kicksfolio.com to disable one
+- You choose how long a link works: a day, a week (unless you change it), a month, or as long as your account. Write to contact@kicksfolio.com to disable one
 - Shared content remains subject to our Terms of Use
 
 ### Notifications

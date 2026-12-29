@@ -5,9 +5,16 @@
 		"complete": "Complete collection ({{total}})",
 		"filtered": "Filtered collection ({{total}})"
 	},
-	"confirm": {
-		"title": "Share with these filters?",
-		"description": "The link will only show the sneakers that your filters keep: {{total}}.",
+	"sheet": {
+		"title": "Share my collection",
+		"filtered": "The link will only show the sneakers that your filters keep: {{total}}.",
+		"lifetime": "How long the link works",
+		"lifetimes": {
+			"day": "1 day",
+			"week": "1 week",
+			"month": "1 month",
+			"permanent": "Permanent"
+		},
 		"share": "Share"
 	},
 	"error": {

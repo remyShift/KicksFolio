@@ -1,11 +1,14 @@
+import { useEffect, useRef } from 'react';
+
 import { useTranslation } from 'react-i18next';
-import { Alert, Share } from 'react-native';
+import { Share } from 'react-native';
 
 import { useMutation } from '@tanstack/react-query';
 
 import { failureMessage } from '@/platform/unreachable';
 import { toast } from '@/ui/toast';
 
+import type { LinkLifetime } from '../../domain/link-lifetime';
 import type { ShareFilters } from '../../domain/shared-collection';
 import { useSharingDependencies } from '../../shared/SharingProvider';
 
@@ -17,7 +20,7 @@ type Choices = {
 	status?: ShareFilters['statuses'][number];
 };
 
-type Selection = {
+export type Selection = {
 	choices: Choices;
 	/** How many items they keep. */
 	count: number;
@@ -39,25 +42,37 @@ const toFilters = ({
 	statuses: toList(status),
 });
 
-/** Makes a link to my collection, then opens the share sheet of the phone. */
-export function useShareCollection() {
+export const isPartial = ({ choices }: Selection) =>
+	Object.values(choices).some((choice) => choice !== undefined);
+
+/**
+ * Makes a link to my collection, then opens the share sheet of the phone, unless
+ * what asked for it is gone by then. `onShared` is called once that sheet is done.
+ */
+export function useShareCollection(selection: Selection, onShared: () => void) {
 	const { t } = useTranslation();
 	const { accountId, sharedCollections } = useSharingDependencies();
+	const isGone = useRef(false);
 
-	const { mutate } = useMutation({
-		mutationFn: async ({
-			choices,
-			hasChoices,
-			count,
-			username,
-		}: Selection & { hasChoices: boolean }) => {
+	useEffect(() => {
+		isGone.current = false;
+		return () => {
+			isGone.current = true;
+		};
+	}, []);
+
+	return useMutation({
+		mutationFn: async (lifetime: LinkLifetime) => {
 			if (!accountId) throw new Error('No account to share');
+			const { choices, count, username } = selection;
 			const url = await sharedCollections.share(
 				accountId,
-				toFilters(choices)
+				toFilters(choices),
+				lifetime
 			);
+			if (isGone.current) return;
 			const scope = t(
-				hasChoices
+				isPartial(selection)
 					? 'share.message.filtered'
 					: 'share.message.complete',
 				{ total: count }
@@ -67,6 +82,7 @@ export function useShareCollection() {
 				title: t('share.message.title', { username }),
 				message: `${t('share.message.invitation', { username })}\n\n${scope}\n\n${url}`,
 			});
+			if (!isGone.current) onShared();
 		},
 		onError: (error) =>
 			toast.error(
@@ -74,22 +90,4 @@ export function useShareCollection() {
 				t(failureMessage(error, 'share.error.description'))
 			),
 	});
-
-	return (selection: Selection) => {
-		const hasChoices = Object.values(selection.choices).some(
-			(choice) => choice !== undefined
-		);
-		const share = () => mutate({ ...selection, hasChoices });
-
-		if (!hasChoices) return share();
-
-		Alert.alert(
-			t('share.confirm.title'),
-			t('share.confirm.description', { total: selection.count }),
-			[
-				{ text: t('alert.choices.cancel'), style: 'cancel' },
-				{ text: t('share.confirm.share'), onPress: share },
-			]
-		);
-	};
 }

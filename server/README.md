@@ -62,7 +62,7 @@ Resend sends the link to reset a password, and the one to confirm an address aft
 
 ## Share links
 
-`POST /v1/share-links` keeps the filters chosen by the owner and gives a token. Whoever has it reads the owner and the items the filters keep with `GET /v1/share-links/:token`, without an account and never with the price paid. The app builds the address of the page around the token: `GET /shared.html?token=…`, outside `/v1`, shows the same thing in a browser, as HTML written by the server (`features/open-link/page.ts`). `html` escapes every value put in it.
+`POST /v1/share-links` keeps the filters and the lifetime chosen by the owner (`day`, `week`, `month` or `permanent`, a week by default) and gives a token. An expired link answers like an unknown one. Whoever has it reads the owner and the items the filters keep with `GET /v1/share-links/:token`, without an account and never with the price paid. The app builds the address of the page around the token: `GET /shared.html?token=…`, outside `/v1`, shows the same thing in a browser, as HTML written by the server (`features/open-link/page.ts`). `html` escapes every value put in it.
 
 ## Following people
 

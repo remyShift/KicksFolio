@@ -1,3 +1,5 @@
+import { sql } from 'drizzle-orm';
+
 import type { Item } from '@/modules/collection/domain/item';
 import {
 	DUNK,
@@ -16,6 +18,7 @@ import { insertItem } from '../../test-items';
 import { profiles, users } from '../account/infra/schema';
 import { OTHER_BRAND_ID } from '../catalog';
 import { products } from '../catalog/infra/schema';
+import { shareLinks } from './infra/schema';
 
 /** Where the pictures of the fixtures are. */
 const FILES_URL = 'https://images.test';
@@ -25,6 +28,12 @@ let database: Database;
 beforeAll(async () => {
 	database = await createTestDatabase();
 });
+
+const letDaysPass = async (days: number) => {
+	await database.update(shareLinks).set({
+		expiresAt: sql`${shareLinks.expiresAt} - ${days}::float * interval '1 day'`,
+	});
+};
 
 /** Ada is the `OWNER` of the fixtures. She paid 80 for each item. */
 async function start() {
@@ -70,6 +79,7 @@ describe('HTTP shared collections', () => {
 
 		return {
 			accountId: ownerId,
+			letDaysPass,
 			sharedCollections: {
 				share: phoneWith(cookie).share,
 				async open(token) {
@@ -116,6 +126,18 @@ describe('a share link', () => {
 		expect(response.status).toBe(404);
 	});
 
+	it('works for a week when its owner did not choose', async () => {
+		const { api, share } = await start();
+		const { token } = await (await share(EVERYTHING)).json();
+		const open = () => api.call(`/v1/share-links/${token}`);
+
+		await letDaysPass(6);
+		expect((await open()).status).toBe(200);
+
+		await letDaysPass(2);
+		expect((await open()).status).toBe(404);
+	});
+
 	it('needs a username', async () => {
 		const { api, share } = await start();
 		const bob = await api.signUp('bob@example.com');
@@ -126,6 +148,7 @@ describe('a share link', () => {
 	it.each([
 		['no filters', {}],
 		['an unknown status', { ...EVERYTHING, statuses: ['sold'] }],
+		['an unknown lifetime', { ...EVERYTHING, lifetime: 'century' }],
 		['too many sizes', { ...EVERYTHING, sizes: Array(51).fill(42) }],
 	])('refuses %s', async (_, filters) => {
 		const { share } = await start();
@@ -225,6 +248,17 @@ describe('the page of a share link', () => {
 		expect(headers.get('content-security-policy')).toContain(
 			"default-src 'none'"
 		);
+	});
+
+	it('says that the link may have expired', async () => {
+		const { api, share } = await start();
+		const { token } = await (await share(EVERYTHING)).json();
+		await letDaysPass(8);
+
+		const response = await api.call(`/shared.html?token=${token}`);
+
+		expect(response.status).toBe(404);
+		expect(await response.text()).toContain('It may have expired');
 	});
 
 	it.each(['', '?token=unknown', '?token=a&token=b'])(

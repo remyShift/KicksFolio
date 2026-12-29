@@ -19,7 +19,7 @@ const TEXTS = {
 		empty: 'There is nothing in this collection yet.',
 		missing: 'This link does not work',
 		missingHint:
-			'It may be incomplete, or its owner may have closed their account.',
+			'It may have expired or be incomplete, or its owner may have closed their account.',
 	},
 	fr: {
 		title: (name: string) => `La collection de ${name}`,
@@ -31,7 +31,7 @@ const TEXTS = {
 		empty: 'Il n’y a encore rien dans cette collection.',
 		missing: 'Ce lien ne marche pas',
 		missingHint:
-			'Il est peut-être incomplet, ou son propriétaire a fermé son compte.',
+			'Il a peut-être expiré ou est incomplet, ou son propriétaire a fermé son compte.',
 	},
 };
 
