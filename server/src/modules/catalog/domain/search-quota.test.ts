@@ -158,7 +158,7 @@ describe('the owner', () => {
 			inBackground(warnOwner, waitUntil)
 		);
 
-		expect(await source.bySku('TEST01-001')).toEqual(RUNNER);
+		expect(await source.bySku('TEST01-001')).toEqual(SOURCED);
 
 		expect(waitUntil).toHaveBeenCalledOnce();
 		end();
