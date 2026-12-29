@@ -52,7 +52,10 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 							? `${reference.model} - WMNS`
 							: reference.model}
 					</AppText>
-					<View className="flex-row items-center gap-2">
+					<View
+						className="flex-row flex-wrap items-center gap-x-2"
+						testID="item-brand"
+					>
 						<AppText variant="choice">
 							{reference.brand?.name.toUpperCase() ??
 								t('ui.labels.unknownBrand')}

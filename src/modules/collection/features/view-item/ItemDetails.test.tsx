@@ -43,6 +43,14 @@ describe('ItemDetails', () => {
 		});
 	});
 
+	it('puts the SKU under the brand when they do not fit on one line', async () => {
+		await render(<ItemDetails item={JORDAN} />);
+
+		expect(screen.getByTestId('item-brand').props.className).toContain(
+			'flex-wrap'
+		);
+	});
+
 	it('shows the description without its HTML tags', async () => {
 		await render(
 			<ItemDetails
