@@ -3,11 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
 import { type Database, violatedConstraint } from '../../database/database';
-import { type Files, forgetFiles } from '../../files/files';
 import { receivePicture } from '../../http/picture';
 import type { Route } from '../../http/route';
 import { parse } from '../../http/validation';
 import { BusinessError } from '../../kernel/business-error';
+import { type Files, forgetFiles } from '../../kernel/files';
 import { profileSchema, usernameSchema } from './profile';
 import { profiles, users } from './schema';
 

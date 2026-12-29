@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 
 import type { Database } from '../database/database';
 import { itemPhotos, profiles } from '../database/schema';
-import type { Files } from './files';
+import type { Files } from '../kernel/files';
 
 /** Before an account is deleted. A failure stops the deletion: nobody could find these files later. */
 export async function removeFilesOf(

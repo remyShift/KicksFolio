@@ -82,6 +82,14 @@ export function itBehavesLikeReferences(create: () => Promise<References>) {
 		]);
 	});
 
+	it('refuses to describe the model of an unknown brand', async () => {
+		const references = await create();
+
+		await expect(
+			references.describe({ ...DESCRIBED, brandId: 99 }, null)
+		).rejects.toMatchObject({ reason: 'invalid' });
+	});
+
 	it('gives a reference to complete to one caller only', async () => {
 		const references = await create();
 		const id = await references.describe(DESCRIBED, null);

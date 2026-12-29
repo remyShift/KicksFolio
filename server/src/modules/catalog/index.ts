@@ -2,6 +2,7 @@ export {
 	DEFAULT_GENDER,
 	MAX_LENGTH,
 	OTHER_BRAND_ID,
+	type References,
 } from './domain/references';
 export {
 	dailyQuota,
@@ -14,5 +15,8 @@ export {
 	type CompleteReference,
 	completeReference,
 } from './features/complete-reference/complete-reference';
-export { findOrCreateReference } from './features/find-or-create-reference/find-or-create-reference';
+export {
+	type DescribedReference,
+	findOrCreateReference,
+} from './features/find-or-create-reference/find-or-create-reference';
 export { searchReferenceRoute } from './features/search-reference/route';

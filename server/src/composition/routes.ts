@@ -1,6 +1,6 @@
 import type { Database } from '../database/database';
-import type { Files } from '../files/files';
 import type { Route } from '../http/route';
+import type { Files } from '../kernel/files';
 import type { CountWithin } from '../kernel/limit';
 import { accountRoutes } from '../modules/account/routes';
 import {
@@ -12,11 +12,16 @@ import {
 import { createDrizzleReferences } from '../modules/catalog/infra/drizzle-references';
 import {
 	addWishRoute,
+	listItemsRoute,
 	listWishesRoute,
+	receivePhotoRoute,
+	removeItemRoute,
 	removeWishRoute,
+	saveItemRoutes,
 } from '../modules/collection';
+import { createDrizzleItems } from '../modules/collection/infra/drizzle-items';
+import { createDrizzlePhotos } from '../modules/collection/infra/drizzle-photos';
 import { createDrizzleWishes } from '../modules/collection/infra/drizzle-wishes';
-import { collectionRoutes } from '../modules/collection/routes';
 import type { SendPush } from '../modules/notifications/expo-push';
 import { createNotifier } from '../modules/notifications/notifier';
 import { notificationRoutes } from '../modules/notifications/routes';
@@ -43,24 +48,46 @@ export function createRoutes(dependencies: {
 	openIssue: OpenIssue;
 	sendPush: SendPush;
 }): Route[] {
-	const { source, countWithin } = dependencies;
+	const { database, files, source, countWithin } = dependencies;
 	const notifier = createNotifier(dependencies);
 	const references = createDrizzleReferences(dependencies);
 	const maySearch = dailyQuota(countWithin);
 	const catalog = { references, source, maySearch };
 	const complete = completeReference(catalog);
 	const wishes = createDrizzleWishes(dependencies);
+	const items = createDrizzleItems(dependencies);
 
 	return [
 		health,
 		...accountRoutes(dependencies),
 		searchReferenceRoute(catalog),
-		...collectionRoutes({ ...dependencies, notifier }),
+		listItemsRoute(items),
+		...saveItemRoutes({
+			// The item, its photos and its new reference: one transaction.
+			together: (work) =>
+				database.transaction((transaction) =>
+					work({
+						items: createDrizzleItems({
+							database: transaction,
+							files,
+						}),
+						photos: createDrizzlePhotos(transaction),
+						references: createDrizzleReferences({
+							database: transaction,
+							files,
+						}),
+					})
+				),
+			files,
+			tellFollowers: notifier.itemAdded,
+		}),
+		removeItemRoute({ items, files }),
+		receivePhotoRoute({ photos: createDrizzlePhotos(database), files }),
 		listWishesRoute(wishes),
 		addWishRoute({ wishes, complete }),
 		removeWishRoute(wishes),
-		...sharingRoutes(dependencies),
-		...socialRoutes({ ...dependencies, notifier }),
+		...sharingRoutes({ ...dependencies, items }),
+		...socialRoutes({ ...dependencies, items, notifier }),
 		...notificationRoutes(dependencies),
 		...supportRoutes(dependencies.openIssue),
 	];
@@ -70,4 +97,9 @@ export function createRoutes(dependencies: {
 export const createPages = (dependencies: {
 	database: Database;
 	files: Files;
-}): Route[] => [sharePageRoute(dependencies)];
+}): Route[] => [
+	sharePageRoute({
+		...dependencies,
+		items: createDrizzleItems(dependencies),
+	}),
+];

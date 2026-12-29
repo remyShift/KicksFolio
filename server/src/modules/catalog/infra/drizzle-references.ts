@@ -5,7 +5,8 @@ import {
 	type Transaction,
 	violatedConstraint,
 } from '../../../database/database';
-import type { Files } from '../../../files/files';
+import { BusinessError } from '../../../kernel/business-error';
+import type { Files } from '../../../kernel/files';
 import { normalizeBarcode, toBarcodes } from '../domain/barcode';
 import type { References } from '../domain/references';
 import { toReference } from './rows';
@@ -154,7 +155,19 @@ export function createDrizzleReferences({
 				.orderBy(asc(products.createdAt));
 		},
 
-		describe: (reference, createdBy) => insert({ ...reference, createdBy }),
+		async describe(reference, createdBy) {
+			try {
+				return await insert({ ...reference, createdBy });
+			} catch (error) {
+				if (
+					violatedConstraint(error) ===
+					'products_brand_id_brands_id_fk'
+				) {
+					throw new BusinessError('invalid', 'Unknown brand.');
+				}
+				throw error;
+			}
+		},
 
 		claimPictureSearch: (referenceId) =>
 			// Undoes the claim when the reference cannot be read.
