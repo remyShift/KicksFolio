@@ -58,10 +58,10 @@ export const palettes = {
 		'ink-muted': '#B3A79E',
 		'ink-faint': '#8C8078',
 
-		danger: '#F87171',
+		danger: '#EF4444',
 		'danger-ink': '#F87171',
 		success: '#69C779',
-		info: '#60A5FA',
+		info: '#3B82F6',
 		'info-bright': '#87CEFA',
 		'info-surface': '#172033',
 		'info-line': '#1E3A5F',

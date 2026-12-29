@@ -1,6 +1,5 @@
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import Toast from 'react-native-toast-message';
 
 import { useFonts } from 'expo-font';
 
@@ -16,8 +15,8 @@ import '@/locales/i18n';
 import { UnreachableAccount, useMyAccount } from '@/modules/account';
 import { useReceiveNotifications } from '@/modules/notifications';
 import { usePreferences } from '@/platform/preferences/preferences';
+import { AppToast } from '@/ui/AppToast';
 import { AppTheme } from '@/ui/theme/AppTheme';
-import { toastConfig } from '@/ui/toast-config';
 
 import '../styles/global.css';
 
@@ -72,7 +71,7 @@ export default function RootLayout() {
 				<AppTheme>
 					<AppProviders>
 						<AppContent />
-						<Toast topOffset={60} config={toastConfig} />
+						<AppToast />
 					</AppProviders>
 				</AppTheme>
 			</KeyboardProvider>

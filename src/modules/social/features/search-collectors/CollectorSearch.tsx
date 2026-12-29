@@ -108,6 +108,7 @@ export function CollectorSearch({
 						onRefresh={onRefresh}
 						tintColor={colors.primary}
 						colors={[colors.primary]}
+						progressBackgroundColor={colors.surface}
 					/>
 				}
 				keyboardShouldPersistTaps="handled"
