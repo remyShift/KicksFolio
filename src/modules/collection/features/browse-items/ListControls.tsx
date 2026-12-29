@@ -164,6 +164,10 @@ function Choices<T extends string | number>({
 	onChoose,
 }: ChoicesProps<T>) {
 	const { t } = useTranslation();
+	// First when the panel opens, in sight on a narrow phone. Then nothing moves.
+	const [first] = useState(chosen);
+	const others = values.filter((value) => value !== first);
+	const ordered = others.length < values.length ? [first, ...others] : values;
 
 	return (
 		<View className="mb-3">
@@ -176,7 +180,7 @@ function Choices<T extends string | number>({
 				keyboardShouldPersistTaps="handled"
 				testID="filter-choices"
 			>
-				{[undefined, ...values].map((value) => {
+				{[undefined, ...ordered].map((value) => {
 					const isActive = value === chosen;
 					return (
 						<Pressable
