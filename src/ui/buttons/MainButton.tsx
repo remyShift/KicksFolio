@@ -45,7 +45,7 @@ export function MainButton({
 				<AppText
 					variant="title"
 					tone={isOutlined ? 'primary' : 'on-primary'}
-					className="text-center"
+					className={`text-center ${isDisabled ? 'opacity-50' : ''}`}
 				>
 					{content}
 				</AppText>

@@ -52,6 +52,12 @@ describe('MainButton', () => {
 		expect(button.props.className).toContain('p-2');
 	});
 
+	it('fades while it waits', async () => {
+		await setup(true);
+
+		expect(screen.getByText('Add').props.className).toContain('opacity-50');
+	});
+
 	it('does nothing while it is disabled', async () => {
 		const { onPress, button } = await setup(true);
 
