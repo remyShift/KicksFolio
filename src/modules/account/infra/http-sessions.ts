@@ -2,6 +2,7 @@ import { type Server, ServerError } from '@/platform/server';
 import type { SessionCookie } from '@/platform/session-cookie';
 
 import type { Session, Sessions } from '../domain/sessions';
+import { createAuthClient } from './auth-client';
 
 /** `server` reads and saves its session in `cookie`. */
 export function createHttpSessions(
@@ -39,8 +40,6 @@ export function createHttpSessions(
 			};
 		},
 
-		signOut: async () => {
-			await server.call('POST', '/api/auth/sign-out', {});
-		},
+		signOut: createAuthClient(server).signOut,
 	};
 }

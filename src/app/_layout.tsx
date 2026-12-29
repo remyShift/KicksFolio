@@ -3,8 +3,6 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { useFonts } from 'expo-font';
 
-import { vexo } from 'vexo-analytics';
-
 import { AppProviders } from '@/composition/AppProviders';
 import { useGreetArrival } from '@/composition/arrival';
 import { visitProfile } from '@/composition/profile/visit-profile';
@@ -19,13 +17,6 @@ import { AppToast } from '@/ui/AppToast';
 import { AppTheme } from '@/ui/theme/AppTheme';
 
 import '../styles/global.css';
-
-if (!__DEV__) {
-	vexo(process.env.EXPO_PUBLIC_VEXO_API_KEY as string, {
-		// It records the screen as it is, prices and emails included.
-		sessionReplay: false,
-	});
-}
 
 const FONTS = {
 	Actonia: require('../assets/fonts/Actonia.ttf'),

@@ -28,7 +28,6 @@ With a `.env` file at the root:
 | ------------------------------- | ---------------------------------------- |
 | `EXPO_PUBLIC_SERVER_URL` | The server, required, without a slash at the end: `https://api.kicksfolio.com` |
 | `EXPO_PUBLIC_PROJECT_ID`        | Push notifications: the EAS project      |
-| `EXPO_PUBLIC_VEXO_API_KEY`      | Usage statistics of a release build         |
 
 Everything named `EXPO_PUBLIC_` ends up in the app, where anyone can read it.
 
@@ -36,7 +35,7 @@ Once the app is installed on a simulator, `npm start` is enough to work on it.
 
 ## Work on it
 
-[ARCHITECTURE.md](ARCHITECTURE.md) says where code goes: one folder per business context, one per user intent inside it. [CLAUDE.md](CLAUDE.md) holds the rules of the repository, for people too.
+[ARCHITECTURE.md](ARCHITECTURE.md) says where code goes: one folder per business context, one per user intent inside it. [docs/adr/](docs/adr/) says why, one decision per file. [CLAUDE.md](CLAUDE.md) holds the rules of the repository, for people too.
 
 | Command                 | Does                                               |
 | ----------------------- | -------------------------------------------------- |

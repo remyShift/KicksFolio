@@ -6,6 +6,9 @@ plugins:
 title: KicksFolio Legal
 description: Privacy Policy and Terms of Use for KicksFolio application
 lang: en
+# The architecture decisions are for the repository, not for the legal site.
+exclude:
+  - adr
 
 # Navigation menu
 navigation:

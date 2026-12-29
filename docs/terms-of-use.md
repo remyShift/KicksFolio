@@ -1,6 +1,6 @@
 # Terms of Use - KicksFolio
 
-**Last Updated: December 28, 2026**
+**Last Updated: December 29, 2026**
 
 ## 1. Acceptance of Terms
 
@@ -184,7 +184,7 @@ Your account may be suspended or deleted for:
 - You can delete your account at any time through settings
 - Complete deletion of your personal data
 - The model and the description of a sneaker you were the first to add stay in the shared catalogue, without your name
-- Bug reports stay public, and the usage statistics are not deleted with the account: write to contact@kicksfolio.com to have them removed
+- Bug reports stay public after the account is deleted: write to contact@kicksfolio.com to have them removed
 
 ## 12. Protection of Minors
 
