@@ -86,6 +86,16 @@ describe('SkuSearch', () => {
 		expect(onFound).not.toHaveBeenCalled();
 	});
 
+	it('no longer says that it searches once nothing is found', async () => {
+		const hideToast = jest.spyOn(Toast, 'hide');
+		const { type, pressSearch } = await setup();
+		await type('NOPE-000');
+
+		await pressSearch();
+
+		await waitFor(() => expect(hideToast).toHaveBeenCalledTimes(1));
+	});
+
 	it('lets me try again after a failure', async () => {
 		const showToast = jest.spyOn(Toast, 'show');
 		const { bySku, onFound, onUnavailable, type, pressSearch } =

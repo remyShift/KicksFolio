@@ -27,7 +27,7 @@ export function useSearch(
 				t('collection.messages.searching.description')
 			),
 		onSuccess: (reference) => {
-			if (!reference) return;
+			if (!reference) return toast.hide();
 			toast.success(
 				t('collection.messages.found.title'),
 				t('collection.messages.found.description')
