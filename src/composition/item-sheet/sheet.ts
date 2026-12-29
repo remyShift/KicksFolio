@@ -14,6 +14,9 @@ type SheetStep =
 type Sheet = {
 	/** Null when the sheet is closed. */
 	step: SheetStep | null;
+	/** Something typed in the form would be lost by leaving it. */
+	hasUnsavedInput: boolean;
+	setHasUnsavedInput: (hasUnsavedInput: boolean) => void;
 	open: (step: SheetStep) => void;
 	close: () => void;
 };
@@ -21,6 +24,8 @@ type Sheet = {
 /** What the sheet over the screens shows. */
 export const useSheet = create<Sheet>((set) => ({
 	step: null,
+	hasUnsavedInput: false,
+	setHasUnsavedInput: (hasUnsavedInput) => set({ hasUnsavedInput }),
 	open: (step) => set({ step }),
 	close: () => set({ step: null }),
 }));

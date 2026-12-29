@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -51,6 +51,8 @@ type ItemFormProps = {
 	 * about one field.
 	 */
 	onSubmit: (draft: ItemDraft) => Promise<void>;
+	/** Told when leaving would lose something, and when it no longer would. */
+	onUnsavedInput?: (hasUnsavedInput: boolean) => void;
 	onBack: () => void;
 	texts: {
 		photosTitle: string;
@@ -73,6 +75,7 @@ export function ItemForm({
 	unansweredSku,
 	canDescribe = () => true,
 	onSubmit,
+	onUnsavedInput,
 	onBack,
 	texts,
 	submitTestID,
@@ -91,7 +94,13 @@ export function ItemForm({
 		shouldFocusError: false,
 		defaultValues: initialValues,
 	});
-	const { errors, isSubmitting } = form.formState;
+	const { errors, isDirty, isSubmitting } = form.formState;
+	const hasUnsavedInput = isDirty && !isSubmitting;
+	useEffect(() => {
+		onUnsavedInput?.(hasUnsavedInput);
+		return () => onUnsavedInput?.(false);
+	}, [hasUnsavedInput, onUnsavedInput]);
+
 	const photos = useWatch({ control: form.control, name: 'photos' });
 	const pictures = photos.map(({ uri }) => uri);
 	if (referencePicture) pictures.unshift(referencePicture);

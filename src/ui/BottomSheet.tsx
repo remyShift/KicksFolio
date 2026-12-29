@@ -37,6 +37,8 @@ type BottomSheetProps = {
 	isOpen: boolean;
 	/** Called once the sheet is down. */
 	onClose: () => void;
+	/** Given when closing would lose something: the sheet stays up until it calls `close`. */
+	askToClose?: (close: () => void) => void;
 	/**
 	 * The part of the screen that it covers, up to 1. Without it, the sheet is as
 	 * tall as its content, and scrolls it when the screen is too small.
@@ -52,6 +54,7 @@ type BottomSheetProps = {
 export function BottomSheet({
 	isOpen,
 	onClose,
+	askToClose,
 	coverage,
 	children,
 }: BottomSheetProps) {
@@ -79,14 +82,22 @@ export function BottomSheet({
 		);
 	};
 
+	const isGuarded = askToClose !== undefined;
+	const leave = () => (askToClose ? askToClose(slideDown) : slideDown());
+
 	const pan = Gesture.Pan()
 		.onUpdate(({ translationY }) => {
 			translateY.set(Math.max(0, translationY));
 		})
 		.onEnd(({ translationY, velocityY }) => {
-			if (translationY > height.get() * 0.25 || velocityY > FLICK)
+			const isPulledDown =
+				translationY > height.get() * 0.25 || velocityY > FLICK;
+			if (isPulledDown && !isGuarded) {
 				slideDown();
-			else translateY.set(withSpring(0, SPRING));
+				return;
+			}
+			translateY.set(withSpring(0, SPRING));
+			if (isPulledDown) scheduleOnRN(leave);
 		});
 
 	const sheetStyle = useAnimatedStyle(() => ({
@@ -106,14 +117,14 @@ export function BottomSheet({
 			animationType="fade"
 			transparent={true}
 			visible={isOpen}
-			onRequestClose={slideDown}
+			onRequestClose={leave}
 			statusBarTranslucent={true}
 		>
 			<GestureHandlerRootView className="flex-1">
 				<Animated.View className="flex-1 bg-overlay" style={shadeStyle}>
 					<Pressable
 						className="flex-1"
-						onPress={slideDown}
+						onPress={leave}
 						testID="around-sheet"
 					/>
 				</Animated.View>
