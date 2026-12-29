@@ -41,7 +41,7 @@ export function NotificationSettings() {
 	const { t } = useTranslation();
 	const isRefused = useMayPush() === false;
 	const { settings, change } = useSettings({
-		onChanged: (text, isOn) =>
+		onChanged: ({ text, isOn }) =>
 			toast.success(
 				t(`settings.notifications.${text}Title`),
 				t(
@@ -124,7 +124,7 @@ function useSettings({
 	onChanged,
 	onError,
 }: {
-	onChanged: (text: Change['text'], isOn: boolean) => void;
+	onChanged: (change: Change) => void;
 	onError: (error: Error) => void;
 }) {
 	const { accountId, notifications } = useNotificationsDependencies();
@@ -143,12 +143,12 @@ function useSettings({
 			if (!accountId) throw new Error('No account to notify');
 			await notifications.changeSettings(accountId, { [setting]: isOn });
 		},
-		onSuccess: (_, { setting, isOn, text }) => {
+		onSuccess: (_, change) => {
 			queryClient.setQueryData<Settings>(queryKey, (known = data) => ({
 				...known,
-				[setting]: isOn,
+				[change.setting]: change.isOn,
 			}));
-			onChanged(text, isOn);
+			onChanged(change);
 		},
 		onError,
 	});

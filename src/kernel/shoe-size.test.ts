@@ -15,8 +15,12 @@ describe('convertSize', () => {
 		[47.5, 13],
 		[50, 15.5],
 	])('matches EU %d and US men %d', (eu, us) => {
-		expect(convertSize(eu, 'EU', 'US', 'men')).toBe(us);
-		expect(convertSize(us, 'US', 'EU', 'men')).toBe(eu);
+		expect(convertSize(eu, { from: 'EU', to: 'US', gender: 'men' })).toBe(
+			us
+		);
+		expect(convertSize(us, { from: 'US', to: 'EU', gender: 'men' })).toBe(
+			eu
+		);
 	});
 
 	it.each([
@@ -25,8 +29,12 @@ describe('convertSize', () => {
 		[42, 10],
 		[50, 17],
 	])('matches EU %d and US women %d', (eu, us) => {
-		expect(convertSize(eu, 'EU', 'US', 'women')).toBe(us);
-		expect(convertSize(us, 'US', 'EU', 'women')).toBe(eu);
+		expect(convertSize(eu, { from: 'EU', to: 'US', gender: 'women' })).toBe(
+			us
+		);
+		expect(convertSize(us, { from: 'US', to: 'EU', gender: 'women' })).toBe(
+			eu
+		);
 	});
 
 	it.each([
@@ -36,9 +44,15 @@ describe('convertSize', () => {
 		[43.5, 9.5, 43],
 		[46.5, 12, 46],
 	])('reads EU %d as US men %d, which is EU %d first', (eu, us, nike) => {
-		expect(convertSize(eu, 'EU', 'US', 'men')).toBe(us);
-		expect(convertSize(eu, 'EU', 'US', 'women')).toBe(us + 1.5);
-		expect(convertSize(us, 'US', 'EU', 'men')).toBe(nike);
+		expect(convertSize(eu, { from: 'EU', to: 'US', gender: 'men' })).toBe(
+			us
+		);
+		expect(convertSize(eu, { from: 'EU', to: 'US', gender: 'women' })).toBe(
+			us + 1.5
+		);
+		expect(convertSize(us, { from: 'US', to: 'EU', gender: 'men' })).toBe(
+			nike
+		);
 	});
 
 	it('knows every half size of the EU range', () => {
@@ -48,7 +62,9 @@ describe('convertSize', () => {
 	});
 
 	it('keeps a size already in the right unit, even outside the chart', () => {
-		expect(convertSize(51, 'EU', 'EU', 'men')).toBe(51);
+		expect(convertSize(51, { from: 'EU', to: 'EU', gender: 'men' })).toBe(
+			51
+		);
 	});
 
 	it.each([
@@ -58,9 +74,9 @@ describe('convertSize', () => {
 	] as const)('refuses %d %s for %s', (size, unit, gender) => {
 		const other = unit === 'EU' ? 'US' : 'EU';
 
-		expect(() => convertSize(size, unit, other, gender)).toThrow(
-			`Taille ${size} ${unit}`
-		);
+		expect(() =>
+			convertSize(size, { from: unit, to: other, gender })
+		).toThrow(`Taille ${size} ${unit}`);
 	});
 });
 

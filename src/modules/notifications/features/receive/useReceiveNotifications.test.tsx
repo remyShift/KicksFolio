@@ -66,11 +66,11 @@ async function setup({ isAllowed = true } = {}) {
 	};
 }
 
-const touch = (data: unknown) =>
+const touch = (payload: unknown) =>
 	act(async () =>
 		usePhone.setState({
 			touched: {
-				notification: { request: { content: { data } } },
+				notification: { request: { content: { data: payload } } },
 			} as ExpoNotifications.NotificationResponse,
 		})
 	);
@@ -144,9 +144,9 @@ describe('useReceiveNotifications', () => {
 
 		notifications.follow(ACCOUNT_ID);
 		expect(await notifications.unreadCount(ACCOUNT_ID)).toBe(1);
-		await act(async () =>
-			listen.mock.calls.forEach(([, listener]) => listener('active'))
-		);
+		await act(async () => {
+			for (const [, listener] of listen.mock.calls) listener('active');
+		});
 
 		expect(await notifications.unreadCount(ACCOUNT_ID)).toBe(0);
 	});

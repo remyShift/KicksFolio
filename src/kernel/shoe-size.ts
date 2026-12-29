@@ -48,11 +48,6 @@ const SIZE_CHART = [...NIKE_SIZES, ...OTHER_EU_SIZES];
 
 type SizeChartRow = (typeof SIZE_CHART)[number];
 
-function readSize(row: SizeChartRow, unit: SizeUnit, gender: Gender): number {
-	if (unit === 'EU') return row.eu;
-	return gender === 'men' ? row.usMen : row.usWomen;
-}
-
 /** The smallest and the largest size of the chart, men and women together. */
 export function sizeRange(unit: SizeUnit): [min: number, max: number] {
 	const sizes = SIZE_CHART.flatMap((row) => [
@@ -60,6 +55,11 @@ export function sizeRange(unit: SizeUnit): [min: number, max: number] {
 		readSize(row, unit, 'women'),
 	]);
 	return [Math.min(...sizes), Math.max(...sizes)];
+}
+
+function readSize(row: SizeChartRow, unit: SizeUnit, gender: Gender): number {
+	if (unit === 'EU') return row.eu;
+	return gender === 'men' ? row.usMen : row.usWomen;
 }
 
 export function isInSizeRange(size: number, unit: SizeUnit): boolean {
@@ -74,9 +74,7 @@ export function isSize(size: number, unit: SizeUnit, gender: Gender): boolean {
 /** Throws when the size is not in the chart. */
 export function convertSize(
 	size: number,
-	from: SizeUnit,
-	to: SizeUnit,
-	gender: Gender
+	{ from, to, gender }: { from: SizeUnit; to: SizeUnit; gender: Gender }
 ): number {
 	if (from === to) return size;
 
@@ -104,7 +102,7 @@ export function convertAnySize(
 ): number | null {
 	if (from === to) return size;
 	const gender = GENDERS.find((gender) => isSize(size, from, gender));
-	return gender ? convertSize(size, from, to, gender) : null;
+	return gender ? convertSize(size, { from, to, gender }) : null;
 }
 
 /** The unit of a size stored without one. US and EU sizes do not overlap. */
@@ -119,8 +117,8 @@ export function toBothUnits(
 	unit: SizeUnit = guessSizeUnit(size)
 ): { eu: number; us: number } {
 	return {
-		eu: convertSize(size, unit, 'EU', gender),
-		us: convertSize(size, unit, 'US', gender),
+		eu: convertSize(size, { from: unit, to: 'EU', gender }),
+		us: convertSize(size, { from: unit, to: 'US', gender }),
 	};
 }
 

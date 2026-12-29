@@ -1,9 +1,25 @@
 import { and, eq } from 'drizzle-orm';
 
 import { type Database, violatedConstraint } from '../../../database/database';
-import { BusinessError } from '../../../kernel/business-error';
+import { BusinessError, type Refusal } from '../../../kernel/business-error';
 import type { Follows } from '../domain/follows';
 import { follows } from './schema';
+
+/** What each constraint of the table refuses. */
+const REFUSALS = new Map<
+	ReturnType<typeof violatedConstraint>,
+	[Refusal, message: string]
+>([
+	[
+		'follows_followed_id_profiles_user_id_fk',
+		['not_found', 'No such collector.'],
+	],
+	[
+		'follows_follower_id_profiles_user_id_fk',
+		['not_found', 'Choose a username first.'],
+	],
+	['follows_not_oneself', ['invalid', 'Nobody follows themselves.']],
+]);
 
 export function createDrizzleFollows(database: Database): Follows {
 	return {
@@ -16,22 +32,8 @@ export function createDrizzleFollows(database: Database): Follows {
 					.returning({ id: follows.followedId });
 				return added.length > 0;
 			} catch (error) {
-				const constraint = violatedConstraint(error);
-				if (constraint === 'follows_followed_id_profiles_user_id_fk') {
-					throw new BusinessError('not_found', 'No such collector.');
-				}
-				if (constraint === 'follows_follower_id_profiles_user_id_fk') {
-					throw new BusinessError(
-						'not_found',
-						'Choose a username first.'
-					);
-				}
-				if (constraint === 'follows_not_oneself') {
-					throw new BusinessError(
-						'invalid',
-						'Nobody follows themselves.'
-					);
-				}
+				const refusal = REFUSALS.get(violatedConstraint(error));
+				if (refusal) throw new BusinessError(...refusal);
 				throw error;
 			}
 		},

@@ -44,7 +44,9 @@ export const PASSWORD = 'Correct-horse-1';
 
 const servers: { close: () => void }[] = [];
 
-afterEach(() => servers.splice(0).forEach((server) => server.close()));
+afterEach(() => {
+	for (const server of servers.splice(0)) server.close();
+});
 
 type Call = {
 	method?: string;

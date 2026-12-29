@@ -60,9 +60,12 @@ describe('our server', () => {
 		const answer = json({ code: 'NOPE' }, 401);
 		const { server, fetch } = setup(answer);
 
-		expect(await server.send('POST', '/other', {}, { from: 'app' })).toBe(
-			answer
-		);
+		expect(
+			await server.send('POST', '/other', {
+				body: {},
+				headers: { from: 'app' },
+			})
+		).toBe(answer);
 		expect(fetch).toHaveBeenCalledWith(
 			'https://server.test/other',
 			expect.objectContaining({

@@ -25,8 +25,7 @@ export type Server = {
 	send: (
 		method: Method,
 		path: string,
-		body?: unknown,
-		headers?: Record<string, string>
+		content?: { body?: unknown; headers?: Record<string, string> }
 	) => Promise<Response>;
 	/** Enters the session of this cookie, or leaves the current one. */
 	changeSession: (cookie: string | null) => void;
@@ -45,6 +44,8 @@ export class ServerError extends Error {
 	}
 }
 
+const NO_CONTENT = 204;
+
 type WrittenError = { code?: string; message?: string };
 type RefusedAnswer = WrittenError & { error?: WrittenError };
 
@@ -57,7 +58,7 @@ export function createServer({
 }: Settings): Server {
 	const changeSession = (cookie: string | null) => saveCookie?.(cookie);
 
-	const send: Server['send'] = (method, path, body, headers) => {
+	const send: Server['send'] = (method, path, { body, headers } = {}) => {
 		const cookie = readCookie();
 		const language = readLanguage?.();
 		return fetch(`${url}${path}`, {
@@ -110,7 +111,7 @@ export function createServer({
 			body?: unknown
 		): Promise<Answer> {
 			const cookie = readCookie();
-			const response = await send(method, path, body);
+			const response = await send(method, path, { body });
 			if (!response.ok) {
 				const error = await readError(response, ({ error }) => error);
 				const isOver = error.code === 'unauthenticated';
@@ -120,7 +121,7 @@ export function createServer({
 				}
 				throw error;
 			}
-			return response.status === 204
+			return response.status === NO_CONTENT
 				? (undefined as Answer)
 				: response.json();
 		},

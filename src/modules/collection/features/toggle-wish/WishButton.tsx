@@ -10,13 +10,6 @@ import { Icon } from '@/ui/Icon';
 import { isWished } from '../../domain/wish';
 import { useSetWished, useWishes } from '../../shared/use-wishes';
 
-function bounce(value: Animated.Value, peak: number, duration: number) {
-	const to = (toValue: number) =>
-		Animated.timing(value, { toValue, duration, useNativeDriver: true });
-
-	Animated.sequence([to(peak), to(1)]).start();
-}
-
 export function WishButton({ referenceId }: { referenceId: string }) {
 	const { t } = useTranslation();
 	const { data: wishes = [] } = useWishes();
@@ -28,7 +21,7 @@ export function WishButton({ referenceId }: { referenceId: string }) {
 	const wished = isPending ? variables : isWished(wishes, referenceId);
 
 	const toggle = () => {
-		Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+		void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 		bounce(pressScale, 0.9, 100);
 		if (!wished) bounce(heartScale, 1.3, 150);
 		mutate(!wished);
@@ -52,4 +45,11 @@ export function WishButton({ referenceId }: { referenceId: string }) {
 			</Animated.View>
 		</Pressable>
 	);
+}
+
+function bounce(value: Animated.Value, peak: number, duration: number) {
+	const to = (toValue: number) =>
+		Animated.timing(value, { toValue, duration, useNativeDriver: true });
+
+	Animated.sequence([to(peak), to(1)]).start();
 }

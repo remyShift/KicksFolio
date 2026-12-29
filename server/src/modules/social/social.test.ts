@@ -45,7 +45,7 @@ async function start() {
 			sizeUnit: 'EU',
 			instagramUsername: `${username}.kicks`,
 			isInstagramVisible: username === ALICE.username,
-			picturePath: pictureUrl && pictureUrl.replace(`${FILES_URL}/`, ''),
+			picturePath: pictureUrl?.replace(`${FILES_URL}/`, ''),
 		});
 		const call = (method: string, path: string) =>
 			api.call(path, { method, cookie });

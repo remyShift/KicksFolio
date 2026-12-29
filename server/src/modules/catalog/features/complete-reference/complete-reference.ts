@@ -1,3 +1,6 @@
+import type { Reference } from '@/modules/catalog/domain/reference';
+import type { FoundReference } from '@/modules/catalog/domain/reference-search';
+
 import { BusinessError } from '../../../../kernel/business-error';
 import { nameToSearch, surelyTheSame } from '../../domain/missing-picture';
 import { freshPrice } from '../../domain/price';
@@ -14,6 +17,9 @@ type Ports = {
 	maySearch: MaySearch;
 };
 
+/** `whole` is null after a search by name, which knows less. */
+type Answer = { found: FoundReference; whole: SourcedReference | null };
+
 /** Never throws: when it fails, the reference stays as it is. */
 export type CompleteReference = (
 	accountId: string,
@@ -29,11 +35,66 @@ export function completeReference({
 	source,
 	maySearch,
 }: Ports): CompleteReference {
-	/** A search by name gives neither the description, nor the price, nor the barcodes. */
-	async function readWhole(
+	async function complete(accountId: string, referenceId: string) {
+		const reference = await references.claimPictureSearch(referenceId);
+		if (!reference) return;
+
+		try {
+			const answer = await find(accountId, reference);
+			if (answer) await fill(accountId, reference, answer);
+		} catch (error) {
+			// Nobody knows yet: the next wish asks again.
+			await references.releasePictureSearch(referenceId);
+			throw error;
+		}
+	}
+
+	async function find(
 		accountId: string,
-		sku: string
+		reference: Reference
+	): Promise<Answer | null> {
+		if (!(await maySearch(accountId))) {
+			throw new BusinessError('limit_reached', 'No more search today.');
+		}
+		if (reference.sku) {
+			const whole = await source.bySku(reference.sku);
+			return whole && { found: whole, whole };
+		}
+		const found = surelyTheSame(
+			reference,
+			await source.byName(nameToSearch(reference))
+		);
+		return found && { found, whole: null };
+	}
+
+	async function fill(
+		accountId: string,
+		reference: Reference,
+		{ found, whole }: Answer
+	) {
+		const known =
+			found.sku === null ? null : await references.bySku(found.sku);
+		const newSku = known ? null : found.sku;
+		const sku = reference.sku ?? newSku;
+		const description =
+			reference.description ?? known?.description ?? found.description;
+		const sourced =
+			whole ?? (await readMissing(accountId, { sku, description }));
+
+		await references.complete(reference.id, {
+			imageUrl: sourced?.imageUrl ?? found.imageUrl,
+			description: description ?? sourced?.description ?? null,
+			sku: reference.sku ?? (await ifStillFree(newSku)),
+		});
+		if (sku && sourced) await keepFacts(sku, sourced);
+	}
+
+	/** A search by name gives neither the description, nor the price, nor the barcodes. */
+	async function readMissing(
+		accountId: string,
+		{ sku, description }: Pick<Reference, 'sku' | 'description'>
 	): Promise<SourcedReference | null> {
+		if (!sku || description) return null;
 		try {
 			return (await maySearch(accountId))
 				? await source.bySku(sku)
@@ -45,59 +106,16 @@ export function completeReference({
 		}
 	}
 
-	async function complete(accountId: string, referenceId: string) {
-		const reference = await references.claimPictureSearch(referenceId);
-		if (!reference) return;
+	/** Someone may have added it to the catalogue while the source answered. */
+	const ifStillFree = async (sku: string | null) =>
+		sku && !(await references.bySku(sku)) ? sku : null;
 
-		try {
-			if (!(await maySearch(accountId))) {
-				throw new BusinessError(
-					'limit_reached',
-					'No more search today.'
-				);
-			}
-			const bySku = reference.sku
-				? await source.bySku(reference.sku)
-				: null;
-			const found = reference.sku
-				? bySku
-				: surelyTheSame(
-						reference,
-						await source.byName(nameToSearch(reference))
-					);
-			if (!found) return;
-
-			const known =
-				found.sku !== null ? await references.bySku(found.sku) : null;
-			const sku = reference.sku ?? (known ? null : found.sku);
-			const description =
-				reference.description ??
-				known?.description ??
-				found.description;
-			const sourced =
-				bySku ??
-				(sku && !description ? await readWhole(accountId, sku) : null);
-
-			await references.complete(referenceId, {
-				imageUrl: sourced?.imageUrl ?? found.imageUrl,
-				description: description ?? sourced?.description ?? null,
-				// Someone may have added it to the catalogue while the source answered.
-				sku:
-					reference.sku ??
-					(sku && !(await references.bySku(sku)) ? sku : null),
-			});
-			if (sku && sourced) {
-				await references.keepBarcodes(sku, sourced.barcodes);
-				await references.keepPrice(
-					sku,
-					freshPrice(sourced.estimatedValue)
-				);
-			}
-		} catch (error) {
-			// Nobody knows yet: the next wish asks again.
-			await references.releasePictureSearch(referenceId);
-			throw error;
-		}
+	async function keepFacts(
+		sku: string,
+		{ barcodes, estimatedValue }: SourcedReference
+	) {
+		await references.keepBarcodes(sku, barcodes);
+		await references.keepPrice(sku, freshPrice(estimatedValue));
 	}
 
 	return async (accountId, referenceId) => {

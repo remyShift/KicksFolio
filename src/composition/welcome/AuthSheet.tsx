@@ -9,6 +9,8 @@ import { BottomSheet } from '@/ui/BottomSheet';
 
 import { announceArrival } from '../arrival';
 
+const MARGIN_BELOW = 20;
+
 const FORMS = { login: '/login', signup: '/sign-up' } as const;
 
 export type AuthPurpose = keyof typeof FORMS;
@@ -32,7 +34,10 @@ export function AuthSheet({ purpose, isOpen, onClose }: AuthSheetProps) {
 
 	return (
 		<BottomSheet isOpen={isOpen} onClose={onClose}>
-			<View className="px-2 pt-5" style={{ paddingBottom: bottom + 20 }}>
+			<View
+				className="px-2 pt-5"
+				style={{ paddingBottom: bottom + MARGIN_BELOW }}
+			>
 				<Text className="text-2xl font-bold text-ink mb-8 text-center">
 					{t(`auth.titles.${purpose}`)}
 				</Text>

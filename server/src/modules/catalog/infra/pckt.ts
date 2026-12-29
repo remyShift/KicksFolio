@@ -51,42 +51,14 @@ const sneakerSchema = z.object({
 
 type Sneaker = z.output<typeof sneakerSchema>;
 
-/** StockX makes its pictures at the size asked, and the source often gives a thumbnail. */
-function larger(picture: string | null): string | null {
-	if (!picture?.startsWith('https://images.stockx.com/')) return picture;
-	return picture
-		.replace(/([?&]w=)\d+/, (_, width) => `${width}700`)
-		.replace(/([?&]h=)\d+/, (_, height) => `${height}500`);
-}
-
-function toFoundReference(sneaker: Sneaker): FoundReference {
-	const brand = findBrand(sneaker.brand ?? '');
-
-	return {
-		brand,
-		model: modelFromTitle(sneaker.title ?? '', brand)
-			.slice(0, MAX_LENGTH.model)
-			.trim(),
-		sku: normalizeSku(sneaker.sku ?? '') || null,
-		gender: sneaker.gender ?? null,
-		description:
-			sneaker.description?.slice(0, MAX_LENGTH.description) || null,
-		imageUrl: larger(sneaker.gallery?.[0] ?? sneaker.image_url ?? null),
-		estimatedValue: sneaker.avg_price ?? null,
-	};
-}
-
 /** What the titles of StockX say of a model for women. */
 const isForWomen = (title: string) => /\(women['‘’]?s\)/i.test(title);
 
-/** A camera may read a UPC of 12 digits as an EAN of 13, with a zero in front. */
-function waysToWrite(barcode: string): string[] {
-	const digits = normalizeBarcode(barcode);
-	const padded = [12, 13, 14].map((length) => digits.padStart(length, '0'));
-	return [...new Set([barcode, ...padded])];
-}
-
 const CACHED_STOCKX = 'https://api.pckt.sh/v1/catalog/stockx';
+
+const NOT_FOUND = 404;
+const SEARCHES_USED_UP = 426;
+const TOO_MANY_REQUESTS = 429;
 
 /** The free plan gives one call a second, for everyone at once. */
 const ONE_SECOND = 1_100;
@@ -106,10 +78,10 @@ export function createPckt(
 				`${url}/${path}?${new URLSearchParams(parameters)}`,
 				{ headers: { authorization: `Bearer ${apiKey}` }, signal }
 			);
-			if (response.status === 404) return null;
+			if (response.status === NOT_FOUND) return null;
 			if (response.ok) return response.json();
-			if (response.status === 426) throw searchesUsedUp();
-			if (response.status !== 429) {
+			if (response.status === SEARCHES_USED_UP) throw searchesUsedUp();
+			if (response.status !== TOO_MANY_REQUESTS) {
 				throw new Error(`pckt.sh answered ${response.status}`);
 			}
 			// Someone else took the call of this second.
@@ -164,6 +136,38 @@ export function createPckt(
 			orUnavailable(findFirst('barcodes', waysToWrite(barcode))),
 		byName: (name) => orUnavailable(findByName(name)),
 	};
+}
+
+/** A camera may read a UPC of 12 digits as an EAN of 13, with a zero in front. */
+function waysToWrite(barcode: string): string[] {
+	const digits = normalizeBarcode(barcode);
+	const padded = [12, 13, 14].map((length) => digits.padStart(length, '0'));
+	return [...new Set([barcode, ...padded])];
+}
+
+function toFoundReference(sneaker: Sneaker): FoundReference {
+	const brand = findBrand(sneaker.brand ?? '');
+
+	return {
+		brand,
+		model: modelFromTitle(sneaker.title ?? '', brand)
+			.slice(0, MAX_LENGTH.model)
+			.trim(),
+		sku: normalizeSku(sneaker.sku ?? '') || null,
+		gender: sneaker.gender ?? null,
+		description:
+			sneaker.description?.slice(0, MAX_LENGTH.description) || null,
+		imageUrl: larger(sneaker.gallery?.[0] ?? sneaker.image_url ?? null),
+		estimatedValue: sneaker.avg_price ?? null,
+	};
+}
+
+/** StockX makes its pictures at the size asked, and the source often gives a thumbnail. */
+function larger(picture: string | null): string | null {
+	if (!picture?.startsWith('https://images.stockx.com/')) return picture;
+	return picture
+		.replace(/([?&]w=)\d+/, (_, width) => `${width}700`)
+		.replace(/([?&]h=)\d+/, (_, height) => `${height}500`);
 }
 
 async function orUnavailable<T>(answer: Promise<T>): Promise<T> {

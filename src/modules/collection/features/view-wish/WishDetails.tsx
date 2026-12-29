@@ -10,6 +10,8 @@ import { useColors, useIsDark } from '@/ui/theme/use-colors';
 import { plainDescription } from '../../domain/new-item';
 import type { Wish } from '../../domain/wish';
 
+const DESCRIPTION_HEIGHT = { min: 100, max: 250 };
+
 type WishDetailsProps = {
 	wish: Wish;
 	/** What can be done with the reference, next to its name. */
@@ -77,8 +79,8 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 			<View
 				// Smaller on a small phone, down to a few lines.
 				style={{
-					minHeight: 100 * fontScale,
-					maxHeight: 250 * fontScale,
+					minHeight: DESCRIPTION_HEIGHT.min * fontScale,
+					maxHeight: DESCRIPTION_HEIGHT.max * fontScale,
 				}}
 				testID="description"
 				className="flex-1 bg-surface/60 rounded-md p-2 mt-2"
