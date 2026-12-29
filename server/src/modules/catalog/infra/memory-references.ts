@@ -3,6 +3,7 @@ import type { Reference } from '@/modules/catalog/domain/reference';
 
 import { BusinessError } from '../../../kernel/business-error';
 import { normalizeBarcode, toBarcodes } from '../domain/barcode';
+import type { Price } from '../domain/price';
 import {
 	type NewReference,
 	OTHER_BRAND_ID,
@@ -19,6 +20,7 @@ export function createMemoryReferences(
 	const searched = new Set<string>();
 	/** The id of the reference of each. */
 	const byBarcode = new Map<string, string>();
+	const prices = new Map<string, Price>();
 	const bySku = (sku: string) =>
 		all.find((reference) => reference.sku === sku) ?? null;
 
@@ -52,6 +54,14 @@ export function createMemoryReferences(
 					byBarcode.set(barcode, reference.id);
 				}
 			}
+		},
+
+		priceOf: async (sku) => prices.get(sku) ?? null,
+
+		async keepPrice(sku, { value, askAgainAt }) {
+			if (!bySku(sku)) return;
+			const last = prices.get(sku)?.value ?? null;
+			prices.set(sku, { value: value ?? last, askAgainAt });
 		},
 
 		claimModels: async (brandId, gender) =>

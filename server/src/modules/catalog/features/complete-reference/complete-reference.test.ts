@@ -57,6 +57,9 @@ describe('a reference without a picture', () => {
 			imageUrl: RUNNER.imageUrl,
 		});
 		expect(await references.byBarcode('0123456789012')).not.toBeNull();
+		expect(await references.priceOf(RUNNER.sku!)).toMatchObject({
+			value: 120,
+		});
 	});
 
 	it('keeps its own description, and leaves its SKU to another', async () => {

@@ -99,6 +99,42 @@ export function createDrizzleReferences({
 				.onConflictDoNothing();
 		},
 
+		async priceOf(sku) {
+			const [price] = await database
+				.select({
+					value: products.estimatedValue,
+					askAgainAt: products.askPriceAgainAt,
+				})
+				.from(products)
+				.innerJoin(
+					sneakerDetails,
+					eq(sneakerDetails.productId, products.id)
+				)
+				.where(eq(sneakerDetails.sku, sku));
+			return price?.askAgainAt
+				? { value: price.value, askAgainAt: price.askAgainAt }
+				: null;
+		},
+
+		async keepPrice(sku, { value, askAgainAt }) {
+			await database
+				.update(products)
+				.set({
+					// Without a value, this column stays as it is.
+					estimatedValue: value ?? undefined,
+					askPriceAgainAt: askAgainAt,
+				})
+				.where(
+					inArray(
+						products.id,
+						database
+							.select({ id: sneakerDetails.productId })
+							.from(sneakerDetails)
+							.where(eq(sneakerDetails.sku, sku))
+					)
+				);
+		},
+
 		async claimModels(brandId, gender) {
 			await database.execute(
 				sql`select pg_advisory_xact_lock(hashtext('new reference'), ${brandId})`

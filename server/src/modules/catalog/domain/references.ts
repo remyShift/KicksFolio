@@ -1,6 +1,8 @@
 import type { Reference } from '@/modules/catalog/domain/reference';
 import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
+import type { Price } from './price';
+
 /** For every brand the app does not know. */
 export const OTHER_BRAND_ID = 10;
 
@@ -29,6 +31,10 @@ export type References = {
 	add(reference: NewReference): Promise<void>;
 	/** For the reference with this SKU. A barcode stays with the first one that had it. */
 	keepBarcodes(sku: string, barcodes: string[]): Promise<void>;
+	/** Null when it was never asked. */
+	priceOf(sku: string): Promise<Price | null>;
+	/** Without a value, the last one known stays. */
+	keepPrice(sku: string, price: Price): Promise<void>;
 	/**
 	 * The oldest first. Until the end of the transaction, nobody else can claim them, nor
 	 * so add one.

@@ -1,6 +1,8 @@
+import type { Reference } from '@/modules/catalog/domain/reference';
 import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
 import { BusinessError } from '../../../../kernel/business-error';
+import { freshPrice, noAnswer } from '../../domain/price';
 import { type References, toNewReference } from '../../domain/references';
 import type { MaySearch } from '../../domain/search-quota';
 import type { SneakerSource } from '../../domain/sneaker-source';
@@ -18,6 +20,33 @@ type Ports = {
  * only way a SKU or an outside picture gets in: the app then adds an item by its SKU.
  */
 export function searchReference({ references, source, maySearch }: Ports) {
+	/** The last price known, asked again when it is too old. Never stops the search. */
+	async function valueOf(
+		accountId: string,
+		{ sku }: Reference
+	): Promise<number | null> {
+		if (!sku) return null;
+		const last = await references.priceOf(sku);
+		const value = last?.value ?? null;
+		if (last && last.askAgainAt > new Date()) return value;
+
+		if (!(await maySearch(accountId))) return value;
+		try {
+			const answer = await source.bySku(sku);
+			await references.keepPrice(
+				sku,
+				freshPrice(answer?.estimatedValue ?? null)
+			);
+			if (answer) await references.keepBarcodes(sku, answer.barcodes);
+			return answer?.estimatedValue ?? value;
+		} catch (error) {
+			// The source already logs its own.
+			if (!(error instanceof BusinessError)) throw error;
+			await references.keepPrice(sku, noAnswer());
+			return value;
+		}
+	}
+
 	return async (
 		accountId: string,
 		search: Search
@@ -28,7 +57,10 @@ export function searchReference({ references, source, maySearch }: Ports) {
 				: await references.byBarcode(search.barcode);
 		if (known) {
 			const { id: _id, ...reference } = known;
-			return { ...reference, estimatedValue: null };
+			return {
+				...reference,
+				estimatedValue: await valueOf(accountId, known),
+			};
 		}
 
 		if (!(await maySearch(accountId))) {
@@ -52,6 +84,10 @@ export function searchReference({ references, source, maySearch }: Ports) {
 				...barcodes,
 				...('barcode' in search ? [search.barcode] : []),
 			]);
+			await references.keepPrice(
+				added.sku,
+				freshPrice(found.estimatedValue)
+			);
 		}
 		return found;
 	};

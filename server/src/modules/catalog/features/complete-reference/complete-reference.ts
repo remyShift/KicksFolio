@@ -1,5 +1,6 @@
 import { BusinessError } from '../../../../kernel/business-error';
 import { nameToSearch, surelyTheSame } from '../../domain/missing-picture';
+import { freshPrice } from '../../domain/price';
 import type { References } from '../../domain/references';
 import type { MaySearch } from '../../domain/search-quota';
 import type { SneakerSource } from '../../domain/sneaker-source';
@@ -56,6 +57,10 @@ export function completeReference({
 			});
 			if (reference.sku && sourced) {
 				await references.keepBarcodes(reference.sku, sourced.barcodes);
+				await references.keepPrice(
+					reference.sku,
+					freshPrice(sourced.estimatedValue)
+				);
 			}
 		} catch (error) {
 			// Nobody knows yet: the next wish asks again.
