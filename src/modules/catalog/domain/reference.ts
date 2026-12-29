@@ -43,9 +43,16 @@ function editsBetween(one: string, other: string): number {
 const LETTERS_PER_MISTAKE = 8;
 const MOST_MISTAKES = 3;
 
+const mistakesAllowed = (one: string, other: string) =>
+	Math.max(
+		Math.floor(Math.min(one.length, other.length) / LETTERS_PER_MISTAKE),
+		1
+	);
+
 /**
- * Whether two names are the same model with a few letters wrong. A number is never a mistake:
- * the Air Max 90 and 95 are two models.
+ * Whether two names are the same model with a few letters wrong. They are counted in each word:
+ * in a long name, "Low" would pass for a misspelled "Mid". A number is never a mistake: the
+ * Air Max 90 and 95 are two models.
  */
 export function isMisspelling(one: string, other: string): boolean {
 	const normalize = (model: string) =>
@@ -60,8 +67,20 @@ export function isMisspelling(one: string, other: string): boolean {
 
 	const [a, b] = [normalize(one), normalize(other)];
 	if (numbersIn(a) !== numbersIn(b)) return false;
+	if (a.replaceAll(' ', '') === b.replaceAll(' ', '')) return true;
 
-	const length = Math.min(a.length, b.length);
-	const allowed = Math.floor(length / LETTERS_PER_MISTAKE);
-	return editsBetween(a, b) <= Math.min(Math.max(allowed, 1), MOST_MISTAKES);
+	const [words, otherWords] = [a.split(' '), b.split(' ')];
+	if (words.length !== otherWords.length) return false;
+
+	const mistakes = words.map((word, index) =>
+		editsBetween(word, otherWords[index]!)
+	);
+	return (
+		mistakes.every(
+			(count, index) =>
+				count <= mistakesAllowed(words[index]!, otherWords[index]!)
+		) &&
+		mistakes.reduce((total, count) => total + count, 0) <=
+			Math.min(mistakesAllowed(a, b), MOST_MISTAKES)
+	);
 }

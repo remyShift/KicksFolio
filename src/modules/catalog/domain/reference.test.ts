@@ -28,6 +28,7 @@ describe('isMisspelling', () => {
 		['Air-Max 90', 'Air Max 90'],
 		['Chicagoo Lost and Fond', 'Chicago Lost and Found'],
 		['Stan Smith Décon', 'Stan Smith Decon'],
+		['Airmax 90', 'Air Max 90'],
 	])('takes "%s" for "%s"', (one, other) => {
 		expect(isMisspelling(one, other)).toBe(true);
 		expect(isMisspelling(other, one)).toBe(true);
@@ -39,10 +40,18 @@ describe('isMisspelling', () => {
 		['Yeezy 350 V3', 'Yeezy 350 V2'],
 		['990v6', '990v5'],
 		['Air Max III', 'Air Max II'],
+		['Air Max 1 1', 'Air Max 11'],
 		['Dunk High', 'Dunk Low'],
 		['Dunk Low Panda', 'Air Max 1 Patta'],
 		['Samba OG', 'Samba'],
 		['Gazelle', 'Samba'],
+		// A short word that changes in a long name.
+		[
+			'Dunk Mid Retro White Black Panda',
+			'Dunk Low Retro White Black Panda',
+		],
+		['Dunk Low Team Red', 'Dunk Low Team Grey'],
+		['Gel-Kayano 14 Cream Black', 'Gel-Kayano 14 Cream Blue'],
 	])('tells "%s" from "%s"', (one, other) => {
 		expect(isMisspelling(one, other)).toBe(false);
 		expect(isMisspelling(other, one)).toBe(false);
