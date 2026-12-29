@@ -1,6 +1,6 @@
 # The app only talks to its own server, which checks every access
 
-The app talked to the Supabase database directly, so its whole security rested on row level security rules that lived in a dashboard, outside the repository, without tests. The phone also did what only a server can be trusted with, such as creating the notifications of other people. The app now calls the API of `server/`, and the rules of access are TypeScript in this repository. A route says who may call it (`access: 'public'` or `'account'`) or it does not compile. An `account` route receives the account of the session and never reads one from the request.
+The app talked to the Supabase database directly, so its whole security rested on row level security rules that lived in a dashboard, outside the repository, without tests. The phone also did what only a server can be trusted with, such as creating the notifications of other people. For its accounts, its collections and its catalogue, the app now calls the API of `server/` and nothing else, and the rules of access are TypeScript in this repository. A route says who may call it (`access: 'public'` or `'account'`) or it does not compile. An `account` route receives the account of the session and never reads one from the request.
 
 ## Considered Options
 
@@ -11,5 +11,6 @@ The app talked to the Supabase database directly, so its whole security rested o
 
 - One test goes through every route without a session, and another lists the public ones: opening a new one means adding it there.
 - Data that belongs to another account answers 404, not 403, so as not to reveal that it exists.
-- What others see of a profile or an item is named field by field (`toPublicProfile`, `toPublicItem`): a new field stays private until it is added there.
+- What others see of a profile or an item is named field by field (`toPublicProfile`, `toPublicItem`): a new field stays private until it is added there. The `details` of an item go out whole: nothing private belongs in them.
+- Usage statistics are outside this decision: a release build sends them to Vexo directly.
 - A secret stays on the server. The app holds none, since anyone can read what it is built with.

@@ -1,6 +1,6 @@
 # Sneakers are searched in the catalogue, then at pckt.sh
 
-A SKU or a barcode is searched in our catalogue first, then at pckt.sh, whose answer joins the catalogue with the barcodes of every size, so that the same model is not paid for twice. The source is behind a port, `SneakerSource`: the rules never name it, and another source is another adapter chosen in `main.ts`. Its free plan gives 500 credits a month and a search costs 0.8, so the server stops at 600 searches over any 31 days, and at 100 a day for one account. Past that, only the catalogue answers, and the app offers to add the sneaker by hand.
+A SKU or a barcode is searched in our catalogue first, then at pckt.sh, whose answer joins the catalogue with the barcodes of every size, so that a model already known costs nothing, except to refresh its price when it is more than 30 days old. The source is behind a port, `SneakerSource`: the rules never name it, and another source is another adapter chosen in `main.ts`. Its free plan gives 500 credits a month and a search costs 0.8, so the server stops at 600 searches over any 31 days, and at 100 a day for one account. Past that, only the catalogue answers, and the app offers to add the sneaker by hand.
 
 ## Considered Options
 
