@@ -34,7 +34,13 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 			<PhotoCarousel
 				photos={
 					reference.imageUrl
-						? [{ uri: reference.imageUrl, alt: reference.model }]
+						? [
+								{
+									uri: reference.imageUrl,
+									alt: reference.model,
+									isWhole: true,
+								},
+							]
 						: []
 				}
 				height={200}

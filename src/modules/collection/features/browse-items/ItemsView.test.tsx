@@ -12,7 +12,7 @@ import { usePreferences } from '@/platform/preferences/preferences';
 import { palettes } from '@/ui/theme/tokens';
 
 import type { Item } from '../../domain/item';
-import { AIR_MAX, JORDAN, PEGASUS } from '../../domain/item.fixtures';
+import { AIR_MAX, anItem, JORDAN, PEGASUS } from '../../domain/item.fixtures';
 import { useDisplayMode } from '../../shared/display-mode';
 import { ItemsView } from './ItemsView';
 
@@ -67,6 +67,28 @@ describe('ItemsView', () => {
 			// The title and its shadow.
 			expect(screen.getAllByText('NIKE')).toHaveLength(2);
 			expect(screen.getByText('9.5 US')).toBeOnTheScreen();
+		});
+
+		it('shows the picture of a model whole, and fills the card with mine', async () => {
+			const url = 'https://images.test/picture.png';
+			await setup({
+				items: [
+					anItem({
+						id: 'a',
+						details: { reference: { imageUrl: url } },
+					}),
+					anItem({
+						id: 'b',
+						photos: [{ id: 'mine', url }],
+						details: { reference: { imageUrl: null } },
+					}),
+				],
+			});
+
+			const fits = screen
+				.getAllByTestId('card-picture')
+				.map(({ props }) => props.contentFit);
+			expect(fits).toEqual(['contain', 'cover']);
 		});
 
 		it('opens an item, along with everything on screen', async () => {

@@ -29,6 +29,12 @@ describe('WishDetails', () => {
 		}
 	});
 
+	it('shows the picture of the model whole', async () => {
+		await show(SAMBA);
+
+		expect(screen.getByTestId('photo').props.contentFit).toBe('contain');
+	});
+
 	it('shows the description without its HTML tags', async () => {
 		await show({ ...SAMBA, description: '<p>White<br/>Black<BR></p>' });
 

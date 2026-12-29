@@ -105,6 +105,7 @@ export function ItemsView({
 					<PictureCard
 						title={item.details.reference.model}
 						pictureUrl={pictureUrls(item)[0]}
+						isPictureWhole={!!item.details.reference.imageUrl}
 						label={formatSize(
 							item.details.size[currentUnit],
 							currentUnit

@@ -103,8 +103,9 @@ export function ItemForm({
 	}, [hasUnsavedInput, onUnsavedInput]);
 
 	const photos = useWatch({ control: form.control, name: 'photos' });
-	const pictures = photos.map(({ uri }) => uri);
-	if (referencePicture) pictures.unshift(referencePicture);
+	const pictures = referencePicture
+		? [{ uri: referencePicture, isWhole: true }, ...photos]
+		: photos;
 
 	const { root, ...fieldErrors } = errors;
 	const messages = Object.values(fieldErrors).map(({ message }) => message);
@@ -220,12 +221,13 @@ export function ItemForm({
 							</Pressable>
 						</View>
 						<View className="flex-row gap-2">
-							{pictures.map((uri) => (
+							{pictures.map(({ uri, isWhole }) => (
 								<Image
 									key={uri}
 									source={{ uri }}
 									className="w-28 h-20 rounded-md"
-									resizeMode="cover"
+									resizeMode={isWhole ? 'contain' : 'cover'}
+									testID="thumbnail"
 								/>
 							))}
 						</View>

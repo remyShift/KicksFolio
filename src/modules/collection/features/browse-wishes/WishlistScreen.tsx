@@ -95,6 +95,7 @@ function Wishes({ wishes, onOpen }: WishlistScreenProps & { wishes: Wish[] }) {
 								pictureUrl={
 									wish.reference.imageUrl ?? undefined
 								}
+								isPictureWhole
 								onPress={() => open(wish)}
 							/>
 						)}

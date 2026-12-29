@@ -10,11 +10,19 @@ type PhotoSlideProps = {
 	/** What it shows, for those who cannot see it. */
 	label: string;
 	width: number;
+	/** Shown to its edges. Otherwise it fills the frame, and loses some of them. */
+	isWhole?: boolean;
 	/** Without them, the photo is only shown. */
 	edition?: { onReplace: () => void; onRemove: () => void };
 };
 
-export function PhotoSlide({ uri, label, width, edition }: PhotoSlideProps) {
+export function PhotoSlide({
+	uri,
+	label,
+	width,
+	isWhole = false,
+	edition,
+}: PhotoSlideProps) {
 	const { t } = useTranslation();
 
 	const askToRemove = () =>
@@ -36,7 +44,7 @@ export function PhotoSlide({ uri, label, width, edition }: PhotoSlideProps) {
 			<Pressable
 				onPress={edition?.onReplace}
 				disabled={!edition}
-				className="w-full h-full"
+				className={`w-full h-full rounded-lg ${isWhole ? 'bg-surface' : ''}`}
 				accessibilityLabel={label}
 				accessibilityHint={
 					edition ? t('collection.photos.replace') : undefined
@@ -46,7 +54,8 @@ export function PhotoSlide({ uri, label, width, edition }: PhotoSlideProps) {
 					source={{ uri }}
 					style={{ width: '100%', height: '100%', borderRadius: 8 }}
 					cachePolicy="memory-disk"
-					contentFit="cover"
+					contentFit={isWhole ? 'contain' : 'cover'}
+					testID="photo"
 					contentPosition="center"
 				/>
 			</Pressable>
