@@ -28,13 +28,19 @@ const BUTTONS_MARGIN = 24;
 
 type SkuSearchProps = {
 	onFound: (reference: FoundReference) => void;
+	/** There is no search for now. */
+	onUnavailable: (sku: string) => void;
 	onBack: () => void;
 };
 
-export function SkuSearch({ onFound, onBack }: SkuSearchProps) {
+export function SkuSearch({ onFound, onUnavailable, onBack }: SkuSearchProps) {
 	const { t } = useTranslation();
 	const { bySku } = useReferenceSearch();
-	const { mutate, data, isPending, reset } = useSearch(bySku, onFound);
+	const { mutate, data, isPending, reset } = useSearch(
+		bySku,
+		onFound,
+		onUnavailable
+	);
 	const [text, setText] = useState('');
 	const [isMissing, setIsMissing] = useState(false);
 	const [isFocused, setIsFocused] = useState(false);

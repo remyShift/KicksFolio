@@ -4,11 +4,14 @@ import { plainDescription } from '../../domain/new-item';
 import type { ItemValues } from '../../shared/item-form/item-schema';
 
 /** The form as it opens, filled with what the search found. */
-export function initialValues(found: FoundReference | null): ItemValues {
+export function initialValues(
+	found: FoundReference | null,
+	sku = ''
+): ItemValues {
 	return {
 		photos: found?.imageUrl ? [{ id: 'found', uri: found.imageUrl }] : [],
 		model: found?.model ?? '',
-		sku: '',
+		sku,
 		brandId: found?.brand?.id.toString() ?? '',
 		status: found ? 'stocking' : 'rocking',
 		size: '',

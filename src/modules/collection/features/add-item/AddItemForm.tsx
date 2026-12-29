@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { useTranslation } from 'react-i18next';
 
 import type { FoundReference } from '@/modules/catalog';
@@ -11,22 +13,26 @@ import { useIdentify } from './useIdentify';
 type AddItemFormProps = {
 	/** Null when the owner fills everything. */
 	found: FoundReference | null;
+	/** What the owner searched already, without an answer. */
+	sku?: string;
 	onAdded: (item: Item) => void;
 	onBack: () => void;
 };
 
 /** The photos first, then the rest. */
-export function AddItemForm({ found, onAdded, onBack }: AddItemFormProps) {
+export function AddItemForm({ found, sku, onAdded, onBack }: AddItemFormProps) {
 	const { t } = useTranslation();
 	const addItem = useAddItem();
-	const identify = useIdentify();
+	const [unansweredSku, setUnansweredSku] = useState(sku);
+	const identify = useIdentify(unansweredSku, setUnansweredSku);
 
 	return (
 		<ItemForm
 			subject={{ found }}
-			initialValues={initialValues(found)}
+			initialValues={initialValues(found, sku)}
 			firstStep="photos"
 			asksSku={!found}
+			unansweredSku={unansweredSku}
 			onSubmit={async (draft) =>
 				onAdded(await addItem(await identify(draft)))
 			}

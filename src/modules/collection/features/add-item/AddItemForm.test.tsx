@@ -11,7 +11,11 @@ import {
 	assureFocusedInputVisible,
 	scrollTo,
 } from '@/__tests__/support/KeyboardAwareScrollView';
-import { CatalogProvider, type FoundReference } from '@/modules/catalog';
+import {
+	CatalogProvider,
+	type FoundReference,
+	SearchUnavailable,
+} from '@/modules/catalog';
 
 import { createMemoryItems } from '../../infra/memory-items';
 import {
@@ -41,14 +45,19 @@ beforeEach(() => {
 	scrollTo.mockClear();
 });
 
-async function setup(found: FoundReference | null = FOUND) {
+async function setup(found: FoundReference | null = FOUND, sku?: string) {
 	const items = createMemoryItems([]);
 	const add = jest.spyOn(items, 'add');
 	const onAdded = jest.fn();
 	const onBack = jest.fn();
 	await renderInCollection(
 		<CatalogProvider search={{ bySku, byBarcode: async () => null }}>
-			<AddItemForm found={found} onAdded={onAdded} onBack={onBack} />
+			<AddItemForm
+				found={found}
+				sku={sku}
+				onAdded={onAdded}
+				onBack={onBack}
+			/>
 		</CatalogProvider>,
 		{ items }
 	);
@@ -336,6 +345,74 @@ describe('AddItemForm, when the owner fills everything', () => {
 			});
 		}
 	);
+
+	it('says that the SKU is left out when there is no search for now, and lets the owner describe the pair', async () => {
+		bySku.mockRejectedValue(new SearchUnavailable());
+		const context = await fillAll(' test01-001 ');
+
+		await press('add-button');
+
+		await waitFor(() =>
+			expect(error()).toBe(
+				'The search is taking a break, so this SKU will be left out. Describe your pair if you like, then add it.'
+			)
+		);
+		expect(context.add).not.toHaveBeenCalled();
+
+		expect(screen.getByTestId('description-input').props.editable).toBe(
+			true
+		);
+		await fill('description-input', 'Found in Seoul');
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({
+			photos: [{ url: 'file:///side.jpg' }],
+			details: {
+				reference: {
+					model: 'My runner',
+					sku: null,
+					description: 'Found in Seoul',
+				},
+			},
+		});
+	});
+
+	it('adds at once when the search already left this SKU without an answer', async () => {
+		bySku.mockRejectedValue(new SearchUnavailable());
+		const context = await setup(null, 'TEST01-001');
+		await takePhoto();
+		await press('next-to-details-button');
+		await fill('model-input', 'My runner');
+		await fill('size-input', '9.5');
+		await fill('condition-input', '8');
+
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({
+			details: { reference: { model: 'My runner', sku: null } },
+		});
+	});
+
+	it('starts with the SKU of a search that could not be made', async () => {
+		await setup(null, 'TEST01-001');
+		await takePhoto();
+		await press('next-to-details-button');
+
+		expect(screen.getByTestId('sku-input').props.value).toBe('TEST01-001');
+	});
+
+	it('lets the owner describe the model of a SKU that nobody could search', async () => {
+		await setup(null, 'TEST01-001');
+		await takePhoto();
+		await press('next-to-details-button');
+		const isOpen = () =>
+			screen.getByTestId('description-input').props.editable;
+		expect(isOpen()).toBe(true);
+
+		await fill('sku-input', 'TEST01-002');
+
+		expect(isOpen()).toBe(false);
+	});
 
 	it('keeps the estimated value when the first submit does not go through', async () => {
 		// The catalogue, which answers the next searches, has no price.

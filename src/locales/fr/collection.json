@@ -32,6 +32,10 @@
 			"title": "🔍 Sneaker trouvée",
 			"description": "La sneaker a été trouvée avec succès."
 		},
+		"noSearch": {
+			"title": "La recherche est en pause",
+			"description": "Remplis ta paire à la main."
+		},
 		"adding": {
 			"title": "🔍 Ajout de la sneaker à ta collection...",
 			"description": "La sneaker est en cours d'ajout à ta collection."
@@ -127,6 +131,7 @@
 					"notFound": "Aucune donnée trouvée pour ce SKU.",
 					"notFoundOptional": "Aucune paire trouvée pour ce SKU. Corrige-le ou laisse-le vide.",
 					"unavailable": "Impossible de chercher ce SKU pour le moment. Laisse-le vide ou réessaie plus tard.",
+					"leftOut": "La recherche est en pause, ce SKU ne sera donc pas gardé. Décris ta paire si tu veux, puis ajoute-la.",
 					"women": "Ce SKU est en tailles femme. Coche « WMNS ? » et vérifie la taille.",
 					"men": "Ce SKU est en tailles homme. Décoche « WMNS ? » et vérifie la taille."
 				},

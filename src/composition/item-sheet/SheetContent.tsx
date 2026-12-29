@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useMyProfile } from '@/modules/account';
@@ -15,6 +16,7 @@ import {
 	WishButton,
 	WishDetails,
 } from '@/modules/collection';
+import { toast } from '@/ui/toast';
 
 import { neighboursOf } from './neighbours';
 import { useSheet } from './sheet';
@@ -37,13 +39,30 @@ export function SheetContent() {
 const stepNow = () => useSheet.getState().step;
 
 function Step() {
+	const { t } = useTranslation();
 	const { step, open, close } = useSheet();
 	const profile = useMyProfile();
 	const { data: mine = [] } = useItems();
 	const removeItem = useRemoveItem();
 
 	const backToStart = () => open({ name: 'waysToAdd' });
-	const addFound = (found: FoundReference) => open({ name: 'add', found });
+	const addByHand = (sku?: string) => open({ name: 'add', found: null, sku });
+	/** A search may end once its screen is gone: what replaced it stays. */
+	const unlessLeft =
+		<Answer extends unknown[]>(goOn: (...answer: Answer) => void) =>
+		(...answer: Answer) => {
+			if (stepNow() === step) goOn(...answer);
+		};
+	const addFound = unlessLeft((found: FoundReference) =>
+		open({ name: 'add', found })
+	);
+	const goOnByHand = unlessLeft((sku?: string) => {
+		toast.info(
+			t('collection.messages.noSearch.title'),
+			t('collection.messages.noSearch.description')
+		);
+		addByHand(sku);
+	});
 	const wishButton = (referenceId: string) =>
 		profile && <WishButton referenceId={referenceId} />;
 
@@ -53,17 +72,30 @@ function Step() {
 				<WaysToAdd
 					onSku={() => open({ name: 'sku' })}
 					onBarcode={() => open({ name: 'barcode' })}
-					onManually={() => open({ name: 'add', found: null })}
+					onManually={() => addByHand()}
 				/>
 			);
 		case 'sku':
-			return <SkuSearch onFound={addFound} onBack={backToStart} />;
+			return (
+				<SkuSearch
+					onFound={addFound}
+					onUnavailable={goOnByHand}
+					onBack={backToStart}
+				/>
+			);
 		case 'barcode':
-			return <BarcodeSearch onFound={addFound} onBack={backToStart} />;
+			return (
+				<BarcodeSearch
+					onFound={addFound}
+					onUnavailable={() => goOnByHand()}
+					onBack={backToStart}
+				/>
+			);
 		case 'add':
 			return (
 				<AddItemForm
 					found={step.found}
+					sku={step.sku}
 					onAdded={(item) => {
 						if (stepNow() === step) open({ name: 'item', item });
 					}}

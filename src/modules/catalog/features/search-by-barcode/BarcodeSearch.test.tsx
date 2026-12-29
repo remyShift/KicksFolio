@@ -2,6 +2,7 @@ import { Camera } from 'expo-camera';
 
 import { act, screen, waitFor } from '@testing-library/react-native';
 
+import { SearchUnavailable } from '../../domain/reference-search';
 import { RUNNER } from '../../domain/reference-search.fixtures';
 import { createMemorySearch } from '../../infra/memory-search';
 import { renderInCatalog } from '../../shared/render-in-catalog';
@@ -21,8 +22,13 @@ async function setup({ granted = true } = {}) {
 	const search = createMemorySearch([RUNNER], { [BARCODE]: 'TEST01-001' });
 	const byBarcode = jest.spyOn(search, 'byBarcode');
 	const onFound = jest.fn();
+	const onUnavailable = jest.fn();
 	await renderInCatalog(
-		<BarcodeSearch onFound={onFound} onBack={jest.fn()} />,
+		<BarcodeSearch
+			onFound={onFound}
+			onUnavailable={onUnavailable}
+			onBack={jest.fn()}
+		/>,
 		search
 	);
 
@@ -31,7 +37,7 @@ async function setup({ granted = true } = {}) {
 			screen.getByTestId('camera').props.onBarcodeScanned({ data })
 		);
 
-	return { byBarcode, onFound, scan };
+	return { byBarcode, onFound, onUnavailable, scan };
 }
 
 const NOT_FOUND = 'No data found for this barcode.';
@@ -82,6 +88,16 @@ describe('BarcodeSearch', () => {
 
 		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
 		jest.useRealTimers();
+	});
+
+	it('goes on without the search when there is none for now', async () => {
+		const { byBarcode, onFound, onUnavailable, scan } = await setup();
+		byBarcode.mockRejectedValueOnce(new SearchUnavailable());
+
+		await scan(BARCODE);
+
+		await waitFor(() => expect(onUnavailable).toHaveBeenCalledTimes(1));
+		expect(onFound).not.toHaveBeenCalled();
 	});
 
 	it('explains what to do without the camera', async () => {

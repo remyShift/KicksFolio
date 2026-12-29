@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, type TextInput, View } from 'react-native';
 
 import type { SizeUnit } from '@/kernel/shoe-size';
-import { BRANDS } from '@/modules/catalog';
+import { BRANDS, normalizeSku } from '@/modules/catalog';
 import { CheckBox } from '@/ui/form/CheckBox';
 import { SelectField } from '@/ui/form/SelectField';
 import { TextField } from '@/ui/form/TextField';
@@ -44,6 +44,8 @@ type ItemFieldsProps = {
 	unit: SizeUnit;
 	/** Whether the owner can name the exact model with its SKU. */
 	asksSku: boolean;
+	/** One that a search left without an answer. */
+	unansweredSku?: string;
 	/** False when someone may have described this model already. */
 	canDescribe: (model: ModelDraft) => boolean;
 	/** The field that takes the keyboard, null when it closes. */
@@ -60,6 +62,7 @@ export function ItemFields({
 	form,
 	unit,
 	asksSku,
+	unansweredSku,
 	canDescribe,
 	onTyping,
 }: ItemFieldsProps) {
@@ -70,9 +73,10 @@ export function ItemFields({
 		control,
 		name: ['isDeadstock', 'brandId', 'model', 'sku', 'isForWomen'],
 	});
-	// A SKU names a model of the catalogue, which has its own description.
+	// A SKU names a model of the catalogue, which has its own description. Without an answer,
+	// the model may have none.
 	const isDescriptionOpen =
-		!sku.trim() &&
+		(!sku.trim() || normalizeSku(sku) === unansweredSku) &&
 		canDescribe({ brand: toBrand(brandId), model, isForWomen });
 	const skuRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);

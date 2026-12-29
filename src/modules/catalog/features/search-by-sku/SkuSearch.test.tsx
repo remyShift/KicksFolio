@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { SearchUnavailable } from '../../domain/reference-search';
 import { RUNNER } from '../../domain/reference-search.fixtures';
 import { createMemorySearch } from '../../infra/memory-search';
 import { renderInCatalog } from '../../shared/render-in-catalog';
@@ -9,9 +10,14 @@ async function setup() {
 	const search = createMemorySearch([RUNNER]);
 	const bySku = jest.spyOn(search, 'bySku');
 	const onFound = jest.fn();
+	const onUnavailable = jest.fn();
 	const onBack = jest.fn();
 	await renderInCatalog(
-		<SkuSearch onFound={onFound} onBack={onBack} />,
+		<SkuSearch
+			onFound={onFound}
+			onUnavailable={onUnavailable}
+			onBack={onBack}
+		/>,
 		search
 	);
 
@@ -20,7 +26,7 @@ async function setup() {
 	const pressSearch = () =>
 		fireEvent.press(screen.getByTestId('search-button'));
 
-	return { bySku, onFound, onBack, type, pressSearch };
+	return { bySku, onFound, onUnavailable, onBack, type, pressSearch };
 }
 
 describe('SkuSearch', () => {
@@ -68,7 +74,8 @@ describe('SkuSearch', () => {
 	});
 
 	it('lets me try again after a failure', async () => {
-		const { bySku, onFound, type, pressSearch } = await setup();
+		const { bySku, onFound, onUnavailable, type, pressSearch } =
+			await setup();
 		bySku.mockRejectedValueOnce(new Error('offline'));
 		await type('TEST01-001');
 
@@ -77,9 +84,22 @@ describe('SkuSearch', () => {
 			expect(screen.getByTestId('search-button')).toBeEnabled()
 		);
 		expect(onFound).not.toHaveBeenCalled();
+		expect(onUnavailable).not.toHaveBeenCalled();
 		await pressSearch();
 
 		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
+	});
+
+	it('gives the SKU back when there is no search for now', async () => {
+		const { bySku, onUnavailable, type, pressSearch } = await setup();
+		bySku.mockRejectedValueOnce(new SearchUnavailable());
+		await type(' test01-001 ');
+
+		await pressSearch();
+
+		await waitFor(() =>
+			expect(onUnavailable).toHaveBeenCalledWith('TEST01-001')
+		);
 	});
 
 	it('goes back', async () => {
