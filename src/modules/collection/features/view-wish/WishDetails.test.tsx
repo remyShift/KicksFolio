@@ -1,6 +1,7 @@
 import { Text } from 'react-native';
 
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
+import { colorScheme } from 'nativewind';
 
 import { KAYANO, SAMBA } from '../../infra/wish-repository.contract';
 import { WishDetails } from './WishDetails';
@@ -41,6 +42,20 @@ describe('WishDetails', () => {
 		await rerender(details({ ...SAMBA, id: 'another' }));
 
 		expect(screen.getByText('White and black')).not.toBe(description);
+	});
+
+	it('shows the scroll bar of the description in dark too', async () => {
+		await show(SAMBA);
+
+		const indicatorStyle = () =>
+			screen.container.queryAll(({ props }) => props.indicatorStyle)[0]
+				.props.indicatorStyle;
+		expect(indicatorStyle()).toBe('black');
+
+		await act(() => colorScheme.set('dark'));
+
+		expect(indicatorStyle()).toBe('white');
+		await act(() => colorScheme.set('light'));
 	});
 
 	it('says what is missing', async () => {

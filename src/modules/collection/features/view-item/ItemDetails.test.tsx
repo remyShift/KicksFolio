@@ -1,6 +1,7 @@
 import { Text } from 'react-native';
 
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
+import { colorScheme } from 'nativewind';
 
 import { anItem, JORDAN } from '../../domain/item.fixtures';
 import { ItemDetails } from './ItemDetails';
@@ -72,6 +73,20 @@ describe('ItemDetails', () => {
 		expect(screen.getByText('Dunk Low - WMNS')).toBeOnTheScreen();
 		expect(screen.getByText('DS')).toBeOnTheScreen();
 		expect(screen.getByText('| DD1503-101')).toBeOnTheScreen();
+	});
+
+	it('shows the scroll bar of the description in dark too', async () => {
+		await render(<ItemDetails item={JORDAN} />);
+
+		const indicatorStyle = () =>
+			screen.container.queryAll(({ props }) => props.indicatorStyle)[0]
+				.props.indicatorStyle;
+		expect(indicatorStyle()).toBe('black');
+
+		await act(() => colorScheme.set('dark'));
+
+		expect(indicatorStyle()).toBe('white');
+		await act(() => colorScheme.set('light'));
 	});
 
 	it('says what is missing', async () => {
