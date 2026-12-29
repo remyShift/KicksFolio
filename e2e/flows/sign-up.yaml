@@ -1,0 +1,32 @@
+appId: app.kicksfolio
+name: Sign up
+---
+- evalScript: ${output.id = Math.random().toString(36).slice(2, 10)}
+- runFlow: steps/start.yaml
+- tapOn: Sign Up
+- tapOn: Continue with Email
+- tapOn:
+      id: username-input
+# The key of the keyboard goes to the next field, then to the next step.
+- inputText: ${'bob_' + output.id}
+- pressKey: Enter
+- inputText: ${'bob-' + output.id + '@example.com'}
+- pressKey: Enter
+- inputText: Paper-runner-1
+- pressKey: Enter
+- inputText: Paper-runner-1
+- pressKey: Enter
+- tapOn:
+      id: size-input
+- inputText: '9.5'
+# It also sends the form.
+- tapOn: Done
+
+# The signed-in home invites to add a first pair. Once closed, the home shows none.
+- assertVisible: How do you want to proceed\?
+- waitForAnimationToEnd
+- tapOn:
+      point: 50%,8%
+- assertVisible:
+      id: home
+- assertVisible: .*0 pairs?

@@ -1,0 +1,8 @@
+# The open pair has this MODEL and this SKU, and still its value.
+appId: app.kicksfolio
+---
+- assertVisible:
+      id: condition-bar
+- assertVisible: ${MODEL}
+- assertVisible: '\| ${SKU}'
+- assertVisible: \$240

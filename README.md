@@ -48,6 +48,8 @@ Once the app is installed on a simulator, `npm start` is enough to work on it.
 
 CI runs the first four and the format check on every pull request.
 
+[e2e/README.md](e2e/README.md) says how to run the main journeys on a simulator before a release.
+
 ## Help
 
 Open an [issue](https://github.com/remyShift/KicksFolio/issues), or write to contact@kicksfolio.com.

@@ -1,0 +1,9 @@
+# Opens the app as if it was just installed, in English.
+appId: app.kicksfolio
+---
+- launchApp:
+      clearState: true
+      clearKeychain: true
+      arguments:
+          AppleLanguages: '(en)'
+- assertVisible: Welcome to KicksFolio

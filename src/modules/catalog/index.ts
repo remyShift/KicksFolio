@@ -1,5 +1,5 @@
 export type { Brand } from './domain/brand';
-export { BRANDS } from './domain/brand';
+export { BRAND_IN_ITS_MODELS, BRANDS } from './domain/brand';
 export type { Reference } from './domain/reference';
 export { isSameModel } from './domain/reference';
 export type { FoundReference } from './domain/reference-search';
