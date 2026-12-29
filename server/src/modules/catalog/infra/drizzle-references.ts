@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, type SQL, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, type SQL, sql } from 'drizzle-orm';
 
 import {
 	type Database,
@@ -7,9 +7,10 @@ import {
 } from '../../../database/database';
 import { BusinessError } from '../../../kernel/business-error';
 import type { Files } from '../../../kernel/files';
+import { normalizeBarcode, toBarcodes } from '../domain/barcode';
 import type { References } from '../domain/references';
 import { toReference } from './rows';
-import { brands, products, sneakerDetails } from './schema';
+import { brands, products, sneakerBarcodes, sneakerDetails } from './schema';
 
 export function createDrizzleReferences({
 	database,
@@ -55,6 +56,22 @@ export function createDrizzleReferences({
 	return {
 		bySku: (sku) => find(eq(sneakerDetails.sku, sku)),
 
+		byBarcode: (barcode) =>
+			find(
+				inArray(
+					products.id,
+					database
+						.select({ id: sneakerBarcodes.productId })
+						.from(sneakerBarcodes)
+						.where(
+							eq(
+								sneakerBarcodes.barcode,
+								normalizeBarcode(barcode)
+							)
+						)
+				)
+			),
+
 		async add(reference) {
 			try {
 				await insert(reference);
@@ -66,6 +83,20 @@ export function createDrizzleReferences({
 					throw error;
 				}
 			}
+		},
+
+		async keepBarcodes(sku, values) {
+			const barcodes = toBarcodes(values);
+			const [sneaker] = await database
+				.select({ productId: sneakerDetails.productId })
+				.from(sneakerDetails)
+				.where(eq(sneakerDetails.sku, sku));
+			if (!sneaker || barcodes.length === 0) return;
+
+			await database
+				.insert(sneakerBarcodes)
+				.values(barcodes.map((barcode) => ({ ...sneaker, barcode })))
+				.onConflictDoNothing();
 		},
 
 		async claimModels(brandId, gender) {

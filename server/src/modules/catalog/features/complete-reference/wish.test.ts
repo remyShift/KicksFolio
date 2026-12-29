@@ -91,7 +91,7 @@ describe('wishing a reference without a picture', () => {
 	});
 
 	it('uses its SKU when it has one', async () => {
-		source.bySku.mockResolvedValue(RUNNER);
+		source.bySku.mockResolvedValue({ ...RUNNER, barcodes: [] });
 		const id = await given({ model: 'Runner', sku: 'TEST01-001' });
 
 		expect(await wished(id)).toMatchObject({ imageUrl: PICTURE });

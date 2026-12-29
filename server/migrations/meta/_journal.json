@@ -71,6 +71,13 @@
       "when": 1798490915501,
       "tag": "0009_picture_searched_at",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798503237830,
+      "tag": "0010_sneaker_barcodes",
+      "breakpoints": true
     }
   ]
 }

@@ -2,11 +2,14 @@ import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
 import { BusinessError } from '../../../kernel/business-error';
 
+/** `barcodes` are those of every size, as the source writes them. */
+export type SourcedReference = FoundReference & { barcodes: string[] };
+
 /** Who knows the sneakers that are not in the catalogue yet. */
 export type SneakerSource = {
 	/** Both give null when nothing matches. */
-	bySku(sku: string): Promise<FoundReference | null>;
-	byBarcode(barcode: string): Promise<FoundReference | null>;
+	bySku(sku: string): Promise<SourcedReference | null>;
+	byBarcode(barcode: string): Promise<SourcedReference | null>;
 	/** What looks like this name, the closest first. */
 	byName(name: string): Promise<FoundReference[]>;
 };

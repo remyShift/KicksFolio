@@ -23,8 +23,12 @@ export type NewReference = {
 /** The catalogue, shared by everyone. */
 export type References = {
 	bySku(sku: string): Promise<Reference | null>;
+	/** Of any size. */
+	byBarcode(barcode: string): Promise<Reference | null>;
 	/** Does nothing when a reference already has this SKU. */
 	add(reference: NewReference): Promise<void>;
+	/** For the reference with this SKU. A barcode stays with the first one that had it. */
+	keepBarcodes(sku: string, barcodes: string[]): Promise<void>;
 	/**
 	 * The oldest first. Until the end of the transaction, nobody else can claim them, nor
 	 * so add one.

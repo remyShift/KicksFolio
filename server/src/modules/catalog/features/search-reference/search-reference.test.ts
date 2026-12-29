@@ -5,13 +5,15 @@ import { createMemoryReferences } from '../../infra/memory-references';
 import { searchReference } from './search-reference';
 
 const BARCODE = '0123456789012';
+const ANOTHER_SIZE = '0123456789029';
+const SOURCED = { ...RUNNER, barcodes: [ANOTHER_SIZE] };
 
 function setUp() {
 	const source = {
 		bySku: vi.fn<SneakerSource['bySku']>(async (sku) =>
-			sku === RUNNER.sku ? RUNNER : null
+			sku === RUNNER.sku ? SOURCED : null
 		),
-		byBarcode: vi.fn<SneakerSource['byBarcode']>(async () => RUNNER),
+		byBarcode: vi.fn<SneakerSource['byBarcode']>(async () => SOURCED),
 		byName: vi.fn<SneakerSource['byName']>(),
 	};
 	const maySearch = vi.fn(async (_accountId: string) => true);
@@ -42,6 +44,46 @@ describe('searching a reference', () => {
 		expect(await references.bySku(RUNNER.sku!)).toMatchObject({
 			model: RUNNER.model,
 		});
+	});
+
+	it.each([
+		['the barcode scanned', BARCODE],
+		['the barcode of another size', ANOTHER_SIZE],
+	])('asks nothing for %s once the model is found', async (_, barcode) => {
+		const { search, source, maySearch } = setUp();
+		await search('ada', { barcode: BARCODE });
+		maySearch.mockResolvedValue(false);
+
+		expect(await search('bob', { barcode })).toEqual({
+			...RUNNER,
+			estimatedValue: null,
+		});
+
+		expect(source.byBarcode).toHaveBeenCalledTimes(1);
+	});
+
+	it('knows the barcodes of a model found by its SKU', async () => {
+		const { search, source } = setUp();
+		await search('ada', { sku: RUNNER.sku! });
+
+		expect(await search('ada', { barcode: ANOTHER_SIZE })).not.toBeNull();
+
+		expect(source.byBarcode).not.toHaveBeenCalled();
+	});
+
+	it('learns the barcodes of a model that was already in the catalogue', async () => {
+		const { search, source, references } = setUp();
+		await references.add({
+			...RUNNER,
+			brandId: 1,
+			sku: RUNNER.sku!,
+			gender: 'men',
+		});
+
+		await search('ada', { barcode: BARCODE });
+		await search('ada', { barcode: BARCODE });
+
+		expect(source.byBarcode).toHaveBeenCalledTimes(1);
 	});
 
 	it('gives null when nobody knows it', async () => {
