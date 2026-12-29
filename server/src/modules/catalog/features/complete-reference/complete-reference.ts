@@ -30,9 +30,14 @@ export function completeReference({
 	maySearch,
 }: Ports): CompleteReference {
 	/** A search by name gives neither the description, nor the price, nor the barcodes. */
-	async function readWhole(sku: string): Promise<SourcedReference | null> {
+	async function readWhole(
+		accountId: string,
+		sku: string
+	): Promise<SourcedReference | null> {
 		try {
-			return await source.bySku(sku);
+			return (await maySearch(accountId))
+				? await source.bySku(sku)
+				: null;
 		} catch (error) {
 			// The picture is already found. The source logs its own failures.
 			if (!(error instanceof BusinessError)) console.error(error);
@@ -70,12 +75,16 @@ export function completeReference({
 				known?.description ??
 				found.description;
 			const sourced =
-				bySku ?? (sku && !description ? await readWhole(sku) : null);
+				bySku ??
+				(sku && !description ? await readWhole(accountId, sku) : null);
 
 			await references.complete(referenceId, {
 				imageUrl: sourced?.imageUrl ?? found.imageUrl,
 				description: description ?? sourced?.description ?? null,
-				sku,
+				// Someone may have added it to the catalogue while the source answered.
+				sku:
+					reference.sku ??
+					(sku && !(await references.bySku(sku)) ? sku : null),
 			});
 			if (sku && sourced) {
 				await references.keepBarcodes(sku, sourced.barcodes);
