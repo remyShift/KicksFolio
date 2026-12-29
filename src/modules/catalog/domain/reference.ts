@@ -11,10 +11,6 @@ export type Reference = {
 	imageUrl: string | null;
 };
 
-/** The search takes the brand out of a title, so "Jordan 4 Retro" is also known as "4 Retro". */
-const withoutItsBrand = (model: string) =>
-	model.replace(new RegExp(`\\b${BRAND_IN_ITS_MODELS}\\b`, 'i'), '');
-
 /** "Air Force 1 '07" is "air  force 1 ’07", however its owner, or their phone, types it. */
 export function isSameModel(one: string, other: string): boolean {
 	const normalize = (model: string) =>
@@ -90,5 +86,19 @@ export function isMisspelling(one: string, other: string): boolean {
 		) &&
 		mistakes.reduce((total, count) => total + count, 0) <=
 			Math.min(mistakesAllowed(a, b), MOST_MISTAKES)
+	);
+}
+
+/**
+ * The search used to take only "Jordan" out: "Jordan 4 Retro" is in the catalogue as "4 Retro",
+ * and "Air Jordan 1 Mid" as "Air  1 Mid", with the two spaces that were around it.
+ */
+function withoutItsBrand(model: string): string {
+	return model.replace(
+		new RegExp(
+			`\\b(?:air\\s+)?${BRAND_IN_ITS_MODELS}\\b|^air(?=\\s{2}\\d)`,
+			'i'
+		),
+		''
 	);
 }
