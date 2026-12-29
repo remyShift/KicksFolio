@@ -29,7 +29,7 @@ export const collectionItems = pgTable(
 			.references(() => products.id),
 		condition: integer().notNull(),
 		status: text({ enum: ['rocking', 'selling', 'stocking'] }).notNull(),
-		/** In euros. Null when unknown, 0 for a gift. */
+		/** In dollars, like the estimated value. Null when unknown, 0 for a gift. */
 		pricePaid: numeric({ precision: 10, scale: 2, mode: 'number' }),
 		estimatedValue: numeric({ precision: 10, scale: 2, mode: 'number' }),
 		addedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
