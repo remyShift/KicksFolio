@@ -10,6 +10,7 @@ import {
 import {
 	AddItemForm,
 	EditItemForm,
+	type Item,
 	ItemDetails,
 	useItems,
 	useRemoveItem,
@@ -130,10 +131,11 @@ function Step() {
 			);
 		case 'item': {
 			// What the screen showed may have been edited since.
-			const shown = (step.shown ?? mine).map(
-				(item) => mine.find(({ id }) => id === item.id) ?? item
-			);
-			const { item } = step;
+			// A shared link also hides what only the owner may see.
+			const latest = (item: Item) =>
+				mine.find(({ id }) => id === item.id) ?? item;
+			const shown = (step.shown ?? mine).map(latest);
+			const item = latest(step.item);
 			const around = neighboursOf(shown, ({ id }) => id === item.id);
 			return (
 				<>
