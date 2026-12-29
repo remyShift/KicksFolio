@@ -6,9 +6,11 @@ import { createRouter, type ReadAccount, type Route } from './http/route';
 import type { CountWithin } from './kernel/limit';
 
 type Dependencies = {
-	/** Under /api/auth. */
-	answerAuth: RequestHandler;
-	readAccount: ReadAccount;
+	auth: {
+		/** Everything under /api/auth: signing up, in and out, and deleting the account. */
+		answer: RequestHandler;
+		readAccount: ReadAccount;
+	};
 	countWithin: CountWithin;
 	/** Under /v1. */
 	routes: Route[];
@@ -18,8 +20,7 @@ type Dependencies = {
 };
 
 export function createApp({
-	answerAuth,
-	readAccount,
+	auth,
 	countWithin,
 	routes,
 	pages,
@@ -29,10 +30,10 @@ export function createApp({
 
 	app.disable('x-powered-by');
 	// Before express.json(): it reads the body itself.
-	app.all('/api/auth/*splat', answerAuth);
+	app.all('/api/auth/*splat', auth.answer);
 	app.use(express.json());
 	const access = {
-		readAccount,
+		readAccount: auth.readAccount,
 		countCall: countCallsWith(countWithin),
 	};
 	app.use('/v1', createRouter(routes, access));
