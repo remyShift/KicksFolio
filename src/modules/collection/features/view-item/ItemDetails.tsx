@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { formatSize } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
@@ -23,6 +23,7 @@ type ItemDetailsProps = {
 
 export function ItemDetails({ item, action }: ItemDetailsProps) {
 	const colors = useColors();
+	const { fontScale } = useWindowDimensions();
 	const isDark = useIsDark();
 	const { t } = useTranslation();
 	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
@@ -106,7 +107,10 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 				/>
 
 				{item.pricePaid !== null && (
-					<View className="flex-row items-center justify-between bg-surface rounded-md py-1 px-2">
+					<View
+						testID="price-paid"
+						className="flex-row flex-wrap items-center justify-between gap-x-2 bg-surface rounded-md py-1 px-2"
+					>
 						<AppText>{t('collection.fields.price_paid')}</AppText>
 						<AppText variant="label-small">
 							{formatPrice(item.pricePaid)}
@@ -115,7 +119,8 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 				)}
 
 				<View
-					style={{ height: 150 }}
+					style={{ height: 150 * fontScale }}
+					testID="description"
 					className="bg-surface/60 rounded-md p-2 mt-2"
 				>
 					<Text className="font-open-sans-bold text-ink">

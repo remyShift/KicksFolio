@@ -86,6 +86,23 @@ describe('SharedCollectionView', () => {
 		expect(screen.getByText('Back')).toBeOnTheScreen();
 	});
 
+	it('keeps its messages off the edges of the screen, however large the text', async () => {
+		const { open, show } = await setup();
+		open.mockReturnValue(new Promise(() => {}));
+		const { unmount } = await show();
+		expect(screen.getByTestId('opening').props.className).toContain('px-6');
+		expect(
+			screen.getByText('Loading shared collection...').props.className
+		).toContain('text-center');
+		await unmount();
+
+		open.mockRejectedValue(new Error('offline'));
+		await show();
+		expect(
+			(await screen.findByTestId('not-opened')).props.className
+		).toContain('px-6');
+	});
+
 	it('opens at the next try, once the server can be reached', async () => {
 		const { open, show } = await setup();
 		open.mockRejectedValueOnce(new UnreachableError());

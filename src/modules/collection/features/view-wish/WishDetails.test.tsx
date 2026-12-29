@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Dimensions, StyleSheet, Text } from 'react-native';
 
 import { act, render, screen } from '@testing-library/react-native';
 import { colorScheme } from 'nativewind';
@@ -33,6 +33,20 @@ describe('WishDetails', () => {
 		await show(SAMBA);
 
 		expect(screen.getByTestId('photo').props.contentFit).toBe('contain');
+	});
+
+	it('gives the description more room with large text', async () => {
+		const { fontScale } = Dimensions.get('window');
+		expect(fontScale).toBeGreaterThan(1);
+
+		await show(SAMBA);
+
+		expect(
+			StyleSheet.flatten(screen.getByTestId('description').props.style)
+		).toMatchObject({
+			minHeight: 100 * fontScale,
+			maxHeight: 250 * fontScale,
+		});
 	});
 
 	it('shows the description without its HTML tags', async () => {
