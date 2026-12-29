@@ -32,7 +32,12 @@ import {
 import { createDrizzleDevices } from '../modules/notifications/infra/drizzle-devices';
 import { createDrizzleInbox } from '../modules/notifications/infra/drizzle-inbox';
 import { readUsernameIn } from '../modules/notifications/infra/drizzle-usernames';
-import { sharePageRoute, sharingRoutes } from '../modules/sharing/routes';
+import {
+	createLinkRoute,
+	openLinkRoute,
+	sharePageRoute,
+} from '../modules/sharing';
+import { createDrizzleShareLinks } from '../modules/sharing/infra/drizzle-share-links';
 import {
 	followRoutes,
 	listFollowedRoute,
@@ -67,6 +72,7 @@ export function createRoutes(dependencies: {
 	const devices = createDrizzleDevices(database);
 	const collectors = createDrizzleCollectors(dependencies);
 	const follows = createDrizzleFollows(database);
+	const links = createDrizzleShareLinks(dependencies);
 	const notifier = createNotifier({
 		inbox,
 		devices,
@@ -110,7 +116,8 @@ export function createRoutes(dependencies: {
 		listWishesRoute(wishes),
 		addWishRoute({ wishes, complete }),
 		removeWishRoute(wishes),
-		...sharingRoutes({ ...dependencies, items }),
+		createLinkRoute(links),
+		openLinkRoute({ links, items }),
 		searchCollectorsRoute(collectors),
 		...visitCollectorRoutes({ collectors, items }),
 		listFollowedRoute(collectors),
@@ -128,7 +135,7 @@ export const createPages = (dependencies: {
 	files: Files;
 }): Route[] => [
 	sharePageRoute({
-		...dependencies,
+		links: createDrizzleShareLinks(dependencies),
 		items: createDrizzleItems(dependencies),
 	}),
 ];

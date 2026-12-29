@@ -17,6 +17,11 @@ describe('server boundaries', () => {
 		['the domain of the app', useCase, '@/modules/catalog/domain/brand'],
 		['zod in a route', route, 'zod'],
 		['http/ in a route', route, '../../../../http/route'],
+		[
+			'http/ in the page of a route',
+			'modules/sharing/features/open-link/page.ts',
+			'../../../../http/html',
+		],
 		['the domain of the app in a domain', domain, '@/kernel/shoe-size'],
 		['a database package in infra/', adapter, 'drizzle-orm'],
 		['the database in infra/', adapter, '../../../database/database'],

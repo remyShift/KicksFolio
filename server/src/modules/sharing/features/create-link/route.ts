@@ -1,0 +1,32 @@
+import { z } from 'zod';
+
+import { ITEM_STATUSES } from '@/modules/collection/domain/item';
+
+import type { Route } from '../../../../http/route';
+import { parse } from '../../../../http/validation';
+import type { ShareLinks } from '../../domain/share-links';
+import { createLink } from './create-link';
+
+const atMost50 = <T extends z.ZodType>(value: T) => z.array(value).max(50);
+
+const filtersSchema = z.object({
+	brands: atMost50(z.string().max(100)),
+	sizes: atMost50(z.number()),
+	conditions: atMost50(z.int()),
+	statuses: atMost50(z.enum(ITEM_STATUSES)),
+});
+
+export function createLinkRoute(links: ShareLinks): Route {
+	const create = createLink(links);
+
+	return {
+		method: 'post',
+		path: '/share-links',
+		access: 'account',
+		limit: { calls: 60, seconds: 3600 },
+		handle: async (req, res, account) => {
+			const filters = parse(filtersSchema, req.body);
+			res.status(201).json({ token: await create(account.id, filters) });
+		},
+	};
+}

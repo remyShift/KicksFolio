@@ -12,9 +12,6 @@ export const NOT_LAYERED_YET = [
 	'modules/account/profile.ts',
 	'modules/account/routes.ts',
 	'modules/account/schema.ts',
-	'modules/sharing/routes.ts',
-	'modules/sharing/schema.ts',
-	'modules/sharing/share-page.ts',
 ];
 
 const LAYERS = ['domain', 'features', 'infra', 'index'];
@@ -25,7 +22,9 @@ const WITHOUT_CONTEXT = ['http', 'files', 'email', 'github', 'database'];
 
 const SHARED_ADAPTERS = ['files', 'email', 'github'];
 
-const isRoute = (file) => path.posix.basename(file) === 'route.ts';
+/** `page.ts` is the HTML that a route answers with. */
+const isRoute = (file) =>
+	['route.ts', 'page.ts'].includes(path.posix.basename(file));
 const isTest = (file) =>
 	/\.(test|contract)\.ts$/.test(file) ||
 	path.posix.basename(file).startsWith('test-');
