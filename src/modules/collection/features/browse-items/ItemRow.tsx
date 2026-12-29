@@ -32,6 +32,7 @@ export function ItemRow({ item, onOpen, onRemove }: ItemRowProps) {
 	return (
 		<SwipeableRow
 			actionCount={onRemove ? 2 : 1}
+			onPress={onOpen}
 			renderActions={(closeRow) => (
 				<View className="flex-row absolute top-0 left-0 right-0 bottom-0 justify-end items-center bg-surface-muted gap-1">
 					{onRemove && (

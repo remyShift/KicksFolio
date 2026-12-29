@@ -81,6 +81,20 @@ describe('ItemsView', () => {
 			showAs('list');
 		});
 
+		it('opens an item when its row is pressed', async () => {
+			const { onOpen } = await setup();
+
+			await fireEvent.press(
+				screen.getByRole('button', { name: /Air Max 90/ })
+			);
+
+			expect(onOpen).toHaveBeenCalledWith(AIR_MAX, [
+				JORDAN,
+				AIR_MAX,
+				PEGASUS,
+			]);
+		});
+
 		it('sorts, and reverses on a second press', async () => {
 			await setup();
 
