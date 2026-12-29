@@ -26,4 +26,20 @@ export function itBehavesLikeASearchCount(
 
 		expect(await count.overLast(31)).toBe(24);
 	});
+
+	it('remembers the last time the source refused, without counting it', async () => {
+		const count = await create([]);
+		expect(await count.lastRefusal()).toBeNull();
+
+		await count.refuse();
+
+		expect(
+			Date.now() - (await count.lastRefusal())!.getTime()
+		).toBeLessThan(60_000);
+		expect(await count.overLast(31)).toBe(0);
+
+		await count.add();
+		await count.refuse();
+		expect(await count.overLast(31)).toBe(1);
+	});
 }

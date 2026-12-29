@@ -1,0 +1,1 @@
+ALTER TABLE "kicksdb_calls" ADD COLUMN "refused_at" timestamp with time zone;

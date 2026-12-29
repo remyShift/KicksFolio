@@ -16,6 +16,7 @@ function setUp() {
 		),
 		byBarcode: vi.fn<SneakerSource['byBarcode']>(async () => SOURCED),
 		byName: vi.fn<SneakerSource['byName']>(),
+		isPaused: async () => false,
 	};
 	const maySearch = vi.fn(async (_accountId: string) => true);
 	const references = createMemoryReferences();

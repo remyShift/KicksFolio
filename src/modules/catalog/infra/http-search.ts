@@ -26,5 +26,12 @@ export function createHttpSearch(server: Server): ReferenceSearch {
 	return {
 		bySku: (sku) => searchBy('sku', sku),
 		byBarcode: (barcode) => searchBy('barcode', barcode),
+		isPaused: async () => {
+			const answer = await server.call<{ isPaused: boolean }>(
+				'GET',
+				'/v1/references/search/pause'
+			);
+			return answer.isPaused;
+		},
 	};
 }

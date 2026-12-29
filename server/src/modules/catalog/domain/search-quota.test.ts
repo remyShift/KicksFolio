@@ -19,6 +19,7 @@ const answering: SneakerSource = {
 	bySku: async () => SOURCED,
 	byBarcode: async () => SOURCED,
 	byName: async () => [RUNNER],
+	isPaused: async () => false,
 };
 
 const warnOwner = vi.fn<WarnOwner>();
@@ -197,6 +198,55 @@ describe('the owner', () => {
 			calls: 1,
 			seconds: 86_400,
 		});
+	});
+});
+
+describe('the pause', () => {
+	const empty = {
+		...answering,
+		bySku: async () => {
+			throw searchesUsedUp();
+		},
+	};
+	afterEach(() => vi.useRealTimers());
+
+	it('starts when our limit is reached', async () => {
+		const isPausedAfter = (searches: number) =>
+			withinMonthlyQuota(
+				answering,
+				createMemorySearchCount([{ daysAgo: 0, searches }]),
+				warnOwner
+			).isPaused();
+
+		expect(await isPausedAfter(MONTHLY_SEARCHES - 1)).toBe(false);
+		expect(await isPausedAfter(MONTHLY_SEARCHES)).toBe(true);
+		expect(warnOwner).not.toHaveBeenCalled();
+	});
+
+	it('starts when the source has no more credits, for an hour', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		const source = withinMonthlyQuota(
+			empty,
+			createMemorySearchCount(),
+			warnOwner
+		);
+		expect(await source.isPaused()).toBe(false);
+
+		await expect(source.bySku('TEST01-001')).rejects.toThrow();
+
+		expect(await source.isPaused()).toBe(true);
+		vi.setSystemTime(Date.now() + 61 * 60_000);
+		expect(await source.isPaused()).toBe(false);
+	});
+
+	it('comes from the source too', async () => {
+		const source = withinMonthlyQuota(
+			{ ...answering, isPaused: async () => true },
+			createMemorySearchCount(),
+			warnOwner
+		);
+
+		expect(await source.isPaused()).toBe(true);
 	});
 });
 

@@ -25,4 +25,10 @@ export function itBehavesLikeAReferenceSearch(
 		expect(await search.bySku('NOPE-000')).toBeNull();
 		expect(await search.byBarcode('9999999999999')).toBeNull();
 	});
+
+	it('is not paused while it answers', async () => {
+		const search = await create();
+
+		expect(await search.isPaused()).toBe(false);
+	});
 }

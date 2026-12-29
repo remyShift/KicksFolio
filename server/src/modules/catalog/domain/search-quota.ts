@@ -14,6 +14,9 @@ export const WARNING_SEARCHES = 480;
 /** Rather than the calendar month, since the month of the plan can start on any day. */
 const MONTH_IN_DAYS = 31;
 
+/** The source does not say when it has credits again: someone then tries. */
+const PAUSE = 60 * 60_000;
+
 /** For one account, since everyone shares the searches of the month. */
 export const DAILY_SEARCHES: Limit = { calls: 100, seconds: 86_400 };
 
@@ -22,6 +25,9 @@ export type SearchCount = {
 	/** Today is the last of these days. */
 	overLast(days: number): Promise<number>;
 	add(): Promise<void>;
+	/** The source has no more credits. */
+	refuse(): Promise<void>;
+	lastRefusal(): Promise<Date | null>;
 };
 
 /** Counts this search, and says whether the account still had the right to it. */
@@ -102,6 +108,7 @@ export function withinMonthlyQuota(
 		} catch (error) {
 			// A refusal costs nothing. Another failure may have come after the source answered.
 			if (isSourceEmpty(error)) {
+				await count.refuse();
 				await warn({ level: 'source_empty', searches: past });
 			} else {
 				await countIt();
@@ -112,7 +119,17 @@ export function withinMonthlyQuota(
 		return answer;
 	}
 
+	async function isPaused() {
+		if ((await count.overLast(MONTH_IN_DAYS)) >= MONTHLY_SEARCHES) {
+			return true;
+		}
+		const refusal = await count.lastRefusal();
+		if (refusal && Date.now() - refusal.getTime() < PAUSE) return true;
+		return source.isPaused();
+	}
+
 	return {
+		isPaused,
 		bySku: (sku) => counted(() => source.bySku(sku)),
 		byBarcode: (barcode) => counted(() => source.byBarcode(barcode)),
 		byName: (name) => counted(() => source.byName(name)),

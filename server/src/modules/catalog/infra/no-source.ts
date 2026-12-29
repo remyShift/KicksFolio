@@ -14,4 +14,5 @@ export const noSource: SneakerSource = {
 	byName: async () => {
 		throw searchUnavailable();
 	},
+	isPaused: async () => true,
 };

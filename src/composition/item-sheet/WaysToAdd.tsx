@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { useIsSearchPaused } from '@/modules/catalog';
 import { MainButton } from '@/ui/buttons/MainButton';
 
 type WaysToAddProps = {
@@ -11,10 +12,11 @@ type WaysToAddProps = {
 
 export function WaysToAdd({ onSku, onBarcode, onManually }: WaysToAddProps) {
 	const { t } = useTranslation();
+	const isPaused = useIsSearchPaused();
 	const ways = [
-		{ name: 'bySearch', onChoose: onSku },
-		{ name: 'byBarcode', onChoose: onBarcode },
-		{ name: 'manually', onChoose: onManually },
+		{ name: 'bySearch', onChoose: onSku, isPaused },
+		{ name: 'byBarcode', onChoose: onBarcode, isPaused },
+		{ name: 'manually', onChoose: onManually, isPaused: false },
 	] as const;
 
 	return (
@@ -26,7 +28,7 @@ export function WaysToAdd({ onSku, onBarcode, onManually }: WaysToAddProps) {
 				{t('collection.modal.descriptions.howProceed')}
 			</Text>
 			<View className="flex justify-center items-center gap-8">
-				{ways.map(({ name, onChoose }) => (
+				{ways.map(({ name, onChoose, isPaused: isUnavailable }) => (
 					<View
 						key={name}
 						className="flex-col justify-center items-center gap-2 px-6"
@@ -34,9 +36,12 @@ export function WaysToAdd({ onSku, onBarcode, onManually }: WaysToAddProps) {
 						<MainButton
 							onPress={onChoose}
 							content={t(`collection.modal.buttons.${name}`)}
+							isUnavailable={isUnavailable}
 						/>
 						<Text className="font-open-sans-bold text-sm text-center text-gray-900">
-							{t(`collection.modal.descriptions.${name}`)}
+							{t(
+								`collection.modal.descriptions.${isUnavailable ? 'paused' : name}`
+							)}
 						</Text>
 					</View>
 				))}

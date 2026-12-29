@@ -137,7 +137,11 @@ describe('ItemSheet', () => {
 		const noSearch = async () => {
 			throw new SearchUnavailable();
 		};
-		const search = { bySku: noSearch, byBarcode: noSearch };
+		const search = {
+			bySku: noSearch,
+			byBarcode: noSearch,
+			isPaused: async () => false,
+		};
 		const NO_SEARCH = expect.objectContaining({
 			text1: 'The search is taking a break',
 		});
@@ -211,6 +215,49 @@ describe('ItemSheet', () => {
 				expect(toast).not.toHaveBeenCalledWith(NO_SEARCH);
 			}
 		);
+
+		describe('while the search is paused', () => {
+			const paused = { ...search, isPaused: async () => true };
+			const button = (name: string) =>
+				screen.getByRole('button', { name });
+
+			it('offers only the form by hand, and says why', async () => {
+				await setup({ name: 'waysToAdd' }, { search: paused });
+
+				expect(
+					await screen.findAllByText('Under maintenance, back soon.')
+				).toHaveLength(2);
+				for (const way of ['Search', 'Barcode']) {
+					expect(button(way)).toBeDisabled();
+					await fireEvent(screen.getByText(way), 'touchEnd');
+				}
+				expect(useSheet.getState().step).toEqual({ name: 'waysToAdd' });
+
+				expect(button('Manually')).toBeEnabled();
+				await fireEvent(screen.getByText('Manually'), 'touchEnd');
+				expect(screen.getByText('Add a photo')).toBeOnTheScreen();
+			});
+
+			it('shows these ways instead of the camera', async () => {
+				await setup({ name: 'barcode' }, { search: paused });
+
+				expect(await screen.findByText('Manually')).toBeOnTheScreen();
+				expect(screen.queryByTestId('camera')).toBeNull();
+			});
+
+			it('offers everything when nobody can tell', async () => {
+				const isPaused = async () => {
+					throw new Error('offline');
+				};
+				await setup(
+					{ name: 'waysToAdd' },
+					{ search: { ...search, isPaused } }
+				);
+
+				expect(button('Search')).toBeEnabled();
+				expect(button('Barcode')).toBeEnabled();
+			});
+		});
 
 		it('forgets what was found when going back', async () => {
 			await findRunner();

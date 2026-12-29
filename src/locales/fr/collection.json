@@ -80,6 +80,7 @@
 			"howProceed": "Comment veux-tu procéder ?",
 			"bySearch": "Précharges les informations de ta sneaker à partir d'une requête (SKU, modèle...).",
 			"byBarcode": "Scannes le code-barres de ta sneaker pour précharger les informations.",
+			"paused": "En maintenance, bientôt de retour.",
 			"manually": "Tu fournis les informations de ta sneaker manuellement dans un formulaire.",
 			"skuNote": "NB : Pour les SKU de Nike, n'oublie pas le '-' et les 3 chiffres qui suivent.",
 			"addImages": "Ajoutes 1 à 3 photos de ta sneaker pour commencer.",

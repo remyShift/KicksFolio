@@ -12,6 +12,8 @@ export type SneakerSource = {
 	byBarcode(barcode: string): Promise<SourcedReference | null>;
 	/** What looks like this name, the closest first. */
 	byName(name: string): Promise<FoundReference[]>;
+	/** Whether it surely cannot answer for now. Costs nothing. */
+	isPaused(): Promise<boolean>;
 };
 
 /** What a source throws when it cannot answer. */

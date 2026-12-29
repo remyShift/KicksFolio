@@ -19,6 +19,7 @@ const source = {
 	bySku: vi.fn<SneakerSource['bySku']>(),
 	byBarcode: vi.fn<SneakerSource['byBarcode']>(),
 	byName: vi.fn<SneakerSource['byName']>(),
+	isPaused: async () => false,
 };
 
 let database: Database;

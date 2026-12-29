@@ -51,7 +51,13 @@ async function setup(found: FoundReference | null = FOUND, sku?: string) {
 	const onAdded = jest.fn();
 	const onBack = jest.fn();
 	await renderInCollection(
-		<CatalogProvider search={{ bySku, byBarcode: async () => null }}>
+		<CatalogProvider
+			search={{
+				bySku,
+				byBarcode: async () => null,
+				isPaused: async () => false,
+			}}
+		>
 			<AddItemForm
 				found={found}
 				sku={sku}

@@ -11,3 +11,4 @@ export {
 export { BarcodeSearch } from './features/search-by-barcode/BarcodeSearch';
 export { SkuSearch } from './features/search-by-sku/SkuSearch';
 export { CatalogProvider, useReferenceSearch } from './shared/CatalogProvider';
+export { useIsSearchPaused } from './shared/use-is-search-paused';

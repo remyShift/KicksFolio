@@ -8,6 +8,8 @@ type MainButtonProps = {
 	content: string;
 	onPress: () => void;
 	isDisabled?: boolean;
+	/** Greyed too: it does nothing for now, unlike a form being sent. */
+	isUnavailable?: boolean;
 	/** Half of its row otherwise. */
 	isWide?: boolean;
 	/** For the choice that is not the main one. */
@@ -17,17 +19,21 @@ type MainButtonProps = {
 export function MainButton({
 	content,
 	onPress,
-	isDisabled = false,
+	isUnavailable = false,
+	isDisabled = isUnavailable,
 	isWide = false,
 	isOutlined = false,
 }: MainButtonProps) {
 	const { style, gesture } = usePressScale(isDisabled);
+	const background = isUnavailable
+		? 'bg-gray-400'
+		: isOutlined
+			? 'border border-primary'
+			: 'bg-primary';
 
 	return (
 		<Animated.View
-			className={`p-2 rounded-md ${isWide ? 'w-full' : 'w-1/2'} ${
-				isOutlined ? 'border border-primary' : 'bg-primary'
-			}`}
+			className={`p-2 rounded-md ${isWide ? 'w-full' : 'w-1/2'} ${background}`}
 			style={style}
 			testID="main-button"
 		>

@@ -18,6 +18,8 @@ export class SearchUnavailable extends Error {
 export type ReferenceSearch = {
 	bySku(sku: string): Promise<FoundReference | null>;
 	byBarcode(barcode: string): Promise<FoundReference | null>;
+	/** Whether it surely finds nothing new for now, such as without any credit left. */
+	isPaused(): Promise<boolean>;
 };
 
 /** The way a SKU is written in the catalogue. */

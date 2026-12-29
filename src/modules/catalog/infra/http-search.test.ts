@@ -33,4 +33,13 @@ describe('HTTP search', () => {
 			);
 		}
 	);
+
+	it('is paused when the server says so', async () => {
+		const call = jest.fn().mockResolvedValue({ isPaused: true });
+		const search = createHttpSearch({ call } as unknown as Server);
+
+		expect(await search.isPaused()).toBe(true);
+
+		expect(call).toHaveBeenCalledWith('GET', '/v1/references/search/pause');
+	});
 });

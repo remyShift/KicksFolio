@@ -84,6 +84,20 @@ describe('HTTP search', () => {
 	);
 });
 
+describe('the pause of the search', () => {
+	const isPaused = async () =>
+		(await api.call('/v1/references/search/pause', { cookie: ada })).json();
+
+	it('is told to the app, without asking the source', async () => {
+		expect(await isPaused()).toEqual({ isPaused: false });
+		expect(pckt.requests).toEqual([]);
+
+		// Without a key, nothing outside the catalogue can be found.
+		api = await startApi(database);
+		expect(await isPaused()).toEqual({ isPaused: true });
+	});
+});
+
 describe('the search', () => {
 	it('asks the source once, then answers from the catalogue', async () => {
 		const first = await (await search('sku=TEST01-001')).json();

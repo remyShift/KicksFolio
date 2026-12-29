@@ -6,6 +6,7 @@ import { accountRoutes } from '../modules/account/routes';
 import {
 	completeReference,
 	dailyQuota,
+	searchPauseRoute,
 	searchReferenceRoute,
 	type SneakerSource,
 } from '../modules/catalog';
@@ -55,6 +56,7 @@ export function createRoutes(dependencies: {
 		health,
 		...accountRoutes(dependencies),
 		searchReferenceRoute(catalog),
+		searchPauseRoute(source),
 		...collectionRoutes({ ...dependencies, notifier }),
 		listWishesRoute(wishes),
 		addWishRoute({ wishes, complete }),

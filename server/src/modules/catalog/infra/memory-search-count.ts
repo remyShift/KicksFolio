@@ -5,6 +5,7 @@ export function createMemorySearchCount(
 	past: { daysAgo: number; searches: number }[] = []
 ): SearchCount {
 	const all = [...past];
+	let refusedAt: Date | null = null;
 
 	return {
 		overLast: async (days) =>
@@ -14,5 +15,9 @@ export function createMemorySearchCount(
 		async add() {
 			all.push({ daysAgo: 0, searches: 1 });
 		},
+		async refuse() {
+			refusedAt = new Date();
+		},
+		lastRefusal: async () => refusedAt,
 	};
 }

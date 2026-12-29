@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -6,6 +8,7 @@ import {
 	BarcodeSearch,
 	type FoundReference,
 	SkuSearch,
+	useIsSearchPaused,
 } from '@/modules/catalog';
 import {
 	AddItemForm,
@@ -37,6 +40,17 @@ export function SheetContent() {
 
 /** The sheet may be closed, or show something else, once a form is saved. */
 const stepNow = () => useSheet.getState().step;
+
+/** The tab bar opens the camera without passing by the ways to add. */
+function UnlessPaused({
+	children,
+	instead,
+}: {
+	children: ReactNode;
+	instead: ReactNode;
+}) {
+	return useIsSearchPaused() ? instead : children;
+}
 
 function Step() {
 	const { t } = useTranslation();
@@ -70,15 +84,17 @@ function Step() {
 	const wishButton = (referenceId: string) =>
 		profile && <WishButton referenceId={referenceId} />;
 
+	const ways = (
+		<WaysToAdd
+			onSku={() => open({ name: 'sku' })}
+			onBarcode={() => open({ name: 'barcode' })}
+			onManually={() => addByHand()}
+		/>
+	);
+
 	switch (step?.name) {
 		case 'waysToAdd':
-			return (
-				<WaysToAdd
-					onSku={() => open({ name: 'sku' })}
-					onBarcode={() => open({ name: 'barcode' })}
-					onManually={() => addByHand()}
-				/>
-			);
+			return ways;
 		case 'sku':
 			return (
 				<SkuSearch
@@ -89,11 +105,13 @@ function Step() {
 			);
 		case 'barcode':
 			return (
-				<BarcodeSearch
-					onFound={addFound}
-					onUnavailable={() => goOnByHand()}
-					onBack={backToStart}
-				/>
+				<UnlessPaused instead={ways}>
+					<BarcodeSearch
+						onFound={addFound}
+						onUnavailable={() => goOnByHand()}
+						onBack={backToStart}
+					/>
+				</UnlessPaused>
 			);
 		case 'add':
 			return (

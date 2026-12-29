@@ -96,4 +96,6 @@ export const sneakerBarcodes = pgTable(
 export const sourceCalls = pgTable('kicksdb_calls', {
 	day: date().primaryKey(),
 	calls: integer().notNull(),
+	/** The last time it said that we have no more credits. */
+	refusedAt: timestamp({ withTimezone: true }),
 });

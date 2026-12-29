@@ -15,4 +15,7 @@ export {
 	completeReference,
 } from './features/complete-reference/complete-reference';
 export { findOrCreateReference } from './features/find-or-create-reference/find-or-create-reference';
-export { searchReferenceRoute } from './features/search-reference/route';
+export {
+	searchPauseRoute,
+	searchReferenceRoute,
+} from './features/search-reference/route';

@@ -155,6 +155,7 @@ export function createPckt(
 		byBarcode: (barcode) =>
 			orUnavailable(findFirst('barcodes', waysToWrite(barcode))),
 		byName: (name) => orUnavailable(findByName(name)),
+		isPaused: async () => false,
 	};
 }
 

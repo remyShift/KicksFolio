@@ -1,4 +1,4 @@
-import { gt, sql } from 'drizzle-orm';
+import { desc, gt, isNotNull, sql } from 'drizzle-orm';
 
 import type { Database } from '../../../database/database';
 import type { SearchCount } from '../domain/search-quota';
@@ -28,6 +28,27 @@ export function createDrizzleSearchCount(database: Database): SearchCount {
 					target: sourceCalls.day,
 					set: { calls: sql`${sourceCalls.calls} + 1` },
 				});
+		},
+
+		async refuse() {
+			const refusedAt = new Date();
+			await database
+				.insert(sourceCalls)
+				.values({ day: today, calls: 0, refusedAt })
+				.onConflictDoUpdate({
+					target: sourceCalls.day,
+					set: { refusedAt },
+				});
+		},
+
+		async lastRefusal() {
+			const [last] = await database
+				.select({ refusedAt: sourceCalls.refusedAt })
+				.from(sourceCalls)
+				.where(isNotNull(sourceCalls.refusedAt))
+				.orderBy(desc(sourceCalls.day))
+				.limit(1);
+			return last?.refusedAt ?? null;
 		},
 	};
 }

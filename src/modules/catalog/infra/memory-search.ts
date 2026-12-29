@@ -15,5 +15,6 @@ export function createMemorySearch(
 		bySku,
 		byBarcode: async (barcode) =>
 			barcodes[barcode] ? bySku(barcodes[barcode]) : null,
+		isPaused: async () => false,
 	};
 }
