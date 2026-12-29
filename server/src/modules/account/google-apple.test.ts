@@ -1,7 +1,8 @@
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { cookieOf, startApi } from '../../test-api';
-import { accounts, users } from './infra/schema';
+import { accounts } from './infra/better-auth/schema';
+import { users } from './infra/schema';
 import {
 	answerForGoogleAndApple,
 	appleToken,
