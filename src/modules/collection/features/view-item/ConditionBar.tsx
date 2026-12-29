@@ -13,8 +13,8 @@ export function ConditionBar({ condition, isDeadstock }: ConditionBarProps) {
 	const { t } = useTranslation();
 
 	return (
-		<View className="flex-row w-screen gap-4">
-			<View className="bg-surface flex-row justify-between p-1 px-2 rounded-l-md w-3/4">
+		<View className="flex-row w-full gap-4" testID="condition-bar">
+			<View className="bg-surface flex-row justify-between p-1 px-2 rounded-l-md flex-1">
 				<View className="flex-row w-full justify-between">
 					<View className="flex-row w-full">
 						{condition > 0 && (
@@ -42,7 +42,7 @@ export function ConditionBar({ condition, isDeadstock }: ConditionBarProps) {
 					</View>
 
 					{condition < 9 && (
-						<Text className="font-open-sans-bold text-sm text-ink-muted relative right-11">
+						<Text className="font-open-sans-bold text-sm text-ink-muted absolute right-1.5">
 							{t('collection.details.wear')}
 						</Text>
 					)}

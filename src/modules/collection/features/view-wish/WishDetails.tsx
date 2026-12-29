@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/ui/AppText';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
@@ -18,6 +18,7 @@ type WishDetailsProps = {
 
 export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 	const colors = useColors();
+	const { fontScale } = useWindowDimensions();
 	const isDark = useIsDark();
 	const { t } = useTranslation();
 
@@ -75,7 +76,11 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 
 			<View
 				// Smaller on a small phone, down to a few lines.
-				style={{ minHeight: 100, maxHeight: 250 }}
+				style={{
+					minHeight: 100 * fontScale,
+					maxHeight: 250 * fontScale,
+				}}
+				testID="description"
 				className="flex-1 bg-surface/60 rounded-md p-2 mt-2"
 			>
 				<Text className="font-open-sans-bold text-ink">

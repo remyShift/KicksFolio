@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Dimensions, StyleSheet, Text } from 'react-native';
 
 import { act, render, screen } from '@testing-library/react-native';
 import { colorScheme } from 'nativewind';
@@ -89,6 +89,26 @@ describe('ItemDetails', () => {
 		await render(<ItemDetails item={anItem({ pricePaid: null })} />);
 
 		expect(screen.queryByText('Price paid')).toBeNull();
+	});
+
+	it('gives the description more room with large text', async () => {
+		const { fontScale } = Dimensions.get('window');
+		expect(fontScale).toBeGreaterThan(1);
+
+		await render(<ItemDetails item={JORDAN} />);
+
+		expect(
+			StyleSheet.flatten(screen.getByTestId('description').props.style)
+		).toMatchObject({ height: 150 * fontScale });
+	});
+
+	it('keeps the condition inside the screen, its label inside the bar', async () => {
+		await render(<ItemDetails item={anItem({ condition: 4 })} />);
+
+		expect(screen.getByTestId('condition-bar').props.className).toContain(
+			'w-full'
+		);
+		expect(screen.getByText('WEAR').props.className).toContain('absolute');
 	});
 
 	it('shows the description without its HTML tags', async () => {
