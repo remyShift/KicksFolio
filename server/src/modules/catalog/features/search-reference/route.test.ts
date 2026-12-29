@@ -22,7 +22,12 @@ import { createTestDatabase } from '../../../../database/test-database';
 import { startApi } from '../../../../test-api';
 import { rateLimits, users } from '../../../account/schema';
 import { DAILY_SEARCHES } from '../../domain/search-quota';
-import { PCKT_KEY, RUNNER_IN_PCKT, startFakePckt } from '../../infra/fake-pckt';
+import {
+	PCKT_KEY,
+	RUNNER_IN_PCKT,
+	sizeWith,
+	startFakePckt,
+} from '../../infra/fake-pckt';
 import { createPckt } from '../../infra/pckt';
 import { products } from '../../infra/schema';
 
@@ -95,8 +100,13 @@ describe('the search', () => {
 			{
 				...RUNNER_IN_PCKT,
 				variants: [
-					{ barcodes: ['123456789012'] },
-					{ barcodes: ['123456789029', null] },
+					sizeWith('123456789012'),
+					{
+						barcodes: [
+							...sizeWith('123456789029').barcodes,
+							{ identifier_type: 'UPC' },
+						],
+					},
 					{ barcodes: null },
 				],
 			},

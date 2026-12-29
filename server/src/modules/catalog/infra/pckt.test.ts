@@ -1,6 +1,6 @@
 import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 
-import { PCKT_KEY, RUNNER_IN_PCKT, startFakePckt } from './fake-pckt';
+import { PCKT_KEY, RUNNER_IN_PCKT, sizeWith, startFakePckt } from './fake-pckt';
 import { createPckt } from './pckt';
 
 const SOURCED = { ...RUNNER, barcodes: ['123456789012'] };
@@ -41,7 +41,7 @@ describe('pckt.sh', () => {
 
 	it('finds a barcode of 8 digits', async () => {
 		pckt.sneakers = [
-			{ ...RUNNER_IN_PCKT, variants: [{ barcodes: ['01234565'] }] },
+			{ ...RUNNER_IN_PCKT, variants: [sizeWith('01234565')] },
 		];
 
 		expect(await create().byBarcode('01234565')).toEqual({

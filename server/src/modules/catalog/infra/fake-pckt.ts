@@ -3,6 +3,19 @@ import type { AddressInfo } from 'node:net';
 
 export const PCKT_KEY = 'pckt-key';
 
+/**
+ * As the source writes them: 12 digits, without the zero that a camera may add.
+ * See `CatalogStockXProduct.Variants` in https://api.pckt.sh/openapi.json
+ */
+export function sizeWith(...barcodes: string[]) {
+	return {
+		barcodes: barcodes.map((identifier) => ({
+			identifier_type: 'UPC',
+			identifier,
+		})),
+	};
+}
+
 export const RUNNER_IN_PCKT = {
 	id: 'runner-id',
 	title: 'Nike Test Runner 1',
@@ -13,8 +26,7 @@ export const RUNNER_IN_PCKT = {
 	image_url: 'https://images.test/small.jpg',
 	gallery: ['https://images.test/runner.jpg'],
 	avg_price: 120,
-	// As the source writes them: 12 digits, without the zero that a camera may add.
-	variants: [{ barcodes: ['123456789012'] }],
+	variants: [sizeWith('123456789012')],
 };
 
 type Sneaker = Record<string, unknown> & { id: string };
@@ -86,8 +98,12 @@ function matching(parameters: URLSearchParams) {
 			field === 'sku'
 				? [String(sneaker.sku).toUpperCase()]
 				: (
-						(sneaker.variants ?? []) as { barcodes: string[] }[]
-					).flatMap(({ barcodes }) => barcodes);
+						(sneaker.variants ?? []) as ReturnType<
+							typeof sizeWith
+						>[]
+					).flatMap(({ barcodes }) =>
+						(barcodes ?? []).map(({ identifier }) => identifier)
+					);
 		return values.some((value) => wanted.includes(value));
 	};
 }

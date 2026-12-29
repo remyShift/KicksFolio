@@ -37,7 +37,14 @@ const sneakerSchema = z.object({
 	avg_price: z.number().positive().nullish().catch(null),
 	/** One for each size. */
 	variants: z
-		.array(z.object({ barcodes: z.array(text).nullish().catch(null) }))
+		.array(
+			z.object({
+				barcodes: z
+					.array(z.object({ identifier: text }).nullish().catch(null))
+					.nullish()
+					.catch(null),
+			})
+		)
 		.nullish()
 		.catch(null),
 });
@@ -127,7 +134,7 @@ export function createPckt(
 		if (!sneaker) return null;
 		const barcodes = (sneaker.variants ?? [])
 			.flatMap((variant) => variant.barcodes ?? [])
-			.filter((barcode) => typeof barcode === 'string');
+			.flatMap((barcode) => barcode?.identifier ?? []);
 		return { ...toFoundReference(sneaker), barcodes };
 	}
 
