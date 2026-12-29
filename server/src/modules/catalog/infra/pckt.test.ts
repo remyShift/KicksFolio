@@ -105,6 +105,27 @@ describe('pckt.sh', () => {
 		});
 	});
 
+	it.each([
+		[
+			'a thumbnail of StockX, larger',
+			'https://images.stockx.com/images/Runner.jpg?fit=fill&w=140&h=100&dpr=2',
+			'https://images.stockx.com/images/Runner.jpg?fit=fill&w=700&h=500&dpr=2',
+		],
+		[
+			'any other picture, as it is',
+			'https://images.test/runner.jpg?w=140&h=100',
+			'https://images.test/runner.jpg?w=140&h=100',
+		],
+	])('gives %s', async (_, picture, expected) => {
+		pckt.sneakers = [
+			{ ...RUNNER_IN_PCKT, image_url: picture, gallery: [] },
+		];
+
+		expect(await create().bySku('TEST01-001')).toMatchObject({
+			imageUrl: expected,
+		});
+	});
+
 	it('gives every result of a name for a single call, in its order', async () => {
 		pckt.sneakers = [
 			RUNNER_IN_PCKT,
