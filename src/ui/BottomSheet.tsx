@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import {
 	Modal,
@@ -67,6 +67,13 @@ export function BottomSheet({
 	const translateY = useSharedValue(tallest);
 	/** Its handle no longer holds it: it would stay up once said to close. */
 	const isLeaving = useSharedValue(false);
+	const [wasOpen, setWasOpen] = useState(isOpen);
+	const [isGoingDown, setIsGoingDown] = useState(false);
+
+	if (isOpen !== wasOpen) {
+		setWasOpen(isOpen);
+		if (isOpen) setIsGoingDown(false);
+	}
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -79,10 +86,15 @@ export function BottomSheet({
 		);
 	}, [isOpen, tallest, translateY, isLeaving]);
 
+	const startToLeave = () => {
+		setIsGoingDown(true);
+		onClosing?.();
+	};
+
 	const slideDown = () => {
 		'worklet';
 		isLeaving.set(true);
-		if (onClosing) scheduleOnRN(onClosing);
+		scheduleOnRN(startToLeave);
 		translateY.set(
 			withTiming(height.get(), { duration: 200 }, (isFinished) => {
 				if (isFinished) scheduleOnRN(onClose);
@@ -124,9 +136,11 @@ export function BottomSheet({
 
 	return (
 		<Modal
-			animationType="fade"
+			// Its fade would take the presses for half a second more, with nothing left to see.
+			animationType={isGoingDown ? 'none' : 'fade'}
 			transparent={true}
 			visible={isOpen}
+			testID="sheet-window"
 			onRequestClose={leave}
 			statusBarTranslucent={true}
 		>

@@ -119,6 +119,41 @@ describe('BottomSheet', () => {
 		});
 	});
 
+	// The window takes every press until it is gone, which a fade delays.
+	describe('its window', () => {
+		const animation = () =>
+			screen.getByTestId('sheet-window').props.animationType;
+		const sheet = (isOpen: boolean) => (
+			<BottomSheet isOpen={isOpen} onClose={jest.fn()}>
+				<Text>Share</Text>
+			</BottomSheet>
+		);
+
+		it('should fade with a sheet that is still up', async () => {
+			await render(sheet(true));
+
+			expect(animation()).toBe('fade');
+		});
+
+		it('should leave at once under a sheet that went down', async () => {
+			await render(sheet(true));
+
+			await fireEvent.press(screen.getByTestId('around-sheet'));
+
+			expect(animation()).toBe('none');
+		});
+
+		it('should fade again at the next opening', async () => {
+			const { rerender } = await render(sheet(true));
+			await fireEvent.press(screen.getByTestId('around-sheet'));
+			await rerender(sheet(false));
+
+			await rerender(sheet(true));
+
+			expect(animation()).toBe('fade');
+		});
+	});
+
 	it('should cover the part of the screen it is asked to, and leave the scroll to its content', async () => {
 		await show(0.8);
 

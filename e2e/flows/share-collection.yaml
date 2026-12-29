@@ -15,10 +15,13 @@ name: Share the collection
       id: price-paid
 - assertVisible: \$120
 
-- runFlow: steps/relaunch.yaml
-- tapOn: Profile, tab.*
+# Closes the pair by a press above it. The next press must not be lost.
+- tapOn:
+      point: 50%,5%
+# The edge of the button, next to the one of the settings.
 - tapOn:
       id: share-button
+      point: 90%,50%
 - assertVisible: Share my collection
 - waitForAnimationToEnd
 - tapOn: Share
