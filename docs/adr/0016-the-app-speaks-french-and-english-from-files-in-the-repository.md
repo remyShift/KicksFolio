@@ -4,6 +4,6 @@ Every string the app shows is in `src/locales/fr/` and `src/locales/en/`, one fi
 
 ## Consequences
 
-- A key added to one language is added to the other. Nothing checks it but the review: a missing key shows in English.
+- A key added to one language is added to the other. A test compares the two (`src/locales/i18n.test.ts`).
 - The plural forms of i18next are not used. They need `Intl.PluralRules`, which Hermes probably does not have.
 - The names of models and their descriptions come from the source of sneakers, and are shown as they are.

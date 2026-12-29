@@ -9,6 +9,7 @@ The tests of the app mocked the Supabase client. Moving one file broke ten suite
 
 ## Consequences
 
+- The sessions of the app are the exception: only the HTTP adapter is tested, so the in-memory one proves nothing of the real session.
 - The tests of the server need a Postgres: `docker compose up` locally, a service in CI.
 - The contracts of the HTTP adapters run in `server/`, with Vitest, while the rest of the app runs with Jest.
 - A rule taken out of the SQL gets a test without a database. The tests of the API keep what they expect: they say that a refactor changed nothing.
