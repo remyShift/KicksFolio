@@ -11,5 +11,5 @@ Raw colors were written about 300 times in 76 files, with four different oranges
 ## Consequences
 
 - Texts and fields always set their color: left out, the phone chooses it, which can be unreadable in the other theme.
-- The page of a share link, served as HTML, has its own copy of the colors.
+- The page of a share link, served as HTML, has its own copy of the colors. `app.json` also writes those of the native splash screen and icons by their value, where lint does not look.
 - Spacing keeps the scale of Tailwind, and corners are still written in the screens.
