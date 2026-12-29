@@ -34,14 +34,14 @@ export function SplashScreen({ isReady, onOver }: SplashScreenProps) {
 
 	return (
 		<View className="flex-1 items-center justify-center bg-primary gap-1">
-			<Text className="text-white text-6xl font-bold font-actonia">
+			<Text className="text-on-primary text-6xl font-bold font-actonia">
 				KicksFolio
 			</Text>
 			<SpinningShoe />
-			<Text className="text-white text-2xl font-semibold mt-6">
+			<Text className="text-on-primary text-2xl font-semibold mt-6">
 				{progress}%
 			</Text>
-			<Text className="text-white text-sm opacity-70 mt-2">
+			<Text className="text-on-primary text-sm opacity-70 mt-2">
 				{t('ui.loading')}
 			</Text>
 		</View>

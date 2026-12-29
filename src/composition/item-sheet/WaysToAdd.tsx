@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { AppText } from '@/ui/AppText';
 import { MainButton } from '@/ui/buttons/MainButton';
 
 type WaysToAddProps = {
@@ -22,9 +23,9 @@ export function WaysToAdd({ onSku, onBarcode, onManually }: WaysToAddProps) {
 			<Text className="font-actonia text-primary text-4xl text-center">
 				{t('collection.modal.titles.add')}
 			</Text>
-			<Text className="font-open-sans-bold text-xl text-center text-gray-900">
+			<AppText variant="heading" className="text-center">
 				{t('collection.modal.descriptions.howProceed')}
-			</Text>
+			</AppText>
 			<View className="flex justify-center items-center gap-8">
 				{ways.map(({ name, onChoose }) => (
 					<View
@@ -35,9 +36,9 @@ export function WaysToAdd({ onSku, onBarcode, onManually }: WaysToAddProps) {
 							onPress={onChoose}
 							content={t(`collection.modal.buttons.${name}`)}
 						/>
-						<Text className="font-open-sans-bold text-sm text-center text-gray-900">
+						<AppText variant="label-small" className="text-center">
 							{t(`collection.modal.descriptions.${name}`)}
-						</Text>
+						</AppText>
 					</View>
 				))}
 			</View>

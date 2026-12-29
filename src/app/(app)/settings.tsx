@@ -18,7 +18,7 @@ export default function Settings() {
 	const signOut = useSignOut();
 
 	return (
-		<View className="flex-1 pt-16 bg-white">
+		<View className="flex-1 pt-16 bg-surface">
 			<ScrollView
 				className="flex-1 px-4"
 				contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
@@ -49,12 +49,12 @@ export default function Settings() {
 				</View>
 
 				<View className="items-center py-4 mt-auto">
-					<Text className="text-gray-500 text-sm mb-2">
+					<Text className="text-ink-muted text-sm mb-2">
 						{t('settings.version', {
 							version: Constants.expoConfig?.version,
 						})}
 					</Text>
-					<Text className="text-gray-400 text-xs">
+					<Text className="text-ink-faint text-xs">
 						{t('settings.madeWithLove')}
 					</Text>
 				</View>

@@ -12,7 +12,7 @@ export function UnreachableAccount({ onSignOut }: { onSignOut: () => void }) {
 
 	return (
 		<View className="flex-1 gap-4 bg-background items-center justify-center px-8">
-			<Text className="font-open-sans text-gray-500 text-center">
+			<Text className="font-open-sans text-ink-muted text-center">
 				{t('auth.error.unreachable')}
 			</Text>
 			<MainButton

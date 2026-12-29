@@ -1,10 +1,12 @@
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
 
+import { AppText } from '@/ui/AppText';
 import { MainButton } from '@/ui/buttons/MainButton';
 import { TextField } from '@/ui/form/TextField';
 import { useTextForm } from '@/ui/form/useTextForm';
+import { useColors } from '@/ui/theme/use-colors';
 import { toast } from '@/ui/toast';
 
 import type { Profile } from '../../domain/profiles';
@@ -29,6 +31,7 @@ function EditForm({
 	onBack,
 }: SocialMediaFormProps & { profile: Profile }) {
 	const { t } = useTranslation();
+	const colors = useColors();
 	const changeProfile = useChangeProfile();
 	const { control, field, error, isSubmitting, submitWith } = useTextForm(
 		socialMediaSchema,
@@ -66,9 +69,9 @@ function EditForm({
 			/>
 			<View className="gap-4">
 				<View className="flex-row items-center justify-between gap-4">
-					<Text className="font-open-sans text-base text-gray-900">
+					<AppText variant="body">
 						{t('settings.socialMedia.visibility')}
-					</Text>
+					</AppText>
 					<Controller
 						name="isInstagramVisible"
 						control={control}
@@ -77,18 +80,18 @@ function EditForm({
 								value={value}
 								onValueChange={onChange}
 								trackColor={{
-									false: '#767577',
-									true: '#F27329',
+									false: colors['ink-muted'],
+									true: colors.primary,
 								}}
-								thumbColor={value ? '#ffffff' : '#f4f3f4'}
+								thumbColor={colors['on-primary']}
 								testID="social-media-visibility"
 							/>
 						)}
 					/>
 				</View>
-				<Text className="font-open-sans text-xs text-gray-900">
+				<AppText variant="caption">
 					{t('settings.socialMedia.visibilityDescription')}
-				</Text>
+				</AppText>
 			</View>
 			<MainButton
 				content={t('settings.buttons.save')}

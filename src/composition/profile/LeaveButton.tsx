@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/ui/Icon';
 
 import { useLeaveProfile } from './use-leave-profile';
 
@@ -14,7 +14,7 @@ export function LeaveButton() {
 				onPress={leaveProfile}
 				testID="leave-button"
 			>
-				<Ionicons name="arrow-back" size={24} color="black" />
+				<Icon name="back" />
 			</Pressable>
 		</View>
 	);

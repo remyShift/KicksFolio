@@ -40,6 +40,15 @@ describe('CollectorSearch', () => {
 	beforeEach(() => jest.useFakeTimers());
 	afterEach(() => jest.useRealTimers());
 
+	// Left out, the phone chooses it, and it can be the one of the field.
+	it('sets the color of what is typed', async () => {
+		await setup();
+
+		expect(screen.getByTestId('search-input').props.className).toContain(
+			'text-ink'
+		);
+	});
+
 	it('searches once the typing pauses, and opens a result', async () => {
 		const { onOpen, search } = await setup();
 

@@ -4,7 +4,7 @@ import { TouchableOpacity, View } from 'react-native';
 
 import { router } from 'expo-router';
 
-import { SimpleLineIcons } from '@expo/vector-icons';
+import { Icon } from '@/ui/Icon';
 
 interface SettingsButtonProps {
 	isAnonymousUser?: boolean;
@@ -28,7 +28,7 @@ export default function SettingsButton({
 				onPress={handleMenuPress}
 				testID="menu-button"
 			>
-				<SimpleLineIcons name="settings" size={24} color="black" />
+				<Icon name="settings" />
 			</TouchableOpacity>
 		</View>
 	);

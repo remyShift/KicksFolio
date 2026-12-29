@@ -41,7 +41,7 @@ const STATUSES: Record<SharedItem['status'], string> = {
 	stocking: 'Stocking',
 };
 
-// The colours of tailwind.config.js, with an orange that stays readable under white text.
+// The light colours of src/ui/theme/tokens.ts, copied, with an orange that stays readable under white text.
 const STYLE = html`<style>
 	* {
 		box-sizing: border-box;

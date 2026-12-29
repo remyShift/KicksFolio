@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
-import { Ionicons } from '@expo/vector-icons';
-
 import { useMutation } from '@tanstack/react-query';
 
+import { Icon } from '@/ui/Icon';
 import { toast } from '@/ui/toast';
 
 import type { Provider } from '../../domain/accounts';
@@ -13,16 +12,14 @@ import { refusalMessage } from '../../shared/refusal-message';
 
 const BUTTONS = {
 	apple: {
-		icon: 'logo-apple',
-		iconColor: '#fff',
-		className: 'bg-black border-black',
-		textClassName: 'text-white',
+		iconTone: 'on-primary',
+		className: 'bg-overlay border-overlay',
+		textClassName: 'text-on-primary',
 	},
 	google: {
-		icon: 'logo-google',
-		iconColor: '#4285F4',
-		className: 'bg-white border-blue-500',
-		textClassName: 'text-gray-900',
+		iconTone: 'google',
+		className: 'bg-surface border-info',
+		textClassName: 'text-ink',
 	},
 } as const;
 
@@ -60,7 +57,7 @@ export function ProviderButtons({
 	return (
 		<View className="gap-4">
 			{PROVIDERS.map((provider) => {
-				const { icon, iconColor, className, textClassName } =
+				const { iconTone, className, textClassName } =
 					BUTTONS[provider];
 				return (
 					<Pressable
@@ -73,7 +70,7 @@ export function ProviderButtons({
 						}}
 						className={`w-full px-4 py-3 rounded-lg border flex-row items-center justify-center gap-3 active:opacity-80 ${className} ${isPending ? 'opacity-50' : ''}`}
 					>
-						<Ionicons name={icon} size={20} color={iconColor} />
+						<Icon name={provider} size={20} tone={iconTone} />
 						<Text
 							className={`text-base font-open-sans-bold ${textClassName}`}
 						>

@@ -8,7 +8,7 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Icon } from '@/ui/Icon';
 
 export function SpinningShoe() {
 	const angle = useSharedValue(0);
@@ -28,11 +28,7 @@ export function SpinningShoe() {
 
 	return (
 		<Animated.View style={style}>
-			<MaterialCommunityIcons
-				name="shoe-sneaker"
-				size={50}
-				color="white"
-			/>
+			<Icon name="sneaker" size={50} tone="on-primary" />
 		</Animated.View>
 	);
 }

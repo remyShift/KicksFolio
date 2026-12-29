@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
+import { colorScheme } from 'nativewind';
 
 import { Icon } from './Icon';
 import { palettes } from './theme/tokens';
@@ -16,6 +17,21 @@ describe('Icon', () => {
 			color: palettes.light.ink,
 			fontSize: 24,
 		});
+	});
+
+	it('changes with the theme of the phone', async () => {
+		await render(<Icon name="back" testID="icon" />);
+
+		await act(() => colorScheme.set('dark'));
+
+		expect(styleOf('icon')).toHaveProperty('color', palettes.dark.ink);
+		await act(() => colorScheme.set('light'));
+	});
+
+	it('keeps the color that a navigator chose for it', async () => {
+		await render(<Icon name="home" color="#123456" testID="icon" />);
+
+		expect(styleOf('icon')).toHaveProperty('color', '#123456');
 	});
 
 	it('takes a size and a color of the theme', async () => {

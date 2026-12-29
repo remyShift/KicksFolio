@@ -15,7 +15,8 @@ import Animated, {
 	useSharedValue,
 } from 'react-native-reanimated';
 
-import { Ionicons } from '@expo/vector-icons';
+import { AppText } from '@/ui/AppText';
+import { Icon } from '@/ui/Icon';
 
 import { ChangelogDots } from './ChangelogDots';
 import type { Changelog, Slide } from './changelogs';
@@ -50,13 +51,13 @@ export function ChangelogModal({
 
 	return (
 		<Modal animationType="fade" transparent onRequestClose={onClose}>
-			<View className="flex-1 bg-black/50 items-center justify-center">
+			<View className="flex-1 bg-overlay/50 items-center justify-center">
 				<View
 					style={{ width: MODAL_WIDTH, height: MODAL_HEIGHT }}
-					className="bg-white rounded-3xl overflow-hidden shadow-2xl"
+					className="bg-surface rounded-3xl overflow-hidden shadow-2xl"
 				>
-					<View className="px-6 py-4 border-b border-gray-200 flex-row justify-between items-center">
-						<Text className="text-sm font-open-sans-semibold text-gray-500">
+					<View className="px-6 py-4 border-b border-line flex-row justify-between items-center">
+						<Text className="text-sm text-ink-muted">
 							Version {version}
 						</Text>
 						<TouchableOpacity
@@ -64,7 +65,7 @@ export function ChangelogModal({
 							className="w-8 h-8 items-center justify-center"
 							testID="close-changelog"
 						>
-							<Ionicons name="close" size={24} color="#9ca3af" />
+							<Icon name="close" tone="ink-faint" />
 						</TouchableOpacity>
 					</View>
 
@@ -110,9 +111,9 @@ export function ChangelogModal({
 									className="flex-1 p-2 rounded-md items-center border-2 border-primary"
 									activeOpacity={0.8}
 								>
-									<Text className="text-primary font-open-sans-bold text-base">
+									<AppText variant="label" tone="primary">
 										{t('changelog.previous')}
-									</Text>
+									</AppText>
 								</TouchableOpacity>
 							)}
 							<TouchableOpacity
@@ -122,13 +123,13 @@ export function ChangelogModal({
 								className="flex-1 p-2 rounded-md items-center bg-primary"
 								activeOpacity={0.8}
 							>
-								<Text className="text-white font-open-sans-bold text-base">
+								<AppText variant="label" tone="on-primary">
 									{t(
 										isLast
 											? 'changelog.start'
 											: 'changelog.next'
 									)}
-								</Text>
+								</AppText>
 							</TouchableOpacity>
 						</View>
 					</View>
@@ -147,12 +148,16 @@ function SlideView({ titleKey, descriptionKey, image }: Slide) {
 			className="flex-1 items-center justify-center px-8 gap-6"
 		>
 			<View className="gap-4">
-				<Text className="text-xl font-open-sans-bold text-center">
+				<AppText variant="heading" className="text-center">
 					{t(titleKey)}
-				</Text>
-				<Text className="text-base font-open-sans text-center text-gray-600 leading-6">
+				</AppText>
+				<AppText
+					variant="body"
+					tone="ink-soft"
+					className="text-center leading-6"
+				>
 					{t(descriptionKey)}
-				</Text>
+				</AppText>
 			</View>
 
 			{image && (

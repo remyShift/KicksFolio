@@ -62,7 +62,7 @@ export function CollectorView({
 
 	return (
 		<View className="flex-1 gap-4 bg-background pt-32 items-center justify-center">
-			<Text className="font-open-sans text-gray-500 text-center">
+			<Text className="font-open-sans text-ink-muted text-center">
 				{t(
 					profile.isPending
 						? 'ui.loading'

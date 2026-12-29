@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 
 import AppSettings from '@/support/settings/AppSettings';
 import SettingsHeader from '@/support/settings/SettingsHeader';
+import { AppText } from '@/ui/AppText';
 import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 
 export default function AnonymousSettings() {
@@ -20,7 +21,7 @@ export default function AnonymousSettings() {
 
 	return (
 		<View
-			className="flex-1 pt-16 bg-white px-4"
+			className="flex-1 pt-16 bg-surface px-4"
 			testID="anonymous-settings-container"
 		>
 			<SettingsHeader />
@@ -30,9 +31,9 @@ export default function AnonymousSettings() {
 					<Text className="font-open-sans-bold text-primary text-center mb-2">
 						{t('share.connectToAccess')}
 					</Text>
-					<Text className="font-open-sans text-primary text-center text-sm">
+					<AppText tone="primary" className="text-center">
 						{t('share.connectToAccessDescription')}
-					</Text>
+					</AppText>
 				</View>
 
 				<AppSettings />

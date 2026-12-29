@@ -2,13 +2,16 @@ import { View } from 'react-native';
 
 import { Image } from 'expo-image';
 
-import Feather from '@expo/vector-icons/Feather';
+import { Icon } from '@/ui/Icon';
+import { useColors } from '@/ui/theme/use-colors';
 
 export default function ProfileAvatar({
 	profilePictureUrl,
 }: {
 	profilePictureUrl: string | null;
 }) {
+	const colors = useColors();
+
 	return profilePictureUrl ? (
 		<View className="w-24 h-24 rounded-full">
 			<Image
@@ -20,7 +23,7 @@ export default function ProfileAvatar({
 					height: '100%',
 					borderRadius: 100,
 					borderWidth: 2,
-					borderColor: '#F27329',
+					borderColor: colors.primary,
 				}}
 				contentFit="cover"
 				contentPosition="center"
@@ -28,8 +31,8 @@ export default function ProfileAvatar({
 			/>
 		</View>
 	) : (
-		<View className="w-24 h-24 bg-gray-300 border-2 border-gray-400 rounded-full items-center justify-center">
-			<Feather name="user" size={40} color="white" />
+		<View className="w-24 h-24 bg-fill-strong border-2 border-ink-faint rounded-full items-center justify-center">
+			<Icon name="collector" size={40} tone="on-primary" />
 		</View>
 	);
 }

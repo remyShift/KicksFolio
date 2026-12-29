@@ -1,7 +1,7 @@
 /**
  * Every color, named by its role. A screen writes `bg-surface`, never the value.
- * The dark ones are not shown yet: the app follows them once every screen reads
- * its colors from here.
+ * The app takes the light or the dark ones, like the phone. The public page of a
+ * shared collection has its own copy: `server/src/modules/sharing/share-page.ts`.
  */
 export const palettes = {
 	light: {
@@ -32,6 +32,9 @@ export const palettes = {
 		'info-line': '#BFDBFE',
 		'info-ink': '#1D4ED8',
 
+		/** Theirs, not ours to change. */
+		google: '#4285F4',
+
 		/** Laid over a screen or a picture, always with an opacity. */
 		overlay: '#000000',
 	},
@@ -58,6 +61,8 @@ export const palettes = {
 		'info-surface': '#172033',
 		'info-line': '#1E3A5F',
 		'info-ink': '#93C5FD',
+
+		google: '#4285F4',
 
 		overlay: '#000000',
 	},

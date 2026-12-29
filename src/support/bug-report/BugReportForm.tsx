@@ -5,8 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Dimensions, Modal, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-import { Ionicons } from '@expo/vector-icons';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { BackButton } from '@/ui/buttons/BackButton';
@@ -14,6 +12,7 @@ import { MainButton } from '@/ui/buttons/MainButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
 import { TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
 import { TextField } from '@/ui/form/TextField';
+import { Icon } from '@/ui/Icon';
 
 import { SUPPORT_EMAIL, writeToSupport } from '../support-email';
 import { type BugReport, bugReportSchema, describeDevice } from './bug-report';
@@ -93,16 +92,16 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 
 	return (
 		<Modal animationType="fade" transparent onRequestClose={leave}>
-			<View className="flex-1 justify-end bg-black/50">
+			<View className="flex-1 justify-end bg-overlay/50">
 				<View
 					style={{ height: MODAL_HEIGHT }}
 					className="bg-background overflow-hidden rounded-t-3xl"
 				>
-					<View className="flex-row items-center justify-center p-5 border-b bg-white border-gray-200">
+					<View className="flex-row items-center justify-center p-5 border-b bg-surface border-line">
 						<View className="absolute left-4">
 							<BackButton onPress={leave} hasBorder={false} />
 						</View>
-						<Text className="text-xl font-bold text-gray-900">
+						<Text className="text-xl font-bold text-ink">
 							{t('settings.bugReport.modal.title')}
 						</Text>
 					</View>
@@ -113,13 +112,9 @@ export function BugReportForm({ onClose }: { onClose: () => void }) {
 						contentContainerStyle={{ flexGrow: 1 }}
 						bottomOffset={TEXT_AREA_MARGIN}
 					>
-						<View className="bg-blue-50 p-4 rounded-b-lg border border-blue-200 flex-row items-start">
-							<Ionicons
-								name="information-circle"
-								size={20}
-								color="#3B82F6"
-							/>
-							<Text className="ml-2 text-sm text-blue-700 flex-1">
+						<View className="bg-info-surface p-4 rounded-b-lg border border-info-line flex-row items-start">
+							<Icon name="info" size={20} tone="info" />
+							<Text className="ml-2 text-sm text-info-ink flex-1">
 								{t('settings.bugReport.modal.infoText')}
 							</Text>
 						</View>
