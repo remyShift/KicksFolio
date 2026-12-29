@@ -61,6 +61,7 @@ describe('server boundaries', () => {
 		['a shared adapter in infra/', adapter, '../../../files/files'],
 		['the index of a context in main.ts', 'main.ts', './modules/catalog'],
 		['express in http/', 'http/route.ts', 'express'],
+		['infra/ in main.ts', 'main.ts', './modules/catalog/infra/pckt'],
 	])('allow %s', (_, file, source) => {
 		expect(findViolation({ file, source })).toBeNull();
 	});
@@ -184,6 +185,12 @@ describe('server boundaries', () => {
 			'composition/routes.ts',
 			'../modules/account/routes',
 			/index\.ts/,
+		],
+		[
+			'infra/ in create-app.ts',
+			'create-app.ts',
+			'./modules/account/infra/better-auth',
+			/composition/,
 		],
 		['React code of the app', useCase, '@/modules/catalog', /domain/],
 		[

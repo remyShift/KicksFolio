@@ -1,17 +1,14 @@
-import { toNodeHandler } from 'better-auth/node';
-import express from 'express';
+import express, { type RequestHandler } from 'express';
 
 import { routeNotFound, sendError } from './http/errors';
 import { countCallsWith } from './http/rate-limit';
-import { createRouter, type Route } from './http/route';
+import { createRouter, type ReadAccount, type Route } from './http/route';
 import type { CountWithin } from './kernel/limit';
-import {
-	type Auth,
-	readAccountWith,
-} from './modules/account/infra/better-auth';
 
 type Dependencies = {
-	auth: Auth;
+	/** Under /api/auth. */
+	answerAuth: RequestHandler;
+	readAccount: ReadAccount;
 	countWithin: CountWithin;
 	/** Under /v1. */
 	routes: Route[];
@@ -21,7 +18,8 @@ type Dependencies = {
 };
 
 export function createApp({
-	auth,
+	answerAuth,
+	readAccount,
 	countWithin,
 	routes,
 	pages,
@@ -30,11 +28,11 @@ export function createApp({
 	const app = express();
 
 	app.disable('x-powered-by');
-	// Before express.json(): Better Auth reads the body itself.
-	app.all('/api/auth/*splat', toNodeHandler(auth));
+	// Before express.json(): it reads the body itself.
+	app.all('/api/auth/*splat', answerAuth);
 	app.use(express.json());
 	const access = {
-		readAccount: readAccountWith(auth),
+		readAccount,
 		countCall: countCallsWith(countWithin),
 	};
 	app.use('/v1', createRouter(routes, access));

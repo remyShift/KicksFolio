@@ -1,7 +1,7 @@
 import { expo } from '@better-auth/expo';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { betterAuth } from 'better-auth/minimal';
-import { fromNodeHeaders } from 'better-auth/node';
+import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import type { IncomingHttpHeaders } from 'node:http';
 
 import type { Database } from '../../../database/database';
@@ -106,7 +106,10 @@ export function createAuth({
 	});
 }
 
-export type Auth = ReturnType<typeof createAuth>;
+type Auth = ReturnType<typeof createAuth>;
+
+/** Answers under /api/auth, and reads the body itself. */
+export const answerWith = (auth: Auth) => toNodeHandler(auth);
 
 /** Who has the session of this request, or null. */
 export function readAccountWith(auth: Auth) {

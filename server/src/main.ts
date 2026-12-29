@@ -10,7 +10,11 @@ import { printEmail, sendNoEmail, sendWithResend } from './email/send-email';
 import { createBlobFiles, createFolderFiles } from './files/files';
 import { githubIssues } from './github/issues';
 import { CLIENT_IP_HEADER } from './http/rate-limit';
-import { createAuth } from './modules/account/infra/better-auth';
+import {
+	answerWith,
+	createAuth,
+	readAccountWith,
+} from './modules/account/infra/better-auth';
 import {
 	inBackground,
 	oncePerDay,
@@ -69,7 +73,8 @@ const auth = createAuth({
 });
 
 createApp({
-	auth,
+	answerAuth: answerWith(auth),
+	readAccount: readAccountWith(auth),
 	countWithin,
 	routes: createRoutes({
 		database,

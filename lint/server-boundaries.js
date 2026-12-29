@@ -101,9 +101,13 @@ export function findViolation({ file, source }) {
 			: `${from.zone}/ knows no context.`;
 	}
 	if (!inModules) {
-		return ['index', 'infra'].includes(to.layer)
+		if (to.layer === 'index') return null;
+		if (to.layer !== 'infra') {
+			return `Import the ${to.context} context through its index.ts.`;
+		}
+		return from.zone === 'composition' || file === 'main.ts'
 			? null
-			: `Import the ${to.context} context through its index.ts.`;
+			: 'Only composition/ and main.ts import infra/.';
 	}
 
 	if (from.context !== to.context) {
