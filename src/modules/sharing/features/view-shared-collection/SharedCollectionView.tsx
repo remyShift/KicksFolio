@@ -5,6 +5,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
 
+import { failureMessage } from '@/platform/unreachable';
 import { MainButton } from '@/ui/buttons/MainButton';
 import { useColors } from '@/ui/theme/use-colors';
 
@@ -32,7 +33,7 @@ export function SharedCollectionView({
 	const colors = useColors();
 	const { sharedCollections } = useSharingDependencies();
 	const [refreshing, setRefreshing] = useState(false);
-	const { data, isPending, refetch } = useQuery({
+	const { data, error, isPending, refetch } = useQuery({
 		queryKey: sharedCollectionKey(token),
 		queryFn: () => sharedCollections.open(token),
 		// Someone else's collection does not stay on the phone.
@@ -63,9 +64,18 @@ export function SharedCollectionView({
 					{t(
 						data === null
 							? 'share.shared.error.notFound'
-							: 'share.shared.error.loadFailed'
+							: failureMessage(
+									error,
+									'share.shared.error.loadFailed'
+								)
 					)}
 				</Text>
+				{data === undefined && (
+					<MainButton
+						content={t('ui.buttons.retry')}
+						onPress={() => void refetch()}
+					/>
+				)}
 				<MainButton content={t('ui.buttons.back')} onPress={onLeave} />
 			</View>
 		);

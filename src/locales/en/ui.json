@@ -14,6 +14,7 @@
 		"hidePassword": "Hide the password"
 	},
 	"loading": "Loading...",
+	"unreachable": "The server does not answer. Check your connection, then try again.",
 	"labels": {
 		"value": "Estimated value",
 		"noPicture": "No picture",

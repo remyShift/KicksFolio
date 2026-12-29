@@ -1,3 +1,5 @@
+import { failureMessage } from '@/platform/unreachable';
+
 import { AccountError } from '../domain/accounts';
 
 const MESSAGES: Record<AccountError['refusal'], string> = {
@@ -11,4 +13,6 @@ const MESSAGES: Record<AccountError['refusal'], string> = {
 
 /** The translation key for a refusal, or `fallback` for a failure. */
 export const refusalMessage = (fallback: string) => (error: unknown) =>
-	error instanceof AccountError ? MESSAGES[error.refusal] : fallback;
+	error instanceof AccountError
+		? MESSAGES[error.refusal]
+		: failureMessage(error, fallback);

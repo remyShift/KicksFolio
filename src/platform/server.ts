@@ -1,3 +1,5 @@
+import { UnreachableError } from './unreachable';
+
 type Settings = {
 	url: string;
 	/** The cookie of the current session, or null when nobody is signed in. */
@@ -115,6 +117,8 @@ export function createServer({
 				body: body instanceof ArrayBuffer ? body : JSON.stringify(body),
 				// The cookie above is the only one: the phone must not add its own.
 				credentials: 'omit',
+			}).catch(() => {
+				throw new UnreachableError();
 			});
 			if (!response.ok) {
 				const error = await readError(response);

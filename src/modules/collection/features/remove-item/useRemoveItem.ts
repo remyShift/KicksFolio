@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import { useMutation } from '@tanstack/react-query';
 
+import { failureMessage } from '@/platform/unreachable';
 import { toast } from '@/ui/toast';
 
 import { useCollectionDependencies } from '../../shared/CollectionProvider';
@@ -38,10 +39,15 @@ export function useRemoveItem() {
 				)
 			);
 		},
-		onError: () =>
+		onError: (error) =>
 			toast.error(
 				t('collection.messages.deletionFailed.title'),
-				t('collection.messages.deletionFailed.description')
+				t(
+					failureMessage(
+						error,
+						'collection.messages.deletionFailed.description'
+					)
+				)
 			),
 	});
 

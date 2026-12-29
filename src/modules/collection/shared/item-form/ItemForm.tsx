@@ -8,6 +8,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { usePreferences } from '@/platform/preferences/preferences';
+import { failureMessage } from '@/platform/unreachable';
 import { AppText } from '@/ui/AppText';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { NextButton } from '@/ui/buttons/NextButton';
@@ -116,7 +117,10 @@ export function ItemForm({
 				return;
 			}
 			form.setError('root', {
-				message: 'collection.modal.form.errors.sneaker.error',
+				message: failureMessage(
+					cause,
+					'collection.modal.form.errors.sneaker.error'
+				),
 			});
 		}
 	};

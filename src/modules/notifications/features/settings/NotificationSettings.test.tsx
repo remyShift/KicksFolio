@@ -11,6 +11,8 @@ import {
 	within,
 } from '@testing-library/react-native';
 
+import { UnreachableError } from '@/platform/unreachable';
+
 import { createMemoryNotifications } from '../../infra/memory-notifications';
 import {
 	ACCOUNT_ID,
@@ -80,7 +82,7 @@ describe('NotificationSettings', () => {
 		await setup({
 			notifications: {
 				...createMemoryNotifications(),
-				changeSettings: () => Promise.reject(new Error('offline')),
+				changeSettings: () => Promise.reject(new UnreachableError()),
 			},
 		});
 
@@ -91,6 +93,7 @@ describe('NotificationSettings', () => {
 				expect.objectContaining({
 					type: 'error',
 					text1: 'Settings Error',
+					text2: 'The server does not answer. Check your connection, then try again.',
 				})
 			)
 		);

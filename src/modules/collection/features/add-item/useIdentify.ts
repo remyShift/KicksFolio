@@ -10,6 +10,7 @@ import {
 	SearchUnavailable,
 	useReferenceSearch,
 } from '@/modules/catalog';
+import { failureMessage } from '@/platform/unreachable';
 import { toast } from '@/ui/toast';
 
 import { genderOf, type ItemDraft } from '../../domain/new-item';
@@ -42,9 +43,13 @@ export function useIdentify(
 
 	/** Said in a toast too: the form may be closed by now. */
 	function errorOf(
-		reason: 'unavailable' | 'leftOut' | 'notFoundOptional' | Gender
+		reason: 'unavailable' | 'leftOut' | 'notFoundOptional' | Gender,
+		cause?: unknown
 	) {
-		const message = `collection.modal.form.errors.sku.${reason}`;
+		const message = failureMessage(
+			cause,
+			`collection.modal.form.errors.sku.${reason}`
+		);
 		if (reason === 'leftOut') {
 			toast.info(t('collection.messages.noSearch.title'), t(message));
 		} else {
@@ -62,7 +67,7 @@ export function useIdentify(
 			found = await search.mutateAsync(sku);
 		} catch (error) {
 			if (!(error instanceof SearchUnavailable)) {
-				throw errorOf('unavailable');
+				throw errorOf('unavailable', error);
 			}
 			if (sku === unansweredSku) return null;
 			onUnanswered(sku);

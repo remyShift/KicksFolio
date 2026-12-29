@@ -3,6 +3,7 @@ import { Pressable, Text } from 'react-native';
 
 import { useMutation } from '@tanstack/react-query';
 
+import { failureMessage } from '@/platform/unreachable';
 import { Icon } from '@/ui/Icon';
 import { toast } from '@/ui/toast';
 
@@ -39,10 +40,10 @@ function ToggleFollow({
 			// Returned so that the button waits until the counts are fresh.
 			return refreshFollows();
 		},
-		onError: () =>
+		onError: (error) =>
 			toast.error(
 				t('social.error.followFailed'),
-				t('social.error.followFailedDesc')
+				t(failureMessage(error, 'social.error.followFailedDesc'))
 			),
 	});
 

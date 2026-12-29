@@ -3,6 +3,8 @@ import Toast from 'react-native-toast-message';
 
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
+import { UnreachableError } from '@/platform/unreachable';
+
 import { EVERYTHING } from '../../domain/shared-collection.fixtures';
 import { createMemorySharedCollections } from '../../infra/memory-shared-collections';
 import { ACCOUNT_ID, sharingWrapper } from '../../shared/sharing-wrapper';
@@ -80,7 +82,7 @@ describe('useShareCollection', () => {
 
 	it('says when the link cannot be made', async () => {
 		const { share, shareCollection } = await setup();
-		share.mockRejectedValue(new Error('offline'));
+		share.mockRejectedValue(new UnreachableError());
 
 		await act(async () =>
 			shareCollection({ choices: {}, count: 2, username: 'remy' })
@@ -88,7 +90,10 @@ describe('useShareCollection', () => {
 
 		await waitFor(() =>
 			expect(showToast).toHaveBeenCalledWith(
-				expect.objectContaining({ type: 'error' })
+				expect.objectContaining({
+					type: 'error',
+					text2: 'The server does not answer. Check your connection, then try again.',
+				})
 			)
 		);
 		expect(openSheet).not.toHaveBeenCalled();
