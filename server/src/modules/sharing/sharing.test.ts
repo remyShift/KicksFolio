@@ -13,7 +13,7 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { createTestFiles, startApi } from '../../test-api';
 import { insertItem } from '../../test-items';
-import { profiles, users } from '../account/schema';
+import { profiles, users } from '../account/infra/schema';
 import { OTHER_BRAND_ID } from '../catalog';
 import { products } from '../catalog/infra/schema';
 

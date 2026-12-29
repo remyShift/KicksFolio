@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 
 import type { CountWithin } from '../kernel/limit';
-import { rateLimits } from '../modules/account/schema';
+import { rateLimits } from '../modules/account/infra/schema';
 import type { Database } from './database';
 
 /**

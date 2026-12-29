@@ -5,7 +5,10 @@ import { routeNotFound, sendError } from './http/errors';
 import { countCallsWith } from './http/rate-limit';
 import { createRouter, type Route } from './http/route';
 import type { CountWithin } from './kernel/limit';
-import { type Auth, readAccountWith } from './modules/account/auth';
+import {
+	type Auth,
+	readAccountWith,
+} from './modules/account/infra/better-auth';
 
 type Dependencies = {
 	auth: Auth;

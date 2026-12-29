@@ -5,8 +5,8 @@ import { GLIMPSE_SIZE } from '@/modules/social/domain/feed';
 
 import type { Database } from '../../../database/database';
 import type { Files } from '../../../kernel/files';
-import { toPublicProfile } from '../../account/infra/rows';
-import { profiles } from '../../account/schema';
+import { readPublicProfile } from '../../account/infra/rows';
+import { profiles } from '../../account/infra/schema';
 import { products } from '../../catalog/infra/schema';
 import { collectionItems, itemPhotos } from '../../collection/infra/schema';
 import type { Collectors } from '../domain/collectors';
@@ -50,7 +50,7 @@ const toCollector = (
 	{ profile, followers, following, mine }: Row,
 	files: Files
 ): Collector => ({
-	...toPublicProfile(profile, files),
+	...readPublicProfile(profile, files),
 	followers,
 	following,
 	isFollowed: mine > 0,
@@ -150,7 +150,7 @@ export function createDrizzleCollectors({
 			const latestByOwner = Map.groupBy(latest, ({ ownerId }) => ownerId);
 
 			return followed.map(({ profile }) => {
-				const { id, username, pictureUrl } = toPublicProfile(
+				const { id, username, pictureUrl } = readPublicProfile(
 					profile,
 					files
 				);

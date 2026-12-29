@@ -10,7 +10,7 @@ import { createServer } from '@/platform/server';
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
-import { profiles, users } from '../account/schema';
+import { profiles, users } from '../account/infra/schema';
 import { products, sneakerDetails } from '../catalog/infra/schema';
 import { createExpoPush } from './infra/expo-push';
 import { devices, notifications } from './infra/schema';

@@ -47,6 +47,14 @@ export function createDrizzlePhotos(database: Database | Transaction): Photos {
 				.where(inArray(itemPhotos.id, ids));
 		},
 
+		async pathsOf(ownerId) {
+			const photos = await database
+				.select({ path: itemPhotos.path })
+				.from(itemPhotos)
+				.where(eq(itemPhotos.ownerId, ownerId));
+			return photos.map(({ path }) => path);
+		},
+
 		async removeUnused(ownerId, days) {
 			const removed = await database
 				.delete(itemPhotos)

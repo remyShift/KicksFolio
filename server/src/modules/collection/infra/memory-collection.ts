@@ -103,6 +103,10 @@ export function createMemoryCollection({
 		async remove(ids) {
 			kept = kept.filter(({ id }) => !ids.includes(id));
 		},
+		pathsOf: async (ownerId) =>
+			kept
+				.filter((photo) => photo.ownerId === ownerId)
+				.map(({ path }) => path),
 		async removeUnused(ownerId, days) {
 			const unused = kept.filter(
 				(photo) =>

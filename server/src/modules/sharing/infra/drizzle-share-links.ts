@@ -3,8 +3,8 @@ import { eq } from 'drizzle-orm';
 import { type Database, violatedConstraint } from '../../../database/database';
 import { BusinessError } from '../../../kernel/business-error';
 import type { Files } from '../../../kernel/files';
-import { toPublicProfile } from '../../account/infra/rows';
-import { profiles } from '../../account/schema';
+import { readPublicProfile } from '../../account/infra/rows';
+import { profiles } from '../../account/infra/schema';
 import type { ShareLinks } from '../domain/share-links';
 import { shareLinks } from './schema';
 
@@ -41,7 +41,7 @@ export function createDrizzleShareLinks({
 				.where(eq(shareLinks.token, token));
 			return link
 				? {
-						owner: toPublicProfile(link.owner, files),
+						owner: readPublicProfile(link.owner, files),
 						filters: link.filters,
 					}
 				: null;

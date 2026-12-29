@@ -9,7 +9,7 @@ import type { Database } from '../../../database/database';
 import { createTestDatabase } from '../../../database/test-database';
 import { createTestFiles } from '../../../test-api';
 import { insertAccount, insertReference } from '../../../test-items';
-import { users } from '../../account/schema';
+import { users } from '../../account/infra/schema';
 import { products } from '../../catalog/infra/schema';
 import { createDrizzleItems } from './drizzle-items';
 import { createDrizzlePhotos } from './drizzle-photos';

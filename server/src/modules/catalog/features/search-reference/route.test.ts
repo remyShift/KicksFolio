@@ -20,7 +20,7 @@ import { createServer } from '@/platform/server';
 import type { Database } from '../../../../database/database';
 import { createTestDatabase } from '../../../../database/test-database';
 import { startApi } from '../../../../test-api';
-import { rateLimits, users } from '../../../account/schema';
+import { rateLimits, users } from '../../../account/infra/schema';
 import { DAILY_SEARCHES } from '../../domain/search-quota';
 import {
 	PCKT_KEY,

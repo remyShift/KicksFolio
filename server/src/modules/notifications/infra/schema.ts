@@ -9,7 +9,7 @@ import {
 	uuid,
 } from 'drizzle-orm/pg-core';
 
-import { profiles, users } from '../../account/schema';
+import { profiles, users } from '../../account/infra/schema';
 
 const accountId = () =>
 	uuid().references(() => users.id, { onDelete: 'cascade' });

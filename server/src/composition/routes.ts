@@ -2,7 +2,13 @@ import type { Database } from '../database/database';
 import type { Route } from '../http/route';
 import type { Files } from '../kernel/files';
 import type { CountWithin } from '../kernel/limit';
-import { accountRoutes } from '../modules/account/routes';
+import {
+	changePictureRoutes,
+	checkUsernameRoute,
+	readMeRoute,
+	saveProfileRoute,
+} from '../modules/account';
+import { createDrizzleProfiles } from '../modules/account/infra/drizzle-profiles';
 import {
 	completeReference,
 	dailyQuota,
@@ -80,6 +86,7 @@ export function createRoutes(dependencies: {
 		followersOf: follows.followersOf,
 		usernameOf: readUsernameIn(database),
 	});
+	const profiles = createDrizzleProfiles(dependencies);
 	const references = createDrizzleReferences(dependencies);
 	const maySearch = dailyQuota(countWithin);
 	const catalog = { references, source, maySearch };
@@ -89,7 +96,10 @@ export function createRoutes(dependencies: {
 
 	return [
 		health,
-		...accountRoutes(dependencies),
+		readMeRoute(profiles),
+		saveProfileRoute(profiles),
+		...changePictureRoutes({ profiles, files }),
+		checkUsernameRoute(profiles),
 		searchReferenceRoute(catalog),
 		listItemsRoute(items),
 		...saveItemRoutes({

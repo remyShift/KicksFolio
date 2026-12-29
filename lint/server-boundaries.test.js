@@ -1,7 +1,4 @@
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-
-import { findViolation, NOT_LAYERED_YET } from './server-boundaries';
+import { findViolation } from './server-boundaries';
 
 const useCase = 'modules/collection/features/add-item/add-item.ts';
 const route = 'modules/collection/features/add-item/route.ts';
@@ -39,11 +36,6 @@ describe('server boundaries', () => {
 			'what reads the rows of another context in infra/',
 			adapter,
 			'../../catalog/infra/rows',
-		],
-		[
-			'the tables that are not in infra/ yet',
-			adapter,
-			'../../account/schema',
 		],
 		[
 			'infra/ in composition/',
@@ -181,6 +173,18 @@ describe('server boundaries', () => {
 			'../modules/account',
 			/kernel/,
 		],
+		[
+			'the tables of a context outside its infra/',
+			'database/schema.ts',
+			'../modules/account/schema',
+			/no context/,
+		],
+		[
+			'a file outside the layers in composition/',
+			'composition/routes.ts',
+			'../modules/account/routes',
+			/index\.ts/,
+		],
 		['React code of the app', useCase, '@/modules/catalog', /domain/],
 		[
 			'a file outside the layers',
@@ -190,13 +194,5 @@ describe('server boundaries', () => {
 		],
 	])('refuse %s', (_, file, source, reason) => {
 		expect(findViolation({ file, source })).toMatch(reason);
-	});
-
-	it('only exempts files that still exist', () => {
-		const gone = NOT_LAYERED_YET.filter(
-			(file) => !existsSync(path.join(__dirname, '../server/src', file))
-		);
-
-		expect(gone).toEqual([]);
 	});
 });

@@ -11,7 +11,7 @@ import {
 	uuid,
 } from 'drizzle-orm/pg-core';
 
-import { users } from '../../account/schema';
+import { users } from '../../account/infra/schema';
 
 export const brands = pgTable('brands', {
 	id: integer().primaryKey(),
