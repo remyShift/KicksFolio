@@ -1,5 +1,5 @@
 {
-  "id": "b48b2c53-58d3-4fd8-815c-d07e36f69dc8",
+  "id": "b0774928-0323-4dcf-b755-1d0089c1c7fe",
   "prevId": "5dfd55dc-8f78-473d-8aea-5a2b560a443f",
   "version": "7",
   "dialect": "postgresql",
@@ -602,8 +602,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "price_asked_at": {
-          "name": "price_asked_at",
+        "ask_price_again_at": {
+          "name": "ask_price_again_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false

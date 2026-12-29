@@ -2,7 +2,7 @@ import type { Reference } from '@/modules/catalog/domain/reference';
 import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
 import { BusinessError } from '../../../../kernel/business-error';
-import { isRecent } from '../../domain/price';
+import { freshPrice, noAnswer } from '../../domain/price';
 import { type References, toNewReference } from '../../domain/references';
 import type { MaySearch } from '../../domain/search-quota';
 import type { SneakerSource } from '../../domain/sneaker-source';
@@ -27,20 +27,23 @@ export function searchReference({ references, source, maySearch }: Ports) {
 	): Promise<number | null> {
 		if (!sku) return null;
 		const last = await references.priceOf(sku);
-		if (last && isRecent(last)) return last.value;
-
 		const value = last?.value ?? null;
+		if (last && last.askAgainAt > new Date()) return value;
+
 		if (!(await maySearch(accountId))) return value;
 		try {
 			const answer = await source.bySku(sku);
-			const latest = answer?.estimatedValue ?? value;
-			await references.keepPrice(sku, latest);
+			await references.keepPrice(
+				sku,
+				freshPrice(answer?.estimatedValue ?? null)
+			);
 			if (answer) await references.keepBarcodes(sku, answer.barcodes);
-			return latest;
+			return answer?.estimatedValue ?? value;
 		} catch (error) {
 			// The source already logs its own.
-			if (error instanceof BusinessError) return value;
-			throw error;
+			if (!(error instanceof BusinessError)) throw error;
+			await references.keepPrice(sku, noAnswer());
+			return value;
 		}
 	}
 
@@ -81,7 +84,10 @@ export function searchReference({ references, source, maySearch }: Ports) {
 				...barcodes,
 				...('barcode' in search ? [search.barcode] : []),
 			]);
-			await references.keepPrice(added.sku, found.estimatedValue);
+			await references.keepPrice(
+				added.sku,
+				freshPrice(found.estimatedValue)
+			);
 		}
 		return found;
 	};

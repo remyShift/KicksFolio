@@ -33,8 +33,8 @@ export type References = {
 	keepBarcodes(sku: string, barcodes: string[]): Promise<void>;
 	/** Null when it was never asked. */
 	priceOf(sku: string): Promise<Price | null>;
-	/** Says that it was asked now. */
-	keepPrice(sku: string, value: Price['value']): Promise<void>;
+	/** Without a value, the last one known stays. */
+	keepPrice(sku: string, price: Price): Promise<void>;
 	/**
 	 * The oldest first. Until the end of the transaction, nobody else can claim them, nor
 	 * so add one.

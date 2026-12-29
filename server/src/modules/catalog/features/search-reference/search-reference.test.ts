@@ -179,9 +179,26 @@ describe('the price of a model of the catalogue', () => {
 		);
 		expect(await search('ada', { sku })).toMatchObject(expected);
 
-		// Asked again as soon as the source answers.
+		// Not at each search, which would wait for the same failure and may cost one more.
+		expect(await search('ada', { sku })).toMatchObject(expected);
+		expect(source.bySku).toHaveBeenCalledTimes(1);
+
+		vi.setSystemTime(Date.now() + 61 * 60_000);
 		expect(await search('ada', { sku })).toMatchObject({
 			estimatedValue: 120,
 		});
+	});
+
+	it('is not lost when a new barcode finds the model without it', async () => {
+		const { search, source } = setUp();
+		await search('ada', { sku });
+		source.byBarcode.mockResolvedValue({
+			...SOURCED,
+			estimatedValue: null,
+		});
+
+		await search('ada', { barcode: BARCODE });
+
+		expect(await search('ada', { sku })).toEqual(RUNNER);
 	});
 });

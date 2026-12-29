@@ -102,7 +102,7 @@ export function createDrizzleReferences({
 			const [price] = await database
 				.select({
 					value: products.estimatedValue,
-					askedAt: products.priceAskedAt,
+					askAgainAt: products.askPriceAgainAt,
 				})
 				.from(products)
 				.innerJoin(
@@ -110,15 +110,19 @@ export function createDrizzleReferences({
 					eq(sneakerDetails.productId, products.id)
 				)
 				.where(eq(sneakerDetails.sku, sku));
-			return price?.askedAt
-				? { value: price.value, askedAt: price.askedAt }
+			return price?.askAgainAt
+				? { value: price.value, askAgainAt: price.askAgainAt }
 				: null;
 		},
 
-		async keepPrice(sku, value) {
+		async keepPrice(sku, { value, askAgainAt }) {
 			await database
 				.update(products)
-				.set({ estimatedValue: value, priceAskedAt: new Date() })
+				.set({
+					// Without a value, this column stays as it is.
+					estimatedValue: value ?? undefined,
+					askPriceAgainAt: askAgainAt,
+				})
 				.where(
 					inArray(
 						products.id,

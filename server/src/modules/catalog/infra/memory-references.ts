@@ -51,8 +51,10 @@ export function createMemoryReferences(known: Reference[] = []): References {
 
 		priceOf: async (sku) => prices.get(sku) ?? null,
 
-		async keepPrice(sku, value) {
-			if (bySku(sku)) prices.set(sku, { value, askedAt: new Date() });
+		async keepPrice(sku, { value, askAgainAt }) {
+			if (!bySku(sku)) return;
+			const last = prices.get(sku)?.value ?? null;
+			prices.set(sku, { value: value ?? last, askAgainAt });
 		},
 
 		claimModels: async (brandId, gender) =>
