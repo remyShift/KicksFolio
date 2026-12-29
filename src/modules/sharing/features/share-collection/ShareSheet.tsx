@@ -9,6 +9,7 @@ import { BottomSheet } from '@/ui/BottomSheet';
 import { MainButton } from '@/ui/buttons/MainButton';
 
 import { DEFAULT_LIFETIME, LINK_LIFETIMES } from '../../domain/link-lifetime';
+import { useOpening } from './use-opening';
 import {
 	isPartial,
 	type Selection,
@@ -25,22 +26,40 @@ type ShareSheetProps = {
 
 /** Asks how long the link works, then shares my collection. */
 export function ShareSheet({ selection, onClose }: ShareSheetProps) {
+	const opening = useOpening(selection);
+
 	return (
-		<BottomSheet isOpen={selection !== null} onClose={onClose}>
-			{selection && (
-				<ShareOptions selection={selection} onShared={onClose} />
+		<BottomSheet
+			isOpen={selection !== null}
+			onClose={onClose}
+			onClosing={opening.leave}
+		>
+			{opening.selection && (
+				<ShareOptions
+					key={opening.id}
+					selection={opening.selection}
+					isActive={opening.isActive}
+					onShared={onClose}
+				/>
 			)}
 		</BottomSheet>
 	);
 }
 
-type ShareOptionsProps = { selection: Selection; onShared: () => void };
+type ShareOptionsProps = {
+	selection: Selection;
+	/** False once I left. */ isActive: boolean;
+	onShared: () => void;
+};
 
-function ShareOptions({ selection, onShared }: ShareOptionsProps) {
+function ShareOptions({ selection, isActive, onShared }: ShareOptionsProps) {
 	const { t } = useTranslation();
 	const { bottom } = useSafeAreaInsets();
 	const [lifetime, setLifetime] = useState(DEFAULT_LIFETIME);
-	const { mutate, isPending } = useShareCollection(selection, onShared);
+	const { mutate, isPending } = useShareCollection(selection, {
+		isActive,
+		onShared,
+	});
 
 	return (
 		<View

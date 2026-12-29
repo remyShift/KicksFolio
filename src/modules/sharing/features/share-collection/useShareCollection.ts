@@ -47,19 +47,22 @@ export const isPartial = ({ choices }: Selection) =>
 
 /**
  * Makes a link to my collection, then opens the share sheet of the phone, unless
- * what asked for it is gone by then. `onShared` is called once that sheet is done.
+ * who asked for it has left by then (`isActive`). `onShared` is called once that sheet is done.
  */
-export function useShareCollection(selection: Selection, onShared: () => void) {
+export function useShareCollection(
+	selection: Selection,
+	{ isActive, onShared }: { isActive: boolean; onShared: () => void }
+) {
 	const { t } = useTranslation();
 	const { accountId, sharedCollections } = useSharingDependencies();
-	const isGone = useRef(false);
+	const hasLeft = useRef(false);
 
 	useEffect(() => {
-		isGone.current = false;
+		hasLeft.current = !isActive;
 		return () => {
-			isGone.current = true;
+			hasLeft.current = true;
 		};
-	}, []);
+	}, [isActive]);
 
 	return useMutation({
 		mutationFn: async (lifetime: LinkLifetime) => {
@@ -70,7 +73,7 @@ export function useShareCollection(selection: Selection, onShared: () => void) {
 				toFilters(choices),
 				lifetime
 			);
-			if (isGone.current) return;
+			if (hasLeft.current) return;
 			const scope = t(
 				isPartial(selection)
 					? 'share.message.filtered'
@@ -82,7 +85,7 @@ export function useShareCollection(selection: Selection, onShared: () => void) {
 				title: t('share.message.title', { username }),
 				message: `${t('share.message.invitation', { username })}\n\n${scope}\n\n${url}`,
 			});
-			if (!isGone.current) onShared();
+			if (!hasLeft.current) onShared();
 		},
 		onError: (error) =>
 			toast.error(

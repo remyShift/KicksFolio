@@ -39,6 +39,8 @@ type BottomSheetProps = {
 	onClose: () => void;
 	/** Given when closing would lose something: the sheet stays up until it calls `close`. */
 	askToClose?: (close: () => void) => void;
+	/** Called when it starts to go down. */
+	onClosing?: () => void;
 	/**
 	 * The part of the screen that it covers, up to 1. Without it, the sheet is as
 	 * tall as its content, and scrolls it when the screen is too small.
@@ -55,6 +57,7 @@ export function BottomSheet({
 	isOpen,
 	onClose,
 	askToClose,
+	onClosing,
 	coverage,
 	children,
 }: BottomSheetProps) {
@@ -75,6 +78,7 @@ export function BottomSheet({
 
 	const slideDown = () => {
 		'worklet';
+		if (onClosing) scheduleOnRN(onClosing);
 		translateY.set(
 			withTiming(height.get(), { duration: 200 }, (isFinished) => {
 				if (isFinished) scheduleOnRN(onClose);
