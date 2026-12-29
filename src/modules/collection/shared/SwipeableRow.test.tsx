@@ -17,6 +17,7 @@ async function setup() {
 			return pan;
 		},
 	});
+	const activeOffsetX = jest.spyOn(pan, 'activeOffsetX');
 	jest.spyOn(Gesture, 'Pan').mockReturnValue(pan);
 
 	await render(
@@ -30,6 +31,8 @@ async function setup() {
 	);
 	return {
 		onPress,
+		/** How far a finger goes, each way, before it swipes and no longer presses. */
+		swipesFrom: () => activeOffsetX.mock.lastCall?.[0],
 		swipeLeft: () => end({ translationX: -80, velocityX: 0 }),
 		press: () =>
 			fireEvent.press(screen.getByRole('button', { name: 'Samba OG' })),
@@ -45,6 +48,12 @@ describe('SwipeableRow', () => {
 		await press();
 
 		expect(onPress).toHaveBeenCalledTimes(1);
+	});
+
+	it('takes a short swipe for a swipe, not for a press', async () => {
+		const { swipesFrom } = await setup();
+
+		expect(swipesFrom()).toEqual([-10, 10]);
 	});
 
 	it('only closes when it is pressed while its buttons show', async () => {

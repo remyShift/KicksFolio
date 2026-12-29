@@ -13,8 +13,8 @@ import { useColors } from '@/ui/theme/use-colors';
 const ACTION_WIDTH = 80;
 const ACTION_GAP = 8;
 const DURATION = 250;
-/** Beyond this, the finger scrolls the list. */
-const MAX_VERTICAL_MOVE = 30;
+/** The first way the finger goes this far decides: it swipes, or scrolls the list. */
+const MIN_MOVE = 10;
 
 type SwipeableRowProps = {
 	/** Number of buttons behind the row, which sets how far it opens. */
@@ -37,8 +37,8 @@ export function SwipeableRow({
 	const translateX = useSharedValue(0);
 
 	const swipe = Gesture.Pan()
-		.activeOffsetX([-openWidth / 3, openWidth / 3])
-		.failOffsetY([-MAX_VERTICAL_MOVE, MAX_VERTICAL_MOVE])
+		.activeOffsetX([-MIN_MOVE, MIN_MOVE])
+		.failOffsetY([-MIN_MOVE, MIN_MOVE])
 		.onUpdate(({ translationX }) => {
 			translateX.set(Math.min(0, Math.max(-openWidth, translationX)));
 		})
