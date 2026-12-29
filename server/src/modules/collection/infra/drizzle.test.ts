@@ -64,3 +64,45 @@ describe('Drizzle items and photos', () => {
 		};
 	});
 });
+
+it('names the photo that an item gets while it is removed', async () => {
+	const files = createTestFiles();
+	const items = createDrizzleItems({ database, files });
+	await insertReference(database, SAMBA);
+	const ada = await insertAccount(database);
+	const id = crypto.randomUUID();
+	await items.save(ada, id, {
+		condition: 8,
+		status: 'rocking',
+		pricePaid: null,
+		estimatedValue: null,
+		details: {
+			referenceId: SAMBA.id,
+			size: { EU: 42, US: 8.5 },
+			hasOriginalBox: true,
+			isDeadstock: false,
+		},
+	});
+	const photo = { id: crypto.randomUUID(), path: 'photos/late.jpg' };
+	await createDrizzlePhotos(database).add(ada, photo);
+
+	const removed = await database.transaction(async (transaction) => {
+		await createDrizzleItems({ database: transaction, files }).claim(
+			ada,
+			id
+		);
+		const removal = items.remove(ada, id);
+		// Until the removal waits for the item that this transaction holds.
+		await vi.waitFor(async () => {
+			const { rows } = await database.execute(
+				sql`select 1 from pg_stat_activity
+					where datname = current_database() and wait_event_type = 'Lock'`
+			);
+			expect(rows).toHaveLength(1);
+		});
+		await createDrizzlePhotos(transaction).attach(ada, id, [photo.id]);
+		return { removal };
+	});
+
+	expect(await removed.removal).toEqual([photo.path]);
+});

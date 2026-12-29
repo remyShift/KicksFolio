@@ -136,6 +136,14 @@ export function createDrizzleItems({
 
 		remove: (ownerId, itemId) =>
 			database.transaction(async (transaction) => {
+				// First: a save in progress may still give it a photo.
+				const [mine] = await transaction
+					.select({ id: collectionItems.id })
+					.from(collectionItems)
+					.where(isItem(ownerId, itemId))
+					.for('update');
+				if (!mine) return [];
+
 				// The rows of the photos go with the item, so they are read before.
 				const photos = await transaction
 					.select({ path: itemPhotos.path })
@@ -146,11 +154,10 @@ export function createDrizzleItems({
 							eq(itemPhotos.ownerId, ownerId)
 						)
 					);
-				const removed = await transaction
+				await transaction
 					.delete(collectionItems)
-					.where(isItem(ownerId, itemId))
-					.returning({ id: collectionItems.id });
-				return removed.length > 0 ? photos.map(({ path }) => path) : [];
+					.where(isItem(ownerId, itemId));
+				return photos.map(({ path }) => path);
 			}),
 	};
 }
