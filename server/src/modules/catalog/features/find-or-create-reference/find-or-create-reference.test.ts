@@ -42,6 +42,21 @@ describe('the reference that someone describes', () => {
 		expect(await find({ model: ' samba  og' })).toBe('samba');
 	});
 
+	it('is the same model of Jordan, typed with the brand or not', async () => {
+		const brand = { id: 6, name: 'Jordan' };
+		const references = createMemoryReferences([
+			{ ...SAMBA, id: 'jordan-4', brand, model: '4 Retro', sku: 'TEST' },
+		]);
+
+		expect(
+			await findOrCreateReference(
+				references,
+				'ada',
+				described({ brand, model: 'Jordan 4 Retro' })
+			)
+		).toBe('jordan-4');
+	});
+
 	it.each([
 		['another model', {}],
 		['another brand', { model: 'Samba OG', brand: { id: 1 } }],

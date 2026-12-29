@@ -16,6 +16,9 @@ export const BRANDS: Brand[] = [
 	{ id: 8, name: 'Reebok' },
 ];
 
+/** Also the name of its models: the "Air Jordan 1" has no other. */
+export const BRAND_IN_ITS_MODELS = 'Jordan';
+
 export function findBrand(name: string): Brand | null {
 	const wanted = name.trim().toLowerCase();
 	return BRANDS.find((brand) => brand.name.toLowerCase() === wanted) ?? null;

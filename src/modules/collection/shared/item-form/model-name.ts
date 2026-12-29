@@ -1,8 +1,5 @@
 import { isInSizeRange, type SizeUnit } from '@/kernel/shoe-size';
-import { BRANDS } from '@/modules/catalog';
-
-/** Also the name of its models: the "Air Jordan 1" has no other. */
-const BRAND_IN_ITS_MODELS = 'Jordan';
+import { BRAND_IN_ITS_MODELS, BRANDS } from '@/modules/catalog';
 
 export function namesABrand(model: string): boolean {
 	const words = toWords(model);
