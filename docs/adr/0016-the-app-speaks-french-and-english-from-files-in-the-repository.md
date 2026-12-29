@@ -1,6 +1,6 @@
 # The app speaks French and English, from files in the repository
 
-Every string the app shows is in `src/locales/fr/` and `src/locales/en/`, one file for each subject, read by i18next. The two languages ship inside the app: no service holds the texts, and changing one means publishing a version. The app starts in the language of the phone when it is one of the two, in English otherwise, and the settings change it. The server writes what it sends on its own (emails, notifications, the page of a share link) in the language of who reads it.
+Every string the app shows is in `src/locales/fr/` and `src/locales/en/`, one file for each subject, read by i18next. The two languages ship inside the app: no service holds the texts, and changing one means publishing a version, or an update over the air. The app starts in the language of the phone when it is one of the two, in English otherwise, and the settings change it. The server writes what it sends on its own (emails, notifications, the page of a share link) in the language of who reads it.
 
 ## Consequences
 

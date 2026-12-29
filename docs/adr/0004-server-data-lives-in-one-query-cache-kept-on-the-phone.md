@@ -9,5 +9,5 @@ A collection existed in four copies synchronised by hand: the database, two stat
 ## Consequences
 
 - Signing out empties the cache, so the next account on the phone sees nothing of the previous one.
-- A new version of the app starts from an empty stored copy, because it may read other shapes.
-- Failed reads and writes are logged in one place, the query client in `src/composition/AppProviders.tsx`.
+- A new version of the app starts from an empty stored copy, because it may read other shapes. An update over the air (`eas update`) keeps the copy, so a change of shape needs a new version.
+- Failed reads and writes are logged in one place, the query client in `src/composition/AppProviders.tsx`. The forms of the account are the exception: `submitWith` shows the error and logs nothing.
