@@ -5,8 +5,10 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { FlashList } from '@shopify/flash-list';
 
+import { AppText } from '@/ui/AppText';
 import { BrandRail } from '@/ui/BrandRail';
 import { PictureCard } from '@/ui/PictureCard';
+import { useColors } from '@/ui/theme/use-colors';
 import { Title } from '@/ui/Title';
 
 import { groupByBrand } from '../../domain/group-by-brand';
@@ -22,6 +24,7 @@ type WishlistScreenProps = {
 };
 
 export function WishlistScreen({ onOpen }: WishlistScreenProps) {
+	const colors = useColors();
 	const { data, isError, refetch } = useWishes();
 	const [refreshing, setRefreshing] = useState(false);
 
@@ -40,7 +43,8 @@ export function WishlistScreen({ onOpen }: WishlistScreenProps) {
 					<RefreshControl
 						refreshing={refreshing}
 						onRefresh={refresh}
-						tintColor="#FF6B6B"
+						tintColor={colors.primary}
+						colors={[colors.primary]}
 						progressViewOffset={60}
 					/>
 				}
@@ -100,12 +104,12 @@ function Wishes({ wishes, onOpen }: WishlistScreenProps & { wishes: Wish[] }) {
 					data={sorted}
 					keyExtractor={(wish) => wish.reference.id}
 					renderItem={({ item }) => (
-						<View className="bg-white border-b border-gray-100">
+						<View className="bg-surface border-b border-line">
 							<WishRow wish={item} onView={() => open(item)} />
 						</View>
 					)}
 					ListHeaderComponent={
-						<Text className="py-2 px-4 mb-2 text-lg font-semibold border-b border-gray-200">
+						<Text className="py-2 px-4 mb-2 text-lg font-semibold text-ink border-b border-line">
 							{t('social.wishlist.total', {
 								total: sorted.length,
 							})}
@@ -126,9 +130,9 @@ function Notice({ name }: { name: 'empty' | 'loadFailed' }) {
 	return (
 		<View className="gap-8 items-center justify-center h-96 w-full">
 			<Title content={t(`social.wishlist.${name}.title`)} isCentered />
-			<Text className="font-open-sans text-base text-center px-8 text-gray-900">
+			<AppText variant="body" className="text-center px-8">
 				{t(`social.wishlist.${name}.description`)}
-			</Text>
+			</AppText>
 		</View>
 	);
 }

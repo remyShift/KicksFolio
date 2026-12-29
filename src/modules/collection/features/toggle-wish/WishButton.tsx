@@ -5,7 +5,7 @@ import { Animated, Pressable } from 'react-native';
 
 import * as Haptics from 'expo-haptics';
 
-import Feather from '@expo/vector-icons/Feather';
+import { Icon } from '@/ui/Icon';
 
 import { isWished } from '../../domain/wish';
 import { useSetWished, useWishes } from '../../shared/use-wishes';
@@ -36,7 +36,7 @@ export function WishButton({ referenceId }: { referenceId: string }) {
 
 	return (
 		<Pressable
-			className="bg-white border border-gray-200 p-3 rounded-md flex items-center justify-center"
+			className="bg-surface border border-line p-3 rounded-md flex items-center justify-center"
 			onPress={toggle}
 			disabled={isPending}
 			accessibilityRole="button"
@@ -48,11 +48,7 @@ export function WishButton({ referenceId }: { referenceId: string }) {
 					transform: [{ scale: pressScale }, { scale: heartScale }],
 				}}
 			>
-				<Feather
-					name="heart"
-					size={18}
-					color={wished ? '#F27329' : 'black'}
-				/>
+				<Icon name="wish" size={18} tone={wished ? 'primary' : 'ink'} />
 			</Animated.View>
 		</Pressable>
 	);

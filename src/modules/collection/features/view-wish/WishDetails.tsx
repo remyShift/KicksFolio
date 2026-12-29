@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
+import { AppText } from '@/ui/AppText';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
+import { useColors } from '@/ui/theme/use-colors';
 
 import { plainDescription } from '../../domain/new-item';
 import type { Wish } from '../../domain/wish';
@@ -15,6 +17,7 @@ type WishDetailsProps = {
 };
 
 export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
+	const colors = useColors();
 	const { t } = useTranslation();
 
 	return (
@@ -30,21 +33,21 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 
 			<View className="flex-row justify-between items-center">
 				<View className="flex gap-0 w-[87%]">
-					<Text className="font-open-sans-bold text-lg text-gray-900">
+					<AppText variant="title">
 						{reference.gender === 'women'
 							? `${reference.model} - WMNS`
 							: reference.model}
-					</Text>
+					</AppText>
 					<View className="flex-row items-center gap-2">
-						<Text className="font-open-sans-bold-italic text-base text-gray-900">
+						<AppText variant="choice">
 							{reference.brand?.name.toUpperCase() ??
 								t('ui.labels.unknownBrand')}
-						</Text>
+						</AppText>
 
 						{reference.sku && (
-							<Text className="font-open-sans-bold text-sm text-gray-900">
+							<AppText variant="label-small">
 								| {reference.sku.toUpperCase()}
-							</Text>
+							</AppText>
 						)}
 					</View>
 				</View>
@@ -55,22 +58,26 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 			<View
 				// Smaller on a small phone, where the arrows would cover it.
 				style={{ maxHeight: 250 }}
-				className="flex-1 bg-white/60 rounded-md p-2 mt-2"
+				className="flex-1 bg-surface/60 rounded-md p-2 mt-2"
 			>
-				<Text className="font-open-sans-bold text-gray-900">
+				<Text className="font-open-sans-bold text-ink">
 					{t('collection.fields.description')}
 				</Text>
 				{/* The next wish starts from the top of its description. */}
 				<ScrollView
 					key={reference.id}
-					style={{ flex: 1, backgroundColor: 'white', marginTop: 8 }}
+					style={{
+						flex: 1,
+						backgroundColor: colors.surface,
+						marginTop: 8,
+					}}
 					showsVerticalScrollIndicator={true}
 					indicatorStyle="black"
 				>
-					<Text className="font-open-sans text-sm text-gray-900">
+					<AppText>
 						{plainDescription(reference.description) ??
 							t('collection.details.noDescription')}
-					</Text>
+					</AppText>
 				</ScrollView>
 			</View>
 		</View>

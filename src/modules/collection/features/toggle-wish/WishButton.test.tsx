@@ -1,6 +1,9 @@
+import { StyleSheet } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { palettes } from '@/ui/theme/tokens';
 
 import { createMemoryWishes } from '../../infra/memory-wishes';
 import { KAYANO, SAMBA } from '../../infra/wish-repository.contract';
@@ -14,6 +17,13 @@ const wishedHeart = () =>
 	screen.findByRole('button', { name: 'Wishlist', selected: true });
 const emptyHeart = () =>
 	screen.findByRole('button', { name: 'Wishlist', selected: false });
+
+const heartColor = () => {
+	const [heart] = screen.root!.queryAll(
+		({ props }) => props.allowFontScaling === false
+	);
+	return StyleSheet.flatten(heart.props.style).color;
+};
 
 describe('WishButton', () => {
 	let showToast: jest.SpyInstance;
@@ -31,6 +41,19 @@ describe('WishButton', () => {
 		});
 
 		expect(await wishedHeart()).toBeOnTheScreen();
+	});
+
+	it('colors the heart of what is wished', async () => {
+		await renderInCollection(<WishButton referenceId={SAMBA.id} />, {
+			wishes: createMemoryWishes([SAMBA]),
+		});
+
+		await emptyHeart();
+		expect(heartColor()).toBe(palettes.light.ink);
+
+		await fireEvent.press(await emptyHeart());
+		await wishedHeart();
+		expect(heartColor()).toBe(palettes.light.primary);
 	});
 
 	it('wishes the reference, then stops', async () => {

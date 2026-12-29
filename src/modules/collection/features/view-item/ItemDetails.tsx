@@ -3,12 +3,13 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-
 import { formatSize } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
 import { useFormatPrice } from '@/platform/preferences/price';
+import { AppText } from '@/ui/AppText';
+import { Icon } from '@/ui/Icon';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
+import { useColors } from '@/ui/theme/use-colors';
 
 import { type Item, pictureUrls } from '../../domain/item';
 import { plainDescription } from '../../domain/new-item';
@@ -21,6 +22,7 @@ type ItemDetailsProps = {
 };
 
 export function ItemDetails({ item, action }: ItemDetailsProps) {
+	const colors = useColors();
 	const { t } = useTranslation();
 	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const formatPrice = useFormatPrice();
@@ -44,27 +46,27 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 
 			<View className="flex-row justify-between items-center">
 				<View className="flex gap-0 w-[87%]">
-					<Text className="font-open-sans-bold text-lg text-gray-900">
+					<AppText variant="title">
 						{reference.gender === 'women'
 							? `${reference.model} - WMNS`
 							: reference.model}
-					</Text>
+					</AppText>
 					<View className="flex-row items-center gap-2">
-						<Text className="font-open-sans-bold-italic text-base text-gray-900">
+						<AppText variant="choice">
 							{reference.brand?.name.toUpperCase() ??
 								t('ui.labels.unknownBrand')}
-						</Text>
+						</AppText>
 
 						{reference.sku && (
-							<Text className="font-open-sans-bold text-sm text-gray-900">
+							<AppText variant="label-small">
 								| {reference.sku.toUpperCase()}
-							</Text>
+							</AppText>
 						)}
 
-						<FontAwesome6
-							name="box-archive"
+						<Icon
+							name="original-box"
 							size={15}
-							color={hasOriginalBox ? '#F27329' : 'gray'}
+							tone={hasOriginalBox ? 'primary' : 'ink-muted'}
 						/>
 					</View>
 				</View>
@@ -73,7 +75,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 			</View>
 
 			<View className="flex gap-2">
-				<View className="flex-row items-center w-full border-t-2 border-gray-200">
+				<View className="flex-row items-center w-full border-t-2 border-line">
 					<Fact
 						name={t('collection.fields.size')}
 						value={formatSize(size[currentUnit], currentUnit)}
@@ -100,21 +102,21 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 
 				<View
 					style={{ height: 150 }}
-					className="bg-white/60 rounded-md p-2 mt-2"
+					className="bg-surface/60 rounded-md p-2 mt-2"
 				>
-					<Text className="font-open-sans-bold text-gray-900">
+					<Text className="font-open-sans-bold text-ink">
 						{t('collection.fields.description')}
 					</Text>
 					<ScrollView
 						nestedScrollEnabled
-						style={{ flex: 1, backgroundColor: 'white' }}
+						style={{ flex: 1, backgroundColor: colors.surface }}
 						showsVerticalScrollIndicator={true}
 						indicatorStyle="black"
 					>
-						<Text className="font-open-sans text-sm text-gray-900">
+						<AppText>
 							{plainDescription(reference.description) ??
 								t('collection.details.noDescription')}
-						</Text>
+						</AppText>
 					</ScrollView>
 				</View>
 			</View>
@@ -127,14 +129,12 @@ type FactProps = { name: string; value: string; isLast?: boolean };
 function Fact({ name, value, isLast = false }: FactProps) {
 	return (
 		<View
-			className={`flex-col items-center p-2 gap-1 w-1/3 ${isLast ? '' : 'border-r-2 border-gray-200'}`}
+			className={`flex-col items-center p-2 gap-1 w-1/3 ${isLast ? '' : 'border-r-2 border-line'}`}
 		>
-			<Text className="font-open-sans text-center text-sm text-gray-900">
-				{name}
-			</Text>
-			<Text className="font-open-sans-bold text-lg text-center text-gray-900 w-4/5">
+			<AppText className="text-center">{name}</AppText>
+			<AppText variant="title" className="text-center w-4/5">
 				{value}
-			</Text>
+			</AppText>
 		</View>
 	);
 }

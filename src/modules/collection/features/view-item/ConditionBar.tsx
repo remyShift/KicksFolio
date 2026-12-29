@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { AppText } from '@/ui/AppText';
+
 type ConditionBarProps = {
 	/** From 1 to 10. */
 	condition: number;
@@ -12,7 +14,7 @@ export function ConditionBar({ condition, isDeadstock }: ConditionBarProps) {
 
 	return (
 		<View className="flex-row w-screen gap-4">
-			<View className="bg-white flex-row justify-between p-1 px-2 rounded-l-md w-3/4">
+			<View className="bg-surface flex-row justify-between p-1 px-2 rounded-l-md w-3/4">
 				<View className="flex-row w-full justify-between">
 					<View className="flex-row w-full">
 						{condition > 0 && (
@@ -40,17 +42,17 @@ export function ConditionBar({ condition, isDeadstock }: ConditionBarProps) {
 					</View>
 
 					{condition < 9 && (
-						<Text className="font-open-sans-bold text-sm text-gray-300 relative right-11">
+						<Text className="font-open-sans-bold text-sm text-fill-strong relative right-11">
 							{t('collection.details.wear')}
 						</Text>
 					)}
 				</View>
 			</View>
 
-			<View className="bg-white flex-row items-center justify-center p-1 px-3 rounded-r-md min-w-14">
-				<Text className="font-open-sans-bold text-sm text-center text-gray-900">
+			<View className="bg-surface flex-row items-center justify-center p-1 px-3 rounded-r-md min-w-14">
+				<AppText variant="label-small" className="text-center">
 					{isDeadstock ? 'DS' : `${condition}/10`}
-				</Text>
+				</AppText>
 			</View>
 		</View>
 	);

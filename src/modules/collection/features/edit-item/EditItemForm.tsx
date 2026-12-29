@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
 
-import Feather from '@expo/vector-icons/Feather';
-
 import { usePreferences } from '@/platform/preferences/preferences';
 import { IconButton } from '@/ui/buttons/IconButton';
+import { Icon } from '@/ui/Icon';
 
 import { isAnotherModel } from '../../domain/changed-item';
 import type { Item } from '../../domain/item';
@@ -64,7 +63,7 @@ function LoadedForm({ item, onEdited, onRemove, onBack }: LoadedFormProps) {
 					onPress={onRemove}
 					testID="delete-button"
 				>
-					<Feather name="trash-2" size={24} color="red" />
+					<Icon name="remove" tone="danger" />
 				</IconButton>
 			}
 		/>

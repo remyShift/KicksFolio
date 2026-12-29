@@ -1,13 +1,15 @@
 import { type ReactElement, type ReactNode, useMemo, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { FlatList, RefreshControl, Text, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 
 import { formatSize, type SizeUnit } from '@/kernel/shoe-size';
 import { usePreferences } from '@/platform/preferences/preferences';
+import { AppText } from '@/ui/AppText';
 import { BrandRail } from '@/ui/BrandRail';
 import { MainButton } from '@/ui/buttons/MainButton';
 import { PictureCard } from '@/ui/PictureCard';
+import { useColors } from '@/ui/theme/use-colors';
 import { Title } from '@/ui/Title';
 
 import { type BrandGroup, groupByBrand } from '../../domain/group-by-brand';
@@ -52,6 +54,7 @@ export function ItemsView({
 	onAdd,
 	onRemove,
 }: ItemsViewProps) {
+	const colors = useColors();
 	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const [sort, setSort] = useState(BY_NAME);
 	const [chosen, setChosen] = useState<{
@@ -160,7 +163,8 @@ export function ItemsView({
 				<RefreshControl
 					refreshing={refreshing}
 					onRefresh={onRefresh}
-					tintColor="#FF6B6B"
+					tintColor={colors.primary}
+					colors={[colors.primary]}
 					progressViewOffset={60}
 				/>
 			}
@@ -193,9 +197,9 @@ function LoadFailed() {
 				content={t('collection.pages.loadFailed.title')}
 				isCentered
 			/>
-			<Text className="font-open-sans text-base text-center px-8 text-gray-900">
+			<AppText variant="body" className="text-center px-8">
 				{t('collection.pages.loadFailed.description')}
-			</Text>
+			</AppText>
 		</View>
 	);
 }
