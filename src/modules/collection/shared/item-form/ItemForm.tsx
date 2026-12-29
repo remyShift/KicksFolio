@@ -83,13 +83,13 @@ export function ItemForm({
 	action,
 }: ItemFormProps) {
 	const { t } = useTranslation();
-	const unit = usePreferences(({ sizeUnit }) => sizeUnit);
+	const { sizeUnit: unit, currency } = usePreferences();
 	const [step, setStep] = useState(firstStep);
 	const [margin, setMargin] = useState(FIELD_MARGIN);
 	const { showField, scrollToTop, scrollProps } = useVisibleField();
 
 	const form = useForm<ItemValues, unknown, ItemDraft>({
-		resolver: zodResolver(itemSchema(unit, subject)),
+		resolver: zodResolver(itemSchema({ unit, currency }, subject)),
 		mode: 'onSubmit',
 		reValidateMode: 'onBlur',
 		shouldFocusError: false,

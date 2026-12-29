@@ -1,4 +1,5 @@
 import type { SizeUnit } from '@/kernel/shoe-size';
+import type { Currency } from '@/platform/preferences/preferences';
 
 import { anItem } from '../../domain/item.fixtures';
 import { itemSchema, type ItemValues } from './item-schema';
@@ -18,8 +19,15 @@ const VALID: ItemValues = {
 	isForWomen: false,
 };
 
-function check(values: Partial<ItemValues>, unit: SizeUnit = 'US') {
-	return itemSchema(unit, {}).safeParse({ ...VALID, ...values });
+function check(
+	values: Partial<ItemValues>,
+	unit: SizeUnit = 'US',
+	currency: Currency = 'USD'
+) {
+	return itemSchema({ unit, currency }, {}).safeParse({
+		...VALID,
+		...values,
+	});
 }
 
 const errorOf = (...args: Parameters<typeof check>) =>
@@ -55,6 +63,12 @@ describe('itemSchema', () => {
 			typedSku: 'CJ5482-100',
 			pictures: ['file:///side.jpg'],
 			found: null,
+		});
+	});
+
+	it('reads the price paid in the chosen currency', () => {
+		expect(check({ pricePaid: '150' }, 'US', 'EUR').data).toMatchObject({
+			pricePaid: 176.47,
 		});
 	});
 
@@ -106,7 +120,7 @@ describe('itemSchema', () => {
 			},
 		});
 		const errorsOf = (values: Partial<ItemValues>) =>
-			itemSchema('US', { item })
+			itemSchema({ unit: 'US', currency: 'USD' }, { item })
 				.safeParse({
 					...VALID,
 					model: 'Jordan 1 Low',
@@ -127,7 +141,10 @@ describe('itemSchema', () => {
 		});
 
 		it('asks for a photo when the model has no picture', () => {
-			const { error } = itemSchema('US', { item: anItem() }).safeParse({
+			const { error } = itemSchema(
+				{ unit: 'US', currency: 'USD' },
+				{ item: anItem() }
+			).safeParse({
 				...VALID,
 				photos: [],
 			});

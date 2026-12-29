@@ -3,6 +3,7 @@ import Toast from 'react-native-toast-message';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
+import { usePreferences } from '@/platform/preferences/preferences';
 import { UnreachableError } from '@/platform/unreachable';
 
 import type { Item } from '../../domain/item';
@@ -63,6 +64,8 @@ const error = () => screen.queryByTestId('error-message')?.props.children;
 describe('EditItemForm', () => {
 	let showToast: jest.SpyInstance;
 
+	afterEach(() => usePreferences.setState({ currency: 'USD' }));
+
 	beforeEach(() => {
 		showToast = jest.spyOn(Toast, 'show').mockImplementation(() => {});
 	});
@@ -76,7 +79,8 @@ describe('EditItemForm', () => {
 		);
 		expect(input('size').value).toBe('8.5');
 		expect(input('condition').value).toBe('7');
-		expect(input('price').value).toBe('99.9');
+		// Rounded on screen, and kept to the cent when nobody touches it.
+		expect(input('price').value).toBe('100');
 		await press('edit-button');
 
 		await waitFor(() => expect(onEdited).toHaveBeenCalledWith(ITEM));
@@ -86,6 +90,19 @@ describe('EditItemForm', () => {
 				text1: expect.stringContaining('Air Max 90'),
 			})
 		);
+	});
+
+	it('shows and saves the price paid in the chosen currency', async () => {
+		usePreferences.setState({ currency: 'EUR' });
+		const { items, onEdited } = await setup({ ...ITEM, pricePaid: 200 });
+		expect(input('price').value).toBe('170');
+
+		await fill('price', '150');
+		await press('edit-button');
+
+		await waitFor(() => expect(onEdited).toHaveBeenCalled());
+		const [saved] = await items.ownedBy(ACCOUNT_ID);
+		expect(saved.pricePaid).toBe(176.47);
 	});
 
 	it('saves the changes, an emptied price included', async () => {

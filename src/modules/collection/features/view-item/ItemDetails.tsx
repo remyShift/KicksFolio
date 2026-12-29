@@ -105,6 +105,15 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 					isDeadstock={isDeadstock}
 				/>
 
+				{item.pricePaid !== null && (
+					<View className="flex-row items-center justify-between bg-surface rounded-md py-1 px-2">
+						<AppText>{t('collection.fields.price_paid')}</AppText>
+						<AppText variant="label-small">
+							{formatPrice(item.pricePaid)}
+						</AppText>
+					</View>
+				)}
+
 				<View
 					style={{ height: 150 }}
 					className="bg-surface/60 rounded-md p-2 mt-2"

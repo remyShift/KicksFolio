@@ -301,6 +301,25 @@ describe('ItemSheet', () => {
 			expect(await screen.findByText('3/10')).toBeOnTheScreen();
 		});
 
+		it('shows what was saved even when the collection cannot be read again', async () => {
+			const items = await setup(
+				{ name: 'item', item: JORDAN },
+				{ mine: [JORDAN] }
+			);
+			await fireEvent.press(await screen.findByTestId('edit-button'));
+			await fillAndBlurInput(
+				await screen.findByTestId('condition-input'),
+				'3'
+			);
+			jest.spyOn(items, 'ownedBy').mockRejectedValue(
+				new Error('offline')
+			);
+
+			await fireEvent.press(screen.getByTestId('edit-button'));
+
+			expect(await screen.findByText('3/10')).toBeOnTheScreen();
+		});
+
 		it.each([
 			['the item again', { name: 'item', item: JORDAN }, '3/10'],
 			[
@@ -362,6 +381,16 @@ describe('ItemSheet', () => {
 				expect(screen.queryByTestId('item-sheet')).toBeNull()
 			);
 		});
+	});
+
+	it('shows my own item as I know it, even from a link that hides its price', async () => {
+		const mine = { ...JORDAN, pricePaid: 150 };
+		await setup(
+			{ name: 'item', item: { ...mine, pricePaid: null } },
+			{ mine: [mine] }
+		);
+
+		expect(screen.getByText('Price paid')).toBeOnTheScreen();
 	});
 
 	describe('leaving a form', () => {
