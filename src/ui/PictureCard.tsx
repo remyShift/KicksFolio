@@ -10,6 +10,8 @@ import { Icon } from './Icon';
 type PictureCardProps = {
 	title: string;
 	pictureUrl?: string;
+	/** For a picture cut out close to its subject. */
+	isPictureWhole?: boolean;
 	/** Short text next to the title. */
 	label?: string;
 	onPress: () => void;
@@ -18,6 +20,7 @@ type PictureCardProps = {
 export function PictureCard({
 	title,
 	pictureUrl,
+	isPictureWhole = false,
 	label,
 	onPress,
 }: PictureCardProps) {
@@ -40,7 +43,8 @@ export function PictureCard({
 							flex: 1,
 							borderRadius: 8,
 						}}
-						contentFit="cover"
+						contentFit={isPictureWhole ? 'contain' : 'cover'}
+						testID="card-picture"
 						contentPosition="center"
 						cachePolicy="memory-disk"
 						transition={200}
