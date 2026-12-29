@@ -92,6 +92,8 @@
 			},
 			"style": {
 				"noNestedTernary": "error",
+				"noNamespace": "error",
+				"useAsConstAssertion": "error",
 				"noNegationElse": "error",
 				"noUselessElse": "error",
 				"useCollapsedElseIf": "error",

@@ -22,6 +22,28 @@ export const commentedOutCode = defineRule({
 	},
 });
 
+const SILENCED_FILE = /@ts-nocheck/;
+const SILENCED_WITHOUT_REASON = /@ts-expect-error\W*$/;
+
+export const silencedTypes = defineRule({
+	query: ast('JS_MODULE'),
+	run(module) {
+		for (const token of everyToken(module)) {
+			for (const comment of commentsOf(token)) {
+				if (SILENCED_FILE.test(comment.text)) {
+					refuse(comment, 'The whole file leaves the type check.');
+				}
+				if (SILENCED_WITHOUT_REASON.test(comment.text)) {
+					refuse(
+						comment,
+						'Say why this line leaves the type check, after @ts-expect-error.'
+					);
+				}
+			}
+		}
+	},
+});
+
 const commentsOf = (token) => [
 	...token.leadingComments(),
 	...token.trailingComments(),

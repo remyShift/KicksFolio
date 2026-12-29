@@ -128,7 +128,7 @@ export const magicNumber = defineRule({
 	query: ast('JS_NUMBER_LITERAL_EXPRESSION'),
 	run(number, { filePath }) {
 		if (isTest(filePath) || UNIVERSAL.includes(codeOf(number))) return;
-		if (calculationAround(number)?.kind !== 'JS_BINARY_EXPRESSION') return;
+		if (!isCalculation(calculationAround(number))) return;
 		if (isInConstant(number)) return;
 		refuse(
 			number,
@@ -140,6 +140,11 @@ export const magicNumber = defineRule({
 /** What compares or calculates with the number, past its minus sign. */
 const calculationAround = ({ parent }) =>
 	parent?.kind === 'JS_UNARY_EXPRESSION' ? parent.parent : parent;
+
+const isCalculation = (node) =>
+	node?.kind === 'JS_BINARY_EXPRESSION' ||
+	(node?.kind === 'JS_ASSIGNMENT_EXPRESSION' &&
+		!/^=$/.test(node.operatorToken));
 
 /** `const SESSION_MS = 7 * 24 * ...`, the function around it left out. */
 function isInConstant(number) {

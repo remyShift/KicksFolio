@@ -3,6 +3,21 @@ import { lintCode } from './testing/lint-code';
 /** Each name is a note of the owner, or a rule of SonarJS or eslint-plugin-clean-code. */
 const REFUSED = [
 	[
+		'a file that leaves the type check',
+		"// @ts-nocheck\nexport const size: number = 'x';",
+		/type check/i,
+	],
+	[
+		'a type error silenced without a reason',
+		"// @ts-expect-error\nexport const size: number = 'x';",
+		/type check/i,
+	],
+	[
+		'a number without a name in a compound assignment',
+		'export function raise(total: number) { let price = total; price += 45; return price; }',
+		/magic number/i,
+	],
+	[
 		'a recursive function above its caller',
 		'function walk(depth: number): number { return depth === 0 ? 0 : walk(depth - 1); }\nexport function start() { return walk(2); }',
 		/Move walk below start/,
@@ -145,6 +160,14 @@ const REFUSED = [
 ];
 
 const ACCEPTED = [
+	[
+		'a type error silenced with its reason',
+		"// @ts-expect-error: the library types it as a string\nexport const size: number = 'x';",
+	],
+	[
+		'a number given to a variable',
+		'export function reset() { let price = 0; price = 45; return price; }',
+	],
 	[
 		'a duration in an object of constants',
 		'export const LIMITS = { staleMs: 5 * 60 * 1000 };',
@@ -294,6 +317,26 @@ const BUILT_IN = [
 		'a parameter that is given another value',
 		'noParameterAssign',
 		"export function trim(name: string) { name = 'x'; return name; }",
+	],
+	[
+		'a namespace',
+		'noNamespace',
+		'export namespace Price { export const LOWEST = 1; }',
+	],
+	[
+		'a literal type that repeats its value',
+		'useAsConstAssertion',
+		"export const unit: 'EU' = 'EU';",
+	],
+	[
+		'a hook that forgets a dependency',
+		'useExhaustiveDependencies',
+		"import { useEffect } from 'react';\nexport function useTitle(title: string) { useEffect(() => { show(title); }, []); }",
+	],
+	[
+		'a hook in a condition',
+		'useHookAtTopLevel',
+		"import { useState } from 'react';\nexport function useTitle(isShown: boolean) { if (isShown) useState(''); }",
 	],
 	[
 		'a comparison meant as an assignment',

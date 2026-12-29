@@ -55,6 +55,7 @@ A folder is created with the first file that needs it.
 - **Flag argument:** no boolean beside other arguments, in a call or in a signature.
 - **Magic number:** a number in a comparison or a calculation has a name. 0, 1, 2, 10, 100 and the parts of a duration do not need one.
 - **Dead or duplicate code:** nothing unused, nothing commented out, no two functions with the same body, no two branches that do the same.
+- **Silenced types:** no `@ts-nocheck`, and an `@ts-expect-error` says why.
 - **Conditional chain:** beyond two `if` on the same value, an object with one entry per case (Strategy) or an exhaustive `switch`. A condition with more than two operators gets a name. No nested ternary.
 - **Message chain:** no `a.getB().getC()`. No reading of what a name calls private (`_name`).
 - **Classes:** no data class, no refused bequest, no singleton, no class that only delegates.

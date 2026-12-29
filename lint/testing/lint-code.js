@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import {
+	copyFileSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
@@ -17,6 +18,11 @@ export function lintCode(code, file = 'src/ui/example.ts') {
 	const project = mkdtempSync(path.join(tmpdir(), 'lint-code-'));
 	try {
 		writeFileSync(path.join(project, 'biome.json'), configForElsewhere());
+		// Biome turns the rules on hooks on when the package depends on React.
+		copyFileSync(
+			path.join(REPOSITORY, 'package.json'),
+			path.join(project, 'package.json')
+		);
 		mkdirSync(path.join(project, path.dirname(file)), { recursive: true });
 		writeFileSync(path.join(project, file), code);
 		return readReport(runBiome(project, file));
