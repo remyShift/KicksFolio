@@ -162,6 +162,24 @@ describe('ShareSheet', () => {
 		expect(openSheet).not.toHaveBeenCalled();
 	});
 
+	// The sheet takes a moment to slide down, and only then says it is closed.
+	it('opens nothing when the link comes while the sheet goes down', async () => {
+		const { share, onClose } = await setup();
+		let answer: (url: string) => void = () => {};
+		share.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve;
+			})
+		);
+		await pressShare();
+
+		await fireEvent.press(screen.getByTestId('around-sheet'));
+		await act(async () => answer('https://share.test/?token=0'));
+
+		expect(openSheet).not.toHaveBeenCalled();
+		expect(onClose).toHaveBeenCalledTimes(1);
+	});
+
 	it('goes back to a week the next time', async () => {
 		const { show } = await setup();
 		await fireEvent.press(choice('Permanent'));
