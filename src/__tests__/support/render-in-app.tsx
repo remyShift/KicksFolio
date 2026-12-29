@@ -35,6 +35,7 @@ export const ME = {
 } as const;
 
 type Dependencies = {
+	accounts?: ReturnType<typeof createMemoryAccounts>;
 	items?: ReturnType<typeof createMemoryItems>;
 	sharedCollections?: ReturnType<typeof createMemorySharedCollections>;
 	collectors?: ReturnType<typeof createMemoryCollectors>;
@@ -46,6 +47,7 @@ type Dependencies = {
 
 /** For what joins several contexts, on their in-memory adapters. */
 export function appWrapper({
+	accounts = createMemoryAccounts(),
 	items,
 	sharedCollections = createMemorySharedCollections(),
 	collectors = createMemoryCollectors(),
@@ -55,7 +57,6 @@ export function appWrapper({
 	search = createMemorySearch([]),
 }: Dependencies = {}) {
 	const Collection = collectionWrapper({ items });
-	const accounts = createMemoryAccounts();
 
 	return function Wrapper({ children }: { children: ReactNode }) {
 		return (
