@@ -11,6 +11,8 @@ import { Text, type TextInput, View } from 'react-native';
 
 import type { SizeUnit } from '@/kernel/shoe-size';
 import { BRANDS, normalizeSku } from '@/modules/catalog';
+import { usePreferences } from '@/platform/preferences/preferences';
+import { toDollars, useFormatPrice } from '@/platform/preferences/price';
 import { AppText } from '@/ui/AppText';
 import { CheckBox } from '@/ui/form/CheckBox';
 import { SelectField } from '@/ui/form/SelectField';
@@ -66,6 +68,8 @@ export function ItemFields({
 	onTyping,
 }: ItemFieldsProps) {
 	const { t } = useTranslation();
+	const currency = usePreferences((preferences) => preferences.currency);
+	const formatPrice = useFormatPrice();
 	const { control, clearErrors, setValue, trigger } = form;
 	const { errors } = useFormState({ control });
 	const [isDeadstock, brandId, model, sku, isForWomen] = useWatch({
@@ -213,7 +217,7 @@ export function ItemFields({
 						</FieldLabel>
 						<TextField
 							{...textField('pricePaid')}
-							placeholder="150€"
+							placeholder={formatPrice(toDollars(150, currency))}
 							ref={pricePaidRef}
 							nextInputRef={
 								isDescriptionOpen ? descriptionRef : undefined

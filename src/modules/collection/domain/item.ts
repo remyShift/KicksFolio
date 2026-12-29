@@ -28,6 +28,7 @@ export type Item = {
 	status: ItemStatus;
 	/** The ones I took. The picture of the reference is not among them. */
 	photos: Photo[];
+	/** In dollars, like the estimated value. */
 	pricePaid: number | null;
 	estimatedValue: number | null;
 	details: SneakerDetails;

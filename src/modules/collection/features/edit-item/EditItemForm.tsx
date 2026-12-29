@@ -43,13 +43,13 @@ function LoadedForm({
 	onBack,
 }: LoadedFormProps) {
 	const { t } = useTranslation();
-	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
+	const { sizeUnit, currency } = usePreferences();
 	const editItem = useEditItem(item);
 
 	return (
 		<ItemForm
 			subject={{ item }}
-			initialValues={currentValues(item, currentUnit)}
+			initialValues={currentValues(item, sizeUnit, currency)}
 			firstStep="details"
 			referencePicture={item.details.reference.imageUrl}
 			canDescribe={(model) => isAnotherModel(item, model)}

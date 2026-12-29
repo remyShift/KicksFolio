@@ -3,10 +3,14 @@ import { Text } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 import { colorScheme } from 'nativewind';
 
+import { usePreferences } from '@/platform/preferences/preferences';
+
 import { anItem, JORDAN } from '../../domain/item.fixtures';
 import { ItemDetails } from './ItemDetails';
 
 describe('ItemDetails', () => {
+	afterEach(() => usePreferences.setState({ currency: 'USD' }));
+
 	it('shows what I know about the item', async () => {
 		await render(
 			<ItemDetails item={JORDAN} action={<Text>Wish it</Text>} />
@@ -17,7 +21,7 @@ describe('ItemDetails', () => {
 			'JORDAN',
 			'8.5 US',
 			'STOCKING',
-			'$250.00',
+			'$250',
 			'9/10',
 			'No description',
 			'Wish it',
@@ -71,6 +75,20 @@ describe('ItemDetails', () => {
 			.getAllByTestId('photo')
 			.map(({ props }) => props.contentFit);
 		expect(fits).toEqual(['contain', 'cover']);
+	});
+
+	it('shows what I paid, in the chosen currency', async () => {
+		usePreferences.setState({ currency: 'EUR' });
+		await render(<ItemDetails item={anItem({ pricePaid: 200 })} />);
+
+		expect(screen.getByText('Price paid')).toBeOnTheScreen();
+		expect(screen.getByText('€170')).toBeOnTheScreen();
+	});
+
+	it('says nothing of a price it does not have', async () => {
+		await render(<ItemDetails item={anItem({ pricePaid: null })} />);
+
+		expect(screen.queryByText('Price paid')).toBeNull();
 	});
 
 	it('shows the description without its HTML tags', async () => {
