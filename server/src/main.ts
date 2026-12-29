@@ -10,7 +10,11 @@ import { createBlobFiles, createFolderFiles } from './files/files';
 import { removeFilesOf } from './files/remove-files-of';
 import { githubIssues } from './github/issues';
 import { createAuth } from './modules/account/auth';
-import { oncePerDay, withinMonthlyQuota } from './modules/catalog';
+import {
+	inBackground,
+	oncePerDay,
+	withinMonthlyQuota,
+} from './modules/catalog';
 import { createDrizzleSearchCount } from './modules/catalog/infra/drizzle-search-count';
 import { noSource } from './modules/catalog/infra/no-source';
 import { createPckt } from './modules/catalog/infra/pckt';
@@ -36,11 +40,7 @@ const source = config.PCKT_API_KEY
 	? withinMonthlyQuota(
 			createPckt(config.PCKT_API_KEY),
 			createDrizzleSearchCount(database),
-			warnOwner
-				? // Nobody waits for GitHub to get their search.
-					async (warning) =>
-						waitUntil(warnOwner(warning).catch(console.error))
-				: async () => {}
+			warnOwner ? inBackground(warnOwner, waitUntil) : async () => {}
 		)
 	: noSource;
 const openIssue = issues ? openIssuesWith(issues) : openNoIssue;
