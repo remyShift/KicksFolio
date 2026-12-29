@@ -107,7 +107,10 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 				/>
 
 				{item.pricePaid !== null && (
-					<View className="flex-row flex-wrap items-center justify-between gap-x-2 bg-surface rounded-md py-1 px-2">
+					<View
+						testID="price-paid"
+						className="flex-row flex-wrap items-center justify-between gap-x-2 bg-surface rounded-md py-1 px-2"
+					>
 						<AppText>{t('collection.fields.price_paid')}</AppText>
 						<AppText variant="label-small">
 							{formatPrice(item.pricePaid)}

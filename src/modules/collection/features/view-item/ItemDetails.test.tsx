@@ -85,6 +85,14 @@ describe('ItemDetails', () => {
 		expect(screen.getByText('€170')).toBeOnTheScreen();
 	});
 
+	it('puts the price paid under its label when they do not fit on one line', async () => {
+		await render(<ItemDetails item={anItem({ pricePaid: 200 })} />);
+
+		const { className } = screen.getByTestId('price-paid').props;
+		expect(className).toContain('flex-wrap');
+		expect(className).toContain('gap-x-2');
+	});
+
 	it('says nothing of a price it does not have', async () => {
 		await render(<ItemDetails item={anItem({ pricePaid: null })} />);
 

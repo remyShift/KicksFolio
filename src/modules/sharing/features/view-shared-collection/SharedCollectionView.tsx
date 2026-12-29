@@ -48,9 +48,12 @@ export function SharedCollectionView({
 
 	if (isPending) {
 		return (
-			<View className="flex-1 bg-background pt-32 items-center justify-center">
+			<View
+				testID="opening"
+				className="flex-1 bg-background pt-32 px-6 items-center justify-center"
+			>
 				<ActivityIndicator size="large" color={colors.ink} />
-				<Text className="font-open-sans text-ink-muted mt-4">
+				<Text className="font-open-sans text-ink-muted text-center mt-4">
 					{t('share.shared.loading')}
 				</Text>
 			</View>
@@ -59,7 +62,10 @@ export function SharedCollectionView({
 
 	if (!data) {
 		return (
-			<View className="flex-1 gap-4 bg-background pt-32 px-6 items-center justify-center">
+			<View
+				testID="not-opened"
+				className="flex-1 gap-4 bg-background pt-32 px-6 items-center justify-center"
+			>
 				<Text className="font-open-sans text-ink-muted text-center">
 					{t(
 						data === null
