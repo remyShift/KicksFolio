@@ -1,6 +1,11 @@
 import { useEffect, useMemo } from 'react';
 
-import { Image, type ImageSourcePropType, View } from 'react-native';
+import {
+	Image,
+	type ImageSourcePropType,
+	useWindowDimensions,
+	View,
+} from 'react-native';
 import Animated, {
 	cancelAnimation,
 	Easing,
@@ -35,9 +40,13 @@ export default function ScrollingImageRow({
 	const actualImageWidth = imageSize + EXTRA_WIDTH;
 	const singleSetWidth = images.length * (actualImageWidth + GAP);
 
-	const duplicatedImages = useMemo(() => {
-		return [...images, ...images];
-	}, [images]);
+	// One set leaves the screen while the others still fill it, even on a tablet.
+	const { width: screenWidth } = useWindowDimensions();
+	const sets = 1 + Math.ceil(screenWidth / singleSetWidth);
+	const repeatedImages = useMemo(
+		() => Array.from({ length: sets }, () => images).flat(),
+		[images, sets]
+	);
 
 	useEffect(() => {
 		const duration = (singleSetWidth / speed) * 1000;
@@ -79,7 +88,7 @@ export default function ScrollingImageRow({
 				style={animatedStyle}
 				testID="scrolling-strip"
 			>
-				{duplicatedImages.map((imageSource, index) => (
+				{repeatedImages.map((imageSource, index) => (
 					<View
 						key={`image-${index}`}
 						className="rounded-xl overflow-hidden"

@@ -1,4 +1,4 @@
-import { StyleSheet, type ViewStyle } from 'react-native';
+import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 
 import { render, screen } from '@testing-library/react-native';
 
@@ -19,17 +19,31 @@ function widthOf({ props: { className = '', style } }: Shown) {
 const positionOf = (strip: Shown) =>
 	StyleSheet.flatten(strip.props.style)?.transform;
 
+const totalWidth = (pictures: Shown[]) =>
+	pictures.reduce((sum, picture) => sum + widthOf(picture), 0);
+
 describe('ScrollingImageRow', () => {
 	it('starts again exactly where the copy of the first picture is', async () => {
-		await render(<ScrollingImageRow images={IMAGES} direction="right" />);
-		const strip = screen.getByTestId('scrolling-strip');
-		const pictures = strip.children as unknown as Shown[];
+		const { strip, oneSet } = await setup();
 
-		const oneSet = pictures
-			.slice(0, IMAGES.length)
-			.reduce((sum, picture) => sum + widthOf(picture), 0);
-
-		expect(pictures).toHaveLength(2 * IMAGES.length);
 		expect(positionOf(strip)).toEqual([{ translateX: -oneSet }]);
 	});
+
+	it('still fills a screen wider than its pictures at the end of a turn', async () => {
+		const { pictures, oneSet } = await setup();
+		const screenWidth = Dimensions.get('window').width;
+
+		expect(screenWidth).toBeGreaterThan(oneSet);
+		expect(totalWidth(pictures) - oneSet).toBeGreaterThanOrEqual(
+			screenWidth
+		);
+	});
 });
+
+async function setup() {
+	await render(<ScrollingImageRow images={IMAGES} direction="right" />);
+	const strip = screen.getByTestId('scrolling-strip');
+	const pictures = strip.children as unknown as Shown[];
+	const oneSet = totalWidth(pictures.slice(0, IMAGES.length));
+	return { strip, pictures, oneSet };
+}
