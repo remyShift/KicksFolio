@@ -7,6 +7,8 @@ import { KeyboardStickyView } from 'react-native-keyboard-controller';
 export const BUTTONS_HEIGHT = 50;
 /** Under them. The keyboard covers it. */
 const MARGIN = 24;
+/** More than any keyboard: they may reach their place a moment before it. */
+const BACKGROUND_HEIGHT = 500;
 
 type ButtonsAboveKeyboardProps = {
 	/** When false, the keyboard covers them. */
@@ -26,6 +28,14 @@ export function ButtonsAboveKeyboard({
 				style={{ paddingBottom: MARGIN }}
 			>
 				{children}
+				<View
+					className="absolute left-0 right-0 bg-background"
+					style={{
+						bottom: -BACKGROUND_HEIGHT,
+						height: BACKGROUND_HEIGHT,
+					}}
+					testID="under-buttons"
+				/>
 			</View>
 		</KeyboardStickyView>
 	);
