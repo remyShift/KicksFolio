@@ -11,7 +11,7 @@ import {
 	PASSWORD,
 	startApi,
 } from '../../test-api';
-import { users } from '../account/schema';
+import { users } from '../account/infra/schema';
 import { products, sneakerDetails } from '../catalog/infra/schema';
 import { collectionItems, itemPhotos } from './infra/schema';
 

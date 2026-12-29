@@ -1,7 +1,4 @@
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-
-import { findViolation, NOT_LAYERED_YET } from './server-boundaries';
+import { findViolation } from './server-boundaries';
 
 const useCase = 'modules/collection/features/add-item/add-item.ts';
 const route = 'modules/collection/features/add-item/route.ts';
@@ -41,11 +38,6 @@ describe('server boundaries', () => {
 			'../../catalog/infra/rows',
 		],
 		[
-			'the tables that are not in infra/ yet',
-			adapter,
-			'../../account/schema',
-		],
-		[
 			'infra/ in composition/',
 			'composition/routes.ts',
 			'../modules/collection/infra/drizzle-items',
@@ -69,6 +61,7 @@ describe('server boundaries', () => {
 		['a shared adapter in infra/', adapter, '../../../files/files'],
 		['the index of a context in main.ts', 'main.ts', './modules/catalog'],
 		['express in http/', 'http/route.ts', 'express'],
+		['infra/ in main.ts', 'main.ts', './modules/catalog/infra/pckt'],
 	])('allow %s', (_, file, source) => {
 		expect(findViolation({ file, source })).toBeNull();
 	});
@@ -181,6 +174,24 @@ describe('server boundaries', () => {
 			'../modules/account',
 			/kernel/,
 		],
+		[
+			'the tables of a context outside its infra/',
+			'database/schema.ts',
+			'../modules/account/schema',
+			/no context/,
+		],
+		[
+			'a file outside the layers in composition/',
+			'composition/routes.ts',
+			'../modules/account/routes',
+			/index\.ts/,
+		],
+		[
+			'infra/ in create-app.ts',
+			'create-app.ts',
+			'./modules/account/infra/better-auth',
+			/composition/,
+		],
 		['React code of the app', useCase, '@/modules/catalog', /domain/],
 		[
 			'a file outside the layers',
@@ -190,13 +201,5 @@ describe('server boundaries', () => {
 		],
 	])('refuse %s', (_, file, source, reason) => {
 		expect(findViolation({ file, source })).toMatch(reason);
-	});
-
-	it('only exempts files that still exist', () => {
-		const gone = NOT_LAYERED_YET.filter(
-			(file) => !existsSync(path.join(__dirname, '../server/src', file))
-		);
-
-		expect(gone).toEqual([]);
 	});
 });

@@ -177,6 +177,18 @@ export function itBehavesLikeItems(
 		expect(await photos.detachAll(id)).toEqual([]);
 	});
 
+	it('names the file of every photo of an account', async () => {
+		const { photos, ada, bob, addItem, addPhoto } = await start();
+		const taken = await addPhoto(ada);
+		const waiting = await addPhoto(ada);
+		await addPhoto(bob);
+		await photos.attach(ada, await addItem(ada), [taken.id]);
+
+		const paths = await photos.pathsOf(ada);
+
+		expect(paths.sort()).toEqual([taken.path, waiting.path].sort());
+	});
+
 	it('removes the photos that no item took in time', async () => {
 		const { photos, ada, bob, addItem, addPhoto, age } = await start();
 		const forgotten = await addPhoto(ada);

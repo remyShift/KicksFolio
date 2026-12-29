@@ -1,7 +1,7 @@
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { cookieOf, startApi } from '../../test-api';
-import { users } from './schema';
+import { users } from './infra/schema';
 import {
 	answerForGoogleAndApple,
 	appleToken,

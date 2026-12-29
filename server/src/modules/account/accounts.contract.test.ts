@@ -9,7 +9,7 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import type { Email } from '../../email/send-email';
 import { createTestFiles, JPEG, startApi } from '../../test-api';
-import { profiles, rateLimits, users } from './schema';
+import { profiles, rateLimits, users } from './infra/schema';
 
 let database: Database;
 

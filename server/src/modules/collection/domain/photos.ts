@@ -14,6 +14,8 @@ export type Photos = {
 	 */
 	attach(ownerId: string, itemId: string, ids: string[]): Promise<number>;
 	remove(ids: string[]): Promise<void>;
+	/** With and without an item. */
+	pathsOf(ownerId: string): Promise<string[]>;
 	/** Removes the photos without an item, sent longer ago than this. Gives their paths. */
 	removeUnused(ownerId: string, days: number): Promise<string[]>;
 };

@@ -1,5 +1,6 @@
 import { waitUntil } from '@vercel/functions';
 
+import { createRemoveFilesOf } from './composition/remove-files-of';
 import { createPages, createRoutes } from './composition/routes';
 import { readConfig } from './config';
 import { createApp } from './create-app';
@@ -7,9 +8,13 @@ import { createCountWithin } from './database/count-within';
 import { openDatabase } from './database/database';
 import { printEmail, sendNoEmail, sendWithResend } from './email/send-email';
 import { createBlobFiles, createFolderFiles } from './files/files';
-import { removeFilesOf } from './files/remove-files-of';
 import { githubIssues } from './github/issues';
-import { createAuth } from './modules/account/auth';
+import { CLIENT_IP_HEADER } from './http/rate-limit';
+import {
+	answerWith,
+	createAuth,
+	readAccountWith,
+} from './modules/account/infra/better-auth';
 import {
 	inBackground,
 	oncePerDay,
@@ -61,13 +66,15 @@ const auth = createAuth({
 	database,
 	url: BETTER_AUTH_URL,
 	secret: config.BETTER_AUTH_SECRET,
-	beforeDelete: (accountId) => removeFilesOf({ database, files }, accountId),
+	clientIpHeader: CLIENT_IP_HEADER,
+	beforeDelete: createRemoveFilesOf({ database, files }),
 	sendEmail,
 	google,
 });
 
 createApp({
-	auth,
+	answerAuth: answerWith(auth),
+	readAccount: readAccountWith(auth),
 	countWithin,
 	routes: createRoutes({
 		database,

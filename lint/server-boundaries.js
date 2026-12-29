@@ -2,18 +2,6 @@ import path from 'node:path';
 
 import { locate } from './module-boundaries.js';
 
-/**
- * The files written before these rules, relative to `server/src/`. Each leaves the list
- * when its context is split into layers. Never add one.
- */
-export const NOT_LAYERED_YET = [
-	'files/remove-files-of.ts',
-	'modules/account/auth.ts',
-	'modules/account/profile.ts',
-	'modules/account/routes.ts',
-	'modules/account/schema.ts',
-];
-
 const LAYERS = ['domain', 'features', 'infra', 'index'];
 const DATABASE_PACKAGE = /^(drizzle-orm|pg)(\/|$)/;
 const SHARED_WITH_APP = /^@\/(kernel|modules\/[^/]+\/domain)\//;
@@ -106,20 +94,20 @@ export function findViolation({ file, source }) {
 	}
 	if (to.zone !== 'modules') return null;
 
-	// `modules/<context>/schema` is where the tables of NOT_LAYERED_YET still are.
-	const isTables =
-		['infra', 'schema'].includes(to.layer) &&
-		/\/(schema|rows)$/.test(source);
+	const isTables = to.layer === 'infra' && /\/(schema|rows)$/.test(source);
 	if (WITHOUT_CONTEXT.includes(from.zone)) {
 		return from.zone === 'database' && isTables
 			? null
 			: `${from.zone}/ knows no context.`;
 	}
 	if (!inModules) {
-		// A file of NOT_LAYERED_YET has none of these layers.
-		return ['domain', 'features'].includes(to.layer)
-			? `Import the ${to.context} context through its index.ts.`
-			: null;
+		if (to.layer === 'index') return null;
+		if (to.layer !== 'infra') {
+			return `Import the ${to.context} context through its index.ts.`;
+		}
+		return from.zone === 'composition' || file === 'main.ts'
+			? null
+			: 'Only composition/ and main.ts import infra/.';
 	}
 
 	if (from.context !== to.context) {
@@ -150,7 +138,6 @@ export default {
 			.relative(path.join(context.cwd, 'server/src'), context.filename)
 			.split(path.sep)
 			.join('/');
-		if (NOT_LAYERED_YET.includes(file)) return {};
 
 		const check = (node) => {
 			if (typeof node.source?.value !== 'string') return;

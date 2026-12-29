@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { FILES_URL, startApi } from '../../test-api';
-import { users } from '../account/schema';
+import { users } from '../account/infra/schema';
 import { products, sneakerDetails } from '../catalog/infra/schema';
 
 const SAMBA = randomUUID();

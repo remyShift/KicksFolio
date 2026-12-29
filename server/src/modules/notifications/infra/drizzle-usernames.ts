@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 
 import type { Database } from '../../../database/database';
-import { profiles } from '../../account/schema';
+import { profiles } from '../../account/infra/schema';
 
 export const readUsernameIn =
 	(database: Database) =>

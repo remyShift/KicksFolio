@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { Database } from '../../../database/database';
 import { createTestDatabase } from '../../../database/test-database';
 import { insertProfile } from '../../../test-items';
-import { users } from '../../account/schema';
+import { users } from '../../account/infra/schema';
 import { createDrizzleDevices } from './drizzle-devices';
 import { createDrizzleInbox } from './drizzle-inbox';
 import { itBehavesLikeAnInbox } from './notifications.contract';

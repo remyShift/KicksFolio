@@ -32,7 +32,7 @@ A refusal of the business is thrown as a `BusinessError`, which `src/http/errors
 
 ## Database
 
-The tables are in `src/modules/*/schema.ts`, gathered in `src/database/schema.ts`. After a change, `npm run db:generate` writes the migration to commit, and `npm run db:migrate` applies the migrations to `KICKSFOLIO_DATABASE_URL`. A migration already on `master` is never edited.
+The tables are in `src/modules/*/infra/schema.ts`, gathered in `src/database/schema.ts`. After a change, `npm run db:generate` writes the migration to commit, and `npm run db:migrate` applies the migrations to `KICKSFOLIO_DATABASE_URL`. A migration already on `master` is never edited.
 
 Each test file that needs a database gets its own from `src/database/test-database.ts`. `TEST_DATABASE_URL` replaces the server of `compose.yaml`.
 
@@ -48,7 +48,7 @@ A reference described by hand has no picture. When someone wishes one, `complete
 
 `src/files/files.ts` keeps them in Vercel Blob when `BLOB_STORE_ID` is set, or in `FILES_FOLDER` to work locally. `FILES_URL` is their public address. The database only holds their path.
 
-An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later, at the next photo of its owner. `PUT /v1/me/picture` replaces the picture of the profile. A file is removed after its row: if that fails, it stays in the storage and the error is logged.
+An owner sends each photo with `POST /v1/photos`, then names its id in the item. One that no item took is removed a day later (`DAYS_TO_USE_A_PHOTO`), at the next photo of its owner. `PUT /v1/me/picture` replaces the picture of the profile. A file is removed after its row: if that fails, it stays in the storage and the error is logged. The files of an account are removed before it (`composition/remove-files-of.ts`): if that fails, the account stays.
 
 ## Google and Apple
 
@@ -62,7 +62,7 @@ Resend sends the link to reset a password, and the one to confirm an address aft
 
 ## Share links
 
-`POST /v1/share-links` keeps the filters chosen by the owner and gives a token. Whoever has it reads the owner and the items the filters keep with `GET /v1/share-links/:token`, without an account and never with the price paid. The app builds the address of the page around the token: `GET /shared.html?token=…`, outside `/v1`, shows the same thing in a browser, as HTML written by the server (`share-page.ts`). `html` escapes every value put in it.
+`POST /v1/share-links` keeps the filters chosen by the owner and gives a token. Whoever has it reads the owner and the items the filters keep with `GET /v1/share-links/:token`, without an account and never with the price paid. The app builds the address of the page around the token: `GET /shared.html?token=…`, outside `/v1`, shows the same thing in a browser, as HTML written by the server (`features/open-link/page.ts`). `html` escapes every value put in it.
 
 ## Following people
 
@@ -70,7 +70,7 @@ Resend sends the link to reset a password, and the one to confirm an address aft
 
 ## Notifications
 
-`notifier.ts` alone decides when to notify, after an item is added and after a follow. Someone who adds several items in a row notifies their followers once in 15 minutes. The settings of the recipient count, and the text is in the language of each phone. Expo sends the pushes: when it fails, the error is logged and the request still succeeds.
+The `notify` slice alone decides when to notify, after an item is added and after a follow. Someone who adds several items in a row notifies their followers once in 15 minutes (`QUIET_MINUTES`). The settings of the recipient count, and the text is in the language of each phone. Expo sends the pushes: when it fails, the error is logged and the request still succeeds.
 
 ## Bug reports
 

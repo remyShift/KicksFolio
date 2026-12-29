@@ -4,7 +4,7 @@ import type { Reference } from '@/modules/catalog/domain/reference';
 import type { Item } from '@/modules/collection/domain/item';
 
 import type { Database } from './database/database';
-import { profiles, users } from './modules/account/schema';
+import { profiles, users } from './modules/account/infra/schema';
 import { products, sneakerDetails } from './modules/catalog/infra/schema';
 import {
 	collectionItems,

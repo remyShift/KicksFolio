@@ -6,7 +6,7 @@ import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { type Email, sendWithResend } from '../../email/send-email';
 import { cookieOf, PASSWORD, startApi } from '../../test-api';
-import { users } from './schema';
+import { users } from './infra/schema';
 
 const NEW_PASSWORD = 'Another-horse-2';
 const ADA = 'ada@example.com';

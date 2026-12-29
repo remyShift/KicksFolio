@@ -1,16 +1,22 @@
 import type { AddressInfo } from 'node:net';
 import { afterEach } from 'vitest';
 
+import { createRemoveFilesOf } from './composition/remove-files-of';
 import { createPages, createRoutes } from './composition/routes';
 import { createApp } from './create-app';
 import { createCountWithin } from './database/count-within';
 import type { Database } from './database/database';
 import type { SendEmail } from './email/send-email';
-import { removeFilesOf } from './files/remove-files-of';
+import { CLIENT_IP_HEADER } from './http/rate-limit';
 import type { Route } from './http/route';
 import type { Files } from './kernel/files';
 import type { CountWithin } from './kernel/limit';
-import { createAuth, type GoogleKeys } from './modules/account/auth';
+import {
+	answerWith,
+	createAuth,
+	type GoogleKeys,
+	readAccountWith,
+} from './modules/account/infra/better-auth';
 import type { SneakerSource } from './modules/catalog';
 import { noSource } from './modules/catalog/infra/no-source';
 import type { SendPush } from './modules/notifications';
@@ -88,13 +94,14 @@ export async function startApi(
 		database,
 		url: 'http://127.0.0.1',
 		secret: 'only-for-tests-7f3a9c51e8d24b06a1',
-		beforeDelete: (accountId) =>
-			removeFilesOf({ database, files }, accountId),
+		clientIpHeader: CLIENT_IP_HEADER,
+		beforeDelete: createRemoveFilesOf({ database, files }),
 		sendEmail,
 		google,
 	});
 	const server = createApp({
-		auth,
+		answerAuth: answerWith(auth),
+		readAccount: readAccountWith(auth),
 		countWithin,
 		routes,
 		pages: createPages({ database, files }),

@@ -1,16 +1,15 @@
 import { expo } from '@better-auth/expo';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { betterAuth } from 'better-auth/minimal';
-import { fromNodeHeaders } from 'better-auth/node';
+import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
+import type { IncomingHttpHeaders } from 'node:http';
 
-import type { Database } from '../../database/database';
+import type { Database } from '../../../database/database';
 import {
 	confirmAddressEmail,
 	resetPasswordEmail,
-} from '../../email/account-emails';
-import type { SendEmail } from '../../email/send-email';
-import { CLIENT_IP_HEADER } from '../../http/rate-limit';
-import type { ReadAccount } from '../../http/route';
+} from '../../../email/account-emails';
+import type { SendEmail } from '../../../email/send-email';
 import { accounts, rateLimits, sessions, users, verifications } from './schema';
 
 /** Apple writes a token for this app only. The same as in app.json. */
@@ -22,6 +21,8 @@ type Settings = {
 	database: Database;
 	url: string;
 	secret: string;
+	/** Where the host writes the address of the caller. */
+	clientIpHeader: string;
 	/** What the database cannot delete with the account. Throwing stops the deletion. */
 	beforeDelete: (accountId: string) => Promise<void>;
 	sendEmail: SendEmail;
@@ -33,6 +34,7 @@ export function createAuth({
 	database,
 	url,
 	secret,
+	clientIpHeader,
 	beforeDelete,
 	sendEmail,
 	google,
@@ -98,16 +100,20 @@ export function createAuth({
 			// Said out loud, because Better Auth skips this check in tests.
 			disableOriginCheck: false,
 			database: { generateId: 'uuid' },
-			ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
+			ipAddress: { ipAddressHeaders: [clientIpHeader] },
 		},
 		telemetry: { enabled: false },
 	});
 }
 
-export type Auth = ReturnType<typeof createAuth>;
+type Auth = ReturnType<typeof createAuth>;
 
-export function readAccountWith(auth: Auth): ReadAccount {
-	return async (req) => {
+/** Answers under /api/auth, and reads the body itself. */
+export const answerWith = (auth: Auth) => toNodeHandler(auth);
+
+/** Who has the session of this request, or null. */
+export function readAccountWith(auth: Auth) {
+	return async (req: { headers: IncomingHttpHeaders }) => {
 		const session = await auth.api.getSession({
 			headers: fromNodeHeaders(req.headers),
 		});

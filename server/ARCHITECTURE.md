@@ -30,8 +30,6 @@ A folder is created with the first file that needs it.
 - Only `composition/` and `main.ts` import `infra/`. An adapter may read the tables of another context (`schema.ts`, `rows.ts`), never write in them.
 - A context is imported through its `index.ts`. A slice never imports another slice.
 
-`NOT_LAYERED_YET`, in the same file, lists the files written before these rules. A file leaves it when its context is split. None is ever added.
-
 ## Ports and errors
 
 - A port is a type written with business words, in the domain. The database, pckt.sh, Expo and GitHub are never named there.
@@ -41,7 +39,7 @@ A folder is created with the first file that needs it.
 ## Kept simple
 
 - No use case without a rule: the route then calls the port.
-- Better Auth stays as it is. The rest of the server only asks it which account sends a request.
+- Better Auth stays as it is, in the `infra/` of `account`. The rest of the server only asks it which account sends a request.
 - No event bus, no dependency container, no entity class.
 
 ## Tests
