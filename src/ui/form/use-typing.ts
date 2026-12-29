@@ -14,7 +14,7 @@ import { useColors } from '../theme/use-colors';
 export type TypingProps<Values extends FieldValues> = {
 	ref?: Ref<TextInputInstance>;
 	name: FieldPath<Values>;
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	// biome-ignore lint/suspicious/noExplicitAny: a field works in any form, whatever its context and its output.
 	control: Control<Values, any, any>;
 	placeholder?: string;
 	error?: string;
@@ -74,10 +74,17 @@ export function useTyping<Values extends FieldValues>({
 				: ('next' as const),
 			placeholderTextColor: colors['ink-faint'],
 		},
-		borderColor: error
-			? 'border-danger'
-			: isFocused
-				? 'border-primary'
-				: 'border-line',
+		borderColor: borderColorOf({ error, isFocused }),
 	};
+}
+
+function borderColorOf({
+	error,
+	isFocused,
+}: {
+	error?: string;
+	isFocused: boolean;
+}) {
+	if (error) return 'border-danger';
+	return isFocused ? 'border-primary' : 'border-line';
 }

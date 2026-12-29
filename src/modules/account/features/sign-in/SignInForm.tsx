@@ -1,7 +1,7 @@
 import { type ComponentRef, useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, type TextInput, View } from 'react-native';
 
 import { AppText } from '@/ui/AppText';
 import { MainButton } from '@/ui/buttons/MainButton';

@@ -21,7 +21,7 @@ type Ports = {
  */
 export function searchReference({ references, source, maySearch }: Ports) {
 	/** The last price known, asked again when it is too old. Never stops the search. */
-	async function valueOf(
+	async function currentPrice(
 		accountId: string,
 		{ sku }: Reference
 	): Promise<number | null> {
@@ -31,6 +31,11 @@ export function searchReference({ references, source, maySearch }: Ports) {
 		if (last && last.askAgainAt > new Date()) return value;
 
 		if (!(await maySearch(accountId))) return value;
+		return (await askPrice(sku)) ?? value;
+	}
+
+	/** Null when the source gives none, or does not answer. */
+	async function askPrice(sku: string): Promise<number | null> {
 		try {
 			const answer = await source.bySku(sku);
 			await references.keepPrice(
@@ -38,12 +43,12 @@ export function searchReference({ references, source, maySearch }: Ports) {
 				freshPrice(answer?.estimatedValue ?? null)
 			);
 			if (answer) await references.keepBarcodes(sku, answer.barcodes);
-			return answer?.estimatedValue ?? value;
+			return answer?.estimatedValue ?? null;
 		} catch (error) {
 			// The source already logs its own.
 			if (!(error instanceof BusinessError)) throw error;
 			await references.keepPrice(sku, noAnswer());
-			return value;
+			return null;
 		}
 	}
 
@@ -59,7 +64,7 @@ export function searchReference({ references, source, maySearch }: Ports) {
 			const { id: _id, ...reference } = known;
 			return {
 				...reference,
-				estimatedValue: await valueOf(accountId, known),
+				estimatedValue: await currentPrice(accountId, known),
 			};
 		}
 

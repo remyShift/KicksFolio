@@ -4,11 +4,6 @@ import path from 'node:path';
 
 import type { Files } from '../kernel/files';
 
-/** `url` has no slash at the end. */
-function addressIn(url: string) {
-	return (filePath: string) => `${url}/${encodeURI(filePath)}`;
-}
-
 /** Vercel identifies the server by itself: there is no key. */
 export function createBlobFiles(url: string, storeId: string): Files {
 	return {
@@ -23,6 +18,11 @@ export function createBlobFiles(url: string, storeId: string): Files {
 			if (paths.length > 0) await del(paths, { storeId });
 		},
 	};
+}
+
+/** `url` has no slash at the end. */
+function addressIn(url: string) {
+	return (filePath: string) => `${url}/${encodeURI(filePath)}`;
 }
 
 /** For tests and local development. */

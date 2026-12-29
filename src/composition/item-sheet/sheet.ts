@@ -8,8 +8,14 @@ type SheetStep =
 	/** `sku` is what someone searched without an answer. */
 	| { name: 'add'; found: FoundReference | null; sku?: string }
 	/** `shown` is what the arrows go through: my own items without it. */
-	| { name: 'item' | 'edit'; item: Item; shown?: Item[] }
+	| { name: 'item'; item: Item; shown?: Item[] }
+	| { name: 'edit'; item: Item; shown?: Item[] }
 	| { name: 'wish'; wish: Wish; shown: Wish[] };
+
+export type StepNamed<Name extends SheetStep['name']> = Extract<
+	SheetStep,
+	{ name: Name }
+>;
 
 type Sheet = {
 	/** Null when the sheet is closed. */

@@ -42,8 +42,10 @@ const CHECK_BOXES = [
 
 export type ModelDraft = Pick<ItemDraft, 'brand' | 'model' | 'isForWomen'>;
 
+export type ItemFormApi = UseFormReturn<ItemValues, unknown, ItemDraft>;
+
 type ItemFieldsProps = {
-	form: UseFormReturn<ItemValues, unknown, ItemDraft>;
+	form: ItemFormApi;
 	unit: SizeUnit;
 	/** Whether the owner can name the exact model with its SKU. */
 	asksSku: boolean;
@@ -70,12 +72,13 @@ export function ItemFields({
 	const { t } = useTranslation();
 	const currency = usePreferences((preferences) => preferences.currency);
 	const formatPrice = useFormatPrice();
-	const { control, clearErrors, setValue, trigger } = form;
-	const { errors } = useFormState({ control });
+	const { control } = form;
+	const { field, textField } = useFieldProps(form, onTyping);
 	const [isDeadstock, brandId, model, sku, isForWomen] = useWatch({
 		control,
 		name: ['isDeadstock', 'brandId', 'model', 'sku', 'isForWomen'],
 	});
+	useBestCondition(form);
 	// A SKU names a model of the catalogue, which has its own description. Without an answer,
 	// the model may have none.
 	const namesModel = sku.trim() !== '' && normalizeSku(sku) !== unansweredSku;
@@ -87,29 +90,6 @@ export function ItemFields({
 	const conditionRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const pricePaidRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const descriptionRef = useRef<ComponentRef<typeof TextInput>>(null);
-
-	// Never worn, so as good as it gets.
-	useEffect(() => {
-		if (isDeadstock) setValue('condition', '10');
-	}, [isDeadstock, setValue]);
-
-	const field = (name: Field) => ({
-		name,
-		control,
-		error: errors[name]?.message,
-		onFocus: () => {
-			onTyping(name);
-			clearErrors(name);
-		},
-	});
-	const textField = (name: Field) => ({
-		...field(name),
-		getFieldError: () => control.getFieldState(name).error?.message,
-		onBlur: async () => {
-			onTyping(null);
-			await trigger(name);
-		},
-	});
 
 	return (
 		<>
@@ -249,4 +229,41 @@ export function ItemFields({
 			)}
 		</>
 	);
+}
+
+/** Never worn, so as good as it gets. */
+function useBestCondition({ control, setValue }: ItemFormApi) {
+	const isDeadstock = useWatch({ control, name: 'isDeadstock' });
+
+	useEffect(() => {
+		// biome-ignore lint/nursery/useReactCompiler: this is the form's own state, not one of React.
+		if (isDeadstock) setValue('condition', '10');
+	}, [isDeadstock, setValue]);
+}
+
+/** What each field needs from the form. */
+function useFieldProps(
+	{ control, clearErrors, trigger }: ItemFormApi,
+	onTyping: ItemFieldsProps['onTyping']
+) {
+	const { errors } = useFormState({ control });
+
+	const field = (name: Field) => ({
+		name,
+		control,
+		error: errors[name]?.message,
+		onFocus: () => {
+			onTyping(name);
+			clearErrors(name);
+		},
+	});
+	const textField = (name: Field) => ({
+		...field(name),
+		getFieldError: () => control.getFieldState(name).error?.message,
+		onBlur: async () => {
+			onTyping(null);
+			await trigger(name);
+		},
+	});
+	return { field, textField };
 }

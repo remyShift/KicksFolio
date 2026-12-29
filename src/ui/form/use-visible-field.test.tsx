@@ -46,7 +46,7 @@ describe('useVisibleField', () => {
 
 	it('waits for the end of a scroll', async () => {
 		await focusField();
-		for (let i = 0; i < 6; i++) {
+		for (let moves = 0; moves < 6; moves++) {
 			await after(100);
 			await scroll();
 		}

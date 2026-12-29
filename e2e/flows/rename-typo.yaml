@@ -1,0 +1,25 @@
+appId: app.kicksfolio
+name: Correct a typo in the name of a pair
+env:
+    SKU: E2E001-101
+---
+- runScript:
+      file: scripts/create-account.js
+      env:
+          OWNED_MODEL: Air Max 1 Pata
+          OWNED_SKU: ${SKU}
+- runFlow: steps/sign-in.yaml
+- runFlow:
+      file: steps/open-pair.yaml
+      env:
+          MODEL: Air Max 1 Pata
+- runFlow:
+      file: steps/rename.yaml
+      env:
+          MODEL: Air Max 1 Patta
+
+# Still the same sneaker.
+- runFlow:
+      file: steps/see-pair.yaml
+      env:
+          MODEL: Air Max 1 Patta

@@ -1,7 +1,7 @@
 import { isMisspelling, isSameModel } from './reference';
 
 describe('isSameModel', () => {
-	it.each(['Air Max 90', 'air max 90', '  Air  MAX 90 '])(
+	it.each(['Air Max 90', 'air max 90', 'Air  Max 90', '  Air  MAX 90 '])(
 		'reads "%s" as Air Max 90',
 		(model) => {
 			expect(isSameModel(model, 'Air Max 90')).toBe(true);
@@ -11,6 +11,15 @@ describe('isSameModel', () => {
 	it('reads the apostrophe of a phone as a plain one', () => {
 		expect(isSameModel('Air Force 1 ’07', "Air Force 1 '07")).toBe(true);
 		expect(isSameModel('Air Force 1 ‘07', "Air Force 1 '07")).toBe(true);
+	});
+
+	it('reads a model of Jordan with or without its brand', () => {
+		expect(isSameModel('Jordan 4 Retro', '4 Retro')).toBe(true);
+		expect(isSameModel('4 Retro', 'jordan 4 Retro')).toBe(true);
+		expect(isSameModel('Air Jordan 4 Retro', '4 Retro')).toBe(true);
+		expect(isSameModel('Air Jordan 1 Mid', 'Air  1 Mid')).toBe(true);
+		expect(isSameModel('Air 4 Retro', '4 Retro')).toBe(false);
+		expect(isSameModel('Jordan 4 Retro', '5 Retro')).toBe(false);
 	});
 
 	it('tells two models apart', () => {
@@ -29,6 +38,10 @@ describe('isMisspelling', () => {
 		['Chicagoo Lost and Fond', 'Chicago Lost and Found'],
 		['Stan Smith Décon', 'Stan Smith Decon'],
 		['Airmax 90', 'Air Max 90'],
+		['Jordan 4 Retro', '4 Retro'],
+		['Air Jordan 4 Retro', '4 Retro'],
+		['Air Jordan 1 Mid', 'Air  1 Mid'],
+		['Jordan 4 Rétros', '4 Retro'],
 	])('takes "%s" for "%s"', (one, other) => {
 		expect(isMisspelling(one, other)).toBe(true);
 		expect(isMisspelling(other, one)).toBe(true);

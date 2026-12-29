@@ -15,6 +15,8 @@ import { type Item, pictureUrls } from '../../domain/item';
 import { plainDescription } from '../../domain/new-item';
 import { ConditionBar } from './ConditionBar';
 
+const DESCRIPTION_HEIGHT = 150;
+
 type ItemDetailsProps = {
 	item: Item;
 	/** What can be done with the reference, next to its name. */
@@ -120,7 +122,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 				)}
 
 				<View
-					style={{ height: 150 * fontScale }}
+					style={{ height: DESCRIPTION_HEIGHT * fontScale }}
 					testID="description"
 					className="bg-surface/60 rounded-md p-2 mt-2"
 				>

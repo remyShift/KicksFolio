@@ -3,6 +3,8 @@ import { Text, View } from 'react-native';
 
 import { AppText } from '@/ui/AppText';
 
+const MAX_CONDITION = 10;
+
 type ConditionBarProps = {
 	/** From 1 to 10. */
 	condition: number;
@@ -28,12 +30,13 @@ export function ConditionBar({ condition, isDeadstock }: ConditionBarProps) {
 								style={{
 									transform: [{ skewX: '-30deg' }],
 									marginLeft: index === 0 ? -5 : undefined,
-									marginRight: index === 9 ? 0 : 3,
+									marginRight:
+										index === MAX_CONDITION - 1 ? 0 : 3,
 								}}
 							/>
 						))}
 
-						{condition === 10 && (
+						{condition === MAX_CONDITION && (
 							<View
 								className="bg-primary w-3 h-full"
 								style={{ marginLeft: -5 }}
@@ -41,7 +44,7 @@ export function ConditionBar({ condition, isDeadstock }: ConditionBarProps) {
 						)}
 					</View>
 
-					{condition < 9 && (
+					{condition < MAX_CONDITION - 1 && (
 						<Text className="font-open-sans-bold text-sm text-ink-muted absolute right-1.5">
 							{t('collection.details.wear')}
 						</Text>
@@ -51,7 +54,7 @@ export function ConditionBar({ condition, isDeadstock }: ConditionBarProps) {
 
 			<View className="bg-surface flex-row items-center justify-center p-1 px-3 rounded-r-md min-w-14">
 				<AppText variant="label-small" className="text-center">
-					{isDeadstock ? 'DS' : `${condition}/10`}
+					{isDeadstock ? 'DS' : `${condition}/${MAX_CONDITION}`}
 				</AppText>
 			</View>
 		</View>

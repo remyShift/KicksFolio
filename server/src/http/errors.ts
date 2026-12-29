@@ -40,6 +40,28 @@ export class HttpError extends Error {
 	}
 }
 
+export const routeNotFound: RequestHandler = () => {
+	throw new HttpError('not_found', 'There is nothing at this address.');
+};
+
+// biome-ignore lint/complexity/useMaxParams: Express knows an error handler by its four parameters.
+export const sendError: ErrorRequestHandler = (error, _req, res, next) => {
+	if (res.headersSent) {
+		next(error);
+		return;
+	}
+
+	let known = toHttpError(error);
+	if (!known) {
+		console.error(error);
+		known = new HttpError('internal', 'Something went wrong on our side.');
+	}
+
+	res.status(known.status).json({
+		error: { code: known.code, message: known.message },
+	});
+};
+
 function toHttpError(error: unknown): HttpError | null {
 	if (error instanceof HttpError) return error;
 	return error instanceof BusinessError
@@ -61,24 +83,3 @@ function fromExpress(error: unknown): HttpError | null {
 		? new HttpError('payload_too_large', 'The body is too large.')
 		: malformed;
 }
-
-export const routeNotFound: RequestHandler = () => {
-	throw new HttpError('not_found', 'There is nothing at this address.');
-};
-
-export const sendError: ErrorRequestHandler = (error, _req, res, next) => {
-	if (res.headersSent) {
-		next(error);
-		return;
-	}
-
-	let known = toHttpError(error);
-	if (!known) {
-		console.error(error);
-		known = new HttpError('internal', 'Something went wrong on our side.');
-	}
-
-	res.status(known.status).json({
-		error: { code: known.code, message: known.message },
-	});
-};

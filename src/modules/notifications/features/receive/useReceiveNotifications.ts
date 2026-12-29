@@ -32,8 +32,8 @@ function useOpenTouched(onOpened: (accountId: string) => void) {
 	const { accountId: reader } = useNotificationsDependencies();
 	const touched = useTouchedPush();
 
-	const open = useEffectEvent((data: unknown) => {
-		const accountId = (data as Partial<PushData> | null)?.accountId;
+	const open = useEffectEvent((payload: unknown) => {
+		const accountId = (payload as Partial<PushData> | null)?.accountId;
 		if (accountId) onOpened(accountId);
 	});
 	useEffect(() => {

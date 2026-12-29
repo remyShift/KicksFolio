@@ -16,6 +16,9 @@ export const BRANDS: Brand[] = [
 	{ id: 8, name: 'Reebok' },
 ];
 
+/** Also the name of its models: the "Air Jordan 1" has no other. */
+export const BRAND_IN_ITS_MODELS = 'Jordan';
+
 export function findBrand(name: string): Brand | null {
 	const wanted = name.trim().toLowerCase();
 	return BRANDS.find((brand) => brand.name.toLowerCase() === wanted) ?? null;
@@ -23,9 +26,6 @@ export function findBrand(name: string): Brand | null {
 
 /** "Nike Air Max 90" is the model "Air Max 90" of Nike, and "adidas Samba OG" is "Samba OG" of Adidas. */
 export function modelFromTitle(title: string, brand: Brand | null): string {
-	return (
-		brand
-			? title.replace(new RegExp(`\\b${brand.name}\\b`, 'i'), '')
-			: title
-	).trim();
+	if (!brand || brand.name === BRAND_IN_ITS_MODELS) return title.trim();
+	return title.replace(new RegExp(`\\b${brand.name}\\b`, 'i'), '').trim();
 }

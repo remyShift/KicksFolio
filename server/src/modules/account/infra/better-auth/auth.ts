@@ -18,6 +18,8 @@ const APP_ID = 'app.kicksfolio';
 
 export type GoogleKeys = { clientId: string; clientSecret: string };
 
+const SESSION_LIFETIME_S = 365 * 24 * 60 * 60;
+
 type Settings = {
 	database: Database;
 	url: string;
@@ -73,7 +75,7 @@ function configure({
 		}),
 		// Counted from the last day it was used. The app has no reason to ask again.
 		// Without `freshAge`, deleting an account would need a session of less than a day.
-		session: { expiresIn: 365 * 24 * 60 * 60, freshAge: 0 },
+		session: { expiresIn: SESSION_LIFETIME_S, freshAge: 0 },
 		emailAndPassword: {
 			enabled: true,
 			sendResetPassword: ({ user, url: link }, request) =>

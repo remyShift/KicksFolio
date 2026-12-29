@@ -82,26 +82,7 @@ function Wishes({ wishes, onOpen }: WishlistScreenProps & { wishes: Wish[] }) {
 				<DisplayToggle />
 			</View>
 
-			{!isList ? (
-				groups.map((group) => (
-					<BrandRail
-						key={group.brand}
-						brand={group.brand}
-						entries={group.entries}
-						keyOf={(wish) => wish.reference.id}
-						renderCard={(wish) => (
-							<PictureCard
-								title={wish.reference.model}
-								pictureUrl={
-									wish.reference.imageUrl ?? undefined
-								}
-								isPictureWhole
-								onPress={() => open(wish)}
-							/>
-						)}
-					/>
-				))
-			) : (
+			{isList ? (
 				<FlashList
 					data={sorted}
 					keyExtractor={(wish) => wish.reference.id}
@@ -121,6 +102,25 @@ function Wishes({ wishes, onOpen }: WishlistScreenProps & { wishes: Wish[] }) {
 					showsVerticalScrollIndicator={false}
 					nestedScrollEnabled
 				/>
+			) : (
+				groups.map((group) => (
+					<BrandRail
+						key={group.brand}
+						brand={group.brand}
+						entries={group.entries}
+						keyOf={(wish) => wish.reference.id}
+						renderCard={(wish) => (
+							<PictureCard
+								title={wish.reference.model}
+								pictureUrl={
+									wish.reference.imageUrl ?? undefined
+								}
+								isPictureWhole
+								onPress={() => open(wish)}
+							/>
+						)}
+					/>
+				))
 			)}
 		</>
 	);

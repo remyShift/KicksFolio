@@ -41,12 +41,14 @@ Once the app is installed on a simulator, `npm start` is enough to work on it.
 | ----------------------- | -------------------------------------------------- |
 | `npm test`              | Runs the tests, `npm test -- <path>` some of them  |
 | `npm run typecheck`     | Checks the types                                   |
-| `npm run lint`          | Checks the code and who imports whom               |
+| `npm run lint`          | Checks the code, the imports and the craft rules   |
 | `npm run knip`          | Finds unused files and dependencies                |
 | `npm run format`        | Formats the code                                   |
 | `npm run build:ios:dev` | Builds with EAS, see `package.json` for the others |
 
 CI runs the first four and the format check on every pull request.
+
+[e2e/README.md](e2e/README.md) says how to run the main journeys on a simulator before a release.
 
 ## Help
 
