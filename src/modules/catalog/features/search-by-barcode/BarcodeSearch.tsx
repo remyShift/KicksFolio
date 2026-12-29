@@ -27,10 +27,16 @@ const RETRY_DELAY = 3000;
 
 type BarcodeSearchProps = {
 	onFound: (reference: FoundReference) => void;
+	/** There is no search for now. */
+	onUnavailable: () => void;
 	onBack: () => void;
 };
 
-export function BarcodeSearch({ onFound, onBack }: BarcodeSearchProps) {
+export function BarcodeSearch({
+	onFound,
+	onUnavailable,
+	onBack,
+}: BarcodeSearchProps) {
 	/** Null until the owner answers. */
 	const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
 
@@ -43,7 +49,7 @@ export function BarcodeSearch({ onFound, onBack }: BarcodeSearchProps) {
 	return (
 		<View className="flex-1">
 			{isAllowed ? (
-				<Scanner onFound={onFound} />
+				<Scanner onFound={onFound} onUnavailable={onUnavailable} />
 			) : (
 				<NoCamera isRefused={isAllowed === false} />
 			)}
@@ -73,10 +79,15 @@ function NoCamera({ isRefused }: { isRefused: boolean }) {
 	);
 }
 
-function Scanner({ onFound }: Pick<BarcodeSearchProps, 'onFound'>) {
+function Scanner({
+	onFound,
+	onUnavailable,
+}: Omit<BarcodeSearchProps, 'onBack'>) {
 	const { t } = useTranslation();
 	const { byBarcode } = useReferenceSearch();
-	const { mutate, data, isPending } = useSearch(byBarcode, onFound);
+	const { mutate, data, isPending } = useSearch(byBarcode, onFound, () =>
+		onUnavailable()
+	);
 	const lastBarcode = useRef<string>(null);
 	const isUnknown = data === null;
 

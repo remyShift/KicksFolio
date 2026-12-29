@@ -6,7 +6,15 @@ export type FoundReference = Omit<Reference, 'id'> & {
 	estimatedValue: number | null;
 };
 
-/** Both give null when nothing matches. */
+/** Nobody can search for now, however many times they try: the sneaker is described by hand. */
+export class SearchUnavailable extends Error {
+	constructor() {
+		super('There is no search for now.');
+		this.name = 'SearchUnavailable';
+	}
+}
+
+/** Both give null when nothing matches, and may throw `SearchUnavailable`. */
 export type ReferenceSearch = {
 	bySku(sku: string): Promise<FoundReference | null>;
 	byBarcode(barcode: string): Promise<FoundReference | null>;

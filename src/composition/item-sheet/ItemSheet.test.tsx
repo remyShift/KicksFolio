@@ -5,6 +5,8 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { fillAndBlurInput } from '@/__tests__/setup';
 import { ME, renderInApp } from '@/__tests__/support/render-in-app';
 import { createMemorySessions } from '@/modules/account/infra/memory-sessions';
+import { SearchUnavailable } from '@/modules/catalog';
+import type { ReferenceSearch } from '@/modules/catalog/domain/reference-search';
 import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 import { createMemorySearch } from '@/modules/catalog/infra/memory-search';
 import type { Item, Wish } from '@/modules/collection';
@@ -37,12 +39,17 @@ async function setup(
 	{
 		mine = [],
 		isVisitor = false,
-	}: { mine?: Item[]; isVisitor?: boolean } = {}
+		search = createMemorySearch([RUNNER]),
+	}: {
+		mine?: Item[];
+		isVisitor?: boolean;
+		search?: ReferenceSearch;
+	} = {}
 ) {
 	const items = createMemoryItems(mine);
 	await renderInApp(<ItemSheet />, {
 		items,
-		search: createMemorySearch([RUNNER]),
+		search,
 		sessions: isVisitor ? createMemorySessions('nobody') : undefined,
 	});
 	await act(async () => useSheet.getState().open(step));
@@ -124,6 +131,39 @@ describe('ItemSheet', () => {
 				expect(await items.ownedBy(ME.id)).toHaveLength(1)
 			);
 			expect(useSheet.getState().step).toBeNull();
+		});
+
+		const noSearch = async () => {
+			throw new SearchUnavailable();
+		};
+		const search = { bySku: noSearch, byBarcode: noSearch };
+
+		it('goes on by hand, with the SKU, when there is no search for now', async () => {
+			await setup({ name: 'sku' }, { search });
+			await fireEvent.changeText(
+				screen.getByPlaceholderText('CJ5482-100'),
+				'test01-001'
+			);
+
+			await fireEvent.press(screen.getByTestId('search-button'));
+
+			expect(await screen.findByText('Add a photo')).toBeOnTheScreen();
+			expect(useSheet.getState().step).toEqual({
+				name: 'add',
+				found: null,
+				sku: 'TEST01-001',
+			});
+		});
+
+		it('goes on by hand after a barcode too', async () => {
+			await setup({ name: 'barcode' }, { search });
+			const camera = await screen.findByTestId('camera');
+
+			await act(async () =>
+				camera.props.onBarcodeScanned({ data: '0123456789012' })
+			);
+
+			expect(await screen.findByText('Add a photo')).toBeOnTheScreen();
 		});
 
 		it('forgets what was found when going back', async () => {

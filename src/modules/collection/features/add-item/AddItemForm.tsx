@@ -11,12 +11,14 @@ import { useIdentify } from './useIdentify';
 type AddItemFormProps = {
 	/** Null when the owner fills everything. */
 	found: FoundReference | null;
+	/** What the owner searched already, without an answer. */
+	sku?: string;
 	onAdded: (item: Item) => void;
 	onBack: () => void;
 };
 
 /** The photos first, then the rest. */
-export function AddItemForm({ found, onAdded, onBack }: AddItemFormProps) {
+export function AddItemForm({ found, sku, onAdded, onBack }: AddItemFormProps) {
 	const { t } = useTranslation();
 	const addItem = useAddItem();
 	const identify = useIdentify();
@@ -24,7 +26,7 @@ export function AddItemForm({ found, onAdded, onBack }: AddItemFormProps) {
 	return (
 		<ItemForm
 			subject={{ found }}
-			initialValues={initialValues(found)}
+			initialValues={initialValues(found, sku)}
 			firstStep="photos"
 			asksSku={!found}
 			onSubmit={async (draft) =>

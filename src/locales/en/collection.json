@@ -32,6 +32,10 @@
 			"title": "🔍 Sneaker found",
 			"description": "The sneaker has been found successfully."
 		},
+		"noSearch": {
+			"title": "The search is taking a break",
+			"description": "Fill in your pair by hand."
+		},
 		"adding": {
 			"title": "🔍 Adding sneaker to your collection...",
 			"description": "The sneaker is being added to your collection."

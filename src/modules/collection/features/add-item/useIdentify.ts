@@ -5,13 +5,21 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 
 import type { Gender } from '@/kernel/shoe-size';
-import { type FoundReference, useReferenceSearch } from '@/modules/catalog';
+import {
+	type FoundReference,
+	SearchUnavailable,
+	useReferenceSearch,
+} from '@/modules/catalog';
 import { toast } from '@/ui/toast';
 
 import { genderOf, type ItemDraft } from '../../domain/new-item';
 import { FieldError } from '../../shared/item-form/ItemForm';
 
-/** Gives the draft with the model that its SKU names. Throws what is wrong with this SKU. */
+/**
+ * Gives the draft with the model that its SKU names, or as it is when there is no search for
+ * now: nothing proves then that the SKU is the right one, so it is left out. Throws what is
+ * wrong with this SKU.
+ */
 export function useIdentify() {
 	const { t } = useTranslation();
 	const { bySku } = useReferenceSearch();
@@ -34,12 +42,17 @@ export function useIdentify() {
 		return new FieldError('sku', message);
 	}
 
-	async function find(sku: string) {
+	/** Null when there is no search for now. */
+	async function find(sku: string): Promise<FoundReference | null> {
 		if (last.current?.sku === sku) return last.current.found;
 
-		const found = await search.mutateAsync(sku).catch(() => {
+		let found: FoundReference | null;
+		try {
+			found = await search.mutateAsync(sku);
+		} catch (error) {
+			if (error instanceof SearchUnavailable) return null;
 			throw errorOf('unavailable');
-		});
+		}
 		if (!found) throw errorOf('notFoundOptional');
 		last.current = { sku, found };
 		return found;
@@ -49,6 +62,7 @@ export function useIdentify() {
 		if (!draft.typedSku) return draft;
 
 		const found = await find(draft.typedSku);
+		if (!found) return draft;
 		// The catalogue keeps a unisex model as a model for men.
 		const gender = found.gender ?? 'men';
 		// The size was typed for the other one.

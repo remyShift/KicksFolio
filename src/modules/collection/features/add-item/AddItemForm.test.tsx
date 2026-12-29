@@ -11,7 +11,11 @@ import {
 	assureFocusedInputVisible,
 	scrollTo,
 } from '@/__tests__/support/KeyboardAwareScrollView';
-import { CatalogProvider, type FoundReference } from '@/modules/catalog';
+import {
+	CatalogProvider,
+	type FoundReference,
+	SearchUnavailable,
+} from '@/modules/catalog';
 
 import { createMemoryItems } from '../../infra/memory-items';
 import {
@@ -41,14 +45,19 @@ beforeEach(() => {
 	scrollTo.mockClear();
 });
 
-async function setup(found: FoundReference | null = FOUND) {
+async function setup(found: FoundReference | null = FOUND, sku?: string) {
 	const items = createMemoryItems([]);
 	const add = jest.spyOn(items, 'add');
 	const onAdded = jest.fn();
 	const onBack = jest.fn();
 	await renderInCollection(
 		<CatalogProvider search={{ bySku, byBarcode: async () => null }}>
-			<AddItemForm found={found} onAdded={onAdded} onBack={onBack} />
+			<AddItemForm
+				found={found}
+				sku={sku}
+				onAdded={onAdded}
+				onBack={onBack}
+			/>
 		</CatalogProvider>,
 		{ items }
 	);
@@ -336,6 +345,30 @@ describe('AddItemForm, when the owner fills everything', () => {
 			});
 		}
 	);
+
+	it('adds what the owner typed when there is no search for now', async () => {
+		bySku.mockRejectedValue(new SearchUnavailable());
+		const toast = jest.spyOn(Toast, 'show');
+		const context = await fillAll('TEST01-001');
+
+		await press('add-button');
+
+		expect(await added(context)).toMatchObject({
+			photos: [{ url: 'file:///side.jpg' }],
+			details: { reference: { model: 'My runner', sku: null } },
+		});
+		expect(toast).not.toHaveBeenCalledWith(
+			expect.objectContaining({ type: 'error' })
+		);
+	});
+
+	it('starts with the SKU of a search that could not be made', async () => {
+		await setup(null, 'TEST01-001');
+		await takePhoto();
+		await press('next-to-details-button');
+
+		expect(screen.getByTestId('sku-input').props.value).toBe('TEST01-001');
+	});
 
 	it('keeps the estimated value when the first submit does not go through', async () => {
 		// The catalogue, which answers the next searches, has no price.

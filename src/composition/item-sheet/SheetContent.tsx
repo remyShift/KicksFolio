@@ -44,6 +44,7 @@ function Step() {
 
 	const backToStart = () => open({ name: 'waysToAdd' });
 	const addFound = (found: FoundReference) => open({ name: 'add', found });
+	const addByHand = (sku?: string) => open({ name: 'add', found: null, sku });
 	const wishButton = (referenceId: string) =>
 		profile && <WishButton referenceId={referenceId} />;
 
@@ -53,17 +54,30 @@ function Step() {
 				<WaysToAdd
 					onSku={() => open({ name: 'sku' })}
 					onBarcode={() => open({ name: 'barcode' })}
-					onManually={() => open({ name: 'add', found: null })}
+					onManually={() => addByHand()}
 				/>
 			);
 		case 'sku':
-			return <SkuSearch onFound={addFound} onBack={backToStart} />;
+			return (
+				<SkuSearch
+					onFound={addFound}
+					onUnavailable={addByHand}
+					onBack={backToStart}
+				/>
+			);
 		case 'barcode':
-			return <BarcodeSearch onFound={addFound} onBack={backToStart} />;
+			return (
+				<BarcodeSearch
+					onFound={addFound}
+					onUnavailable={addByHand}
+					onBack={backToStart}
+				/>
+			);
 		case 'add':
 			return (
 				<AddItemForm
 					found={step.found}
+					sku={step.sku}
 					onAdded={(item) => {
 						if (stepNow() === step) open({ name: 'item', item });
 					}}

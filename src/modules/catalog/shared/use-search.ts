@@ -4,12 +4,17 @@ import { useMutation } from '@tanstack/react-query';
 
 import { toast } from '@/ui/toast';
 
-import type { FoundReference } from '../domain/reference-search';
+import {
+	type FoundReference,
+	SearchUnavailable,
+} from '../domain/reference-search';
 
 /** Runs a search and tells how it goes. `data` is null when nothing matches. */
 export function useSearch(
 	search: (code: string) => Promise<FoundReference | null>,
-	onFound: (reference: FoundReference) => void
+	onFound: (reference: FoundReference) => void,
+	/** Goes on without the search. */
+	onUnavailable: (code: string) => void
 ) {
 	const { t } = useTranslation();
 
@@ -28,10 +33,19 @@ export function useSearch(
 			);
 			onFound(reference);
 		},
-		onError: () =>
+		onError: (error, code) => {
+			if (error instanceof SearchUnavailable) {
+				toast.info(
+					t('collection.messages.noSearch.title'),
+					t('collection.messages.noSearch.description')
+				);
+				onUnavailable(code);
+				return;
+			}
 			toast.error(
 				t('collection.messages.error.title'),
 				t('collection.messages.error.description')
-			),
+			);
+		},
 	});
 }

@@ -5,7 +5,8 @@ import type { Item, Wish } from '@/modules/collection';
 
 type SheetStep =
 	| { name: 'waysToAdd' | 'sku' | 'barcode' }
-	| { name: 'add'; found: FoundReference | null }
+	/** `sku` is what someone searched without an answer. */
+	| { name: 'add'; found: FoundReference | null; sku?: string }
 	/** `shown` is what the arrows go through: my own items without it. */
 	| { name: 'item' | 'edit'; item: Item; shown?: Item[] }
 	| { name: 'wish'; wish: Wish; shown: Wish[] };
