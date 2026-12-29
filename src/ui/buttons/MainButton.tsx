@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Keyboard, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppText } from '../AppText';
@@ -34,7 +34,11 @@ export function MainButton({
 			<Pressable
 				{...pressScale}
 				className="p-2"
-				onPress={onPress}
+				onPress={() => {
+					// A form answers above its fields, out of sight while one is typed in.
+					Keyboard.dismiss();
+					onPress();
+				}}
 				disabled={isDisabled}
 				accessibilityRole="button"
 			>

@@ -1,3 +1,5 @@
+import { Keyboard } from 'react-native';
+
 import * as Haptics from 'expo-haptics';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -33,6 +35,15 @@ describe('MainButton', () => {
 		await fireEvent(button, 'touchEnd');
 
 		expect(onPress).not.toHaveBeenCalled();
+	});
+
+	it('closes the keyboard, which may hide what the form answers', async () => {
+		const dismiss = jest.spyOn(Keyboard, 'dismiss');
+		const { button } = await setup();
+
+		await fireEvent.press(button);
+
+		expect(dismiss).toHaveBeenCalledTimes(1);
 	});
 
 	it('is pressed up to its edges', async () => {

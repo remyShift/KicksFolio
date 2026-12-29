@@ -18,6 +18,7 @@ export function TabAddButton({ onPress }: { onPress: () => void }) {
 				className="flex-1 justify-center items-center"
 				onPress={onPress}
 				accessible={false}
+				focusable={false}
 				testID="tab-add-button"
 			>
 				<Icon name="scan" size={32} tone="on-primary" />

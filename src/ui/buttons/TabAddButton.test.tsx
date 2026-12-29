@@ -11,6 +11,9 @@ describe('TabAddButton', () => {
 		await fireEvent.press(button);
 
 		expect(onPress).toHaveBeenCalledTimes(1);
-		expect(button.props.accessible).toBe(false);
+		expect(button.props).toMatchObject({
+			accessible: false,
+			focusable: false,
+		});
 	});
 });
