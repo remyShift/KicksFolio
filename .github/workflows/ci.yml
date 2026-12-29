@@ -28,6 +28,21 @@ jobs:
                     --health-cmd pg_isready --health-interval 2s --health-retries 15
         steps:
             - uses: actions/checkout@v4
+              with:
+                  # Every commit, for the check of their authors, without the old versions of the files.
+                  fetch-depth: 0
+                  filter: blob:none
+            - name: Refuse a commit that Claude wrote or signed
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  if [ -n "$BASE_REF" ]; then
+                      node lint/commit-attribution.js commits "$HEAD_SHA" --not "origin/$BASE_REF" origin/master
+                  else
+                      # The squash of a pull request, which GitHub writes.
+                      node lint/commit-attribution.js commits -1 HEAD
+                  fi
             - uses: actions/setup-node@v4
               with:
                   node-version: 22

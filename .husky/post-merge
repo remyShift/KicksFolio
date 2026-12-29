@@ -1,0 +1,15 @@
+# A pull that changes a lockfile installs the dependencies again: otherwise a package added on master is missing
+# locally, while CI, which installs on every run, passes.
+changed_files=$(git diff --name-only ORIG_HEAD HEAD)
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
+if echo "$changed_files" | grep -qx 'package-lock.json'; then
+  echo 'post-merge: package-lock.json changed, running npm ci'
+  npm ci
+fi
+if echo "$changed_files" | grep -qx 'server/package-lock.json'; then
+  echo 'post-merge: server/package-lock.json changed, running npm ci in server/'
+  (cd server && npm ci)
+fi

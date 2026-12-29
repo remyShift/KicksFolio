@@ -115,7 +115,11 @@
     }
   },
   "lint-staged": {
-    "*.{js,ts,tsx,jsx,json,css,md}": "prettier --write"
+    "{src,server/src}/**/*.{ts,tsx}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write"
+    ],
+    "!({src,server/src}/**/*.{ts,tsx})": "prettier --write --ignore-unknown"
   },
   "jest": {
     "preset": "jest-expo",

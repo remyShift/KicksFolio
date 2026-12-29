@@ -1,4 +1,11 @@
+# Husky replaces the global core.hooksPath: pass the message on to the global commit-msg hook, if there is one.
+global_hook="$HOME/.config/git/hooks/commit-msg"
+if [ -x "$global_hook" ]; then
+  "$global_hook" "$1"
+fi
+
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
+node lint/commit-attribution.js message "$1"
 npx --no -- commitlint --edit "$1"
