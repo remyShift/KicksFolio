@@ -6,7 +6,7 @@ import ScrollingImageRow from './ScrollingImageRow';
 
 const IMAGES = [{ uri: 'one' }, { uri: 'two' }, { uri: 'three' }];
 /** What one unit of a class such as `mr-3` is worth. Jest does not apply classes. */
-const CLASS_UNIT = 4;
+const CLASS_UNIT = 3.5;
 
 type Shown = { props: { className?: string; style?: ViewStyle } };
 
