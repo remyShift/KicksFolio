@@ -11,7 +11,7 @@ import {
 	waitFor,
 } from '@testing-library/react-native';
 
-import { SignInForm, useEndSession } from '@/modules/account';
+import { FinishSignUpForm, SignInForm, useEndSession } from '@/modules/account';
 import { fill, send } from '@/modules/account/shared/render-with-accounts';
 import { useItems, useRemoveItem } from '@/modules/collection';
 import { anItem, JORDAN } from '@/modules/collection/domain/item.fixtures';
@@ -244,6 +244,30 @@ describe('AppProviders', () => {
 			],
 		]);
 		log.mockRestore();
+	});
+
+	it('logs once a failed read that also fails a form', async () => {
+		const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+		answers['GET /v1/me'] = { body: { ...ME, profile: null } };
+		answers['GET /v1/usernames/ada'] = { body: { isAvailable: true } };
+		answers['PUT /v1/me/profile'] = { body: {} };
+		const { rerender } = await render(app);
+		await signIn();
+		await rerender(
+			<AppProviders>
+				<FinishSignUpForm onFinished={() => {}} onBack={() => {}} />
+			</AppProviders>
+		);
+		delete answers['GET /v1/me'];
+
+		await fill({ 'Username*': 'ada', 'Sneaker Size* (US)': '9' });
+		await send('Sign Up');
+
+		await waitFor(() => expect(log).toHaveBeenCalled(), { timeout: 3000 });
+		await screen.findByTestId('error-message');
+		expect(log).toHaveBeenCalledTimes(1);
+		log.mockRestore();
+		await rerender(app);
 	});
 
 	it('forgets everything when the account signs out', async () => {

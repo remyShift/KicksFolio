@@ -28,8 +28,13 @@ import { askForReviewFromTimeToTime } from '@/support/store-review';
 
 import { createServerBackend } from './server-backend';
 
+const loggedErrors = new WeakSet<Error>();
+
 // The one place where a failed read or write is logged.
 function logError(error: Error) {
+	// A read that fails inside a write fails both, with the same error.
+	if (loggedErrors.has(error)) return;
+	loggedErrors.add(error);
 	// biome-ignore lint/suspicious/noConsole: every other file throws instead.
 	console.error(error);
 }
