@@ -10,12 +10,12 @@
 		"leaveForm": "Quitter le formulaire"
 	},
 	"descriptions": {
-		"deleteAccount": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.",
-		"logout": "Êtes-vous sûr de vouloir vous déconnecter ?",
+		"deleteAccount": "Es-tu sûr de vouloir supprimer ton compte ? Cette action est irréversible.",
+		"logout": "Es-tu sûr de vouloir te déconnecter ?",
 		"loggedOut": "À bientôt !",
-		"deleteSneaker": "Êtes-vous sûr de vouloir supprimer cette sneaker ? Cette action est irréversible.",
-		"deleteWishlist": "Êtes-vous sûr de vouloir retirer cette sneaker de votre wishlist ?",
-		"bugReport": "Êtes-vous sûr de vouloir quitter le rapport de bug ?",
+		"deleteSneaker": "Es-tu sûr de vouloir supprimer cette sneaker ? Cette action est irréversible.",
+		"deleteWishlist": "Es-tu sûr de vouloir retirer cette sneaker de ta wishlist ?",
+		"bugReport": "Es-tu sûr de vouloir quitter le rapport de bug ?",
 		"logoutFailed": "Vérifie ta connexion, puis réessaie.",
 		"leaveForm": "Ce que tu as saisi sera perdu."
 	},

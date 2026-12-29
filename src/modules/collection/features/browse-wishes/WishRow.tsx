@@ -87,7 +87,8 @@ export function WishRow({ wish: { reference }, onView }: WishRowProps) {
 						</Text>
 
 						<Text className="text-xs text-ink-muted">
-							{reference.gender?.toUpperCase()}
+							{reference.gender &&
+								t(`collection.gender.${reference.gender}`)}
 						</Text>
 
 						{reference.sku && (

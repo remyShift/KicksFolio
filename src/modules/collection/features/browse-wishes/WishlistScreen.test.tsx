@@ -2,6 +2,8 @@ import { Alert } from 'react-native';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import i18n from '@/locales/i18n';
+
 import { createMemoryWishes } from '../../infra/memory-wishes';
 import { KAYANO, SAMBA } from '../../infra/wish-repository.contract';
 import { useDisplayMode } from '../../shared/display-mode';
@@ -32,6 +34,8 @@ describe('WishlistScreen', () => {
 		showAs('list');
 	});
 
+	afterEach(() => i18n.changeLanguage('en'));
+
 	it('lists the wishes by model', async () => {
 		await renderInCollection(<WishlistScreen onOpen={onOpen} />, {
 			wishes: await wishBoth(),
@@ -41,6 +45,16 @@ describe('WishlistScreen', () => {
 		const rows = screen.getAllByText(/ - /);
 		expect(rows[0]).toHaveTextContent('Asics - Gel-Kayano 14');
 		expect(rows[1]).toHaveTextContent('Adidas - Samba OG');
+	});
+
+	it('translates who a model is made for', async () => {
+		await i18n.changeLanguage('fr');
+		await renderInCollection(<WishlistScreen onOpen={onOpen} />, {
+			wishes: await wishBoth(),
+		});
+
+		expect(await screen.findByText('Homme')).toBeOnTheScreen();
+		expect(screen.getByText('Femme')).toBeOnTheScreen();
 	});
 
 	it('says when the brand is unknown', async () => {

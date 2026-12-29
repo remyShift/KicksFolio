@@ -29,7 +29,7 @@ describe('FollowedFeed', () => {
 			'@bob',
 			'@alice',
 		]);
-		expect(screen.getAllByText('1 shoes')).toHaveLength(2);
+		expect(screen.getAllByText('1 pair')).toHaveLength(2);
 
 		await fireEvent.press(screen.getAllByTestId('collection-card')[0]);
 		expect(onOpen).toHaveBeenCalledWith(BOB.id);

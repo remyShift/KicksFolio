@@ -138,7 +138,7 @@ describe('CollectorSearch', () => {
 
 		await type('alice');
 
-		expect(screen.getByText('1 Followers')).toBeOnTheScreen();
+		expect(screen.getByText('1 Follower')).toBeOnTheScreen();
 		expect(screen.getAllByText(/Following/)).toHaveLength(2);
 	});
 });
