@@ -4,10 +4,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 
+import { callCounts } from '../../../../database/call-counts';
 import type { Database } from '../../../../database/database';
 import { createTestDatabase } from '../../../../database/test-database';
 import { startApi } from '../../../../test-api';
-import { rateLimits, users } from '../../../account/infra/schema';
+import { users } from '../../../account/infra/schema';
 import { DAILY_SEARCHES } from '../../domain/search-quota';
 import type { SneakerSource } from '../../domain/sneaker-source';
 import { products, sneakerDetails } from '../../infra/schema';
@@ -182,7 +183,7 @@ describe('wishing a reference without a picture', () => {
 
 	it('does not ask for an account that searched too much today', async () => {
 		await wish(await given());
-		await database.update(rateLimits).set({ count: DAILY_SEARCHES.calls });
+		await database.update(callCounts).set({ count: DAILY_SEARCHES.calls });
 		source.byName.mockClear();
 
 		expect(await wish(await given({ model: 'Runner 2' }))).toBe(204);

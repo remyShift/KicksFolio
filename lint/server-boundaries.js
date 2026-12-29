@@ -4,6 +4,9 @@ import { locate } from './module-boundaries.js';
 
 const LAYERS = ['domain', 'features', 'infra', 'index'];
 const DATABASE_PACKAGE = /^(drizzle-orm|pg)(\/|$)/;
+const BETTER_AUTH_PACKAGE = /^(@better-auth\/|better-auth(\/|$))/;
+/** The only folder to rewrite when something else keeps the accounts. */
+const BETTER_AUTH_FOLDER = 'modules/account/infra/better-auth/';
 const SHARED_WITH_APP = /^@\/(kernel|modules\/[^/]+\/domain)\//;
 /** They know no context. Only the list of tables, in database/, names them all. */
 const WITHOUT_CONTEXT = ['http', 'files', 'email', 'github', 'database'];
@@ -23,6 +26,12 @@ function findPackageViolation({ file, source, from }) {
 	}
 	if (from.layer === 'features' && !isRoute(file)) {
 		return 'A use case imports no package: it receives ports.';
+	}
+	if (
+		BETTER_AUTH_PACKAGE.test(source) &&
+		!file.startsWith(BETTER_AUTH_FOLDER)
+	) {
+		return `Only ${BETTER_AUTH_FOLDER} imports Better Auth.`;
 	}
 	if (
 		DATABASE_PACKAGE.test(source) &&
@@ -72,7 +81,15 @@ export function findViolation({ file, source }) {
 		return findPackageViolation({ file, source, from });
 	}
 
-	const to = locate(path.posix.join(path.posix.dirname(file), source));
+	const imported = path.posix.join(path.posix.dirname(file), source);
+	const to = locate(imported);
+	if (
+		inModules &&
+		imported.startsWith(BETTER_AUTH_FOLDER) &&
+		!file.startsWith(BETTER_AUTH_FOLDER)
+	) {
+		return `Only composition/, main.ts and database/ import ${BETTER_AUTH_FOLDER}.`;
+	}
 	if (from.zone === 'kernel' && to.zone !== 'kernel') {
 		return 'The kernel imports nothing else.';
 	}
@@ -91,6 +108,10 @@ export function findViolation({ file, source }) {
 		(from.zone === 'http' || (inModules && from.layer !== 'infra'))
 	) {
 		return 'Only infra/ and composition/ import the database.';
+	}
+	// It lists the tables of Better Auth too.
+	if (inModules && imported === 'database/schema') {
+		return 'Import a table from the schema.ts of its context, not from the list of all of them.';
 	}
 	if (to.zone !== 'modules') return null;
 
