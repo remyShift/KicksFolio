@@ -7,8 +7,10 @@ import {
 	normalizeSku,
 } from '@/modules/catalog/domain/reference-search';
 
+import { BusinessError } from '../../../kernel/business-error';
 import { MAX_LENGTH } from '../domain/references';
 import {
+	searchesUsedUp,
 	searchUnavailable,
 	type SneakerSource,
 } from '../domain/sneaker-source';
@@ -84,6 +86,7 @@ export function createPckt(
 			);
 			if (response.status === 404) return null;
 			if (response.ok) return response.json();
+			if (response.status === 426) throw searchesUsedUp();
 			if (response.status !== 429) {
 				throw new Error(`pckt.sh answered ${response.status}`);
 			}
@@ -138,6 +141,7 @@ async function orUnavailable<T>(answer: Promise<T>): Promise<T> {
 	try {
 		return await answer;
 	} catch (error) {
+		if (error instanceof BusinessError) throw error;
 		console.error(error);
 		throw searchUnavailable();
 	}
