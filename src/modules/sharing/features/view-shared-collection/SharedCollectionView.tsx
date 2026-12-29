@@ -59,7 +59,7 @@ export function SharedCollectionView({
 
 	if (!data) {
 		return (
-			<View className="flex-1 gap-4 bg-background pt-32 items-center justify-center">
+			<View className="flex-1 gap-4 bg-background pt-32 px-6 items-center justify-center">
 				<Text className="font-open-sans text-ink-muted text-center">
 					{t(
 						data === null
