@@ -104,7 +104,7 @@ describe('the owner', () => {
 		await expect(after(3, source).bySku('TEST01-001')).rejects.toThrow();
 
 		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
-			level: 'used_up',
+			level: 'source_empty',
 			searches: 4,
 		});
 	});

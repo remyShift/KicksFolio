@@ -32,6 +32,18 @@ describe('the issue about the searches', () => {
 		expect(issue.body).toContain('https://pckt.sh/');
 	});
 
+	it('says when pckt.sh itself has no more, whatever our count', async () => {
+		const { issues, warnOwner } = create();
+
+		await warnOwner({ level: 'source_empty', searches: 4 });
+
+		const [issue] = issues.open.mock.calls[0]!;
+		expect(issue.title).toMatch(/no more credits/);
+		expect(issue.body).toContain('4 of 600');
+		// Neither would bring the searches back.
+		expect(issue.body).not.toMatch(/leave the 31 days|search-quota/);
+	});
+
 	it('is not opened again while it is still open', async () => {
 		const first = create();
 		await first.warnOwner({ level: 'used_up', searches: 600 });

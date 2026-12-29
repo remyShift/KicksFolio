@@ -1,3 +1,5 @@
+import { waitUntil } from '@vercel/functions';
+
 import { createPages, createRoutes } from './composition/routes';
 import { readConfig } from './config';
 import { createApp } from './create-app';
@@ -28,12 +30,16 @@ const files = FILES_FOLDER
 const countWithin = createCountWithin(database);
 const issues =
 	config.GITHUB_ISSUES_TOKEN && githubIssues(config.GITHUB_ISSUES_TOKEN);
+const warnOwner =
+	issues && oncePerDay(openSearchLimitIssue(issues), countWithin);
 const source = config.PCKT_API_KEY
 	? withinMonthlyQuota(
 			createPckt(config.PCKT_API_KEY),
 			createDrizzleSearchCount(database),
-			issues
-				? oncePerDay(openSearchLimitIssue(issues), countWithin)
+			warnOwner
+				? // Nobody waits for GitHub to get their search.
+					async (warning) =>
+						waitUntil(warnOwner(warning).catch(console.error))
 				: async () => {}
 		)
 	: noSource;
