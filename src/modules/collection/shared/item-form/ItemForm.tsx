@@ -43,6 +43,8 @@ type ItemFormProps = {
 	/** Shown with the photos, but not one of them. */
 	referencePicture?: string | null;
 	asksSku?: boolean;
+	/** One that a search left without an answer. */
+	unansweredSku?: string;
 	canDescribe?: (model: ModelDraft) => boolean;
 	/**
 	 * The form tells when it fails, and keeps what is typed. A `FieldError` is
@@ -68,6 +70,7 @@ export function ItemForm({
 	firstStep,
 	referencePicture = null,
 	asksSku = false,
+	unansweredSku,
 	canDescribe = () => true,
 	onSubmit,
 	onBack,
@@ -222,6 +225,7 @@ export function ItemForm({
 						form={form}
 						unit={unit}
 						asksSku={asksSku}
+						unansweredSku={unansweredSku}
 						canDescribe={canDescribe}
 						onTyping={follow}
 					/>

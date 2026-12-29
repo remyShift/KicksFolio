@@ -166,6 +166,33 @@ describe('ItemSheet', () => {
 			expect(await screen.findByText('Add a photo')).toBeOnTheScreen();
 		});
 
+		it.each([
+			['finds something', async () => RUNNER],
+			['cannot answer', noSearch],
+		])(
+			'leaves what is shown when a search left behind %s',
+			async (_, answer) => {
+				let finish = () => {};
+				const bySku = async () => {
+					await new Promise<void>((resolve) => {
+						finish = resolve;
+					});
+					return answer();
+				};
+				await setup({ name: 'sku' }, { search: { ...search, bySku } });
+				await fireEvent.changeText(
+					screen.getByPlaceholderText('CJ5482-100'),
+					'test01-001'
+				);
+				await fireEvent.press(screen.getByTestId('search-button'));
+
+				await fireEvent.press(screen.getByTestId('back-button'));
+				await act(async () => finish());
+
+				expect(useSheet.getState().step).toEqual({ name: 'waysToAdd' });
+			}
+		);
+
 		it('forgets what was found when going back', async () => {
 			await findRunner();
 

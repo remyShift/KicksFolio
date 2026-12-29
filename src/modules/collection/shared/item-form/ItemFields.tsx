@@ -44,6 +44,8 @@ type ItemFieldsProps = {
 	unit: SizeUnit;
 	/** Whether the owner can name the exact model with its SKU. */
 	asksSku: boolean;
+	/** One that a search left without an answer. */
+	unansweredSku?: string;
 	/** False when someone may have described this model already. */
 	canDescribe: (model: ModelDraft) => boolean;
 	/** The field that takes the keyboard, null when it closes. */
@@ -60,6 +62,7 @@ export function ItemFields({
 	form,
 	unit,
 	asksSku,
+	unansweredSku,
 	canDescribe,
 	onTyping,
 }: ItemFieldsProps) {
@@ -70,9 +73,10 @@ export function ItemFields({
 		control,
 		name: ['isDeadstock', 'brandId', 'model', 'sku', 'isForWomen'],
 	});
-	// A SKU names a model of the catalogue, which has its own description.
+	// A SKU names a model of the catalogue, which has its own description. Without an answer,
+	// the model may have none.
 	const isDescriptionOpen =
-		!sku.trim() &&
+		(!sku.trim() || sku.trim() === unansweredSku) &&
 		canDescribe({ brand: toBrand(brandId), model, isForWomen });
 	const skuRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);

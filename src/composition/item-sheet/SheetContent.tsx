@@ -43,8 +43,16 @@ function Step() {
 	const removeItem = useRemoveItem();
 
 	const backToStart = () => open({ name: 'waysToAdd' });
-	const addFound = (found: FoundReference) => open({ name: 'add', found });
 	const addByHand = (sku?: string) => open({ name: 'add', found: null, sku });
+	/** A search may end once its screen is gone: what replaced it stays. */
+	const unlessLeft =
+		<Answer extends unknown[]>(goOn: (...answer: Answer) => void) =>
+		(...answer: Answer) => {
+			if (stepNow() === step) goOn(...answer);
+		};
+	const addFound = unlessLeft((found: FoundReference) =>
+		open({ name: 'add', found })
+	);
 	const wishButton = (referenceId: string) =>
 		profile && <WishButton referenceId={referenceId} />;
 
@@ -61,7 +69,7 @@ function Step() {
 			return (
 				<SkuSearch
 					onFound={addFound}
-					onUnavailable={addByHand}
+					onUnavailable={unlessLeft(addByHand)}
 					onBack={backToStart}
 				/>
 			);
@@ -69,7 +77,7 @@ function Step() {
 			return (
 				<BarcodeSearch
 					onFound={addFound}
-					onUnavailable={addByHand}
+					onUnavailable={unlessLeft(() => addByHand())}
 					onBack={backToStart}
 				/>
 			);

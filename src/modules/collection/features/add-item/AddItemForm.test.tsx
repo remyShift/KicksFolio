@@ -370,6 +370,19 @@ describe('AddItemForm, when the owner fills everything', () => {
 		expect(screen.getByTestId('sku-input').props.value).toBe('TEST01-001');
 	});
 
+	it('lets the owner describe the model of a SKU that nobody could search', async () => {
+		await setup(null, 'TEST01-001');
+		await takePhoto();
+		await press('next-to-details-button');
+		const isOpen = () =>
+			screen.getByTestId('description-input').props.editable;
+		expect(isOpen()).toBe(true);
+
+		await fill('sku-input', 'TEST01-002');
+
+		expect(isOpen()).toBe(false);
+	});
+
 	it('keeps the estimated value when the first submit does not go through', async () => {
 		// The catalogue, which answers the next searches, has no price.
 		bySku.mockResolvedValue({ ...FOUND, estimatedValue: null });
