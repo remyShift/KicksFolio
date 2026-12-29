@@ -55,4 +55,4 @@ Open an [issue](https://github.com/remyShift/KicksFolio/issues), or write to con
 
 ## License
 
-[AGPL-3.0](LICENSE)
+Copyright remyShift. The code can be read, and run for a noncommercial purpose, but not copied, changed or distributed: [PolyForm Strict 1.0.0](LICENSE.md). The name and the logo of KicksFolio are not licensed. The fonts and the libraries keep the license of their authors.
