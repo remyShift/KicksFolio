@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const MODULES = path.join(__dirname, '..', 'src', 'modules');
@@ -9,12 +9,15 @@ const foldersIn = (folder) =>
 		.filter((entry) => entry.isDirectory())
 		.map(({ name }) => name);
 
-const slices = foldersIn(MODULES).flatMap((context) => {
-	const features = path.join(context, 'features');
-	return foldersIn(path.join(MODULES, features)).map((slice) =>
-		path.join(features, slice)
+/** A new context may have no slice yet. */
+const slices = foldersIn(MODULES)
+	.map((context) => path.join(context, 'features'))
+	.filter((features) => existsSync(path.join(MODULES, features)))
+	.flatMap((features) =>
+		foldersIn(path.join(MODULES, features)).map((slice) =>
+			path.join(features, slice)
+		)
 	);
-});
 
 const countFiles = (slice) =>
 	readdirSync(path.join(MODULES, slice), {

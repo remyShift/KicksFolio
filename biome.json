@@ -4,7 +4,8 @@
 		"includes": [
 			"src/**/*.ts",
 			"src/**/*.tsx",
-			"server/src/**/*.ts"
+			"server/src/**/*.ts",
+			"!!.claude"
 		]
 	},
 	"formatter": {

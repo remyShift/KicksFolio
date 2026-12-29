@@ -189,6 +189,10 @@ const ACCEPTED = [
 		'export const sorted = (items: string[]) => [...items].sort((a, b) => a.localeCompare(b));',
 	],
 	[
+		'a router that opens a screen',
+		"export const open = (router: Router) => router.push('/login');",
+	],
+	[
 		'a list of its own that is filled',
 		'export function list() { const names: string[] = []; names.push(read()); return names; }',
 	],

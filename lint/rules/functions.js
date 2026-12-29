@@ -33,12 +33,16 @@ const isBoolean = (node) => node?.kind === 'JS_BOOLEAN_LITERAL_EXPRESSION';
 const CHANGES_ITS_ARRAY =
 	/^(sort|reverse|splice|push|pop|shift|unshift|fill|copyWithin)$/;
 
+/** Its `push` opens a screen. Biome gives a plugin no type to tell them apart. */
+const IS_A_ROUTER = /router$/i;
+
 export const outputArgument = defineRule({
 	query: ast('JS_CALL_EXPRESSION', { semantic: true }),
 	run(call, { model }) {
 		const { callee } = call;
 		if (callee?.kind !== 'JS_STATIC_MEMBER_EXPRESSION') return;
 		if (!CHANGES_ITS_ARRAY.test(codeOf(callee.member))) return;
+		if (IS_A_ROUTER.test(codeOf(callee.object))) return;
 		const changed = rootOf(callee.object);
 		if (changed?.kind !== 'JS_IDENTIFIER_EXPRESSION') return;
 		if (!isParameter(model.binding(changed.name))) return;
