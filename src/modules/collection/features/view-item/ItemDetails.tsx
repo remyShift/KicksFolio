@@ -32,6 +32,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 	const photos = pictureUrls(item).map((uri) => ({
 		uri,
 		alt: reference.model,
+		isWhole: uri === reference.imageUrl,
 	}));
 
 	return (
