@@ -83,6 +83,8 @@ describe('itemSchema', () => {
 		['images.required', { photos: [] }],
 		['model.min', { model: 'A' }],
 		['model.brandInModel', { model: 'Nike Air Max' }],
+		['model.sizeInModel', { model: 'Dunk Low 42 EU' }],
+		['model.sizeInModel', { model: 'Dunk Low US 9' }],
 		['sku.notFoundOptional', { sku: '?' }],
 		['size.min', { size: '' }],
 		['size.us', { size: '2' }],
@@ -108,12 +110,31 @@ describe('itemSchema', () => {
 		expect(errorOf({ size: '3', isForWomen: true })).toBe('size.unknown');
 	});
 
+	it('accepts the name that a search found, and refuses another like it', () => {
+		const found = {
+			brand: null,
+			model: 'Bodega x New Balance 990 US 9',
+			sku: null,
+			gender: null,
+			description: null,
+			imageUrl: null,
+			estimatedValue: null,
+		};
+		const errorsOf = (model: string) =>
+			itemSchema({ unit: 'US', currency: 'USD' }, { found })
+				.safeParse({ ...VALID, model })
+				.error?.issues.map(({ path }) => path[0]);
+
+		expect(errorsOf(found.model)).toBeUndefined();
+		expect(errorsOf('Bodega x New Balance 991')).toEqual(['model']);
+	});
+
 	describe('for an item to change', () => {
 		const item = anItem({
 			details: {
 				size: { EU: 35, US: 3 },
 				reference: {
-					model: 'Jordan 1 Low',
+					model: 'Nike Dunk Low',
 					gender: 'women',
 					imageUrl: 'https://images.test/jordan.png',
 				},
@@ -123,7 +144,7 @@ describe('itemSchema', () => {
 			itemSchema({ unit: 'US', currency: 'USD' }, { item })
 				.safeParse({
 					...VALID,
-					model: 'Jordan 1 Low',
+					model: 'Nike Dunk Low',
 					size: '3',
 					isForWomen: true,
 					...values,
@@ -136,7 +157,7 @@ describe('itemSchema', () => {
 		});
 
 		it('refuses the same for something new', () => {
-			expect(errorsOf({ model: 'Jordan 1 High' })).toEqual(['model']);
+			expect(errorsOf({ model: 'Nike Dunk High' })).toEqual(['model']);
 			expect(errorsOf({ size: '3.5' })).toEqual(['size']);
 		});
 
