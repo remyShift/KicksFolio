@@ -126,6 +126,19 @@ describe('NotificationSettings', () => {
 		}
 	});
 
+	it('shows my choices until the phone tells if it allows them', async () => {
+		(ExpoNotifications.getPermissionsAsync as jest.Mock).mockReturnValue(
+			new Promise(() => {})
+		);
+		await render(<NotificationSettings />, {
+			wrapper: notificationsWrapper(createMemoryNotifications()),
+		});
+
+		expect(
+			within(screen.getByTestId('new-followers')).getByRole('button')
+		).toHaveAccessibilityValue({ text: 'ON' });
+	});
+
 	it('opens the settings of the phone', async () => {
 		const openSettings = jest
 			.spyOn(Linking, 'openSettings')

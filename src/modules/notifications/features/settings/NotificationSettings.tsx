@@ -39,7 +39,7 @@ const ITEMS = [
 /** What someone wants to be told, if their phone allows it. */
 export function NotificationSettings() {
 	const { t } = useTranslation();
-	const mayPush = useMayPush();
+	const isRefused = useMayPush() === false;
 	const { settings, change } = useSettings({
 		onChanged: (text, isOn) =>
 			toast.success(
@@ -71,7 +71,7 @@ export function NotificationSettings() {
 			<SettingsMenuItem
 				icon="notifications"
 				label={`${t('settings.notifications.pushNotifications')} (${t(
-					`settings.notifications.system${mayPush ? 'Enabled' : 'Disabled'}`
+					`settings.notifications.system${isRefused ? 'Disabled' : 'Enabled'}`
 				)})`}
 				onPress={() => void Linking.openSettings()}
 				testID="push-notifications"
@@ -89,16 +89,16 @@ export function NotificationSettings() {
 							leftValue="OFF"
 							rightValue="ON"
 							currentValue={
-								mayPush && settings[setting] ? 'ON' : 'OFF'
+								!isRefused && settings[setting] ? 'ON' : 'OFF'
 							}
 							onToggle={(value) =>
-								mayPush
-									? change({
+								isRefused
+									? askPermission()
+									: change({
 											setting,
 											text,
 											isOn: value === 'ON',
 										})
-									: askPermission()
 							}
 							testID={testID}
 							px={3}

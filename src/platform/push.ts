@@ -27,9 +27,9 @@ export async function askPushToken(): Promise<string | null> {
 	return data;
 }
 
-/** Follows the permission, which changes outside of the app. */
-export function useMayPush(): boolean {
-	const [mayPush, setMayPush] = useState(false);
+/** Follows the permission, which changes outside of the app. Null until it is known. */
+export function useMayPush(): boolean | null {
+	const [mayPush, setMayPush] = useState<boolean | null>(null);
 
 	useEffect(() => {
 		const read = async () => {
