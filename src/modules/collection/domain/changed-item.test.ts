@@ -63,6 +63,36 @@ describe('changeItem', () => {
 		expect(estimatedValue).toBe(90);
 	});
 
+	it('looks for the right model of a misspelled name, without a SKU nor a value to keep', () => {
+		const item = anItem({
+			...ITEM,
+			estimatedValue: null,
+			details: {
+				reference: {
+					...ITEM.details.reference,
+					model: 'Air Mxa 90',
+					sku: null,
+					imageUrl: null,
+				},
+			},
+		});
+
+		const { details } = changeItem(
+			item,
+			aDraft({ model: 'Air Max 90', description: 'Infrared' })
+		);
+
+		expect(details.reference).toEqual({
+			brand: { id: 1, name: 'Nike' },
+			model: 'Air Max 90',
+			sku: null,
+			gender: 'men',
+			// The same model: what its owner said of it is still true.
+			description: 'Infrared',
+			imageUrl: null,
+		});
+	});
+
 	it('moves to another reference instead of changing the shared one', () => {
 		const draft = aDraft({
 			model: 'Air Max 95',

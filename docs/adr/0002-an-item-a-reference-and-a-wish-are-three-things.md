@@ -2,7 +2,7 @@
 
 One type, `Sneaker`, stood for a model of the catalogue, a pair someone owns and a pair someone wants. The wishlist showed made-up pairs of size 0 and condition 0, and changing the model of a pair rewrote the catalogue for everyone who owned it. There are now three types. A `Reference` is a model of the catalogue, shared by everyone. An `Item` is one piece I own, with its condition, its status, its photos and the price I paid. A `Wish` is a reference I want, and has none of these.
 
-An owner never changes a reference: when they correct the brand, the model or the gender of an item, the item moves to another reference, found or created (`changed-item.ts`).
+An owner never changes a reference: when they correct the brand, the model or the gender of an item, the item moves to another reference, found or created (`changed-item.ts`). A spelling mistake is the exception (ADR 0020).
 
 It is an `Item`, not a pair, because clothes will come. What only a sneaker has (reference, size, original box, deadstock) is in `SneakerDetails`, and the database follows: `products` and `collection_items` hold what any piece has, `sneaker_details` and `sneaker_item_details` the rest.
 
