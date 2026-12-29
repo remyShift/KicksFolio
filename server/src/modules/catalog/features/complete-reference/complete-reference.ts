@@ -36,8 +36,11 @@ export function completeReference({
 					'No more search today.'
 				);
 			}
-			const found = reference.sku
+			const sourced = reference.sku
 				? await source.bySku(reference.sku)
+				: null;
+			const found = reference.sku
+				? sourced
 				: surelyTheSame(
 						reference,
 						await source.byName(nameToSearch(reference))
@@ -51,6 +54,9 @@ export function completeReference({
 				description: reference.description ?? found.description,
 				sku: reference.sku ?? (isFree ? found.sku : null),
 			});
+			if (reference.sku && sourced) {
+				await references.keepBarcodes(reference.sku, sourced.barcodes);
+			}
 		} catch (error) {
 			// Nobody knows yet: the next wish asks again.
 			await references.releasePictureSearch(referenceId);

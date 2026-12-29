@@ -12,9 +12,11 @@ import {
 } from './search-quota';
 import { searchesUsedUp, type SneakerSource } from './sneaker-source';
 
+const SOURCED = { ...RUNNER, barcodes: [] };
+
 const answering: SneakerSource = {
-	bySku: async () => RUNNER,
-	byBarcode: async () => RUNNER,
+	bySku: async () => SOURCED,
+	byBarcode: async () => SOURCED,
 	byName: async () => [RUNNER],
 };
 
@@ -32,8 +34,8 @@ describe('the monthly quota', () => {
 		]);
 		const source = withinMonthlyQuota(answering, count, warnOwner);
 
-		expect(await source.bySku('TEST01-001')).toEqual(RUNNER);
-		expect(await source.byBarcode('0123456789012')).toEqual(RUNNER);
+		expect(await source.bySku('TEST01-001')).toEqual(SOURCED);
+		expect(await source.byBarcode('0123456789012')).toEqual(SOURCED);
 		expect(await source.byName('Nike Test Runner 1')).toEqual([RUNNER]);
 
 		const refused = { reason: 'searches_used_up' };
@@ -53,7 +55,7 @@ describe('the monthly quota', () => {
 
 		const source = withinMonthlyQuota(answering, count, warnOwner);
 
-		expect(await source.bySku('TEST01-001')).toEqual(RUNNER);
+		expect(await source.bySku('TEST01-001')).toEqual(SOURCED);
 	});
 });
 
@@ -73,7 +75,7 @@ describe('the owner', () => {
 
 	it('is warned before the end, and the search still answers', async () => {
 		expect(await after(WARNING_SEARCHES - 1).bySku('TEST01-001')).toEqual(
-			RUNNER
+			SOURCED
 		);
 
 		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
@@ -113,7 +115,7 @@ describe('the owner', () => {
 		warnOwner.mockRejectedValue(new Error('GitHub is down'));
 
 		expect(await after(WARNING_SEARCHES).bySku('TEST01-001')).toEqual(
-			RUNNER
+			SOURCED
 		);
 	});
 

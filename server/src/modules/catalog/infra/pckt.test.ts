@@ -3,6 +3,8 @@ import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 import { PCKT_KEY, RUNNER_IN_PCKT, startFakePckt } from './fake-pckt';
 import { createPckt } from './pckt';
 
+const SOURCED = { ...RUNNER, barcodes: ['123456789012'] };
+
 let pckt: Awaited<ReturnType<typeof startFakePckt>>;
 
 beforeAll(async () => {
@@ -22,7 +24,7 @@ const create = (pause = 1) => createPckt(PCKT_KEY, { url: pckt.url, pause });
 
 describe('pckt.sh', () => {
 	it('finds a SKU, then reads the whole sneaker', async () => {
-		expect(await create().bySku('TEST01-001')).toEqual(RUNNER);
+		expect(await create().bySku('TEST01-001')).toEqual(SOURCED);
 
 		expect(pckt.requests).toEqual([
 			'/search?filter=sku+IN+["TEST01-001"]',
@@ -33,7 +35,7 @@ describe('pckt.sh', () => {
 	it.each(['123456789012', '0123456789012', '00123456789012'])(
 		'finds the barcode %s, with or without the zeros in front',
 		async (barcode) => {
-			expect(await create().byBarcode(barcode)).toEqual(RUNNER);
+			expect(await create().byBarcode(barcode)).toEqual(SOURCED);
 		}
 	);
 
@@ -42,7 +44,10 @@ describe('pckt.sh', () => {
 			{ ...RUNNER_IN_PCKT, variants: [{ barcodes: ['01234565'] }] },
 		];
 
-		expect(await create().byBarcode('01234565')).toEqual(RUNNER);
+		expect(await create().byBarcode('01234565')).toEqual({
+			...RUNNER,
+			barcodes: ['01234565'],
+		});
 	});
 
 	it('gives null when nothing matches, for a single call', async () => {
@@ -72,7 +77,7 @@ describe('pckt.sh', () => {
 			{ status: 429, body: {} },
 		];
 
-		expect(await create().bySku('TEST01-001')).toEqual(RUNNER);
+		expect(await create().bySku('TEST01-001')).toEqual(SOURCED);
 	});
 
 	it.each([

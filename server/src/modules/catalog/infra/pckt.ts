@@ -8,11 +8,13 @@ import {
 } from '@/modules/catalog/domain/reference-search';
 
 import { BusinessError } from '../../../kernel/business-error';
+import { normalizeBarcode } from '../domain/barcode';
 import { MAX_LENGTH } from '../domain/references';
 import {
 	searchesUsedUp,
 	searchUnavailable,
 	type SneakerSource,
+	type SourcedReference,
 } from '../domain/sneaker-source';
 
 const text = z.string().trim().nullish().catch(null);
@@ -33,6 +35,11 @@ const sneakerSchema = z.object({
 	description: text,
 	gallery: z.array(picture).nullish().catch(null),
 	avg_price: z.number().positive().nullish().catch(null),
+	/** One for each size. */
+	variants: z
+		.array(z.object({ barcodes: z.array(text).nullish().catch(null) }))
+		.nullish()
+		.catch(null),
 });
 
 type Sneaker = z.output<typeof sneakerSchema>;
@@ -59,7 +66,7 @@ const isForWomen = (title: string) => /\(women['‘’]?s\)/i.test(title);
 
 /** A camera may read a UPC of 12 digits as an EAN of 13, with a zero in front. */
 function waysToWrite(barcode: string): string[] {
-	const digits = barcode.replace(/^0+/, '');
+	const digits = normalizeBarcode(barcode);
 	const padded = [12, 13, 14].map((length) => digits.padStart(length, '0'));
 	return [...new Set([barcode, ...padded])];
 }
@@ -104,7 +111,10 @@ export function createPckt(
 			.nullable()
 			.parse(await ask('search', parameters, signal)) ?? [];
 
-	async function findFirst(field: 'sku' | 'barcodes', values: string[]) {
+	async function findFirst(
+		field: 'sku' | 'barcodes',
+		values: string[]
+	): Promise<SourcedReference | null> {
 		const signal = AbortSignal.timeout(10_000);
 		const filter = `${field} IN ${JSON.stringify(values)}`;
 		const [first] = await search({ filter }, signal);
@@ -114,7 +124,11 @@ export function createPckt(
 		const sneaker = sneakerSchema
 			.nullable()
 			.parse(await ask('product', { id: first.id }, signal));
-		return sneaker && toFoundReference(sneaker);
+		if (!sneaker) return null;
+		const barcodes = (sneaker.variants ?? [])
+			.flatMap((variant) => variant.barcodes ?? [])
+			.filter((barcode) => typeof barcode === 'string');
+		return { ...toFoundReference(sneaker), barcodes };
 	}
 
 	async function findByName(name: string): Promise<FoundReference[]> {

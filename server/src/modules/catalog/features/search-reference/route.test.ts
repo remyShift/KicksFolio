@@ -90,6 +90,29 @@ describe('the search', () => {
 		expect(pckt.requests).toHaveLength(2);
 	});
 
+	it('asks the source once for a barcode, then for no size of the model', async () => {
+		pckt.sneakers = [
+			{
+				...RUNNER_IN_PCKT,
+				variants: [
+					{ barcodes: ['123456789012'] },
+					{ barcodes: ['123456789029', null] },
+					{ barcodes: null },
+				],
+			},
+		];
+		const first = await (await search(`barcode=${RUNNER_BARCODE}`)).json();
+
+		for (const barcode of [RUNNER_BARCODE, '0123456789029']) {
+			expect(await (await search(`barcode=${barcode}`)).json()).toEqual({
+				...first,
+				estimatedValue: null,
+			});
+		}
+		expect(first).not.toHaveProperty('barcodes');
+		expect(pckt.requests).toHaveLength(2);
+	});
+
 	it('stops one account that asks the source too often, but not the others', async () => {
 		await search('sku=TEST01-001');
 		await database

@@ -22,12 +22,13 @@ export function searchReference({ references, source, maySearch }: Ports) {
 		accountId: string,
 		search: Search
 	): Promise<FoundReference | null> => {
-		if ('sku' in search) {
-			const known = await references.bySku(search.sku);
-			if (known) {
-				const { id: _id, ...reference } = known;
-				return { ...reference, estimatedValue: null };
-			}
+		const known =
+			'sku' in search
+				? await references.bySku(search.sku)
+				: await references.byBarcode(search.barcode);
+		if (known) {
+			const { id: _id, ...reference } = known;
+			return { ...reference, estimatedValue: null };
 		}
 
 		if (!(await maySearch(accountId))) {
@@ -36,12 +37,22 @@ export function searchReference({ references, source, maySearch }: Ports) {
 				'Too many new references today. Try again tomorrow.'
 			);
 		}
-		const found =
+		const answer =
 			'sku' in search
 				? await source.bySku(search.sku)
 				: await source.byBarcode(search.barcode);
-		const added = found && toNewReference(found);
-		if (added) await references.add(added);
+		if (!answer) return null;
+
+		const { barcodes, ...found } = answer;
+		const added = toNewReference(found);
+		if (added) {
+			await references.add(added);
+			// The next scan of any size of this model then costs nothing.
+			await references.keepBarcodes(added.sku, [
+				...barcodes,
+				...('barcode' in search ? [search.barcode] : []),
+			]);
+		}
 		return found;
 	};
 }

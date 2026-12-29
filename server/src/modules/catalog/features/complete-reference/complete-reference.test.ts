@@ -20,7 +20,10 @@ const WITH_THIS_SKU: Reference = { ...DESCRIBED, id: 'other', sku: RUNNER.sku };
 
 function setUp(...known: Reference[]) {
 	const source = {
-		bySku: vi.fn<SneakerSource['bySku']>(async () => RUNNER),
+		bySku: vi.fn<SneakerSource['bySku']>(async () => ({
+			...RUNNER,
+			barcodes: ['0123456789012'],
+		})),
 		byBarcode: vi.fn<SneakerSource['byBarcode']>(),
 		byName: vi.fn<SneakerSource['byName']>(async () => [RUNNER]),
 	};
@@ -53,6 +56,7 @@ describe('a reference without a picture', () => {
 		expect(await references.bySku(RUNNER.sku!)).toMatchObject({
 			imageUrl: RUNNER.imageUrl,
 		});
+		expect(await references.byBarcode('0123456789012')).not.toBeNull();
 	});
 
 	it('keeps its own description, and leaves its SKU to another', async () => {
