@@ -5,9 +5,9 @@ import type {
 	SharedOwner,
 } from '@/modules/sharing/domain/shared-collection';
 
-import { type Html, html } from '../../http/html';
-import type { Language } from '../../http/language';
-import { OTHER_BRAND_ID } from '../catalog';
+import { type Html, html } from '../../../../http/html';
+import type { Language } from '../../../../http/language';
+import { OTHER_BRAND_ID } from '../../../catalog';
 
 const TEXTS = {
 	en: {

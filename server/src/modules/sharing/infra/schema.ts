@@ -9,7 +9,7 @@ import {
 
 import type { ShareFilters } from '@/modules/sharing/domain/shared-collection';
 
-import { profiles } from '../account/schema';
+import { profiles } from '../../account/schema';
 
 /** Whoever has the token of a link sees what it shows. */
 export const shareLinks = pgTable(
