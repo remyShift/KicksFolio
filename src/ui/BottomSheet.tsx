@@ -1,6 +1,12 @@
 import { type ReactNode, useEffect } from 'react';
 
-import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import {
+	Modal,
+	Pressable,
+	ScrollView,
+	useWindowDimensions,
+	View,
+} from 'react-native';
 import {
 	Gesture,
 	GestureDetector,
@@ -25,13 +31,18 @@ const SPRING = { damping: 20, stiffness: 300, mass: 0.8 };
 const FLICK = 800;
 /** Above the handle, not seen: a finger needs more room than what it shows. */
 const GRIP = 22;
+/** What a sheet as tall as its content covers at most. */
+const MOST = 0.9;
 
 type BottomSheetProps = {
 	isOpen: boolean;
 	/** Called once the sheet is down. */
 	onClose: () => void;
-	/** The part of the screen that it covers, up to 1. */
-	coverage: number;
+	/**
+	 * The part of the screen that it covers, up to 1. Without it, the sheet is as
+	 * tall as its content, and scrolls it when the screen is too small.
+	 */
+	coverage?: number;
 	children: ReactNode;
 };
 
@@ -45,23 +56,25 @@ export function BottomSheet({
 	coverage,
 	children,
 }: BottomSheetProps) {
-	const height = useWindowDimensions().height * coverage + GRIP;
-	const translateY = useSharedValue(height);
+	const tallest = useWindowDimensions().height * (coverage ?? MOST) + GRIP;
+	/** What it takes to hide it: the most, until it is laid out. */
+	const height = useSharedValue(tallest);
+	const translateY = useSharedValue(tallest);
 
 	useEffect(() => {
 		if (!isOpen) return;
 		translateY.set(
 			withSequence(
-				withTiming(height, { duration: 0 }),
+				withTiming(tallest, { duration: 0 }),
 				withTiming(0, { duration: 300 })
 			)
 		);
-	}, [isOpen, height, translateY]);
+	}, [isOpen, tallest, translateY]);
 
 	const slideDown = () => {
 		'worklet';
 		translateY.set(
-			withTiming(height, { duration: 200 }, (isFinished) => {
+			withTiming(height.get(), { duration: 200 }, (isFinished) => {
 				if (isFinished) scheduleOnRN(onClose);
 			})
 		);
@@ -72,7 +85,8 @@ export function BottomSheet({
 			translateY.set(Math.max(0, translationY));
 		})
 		.onEnd(({ translationY, velocityY }) => {
-			if (translationY > height * 0.25 || velocityY > FLICK) slideDown();
+			if (translationY > height.get() * 0.25 || velocityY > FLICK)
+				slideDown();
 			else translateY.set(withSpring(0, SPRING));
 		});
 
@@ -82,7 +96,7 @@ export function BottomSheet({
 	const shadeStyle = useAnimatedStyle(() => ({
 		opacity: interpolate(
 			translateY.get(),
-			[0, height],
+			[0, height.get()],
 			[0.5, 0],
 			Extrapolation.CLAMP
 		),
@@ -107,7 +121,16 @@ export function BottomSheet({
 
 				<Animated.View
 					className="absolute bottom-0 left-0 right-0"
-					style={[sheetStyle, { height }]}
+					style={[
+						sheetStyle,
+						coverage === undefined
+							? { maxHeight: tallest }
+							: { height: tallest },
+					]}
+					onLayout={({ nativeEvent }) =>
+						height.set(nativeEvent.layout.height)
+					}
+					testID="sheet"
 				>
 					<GestureDetector gesture={pan}>
 						<Animated.View
@@ -117,9 +140,20 @@ export function BottomSheet({
 							<View className="w-24 h-1 bg-fill-strong rounded-full" />
 						</Animated.View>
 					</GestureDetector>
-					<View className="flex-1 bg-background rounded-t-3xl px-4 py-3">
-						{children}
-					</View>
+					{coverage === undefined ? (
+						<View className="shrink bg-background rounded-t-3xl px-4 py-3">
+							<ScrollView
+								alwaysBounceVertical={false}
+								testID="sheet-scroll"
+							>
+								{children}
+							</ScrollView>
+						</View>
+					) : (
+						<View className="flex-1 bg-background rounded-t-3xl px-4 py-3">
+							{children}
+						</View>
+					)}
 				</Animated.View>
 
 				{/* The one of the app is under the sheet. */}
