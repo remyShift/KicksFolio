@@ -92,8 +92,10 @@ export const callersFirst = defineRule({
 		if (isTest(filePath)) return;
 		const top = topLevelOf(called);
 		const reads = model.asBinding(called.id)?.allReads() ?? [];
-		const callers = reads.map((read) => callerOf(read.syntax()));
 		if (!top || isExported(top)) return;
+		const callers = reads
+			.map((read) => callerOf(read.syntax()))
+			.filter((caller) => caller?.start !== positionOf(top));
 		if (callers.length === 0 || callers.includes(null)) return;
 		if (callers.every(({ start }) => start > positionOf(top))) {
 			refuse(

@@ -3,6 +3,11 @@ import { lintCode } from './testing/lint-code';
 /** Each name is a note of the owner, or a rule of SonarJS or eslint-plugin-clean-code. */
 const REFUSED = [
 	[
+		'a recursive function above its caller',
+		'function walk(depth: number): number { return depth === 0 ? 0 : walk(depth - 1); }\nexport function start() { return walk(2); }',
+		/Move walk below start/,
+	],
+	[
 		'a boolean given beside other arguments',
 		'processOrder(order, true);',
 		/flag argument/i,
