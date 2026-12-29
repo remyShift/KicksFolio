@@ -34,6 +34,15 @@ describe('ItemDetails', () => {
 		);
 	});
 
+	it('keeps the status on one line, smaller on a narrow phone', async () => {
+		await render(<ItemDetails item={anItem({ status: 'stocking' })} />);
+
+		expect(screen.getByText('STOCKING').props).toMatchObject({
+			numberOfLines: 1,
+			adjustsFontSizeToFit: true,
+		});
+	});
+
 	it('shows the description without its HTML tags', async () => {
 		await render(
 			<ItemDetails

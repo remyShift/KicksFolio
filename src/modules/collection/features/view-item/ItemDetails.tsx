@@ -133,7 +133,12 @@ function Fact({ name, value, isLast = false }: FactProps) {
 			className={`flex-col items-center p-2 gap-1 w-1/3 ${isLast ? '' : 'border-r-2 border-line'}`}
 		>
 			<AppText className="text-center">{name}</AppText>
-			<AppText variant="title" className="text-center w-4/5">
+			<AppText
+				variant="title"
+				className="text-center w-full"
+				numberOfLines={1}
+				adjustsFontSizeToFit
+			>
 				{value}
 			</AppText>
 		</View>
