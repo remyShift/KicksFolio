@@ -184,7 +184,7 @@ describe('the search', () => {
 	});
 
 	it.each([
-		['a long title', { title: 'Nike ' + 'long '.repeat(50) }],
+		['a long title', { title: `Nike ${'long '.repeat(50)}` }],
 		['a long description', { description: 'long '.repeat(2000) }],
 		['a long SKU', { sku: 'A'.repeat(60) }],
 		['a unisex model', { gender: 'unisex' }],

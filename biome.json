@@ -1,0 +1,177 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"files": {
+		"includes": [
+			"src/**/*.ts",
+			"src/**/*.tsx",
+			"server/src/**/*.ts"
+		]
+	},
+	"formatter": {
+		"enabled": false
+	},
+	"assist": {
+		"enabled": false
+	},
+	"plugins": [
+		"./lint/rules/boundaries.js",
+		"./lint/rules/raw-colors.js",
+		"./lint/rules/require.js",
+		"./lint/rules/functions.js",
+		"./lint/rules/expressions.js",
+		"./lint/rules/names.js",
+		"./lint/rules/comments.js",
+		"./lint/rules/classes.js"
+	],
+	"linter": {
+		"rules": {
+			"preset": "recommended",
+			"complexity": {
+				"useMaxParams": {
+					"level": "error",
+					"options": {
+						"max": 3
+					}
+				},
+				"noExcessiveCognitiveComplexity": {
+					"level": "error",
+					"options": {
+						"maxAllowedComplexity": 15
+					}
+				},
+				"noUselessReturn": "error",
+				"noUselessUndefined": "error"
+			},
+			"correctness": {
+				"noUnusedVariables": "error",
+				"noUnusedImports": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnusedPrivateClassMembers": "error",
+				"noUnusedInstantiation": "error",
+				"noNestedComponentDefinitions": "error",
+				"noReactPropAssignments": "error",
+				"noComponentHookFactories": "off",
+				"noReactNativeRawText": "off"
+			},
+			"nursery": {
+				"useReactCompiler": "error",
+				"noDanglingUnderscore": "error",
+				"noDuplicateIfBranches": "error",
+				"noSharedBranchCode": "error",
+				"noNestedSwitch": "error",
+				"useExhaustiveSwitchCases": "error",
+				"noMutableExports": "error",
+				"noExtendNative": "error",
+				"noSelfImport": "error",
+				"noMissingThrow": "error",
+				"noFloatingPromises": "error",
+				"noMisusedPromises": "error",
+				"noConstantComparisons": "error",
+				"noArrayReverse": "error",
+				"noReturnInFinally": "error",
+				"noUselessAssignment": "error",
+				"noDuplicateLogicalOperands": "error",
+				"useSimplifiedBooleanReturn": "error",
+				"noDrizzleDbObjectInsideTransaction": "error",
+				"noExcessiveNestedBlocks": {
+					"level": "error",
+					"options": {
+						"max": 2
+					}
+				},
+				"noExcessiveStatementsPerFunction": {
+					"level": "error",
+					"options": {
+						"max": 15
+					}
+				}
+			},
+			"performance": {
+				"noAccumulatingSpread": "error"
+			},
+			"style": {
+				"noNestedTernary": "error",
+				"noNegationElse": "error",
+				"noUselessElse": "error",
+				"useCollapsedElseIf": "error",
+				"useCollapsedIf": "error",
+				"noEnum": "error",
+				"noExcessiveClassesPerFile": "error",
+				"useThrowOnlyError": "error",
+				"useThrowNewError": "error",
+				"useDefaultParameterLast": "error",
+				"useConst": "error",
+				"noYodaExpression": "error",
+				"useReadonlyClassProperties": "error",
+				"useArrayLiterals": "error",
+				"noParameterAssign": {
+					"level": "error",
+					"options": {
+						"propertyAssignment": "deny"
+					}
+				},
+				"noExcessiveLinesPerFile": {
+					"level": "error",
+					"options": {
+						"maxLines": 300
+					}
+				},
+				"noNonNullAssertion": "off"
+			},
+			"suspicious": {
+				"noConsole": "error",
+				"noImportCycles": "error",
+				"noSkippedTests": "error",
+				"noFocusedTests": "error",
+				"noConditionalExpect": "error",
+				"noVar": "error",
+				"noParametersOnlyUsedInRecursion": "error",
+				"noNestedPromises": "error",
+				"noAlert": "error",
+				"noEvolvingTypes": "error",
+				"noArrayIndexKey": "off",
+				"noDuplicateTestHooks": "off"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"server/src/**"
+			],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noConsole": "off"
+					},
+					"nursery": {
+						"useReactCompiler": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"**/*.test.ts",
+				"**/*.test.tsx",
+				"**/*.contract.ts",
+				"**/__tests__/**",
+				"server/src/test-*.ts"
+			],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"useMaxParams": "off",
+						"noExcessiveCognitiveComplexity": "off"
+					},
+					"nursery": {
+						"noExcessiveStatementsPerFunction": "off"
+					},
+					"style": {
+						"noExcessiveLinesPerFile": "off"
+					}
+				}
+			}
+		}
+	]
+}

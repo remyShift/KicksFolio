@@ -1,4 +1,5 @@
 import { findViolation } from './server-boundaries';
+import { lintCode } from './testing/lint-code';
 
 const useCase = 'modules/collection/features/add-item/add-item.ts';
 const route = 'modules/collection/features/add-item/route.ts';
@@ -202,4 +203,12 @@ describe('server boundaries', () => {
 	])('refuse %s', (_, file, source, reason) => {
 		expect(findViolation({ file, source })).toMatch(reason);
 	});
+});
+
+it('checks the imports of the server in npm run lint', () => {
+	const code = "import express from 'express';\nexpress();";
+
+	expect(lintCode(code, `server/src/${useCase}`)).toContain(
+		'A use case imports no package: it receives ports.'
+	);
 });

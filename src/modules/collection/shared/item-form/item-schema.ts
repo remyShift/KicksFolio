@@ -24,11 +24,6 @@ export const MAX_PHOTOS = 3;
 const error = (key: string) => `collection.modal.form.errors.${key}`;
 const toNumber = (text: string) => Number(text.replace(',', '.'));
 
-function namesABrand(model: string): boolean {
-	const words = model.toLowerCase().split(' ');
-	return BRANDS.some(({ name }) => words.includes(name.toLowerCase()));
-}
-
 export function toBrand(brandId: string): Brand | null {
 	return BRANDS.find(({ id }) => `${id}` === brandId) ?? null;
 }
@@ -127,6 +122,11 @@ export function itemSchema(
 			pictures: photos.map(({ uri }) => uri),
 			found,
 		}));
+}
+
+function namesABrand(model: string): boolean {
+	const words = model.toLowerCase().split(' ');
+	return BRANDS.some(({ name }) => words.includes(name.toLowerCase()));
 }
 
 export type ItemValues = z.input<ReturnType<typeof itemSchema>>;

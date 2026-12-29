@@ -1,25 +1,9 @@
-import { Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
-
-import rawColors, { findRawColor } from './raw-colors';
+import { findRawColor } from './raw-colors';
+import { lintCode } from './testing/lint-code';
 
 /** What the rule says of `code`. */
 const lint = (code, file = 'src/ui/New.tsx') =>
-	new Linter()
-		.verify(
-			code,
-			{
-				files: ['**/*.{ts,tsx}'],
-				languageOptions: {
-					parser: tseslint.parser,
-					parserOptions: { ecmaFeatures: { jsx: true } },
-				},
-				plugins: { kicksfolio: { rules: { 'raw-colors': rawColors } } },
-				rules: { 'kicksfolio/raw-colors': 'error' },
-			},
-			file
-		)
-		.map(({ message }) => message);
+	lintCode(code, file).filter((message) => message.startsWith('Use a color'));
 
 describe('raw colors', () => {
 	it.each([

@@ -13,11 +13,13 @@ type Settings = {
 /** Better Auth only answers the app when it knows the app is asking. */
 const APP_ORIGIN = 'kicksfolio://';
 
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
 export type Server = {
 	url: string;
 	/** Resolves to undefined when the answer has no content. */
 	call: <Answer = void>(
-		method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+		method: Method,
 		path: string,
 		/** The bytes of a file, or anything else to send as JSON. */
 		body?: unknown
@@ -48,21 +50,10 @@ export const readSessionCookie = (cookies: string | null) =>
 		cookies ?? ''
 	)?.[0] ?? null;
 
+const NO_CONTENT = 204;
+
 /** How the server says that it closed the session. */
 const CLOSED_SESSION = /better-auth\.session_token=(?:[;,]|$)/;
-
-async function readError(response: Response) {
-	try {
-		const answer = await response.json();
-		// Our routes put it in `error`, those of Better Auth do not.
-		const { code, message } = answer.error ?? answer;
-		if (!code) throw new Error('No code');
-		return new ServerError(code, message);
-	} catch {
-		// Not from our code: the host is down, or a proxy answered.
-		return new ServerError('unknown', `Status ${response.status}`);
-	}
-}
 
 /** Calls our own server, in the name of the current session. */
 export function createServer({
@@ -75,6 +66,38 @@ export function createServer({
 		const cookie = readSessionCookie(cookies);
 		if (cookie) saveCookie?.(cookie);
 		return cookie !== null;
+	};
+
+	/** An answer may open a session, or close the current one. */
+	const followSession = (cookies: string | null) => {
+		const isOpened = openSession(cookies);
+		if (!isOpened && CLOSED_SESSION.test(cookies ?? '')) {
+			saveCookie?.(null);
+		}
+	};
+
+	const send = (method: Method, path: string, body: unknown) => {
+		const cookie = readCookie();
+		const language = readLanguage?.();
+		return fetch(`${url}${path}`, {
+			method,
+			headers: {
+				'expo-origin': APP_ORIGIN,
+				...(cookie && { cookie }),
+				...(language && { 'accept-language': language }),
+				...(body !== undefined && {
+					'content-type':
+						body instanceof ArrayBuffer
+							? 'application/octet-stream'
+							: 'application/json',
+				}),
+			},
+			body: body instanceof ArrayBuffer ? body : JSON.stringify(body),
+			// The cookie above is the only one: the phone must not add its own.
+			credentials: 'omit',
+		}).catch(() => {
+			throw new UnreachableError();
+		});
 	};
 
 	return {
@@ -95,31 +118,12 @@ export function createServer({
 		},
 
 		async call<Answer>(
-			method: string,
+			method: Method,
 			path: string,
 			body?: unknown
 		): Promise<Answer> {
 			const cookie = readCookie();
-			const language = readLanguage?.();
-			const response = await fetch(`${url}${path}`, {
-				method,
-				headers: {
-					'expo-origin': APP_ORIGIN,
-					...(cookie && { cookie }),
-					...(language && { 'accept-language': language }),
-					...(body !== undefined && {
-						'content-type':
-							body instanceof ArrayBuffer
-								? 'application/octet-stream'
-								: 'application/json',
-					}),
-				},
-				body: body instanceof ArrayBuffer ? body : JSON.stringify(body),
-				// The cookie above is the only one: the phone must not add its own.
-				credentials: 'omit',
-			}).catch(() => {
-				throw new UnreachableError();
-			});
+			const response = await send(method, path, body);
 			if (!response.ok) {
 				const error = await readError(response);
 				const isOver = error.code === 'unauthenticated';
@@ -129,14 +133,23 @@ export function createServer({
 				}
 				throw error;
 			}
-			const cookies = response.headers.get('set-cookie');
-			const isOpened = openSession(cookies);
-			if (!isOpened && CLOSED_SESSION.test(cookies ?? '')) {
-				saveCookie?.(null);
-			}
-			return response.status === 204
+			followSession(response.headers.get('set-cookie'));
+			return response.status === NO_CONTENT
 				? (undefined as Answer)
 				: response.json();
 		},
 	};
+}
+
+async function readError(response: Response) {
+	try {
+		const answer = await response.json();
+		// Our routes put it in `error`, those of Better Auth do not.
+		const { code, message } = answer.error ?? answer;
+		if (!code) throw new Error('No code');
+		return new ServerError(code, message);
+	} catch {
+		// Not from our code: the host is down, or a proxy answered.
+		return new ServerError('unknown', `Status ${response.status}`);
+	}
 }

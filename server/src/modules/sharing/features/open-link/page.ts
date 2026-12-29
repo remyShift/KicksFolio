@@ -160,46 +160,24 @@ const page = (language: Language, title: string, body: Html) =>
 			</body>
 		</html>`.text;
 
-function ownerHeader(
-	{ username, pictureUrl, instagram }: SharedOwner,
-	{
-		count,
-		token,
-		language,
-	}: { count: number; token: string; language: Language }
+/** What a link shows in a browser, in one document without any script. */
+export function sharePage(
+	{ owner, items }: SharedCollection,
+	{ token, language }: { token: string; language: Language }
 ) {
 	const texts = TEXTS[language];
-	return html`<header>
-		${pictureUrl && html`<img src="${pictureUrl}" alt="" />`}
-		<div>
-			<h1>${texts.title(username)}</h1>
-			<p>
-				${texts.count(count)}${
-					instagram &&
-					html` ·
-						<a
-							href="https://www.instagram.com/${encodeURIComponent(instagram)}/"
-							rel="noopener"
-							>@${instagram}</a
-						>`
-				}
-			</p>
-		</div>
-		<a
-			class="open"
-			href="kicksfolio://share-collection/${encodeURIComponent(token)}"
-			>${texts.open}</a
-		>
-	</header>`;
-}
-
-/** Names the brand unless it is unknown, or the model already does, as in "Air Jordan 1". */
-function nameOf({ brand, model }: Reference) {
-	const isNamed =
-		!brand ||
-		brand.id === OTHER_BRAND_ID ||
-		model.toLowerCase().includes(brand.name.toLowerCase());
-	return isNamed ? model : `${brand.name} ${model}`;
+	const header = ownerHeader(owner, { count: items.length, token, language });
+	return page(
+		language,
+		texts.title(owner.username),
+		items.length === 0
+			? html`${header}
+					<p>${texts.empty}</p>`
+			: html`${header}
+					<ul>
+						${items.map((item) => itemCard(item, language))}
+					</ul>`
+	);
 }
 
 function itemCard(
@@ -236,24 +214,46 @@ function itemCard(
 	</li>`;
 }
 
-/** What a link shows in a browser, in one document without any script. */
-export function sharePage(
-	{ owner, items }: SharedCollection,
-	{ token, language }: { token: string; language: Language }
+/** Names the brand unless it is unknown, or the model already does, as in "Air Jordan 1". */
+function nameOf({ brand, model }: Reference) {
+	const isNamed =
+		!brand ||
+		brand.id === OTHER_BRAND_ID ||
+		model.toLowerCase().includes(brand.name.toLowerCase());
+	return isNamed ? model : `${brand.name} ${model}`;
+}
+
+function ownerHeader(
+	{ username, pictureUrl, instagram }: SharedOwner,
+	{
+		count,
+		token,
+		language,
+	}: { count: number; token: string; language: Language }
 ) {
 	const texts = TEXTS[language];
-	const header = ownerHeader(owner, { count: items.length, token, language });
-	return page(
-		language,
-		texts.title(owner.username),
-		items.length === 0
-			? html`${header}
-					<p>${texts.empty}</p>`
-			: html`${header}
-					<ul>
-						${items.map((item) => itemCard(item, language))}
-					</ul>`
-	);
+	return html`<header>
+		${pictureUrl && html`<img src="${pictureUrl}" alt="" />`}
+		<div>
+			<h1>${texts.title(username)}</h1>
+			<p>
+				${texts.count(count)}${
+					instagram &&
+					html` ·
+						<a
+							href="https://www.instagram.com/${encodeURIComponent(instagram)}/"
+							rel="noopener"
+							>@${instagram}</a
+						>`
+				}
+			</p>
+		</div>
+		<a
+			class="open"
+			href="kicksfolio://share-collection/${encodeURIComponent(token)}"
+			>${texts.open}</a
+		>
+	</header>`;
 }
 
 export function missingSharePage(language: Language) {

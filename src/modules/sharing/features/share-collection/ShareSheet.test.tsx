@@ -43,7 +43,7 @@ async function setup(selection: Selection | null = ALL) {
 const choice = (name: string) => screen.getByRole('radio', { name });
 const pressShare = () =>
 	act(async () => {
-		fireEvent.press(screen.getByRole('button', { name: 'Share' }));
+		await fireEvent.press(screen.getByRole('button', { name: 'Share' }));
 	});
 
 describe('ShareSheet', () => {

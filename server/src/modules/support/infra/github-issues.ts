@@ -1,16 +1,6 @@
 import type { Issues } from '../../../github/issues';
 import { type OpenIssue, reportsUnavailable } from '../domain/bug-report';
 
-/** In a code block, a text mentions nobody, links to nothing and shows no picture. */
-function asPlainText(text: string) {
-	const longestFence = Math.max(
-		2,
-		...[...text.matchAll(/`+/g)].map(([fence]) => fence.length)
-	);
-	const fence = '`'.repeat(longestFence + 1);
-	return `${fence}text\n${text}\n${fence}`;
-}
-
 export function openIssuesWith(issues: Issues): OpenIssue {
 	return async ({ title, description, device }) => {
 		try {
@@ -29,6 +19,16 @@ export function openIssuesWith(issues: Issues): OpenIssue {
 			throw reportsUnavailable();
 		}
 	};
+}
+
+/** In a code block, a text mentions nobody, links to nothing and shows no picture. */
+function asPlainText(text: string) {
+	const longestFence = Math.max(
+		2,
+		...[...text.matchAll(/`+/g)].map(([fence]) => fence.length)
+	);
+	const fence = '`'.repeat(longestFence + 1);
+	return `${fence}text\n${text}\n${fence}`;
 }
 
 /** Without a token. */

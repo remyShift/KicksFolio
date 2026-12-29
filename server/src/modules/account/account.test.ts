@@ -83,7 +83,7 @@ describe('an account by email', () => {
 	it('refuses the fourth sign-in in a row from one address', async () => {
 		await api.signUp('ada@example.com');
 
-		const statuses = [];
+		const statuses: number[] = [];
 		for (let tries = 0; tries < 4; tries += 1) {
 			statuses.push((await signIn('Wrong-horse-1')).status);
 		}

@@ -28,7 +28,9 @@ describe('askForReviewFromTimeToTime', () => {
 			async () => stored
 		);
 		jest.mocked(SecureStore.setItemAsync).mockImplementation(
-			async (_, value) => void (stored = value)
+			async (_, value) => {
+				stored = value;
+			}
 		);
 		jest.mocked(StoreReview.isAvailableAsync).mockResolvedValue(true);
 	});

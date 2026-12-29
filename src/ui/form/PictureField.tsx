@@ -15,7 +15,7 @@ import { useAskPictures } from '../photos/use-ask-pictures';
 
 type PictureFieldProps<Values extends FieldValues> = {
 	name: FieldPath<Values>;
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	// biome-ignore lint/suspicious/noExplicitAny: a field works in any form, whatever its context and its output.
 	control: Control<Values, any, any>;
 	label?: string;
 };

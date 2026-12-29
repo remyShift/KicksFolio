@@ -22,11 +22,6 @@ export type ChangedItem = Omit<Item, 'photos' | 'details'> & {
 	};
 };
 
-/** Null for every brand the app does not know. */
-function knownBrandId(brand: Brand | null): number | null {
-	return BRANDS.find(({ id }) => id === brand?.id)?.id ?? null;
-}
-
 const isForWomen = ({ details }: Item) => details.reference.gender === 'women';
 
 /** Whether the owner now talks about another sneaker than the reference of the item. */
@@ -42,6 +37,11 @@ export function isAnotherModel(
 	);
 }
 
+/** Null for every brand the app does not know. */
+function knownBrandId(brand: Brand | null): number | null {
+	return BRANDS.find(({ id }) => id === brand?.id)?.id ?? null;
+}
+
 /** Whether the item already has this size, which may be missing from the chart. */
 export function isSizeOf(
 	item: Item,
@@ -51,16 +51,6 @@ export function isSizeOf(
 		item.details.size[size.unit] === size.size &&
 		size.isForWomen === isForWomen(item)
 	);
-}
-
-function changeSize(item: Item, { size, isForWomen }: ItemDraft) {
-	const { value, unit } = size;
-	if (isSizeOf(item, { size: value, unit, isForWomen })) {
-		return item.details.size;
-	}
-	const gender = genderOf(isForWomen);
-	const { eu, us } = toBothUnits(value, gender, unit);
-	return { EU: eu, US: us };
 }
 
 /**
@@ -112,4 +102,14 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 			},
 		},
 	};
+}
+
+function changeSize(item: Item, { size, isForWomen }: ItemDraft) {
+	const { value, unit } = size;
+	if (isSizeOf(item, { size: value, unit, isForWomen })) {
+		return item.details.size;
+	}
+	const gender = genderOf(isForWomen);
+	const { eu, us } = toBothUnits(value, gender, unit);
+	return { EU: eu, US: us };
 }

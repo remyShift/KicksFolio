@@ -35,7 +35,7 @@ A folder is created with the first file that needs it.
 
 ## Import rules
 
-`npm run lint` checks them (`lint/module-boundaries.js`).
+`npm run lint` checks them (`lint/module-boundaries.js`, run by Biome).
 
 - `domain/` and `kernel/` import no package. A domain imports only itself, the kernel and the domain of `catalog`.
 - `domain/` and `infra/` import the domain of `catalog`, not its `index.ts`: the server reads them too, without React.
@@ -43,7 +43,25 @@ A folder is created with the first file that needs it.
 - A context is imported through its `index.ts`. Only `collection`, `sharing` and `social` import `catalog`.
 - Only `infra/` talks to the backend, and only `composition/` imports `infra/`. Tests can use the in-memory adapters.
 - Only `app/` imports `composition/`.
-- A slice holds 15 files at most. Beyond that, split it by intention.
+- A slice holds 15 files at most, which `lint/slice-size.test.js` checks. Beyond that, split it by intention.
+
+## Craft rules
+
+`npm run lint` also refuses the anti-patterns below, in the app and in `server/`. The rules of Biome are in `biome.json`, ours in `lint/rules/`, and `lint/craft.test.js` shows what each one refuses and accepts.
+
+- **Long function:** 15 statements, a cognitive complexity of 15 and two levels of nested blocks at most. A file has 300 lines at most.
+- **Long parameter list:** three at most, then an object with named fields.
+- **Flag argument:** no boolean beside other arguments, in a call or in a signature.
+- **Magic number:** a number in a comparison or a calculation has a name. 0, 1, 2, 10, 100 and the parts of a duration do not need one.
+- **Dead or duplicate code:** nothing unused, nothing commented out, no two functions with the same body, no two branches that do the same.
+- **Conditional chain:** beyond two `if` on the same value, an object with one entry per case (Strategy) or an exhaustive `switch`. A condition with more than two operators gets a name. No nested ternary.
+- **Message chain:** no `a.getB().getC()`. No reading of what a name calls private (`_name`).
+- **Classes:** no data class, no refused bequest, no singleton, no class that only delegates.
+- **Mutation:** a parameter is never reassigned, changed, sorted or filled.
+- **Names:** no `data`, `info`, `Manager` or `utils`, nor a single letter, except coordinates and the two sides of a comparison.
+- **Order:** a function comes after the ones that call it, so that a file reads from the top down. An exported one can come first.
+
+A test is free of the limits on length, parameters, flags and numbers. An exception is a `biome-ignore` with its reason.
 
 ## Colors
 

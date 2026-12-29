@@ -9,6 +9,8 @@ type MyAccount =
 	| { status: 'unfinished' }
 	| { status: 'signedIn'; profile: Profile };
 
+const FIVE_MINUTES = 5 * 60 * 1000;
+
 const profileKey = (accountId: string | null | undefined) => [
 	'my-profile',
 	accountId,
@@ -20,7 +22,7 @@ export function useMyAccount(): MyAccount {
 		queryKey: profileKey(accountId),
 		queryFn: accountId ? () => profiles.mine(accountId) : skipToken,
 		// Many screens show it, and only this phone changes it.
-		staleTime: 5 * 60 * 1000,
+		staleTime: FIVE_MINUTES,
 		retry: 1,
 	});
 

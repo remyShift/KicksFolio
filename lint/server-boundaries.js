@@ -1,5 +1,4 @@
-import path from 'node:path';
-
+import { baseName, followImport } from './import-path.js';
 import { locate } from './module-boundaries.js';
 
 const LAYERS = ['domain', 'features', 'infra', 'index'];
@@ -11,11 +10,9 @@ const WITHOUT_CONTEXT = ['http', 'files', 'email', 'github', 'database'];
 const SHARED_ADAPTERS = ['files', 'email', 'github'];
 
 /** `page.ts` is the HTML that a route answers with. */
-const isRoute = (file) =>
-	['route.ts', 'page.ts'].includes(path.posix.basename(file));
+const isRoute = (file) => ['route.ts', 'page.ts'].includes(baseName(file));
 const isTest = (file) =>
-	/\.(test|contract)\.ts$/.test(file) ||
-	path.posix.basename(file).startsWith('test-');
+	/\.(test|contract)\.ts$/.test(file) || baseName(file).startsWith('test-');
 
 function findPackageViolation({ file, source, from }) {
 	if (from.zone === 'kernel' || from.layer === 'domain') {
@@ -72,7 +69,7 @@ export function findViolation({ file, source }) {
 		return findPackageViolation({ file, source, from });
 	}
 
-	const to = locate(path.posix.join(path.posix.dirname(file), source));
+	const to = locate(followImport(file, source));
 	if (from.zone === 'kernel' && to.zone !== 'kernel') {
 		return 'The kernel imports nothing else.';
 	}
@@ -130,26 +127,3 @@ export function findViolation({ file, source }) {
 	}
 	return null;
 }
-
-export default {
-	meta: { type: 'problem', schema: [] },
-	create(context) {
-		const file = path
-			.relative(path.join(context.cwd, 'server/src'), context.filename)
-			.split(path.sep)
-			.join('/');
-
-		const check = (node) => {
-			if (typeof node.source?.value !== 'string') return;
-			const message = findViolation({ file, source: node.source.value });
-			if (message) context.report({ node: node.source, message });
-		};
-
-		return {
-			ImportDeclaration: check,
-			ExportNamedDeclaration: check,
-			ExportAllDeclaration: check,
-			ImportExpression: check,
-		};
-	},
-};

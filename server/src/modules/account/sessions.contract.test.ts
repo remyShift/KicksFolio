@@ -221,14 +221,17 @@ describe('HTTP profiles', () => {
 			cookies.set(await idOf(email), cookie);
 		}
 		const { profiles, cookie } = openApp();
-		const as = (id: string) => cookie.save(cookies.get(id)!);
+		const as = (id: string) => {
+			cookie.save(cookies.get(id)!);
+			return profiles;
+		};
 		return {
 			ids: [...cookies.keys()] as [string, string],
 			profiles: {
-				mine: (id) => (as(id), profiles.mine(id)),
-				create: (id, profile) => (as(id), profiles.create(id, profile)),
-				change: (id, changes) => (as(id), profiles.change(id, changes)),
-				remove: (id) => (as(id), profiles.remove(id)),
+				mine: (id) => as(id).mine(id),
+				create: (id, profile) => as(id).create(id, profile),
+				change: (id, changes) => as(id).change(id, changes),
+				remove: (id) => as(id).remove(id),
 			},
 		};
 	});

@@ -36,6 +36,21 @@ const FONTS = {
 	'OpenSans-BoldItalic': require('../assets/fonts/OpenSans-BoldItalic.ttf'),
 } as const;
 
+export default function RootLayout() {
+	return (
+		<GestureHandlerRootView style={{ flex: 1 }}>
+			<KeyboardProvider>
+				<AppTheme>
+					<AppProviders>
+						<AppContent />
+						<AppToast />
+					</AppProviders>
+				</AppTheme>
+			</KeyboardProvider>
+		</GestureHandlerRootView>
+	);
+}
+
 function AppContent() {
 	const [areFontsLoaded] = useFonts(FONTS);
 	if (!areFontsLoaded) return null;
@@ -62,19 +77,4 @@ function RootNavigator() {
 	}
 
 	return <RootStack status={status} />;
-}
-
-export default function RootLayout() {
-	return (
-		<GestureHandlerRootView style={{ flex: 1 }}>
-			<KeyboardProvider>
-				<AppTheme>
-					<AppProviders>
-						<AppContent />
-						<AppToast />
-					</AppProviders>
-				</AppTheme>
-			</KeyboardProvider>
-		</GestureHandlerRootView>
-	);
 }

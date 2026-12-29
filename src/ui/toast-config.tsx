@@ -11,6 +11,23 @@ type WrappedToastProps = Pick<
 	'text1' | 'text2' | 'onPress'
 > & { tone: ColorName };
 
+const toned =
+	(tone: ColorName) =>
+	({ text1, text2, onPress }: ToastConfigParams<unknown>) => (
+		<WrappedToast
+			tone={tone}
+			text1={text1}
+			text2={text2}
+			onPress={onPress}
+		/>
+	);
+
+export const toastConfig: ToastConfig = {
+	success: toned('success'),
+	error: toned('primary'),
+	info: toned('info-bright'),
+};
+
 /** The toasts of the library cut the title and the description after one line. */
 function WrappedToast({ tone, ...toast }: WrappedToastProps) {
 	const colors = useColors();
@@ -32,20 +49,3 @@ function WrappedToast({ tone, ...toast }: WrappedToastProps) {
 		/>
 	);
 }
-
-const toned =
-	(tone: ColorName) =>
-	({ text1, text2, onPress }: ToastConfigParams<unknown>) => (
-		<WrappedToast
-			tone={tone}
-			text1={text1}
-			text2={text2}
-			onPress={onPress}
-		/>
-	);
-
-export const toastConfig: ToastConfig = {
-	success: toned('success'),
-	error: toned('primary'),
-	info: toned('info-bright'),
-};

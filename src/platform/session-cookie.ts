@@ -36,7 +36,7 @@ export function createSessionCookie(storage: Storage) {
 		save(cookie: string | null) {
 			current = cookie;
 			void keep(cookie).catch(() => {});
-			followers.forEach((follower) => follower());
+			for (const follower of followers) follower();
 		},
 
 		/** Calls back each time it is saved. Returns how to stop. */

@@ -51,12 +51,11 @@ const source = config.PCKT_API_KEY
 const openIssue = issues ? openIssuesWith(issues) : openNoIssue;
 const { RESEND_API_KEY, EMAIL_FROM, BETTER_AUTH_URL } = config;
 const isLocal = new URL(BETTER_AUTH_URL).hostname === 'localhost';
+const sendWithoutResend = isLocal ? printEmail : sendNoEmail;
 const sendEmail =
 	RESEND_API_KEY && EMAIL_FROM
 		? sendWithResend({ apiKey: RESEND_API_KEY, from: EMAIL_FROM })
-		: isLocal
-			? printEmail
-			: sendNoEmail;
+		: sendWithoutResend;
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = config;
 const google =
 	GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
