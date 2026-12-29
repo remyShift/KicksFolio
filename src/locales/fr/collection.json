@@ -119,7 +119,8 @@
 				},
 				"model": {
 					"min": "Le modèle de la sneaker doit contenir au moins 2 caractères.",
-					"brandInModel": "Le modèle ne peut pas contenir la marque."
+					"brandInModel": "Le modèle ne peut pas contenir la marque.",
+					"sizeInModel": "Le modèle ne peut pas contenir la taille."
 				},
 				"size": {
 					"min": "Entre la taille.",

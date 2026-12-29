@@ -1,4 +1,5 @@
 import { findViolation, locate } from './module-boundaries';
+import { lintCode } from './testing/lint-code';
 
 const addItem = 'modules/collection/features/add-item/AddItemScreen.tsx';
 const item = 'modules/collection/domain/item.ts';
@@ -173,5 +174,22 @@ describe('module boundaries', () => {
 				source: '@/modules/collection',
 			})
 		).not.toBeNull();
+	});
+});
+
+describe('npm run lint', () => {
+	it.each([
+		['an import', "import { edit } from '../edit-item/edit';\nedit();"],
+		['an export', "export { edit } from '../edit-item/edit';"],
+		['an export of everything', "export * from '../edit-item/edit';"],
+		['a type', "export type { Edit } from '../edit-item/edit';"],
+		[
+			'an import while it runs',
+			"export const edit = () => import('../edit-item/edit');",
+		],
+	])('refuses another slice in %s', (_, code) => {
+		expect(lintCode(code, `src/${addItem}`)).toContain(
+			'A slice never imports another slice.'
+		);
 	});
 });

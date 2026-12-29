@@ -18,6 +18,8 @@ import {
 
 export type { Selection };
 
+const MARGIN_BELOW = 20;
+
 type ShareSheetProps = {
 	/** Null while nothing is being shared. */
 	selection: Selection | null;
@@ -64,7 +66,7 @@ function ShareOptions({ selection, isActive, onShared }: ShareOptionsProps) {
 	return (
 		<View
 			className="px-2 pt-5 gap-6"
-			style={{ paddingBottom: bottom + 20 }}
+			style={{ paddingBottom: bottom + MARGIN_BELOW }}
 		>
 			<AppText variant="heading" className="text-center">
 				{t('share.sheet.title')}

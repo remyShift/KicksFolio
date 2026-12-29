@@ -18,23 +18,19 @@ import {
 	type ItemDraft,
 	plainDescription,
 } from '../../domain/new-item';
+import { namesABrand, namesASize } from './model-name';
 
 export const MAX_PHOTOS = 3;
 
 const error = (key: string) => `collection.modal.form.errors.${key}`;
 const toNumber = (text: string) => Number(text.replace(',', '.'));
 
-function namesABrand(model: string): boolean {
-	const words = model.toLowerCase().split(' ');
-	return BRANDS.some(({ name }) => words.includes(name.toLowerCase()));
-}
-
 export function toBrand(brandId: string): Brand | null {
 	return BRANDS.find(({ id }) => `${id}` === brandId) ?? null;
 }
 
 type FormSubject = {
-	/** What a search found, to add. */
+	/** What a search found, to add. Its name is accepted as it is. */
 	found?: FoundReference | null;
 	/** The item to change. What it already has is accepted as it is. */
 	item?: Item | null;
@@ -46,6 +42,8 @@ export function itemSchema(
 	{ found = null, item = null }: FormSubject
 ) {
 	const reference = item?.details.reference;
+	const isKnownModel = (model: string) =>
+		model === reference?.model || model === found?.model;
 
 	const toStoredPrice = (typed: number) => {
 		const known = item?.pricePaid;
@@ -70,9 +68,12 @@ export function itemSchema(
 				.trim()
 				.min(2, error('model.min'))
 				.refine(
-					(model) =>
-						model === reference?.model || !namesABrand(model),
+					(model) => isKnownModel(model) || !namesABrand(model),
 					error('model.brandInModel')
+				)
+				.refine(
+					(model) => isKnownModel(model) || !namesASize(model),
+					error('model.sizeInModel')
 				),
 			sku: z
 				.string()

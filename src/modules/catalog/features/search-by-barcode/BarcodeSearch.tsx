@@ -47,7 +47,7 @@ export function BarcodeSearch({
 	const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
 
 	useEffect(() => {
-		Camera.requestCameraPermissionsAsync().then(({ granted }) =>
+		void Camera.requestCameraPermissionsAsync().then(({ granted }) =>
 			setIsAllowed(granted)
 		);
 

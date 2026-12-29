@@ -1,0 +1,6 @@
+# From the home to the pair MODEL.
+appId: app.kicksfolio
+---
+- tapOn: Profile, tab.*
+- tapOn: .*${MODEL}.*
+- runFlow: see-pair.yaml

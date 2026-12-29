@@ -8,9 +8,11 @@ import { DEFAULT_GENDER, OTHER_BRAND_ID } from './references';
 
 /** What to ask the source for a reference without a SKU. */
 export function nameToSearch({ brand, model }: Reference): string {
-	return brand && brand.id !== OTHER_BRAND_ID
-		? `${brand.name} ${model}`
-		: model;
+	const isNamed =
+		!brand ||
+		brand.id === OTHER_BRAND_ID ||
+		model.toLowerCase().includes(brand.name.toLowerCase());
+	return isNamed ? model : `${brand.name} ${model}`;
 }
 
 /** Everyone will see the picture: null unless a single result can be this reference. */

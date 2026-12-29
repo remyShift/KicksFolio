@@ -7,7 +7,7 @@ import { useSheet } from './sheet';
 export function useLeaveForm() {
 	const { t } = useTranslation();
 	const hasUnsavedInput = useSheet((sheet) => sheet.hasUnsavedInput);
-	if (!hasUnsavedInput) return undefined;
+	if (!hasUnsavedInput) return;
 
 	return (leave: () => void) =>
 		Alert.alert(

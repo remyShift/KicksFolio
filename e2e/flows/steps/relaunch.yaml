@@ -1,0 +1,6 @@
+# Starts the app again, still signed in.
+appId: app.kicksfolio
+---
+- launchApp:
+      arguments:
+          AppleLanguages: '(en)'

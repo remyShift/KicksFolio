@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
@@ -29,6 +29,12 @@ export default function SettingsMenuItem({
 	const colors = useColors();
 	const iconTone = tone === 'ink' ? 'ink-muted' : tone;
 
+	const ending = isLoading ? (
+		<ActivityIndicator size="small" color={colors[iconTone]} />
+	) : (
+		<Icon name="open-page" />
+	);
+
 	return (
 		<TouchableOpacity
 			className="w-full p-5 bg-background/100 rounded-xl"
@@ -44,13 +50,7 @@ export default function SettingsMenuItem({
 					</AppText>
 				</View>
 
-				{rightElement ? (
-					rightElement
-				) : isLoading ? (
-					<ActivityIndicator size="small" color={colors[iconTone]} />
-				) : (
-					<Icon name="open-page" />
-				)}
+				{rightElement || ending}
 			</View>
 		</TouchableOpacity>
 	);

@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
 	Dimensions,
-	FlatList,
+	type FlatList,
 	Image,
 	Modal,
 	Text,
@@ -39,7 +39,7 @@ export function ChangelogModal({
 	const listRef = useRef<FlatList>(null);
 	const scrollX = useSharedValue(0);
 	const onScroll = useAnimatedScrollHandler((event) => {
-		scrollX.value = event.contentOffset.x;
+		scrollX.set(event.contentOffset.x);
 	});
 
 	const isLast = current === slides.length - 1;

@@ -20,7 +20,7 @@ import {
 import { toast } from '@/ui/toast';
 
 import { neighboursOf } from './neighbours';
-import { useSheet } from './sheet';
+import { type StepNamed, useSheet } from './sheet';
 import { SheetFooter } from './SheetFooter';
 import { useLeaveForm } from './use-leave-form';
 import { WaysToAdd } from './WaysToAdd';
@@ -44,8 +44,6 @@ function Step() {
 	const { t } = useTranslation();
 	const { step, open, close, setHasUnsavedInput } = useSheet();
 	const askToLeave = useLeaveForm();
-	const profile = useMyProfile();
-	const { data: mine = [] } = useItems();
 	const removeItem = useRemoveItem();
 
 	const backToStart = () => open({ name: 'waysToAdd' });
@@ -72,8 +70,6 @@ function Step() {
 		);
 		addByHand(sku);
 	});
-	const wishButton = (referenceId: string) =>
-		profile && <WishButton referenceId={referenceId} />;
 
 	switch (step?.name) {
 		case 'waysToAdd':
@@ -129,57 +125,74 @@ function Step() {
 					}
 				/>
 			);
-		case 'item': {
-			// What the screen showed may have been edited since.
-			// A shared link also hides what only the owner may see.
-			const latest = (item: Item) =>
-				mine.find(({ id }) => id === item.id) ?? item;
-			const shown = (step.shown ?? mine).map(latest);
-			const item = latest(step.item);
-			const around = neighboursOf(shown, ({ id }) => id === item.id);
-			return (
-				<>
-					<ItemDetails
-						item={item}
-						action={wishButton(item.details.reference.id)}
-					/>
-					<SheetFooter
-						onPrevious={() =>
-							around && open({ ...step, item: around.previous })
-						}
-						onNext={() =>
-							around && open({ ...step, item: around.next })
-						}
-						onEdit={
-							item.ownerId === profile?.id
-								? () => open({ ...step, name: 'edit' })
-								: undefined
-						}
-					/>
-				</>
-			);
-		}
-		case 'wish': {
-			const { id } = step.wish.reference;
-			const around = neighboursOf(
-				step.shown,
-				({ reference }) => reference.id === id
-			);
-			return (
-				<>
-					<WishDetails wish={step.wish} action={wishButton(id)} />
-					<SheetFooter
-						onPrevious={() =>
-							around && open({ ...step, wish: around.previous })
-						}
-						onNext={() =>
-							around && open({ ...step, wish: around.next })
-						}
-					/>
-				</>
-			);
-		}
+		case 'item':
+			return <ItemStep step={step} />;
+		case 'wish':
+			return <WishStep step={step} />;
 		default:
 			return null;
 	}
+}
+
+function ItemStep({ step }: { step: StepNamed<'item'> }) {
+	const { open } = useSheet();
+	const profile = useMyProfile();
+	const { data: mine = [] } = useItems();
+
+	// What the screen showed may have been edited since.
+	// A shared link also hides what only the owner may see.
+	const latest = (item: Item) =>
+		mine.find(({ id }) => id === item.id) ?? item;
+	const shown = (step.shown ?? mine).map(latest);
+	const item = latest(step.item);
+	const around = neighboursOf(shown, ({ id }) => id === item.id);
+
+	return (
+		<>
+			<ItemDetails
+				item={item}
+				action={
+					profile && (
+						<WishButton referenceId={item.details.reference.id} />
+					)
+				}
+			/>
+			<SheetFooter
+				onPrevious={() =>
+					around && open({ ...step, item: around.previous })
+				}
+				onNext={() => around && open({ ...step, item: around.next })}
+				onEdit={
+					item.ownerId === profile?.id
+						? () => open({ ...step, name: 'edit' })
+						: undefined
+				}
+			/>
+		</>
+	);
+}
+
+function WishStep({ step }: { step: StepNamed<'wish'> }) {
+	const { open } = useSheet();
+	const profile = useMyProfile();
+	const { id } = step.wish.reference;
+	const around = neighboursOf(
+		step.shown,
+		({ reference }) => reference.id === id
+	);
+
+	return (
+		<>
+			<WishDetails
+				wish={step.wish}
+				action={profile && <WishButton referenceId={id} />}
+			/>
+			<SheetFooter
+				onPrevious={() =>
+					around && open({ ...step, wish: around.previous })
+				}
+				onNext={() => around && open({ ...step, wish: around.next })}
+			/>
+		</>
+	);
 }

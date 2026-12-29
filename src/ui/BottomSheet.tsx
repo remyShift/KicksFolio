@@ -28,6 +28,8 @@ import { AppToast } from './AppToast';
 const SPRING = { damping: 20, stiffness: 300, mass: 0.8 };
 /** Points per second. */
 const FLICK = 800;
+/** The part of its height to pull it by before it closes. */
+const PULLED_DOWN = 0.25;
 /** Above the handle, not seen: a finger needs more room than what it shows. */
 const GRIP = 22;
 /** What a sheet as tall as its content covers at most. */
@@ -101,7 +103,7 @@ export function BottomSheet({
 		.onEnd(({ translationY, velocityY }) => {
 			if (isLeaving.get()) return;
 			const isPulledDown =
-				translationY > height.get() * 0.25 || velocityY > FLICK;
+				translationY > height.get() * PULLED_DOWN || velocityY > FLICK;
 			if (isPulledDown && !isGuarded) {
 				slideDown();
 				return;

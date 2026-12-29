@@ -30,12 +30,12 @@ let pushed: {
 const expo = createHttpServer(async (req, res) => {
 	const messages = (await json(req)) as typeof pushed;
 	pushed.push(...messages);
-	const data = messages.map(({ to }) =>
+	const tickets = messages.map(({ to }) =>
 		goneTokens.includes(to)
 			? { status: 'error', details: { error: 'DeviceNotRegistered' } }
 			: { status: 'ok', id: 'ticket' }
 	);
-	res.writeHead(status).end(JSON.stringify({ data }));
+	res.writeHead(status).end(JSON.stringify({ data: tickets }));
 });
 
 let database: Database;

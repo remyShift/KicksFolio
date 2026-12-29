@@ -37,9 +37,11 @@ async function setup({ granted = true } = {}) {
 		search
 	);
 
-	const scan = (data: string) =>
+	const scan = (barcode: string) =>
 		act(async () =>
-			screen.getByTestId('camera').props.onBarcodeScanned({ data })
+			screen
+				.getByTestId('camera')
+				.props.onBarcodeScanned({ data: barcode })
 		);
 
 	return { byBarcode, onFound, onUnavailable, scan };

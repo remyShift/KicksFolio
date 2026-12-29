@@ -13,7 +13,7 @@ import { Icon } from '../Icon';
 
 type SelectFieldProps<Values extends FieldValues> = {
 	name: FieldPath<Values>;
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	// biome-ignore lint/suspicious/noExplicitAny: a field works in any form, whatever its context and its output.
 	control: Control<Values, any, any>;
 	placeholder: string;
 	options: { label: string; value: string }[];
@@ -44,17 +44,11 @@ export function SelectField<Values extends FieldValues>({
 		setIsOpen(false);
 	};
 
-	const border = error
-		? 'rounded-md border-danger'
-		: isOpen
-			? 'rounded-t-md border-primary'
-			: 'rounded-md border-line';
-
 	return (
 		<View className="w-[49.5%]">
 			<Pressable
 				onPress={toggle}
-				className={`bg-surface p-2 border-2 flex-row justify-between items-center ${border}`}
+				className={`bg-surface p-2 border-2 flex-row justify-between items-center ${borderOf({ error, isOpen })}`}
 				accessibilityRole="button"
 				accessibilityState={{ expanded: isOpen }}
 				testID={`${testID}-input`}
@@ -92,4 +86,9 @@ export function SelectField<Values extends FieldValues>({
 			)}
 		</View>
 	);
+}
+
+function borderOf({ error, isOpen }: { error?: string; isOpen: boolean }) {
+	if (error) return 'rounded-md border-danger';
+	return isOpen ? 'rounded-t-md border-primary' : 'rounded-md border-line';
 }

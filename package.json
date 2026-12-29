@@ -15,10 +15,12 @@
     "build:android:dev": "eas build --platform android --profile development --clear-cache",
     "test": "jest",
     "test:coverage": "jest --coverage",
+    "e2e": "node e2e/run.js",
+    "e2e:build": "e2e/build.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:staged": "prettier --write",
-    "lint": "eslint src server/src",
+    "lint": "biome lint --error-on-warnings",
     "knip": "knip",
     "prepare": "husky",
     "commit": "cz",
@@ -84,6 +86,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@biomejs/biome": "2.6.12",
+    "@biomejs/runtime": "2.6.12",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@react-native/jest-preset": "0.88.2",
@@ -94,8 +98,6 @@
     "babel-plugin-module-resolver": "^5.0.3",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
-    "eslint": "^10.17.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.18",
@@ -103,8 +105,7 @@
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "test-renderer": "^1.0.0",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.39.0"
+    "typescript": "~6.0.3"
   },
   "type": "module",
   "private": true,
@@ -115,7 +116,7 @@
   },
   "lint-staged": {
     "{src,server/src}/**/*.{ts,tsx}": [
-      "eslint --fix --no-warn-ignored",
+      "biome lint --write --error-on-warnings --no-errors-on-unmatched",
       "prettier --write"
     ],
     "!({src,server/src}/**/*.{ts,tsx})": "prettier --write --ignore-unknown"

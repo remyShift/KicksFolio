@@ -3,7 +3,7 @@
   "include": ["files", "dependencies", "unlisted", "unresolved"],
   "workspaces": {
     ".": {
-      "entry": ["src/app/**/*.{ts,tsx}"],
+      "entry": ["src/app/**/*.{ts,tsx}", "lint/rules/*.js"],
       "project": ["src/**/*.{ts,tsx}", "lint/**/*.js"],
       "ignoreDependencies": ["babel-preset-expo"]
     },

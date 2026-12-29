@@ -7,7 +7,7 @@ export function createMemorySessions(first: Session = 'nobody') {
 
 	const change = (next: Session) => {
 		session = next;
-		followers.forEach((follower) => follower(next));
+		for (const follower of followers) follower(next);
 	};
 	const adapter: Sessions = {
 		follow: (onChange) => {

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { useWindowDimensions } from 'react-native';
-import Animated, {
+import type Animated from 'react-native-reanimated';
+import {
 	useAnimatedRef,
 	useAnimatedScrollHandler,
 	useSharedValue,

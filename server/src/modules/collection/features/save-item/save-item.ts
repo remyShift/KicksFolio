@@ -34,22 +34,6 @@ type Ports = {
 	tellFollowers: (ownerId: string) => Promise<void>;
 };
 
-/** Gives the item exactly these photos, and the paths of the ones it lost. */
-async function setPhotos(
-	photos: Photos,
-	{ ownerId, itemId }: { ownerId: string; itemId: string },
-	ids: string[]
-) {
-	const previous = await photos.detachAll(itemId);
-	const attached = await photos.attach(ownerId, itemId, ids);
-	if (attached !== ids.length) {
-		throw new BusinessError('invalid', 'Unknown photo.');
-	}
-	const lost = previous.filter(({ id }) => !ids.includes(id));
-	await photos.remove(lost.map(({ id }) => id));
-	return lost.map(({ path }) => path);
-}
-
 /** Adds an item, or changes the one that `itemId` names. Everything is saved, or nothing. */
 export function saveItem({ together, files, tellFollowers }: Ports) {
 	return async (
@@ -92,4 +76,20 @@ export function saveItem({ together, files, tellFollowers }: Ports) {
 		if (!itemId) await tellFollowers(ownerId);
 		return item;
 	};
+}
+
+/** Gives the item exactly these photos, and the paths of the ones it lost. */
+async function setPhotos(
+	photos: Photos,
+	{ ownerId, itemId }: { ownerId: string; itemId: string },
+	ids: string[]
+) {
+	const previous = await photos.detachAll(itemId);
+	const attached = await photos.attach(ownerId, itemId, ids);
+	if (attached !== ids.length) {
+		throw new BusinessError('invalid', 'Unknown photo.');
+	}
+	const lost = previous.filter(({ id }) => !ids.includes(id));
+	await photos.remove(lost.map(({ id }) => id));
+	return lost.map(({ path }) => path);
 }
