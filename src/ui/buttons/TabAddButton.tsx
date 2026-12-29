@@ -11,9 +11,15 @@ export function TabAddButton({ onPress }: { onPress: () => void }) {
 	return (
 		<Animated.View
 			style={style}
-			className="w-16 h-16 mb-12 rounded-full bg-primary justify-center items-center"
+			className="w-16 h-16 mb-12 rounded-full bg-primary"
 		>
-			<Pressable {...pressScale} onPress={onPress}>
+			<Pressable
+				{...pressScale}
+				className="flex-1 justify-center items-center"
+				onPress={onPress}
+				accessible={false}
+				testID="tab-add-button"
+			>
 				<Icon name="scan" size={32} tone="on-primary" />
 			</Pressable>
 		</Animated.View>

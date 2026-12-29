@@ -35,6 +35,12 @@ describe('MainButton', () => {
 		expect(onPress).not.toHaveBeenCalled();
 	});
 
+	it('is pressed up to its edges', async () => {
+		const { button } = await setup();
+
+		expect(button.props.className).toContain('p-2');
+	});
+
 	it('does nothing while it is disabled', async () => {
 		const { onPress, button } = await setup(true);
 

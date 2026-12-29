@@ -25,7 +25,7 @@ export function MainButton({
 
 	return (
 		<Animated.View
-			className={`p-2 rounded-md ${isWide ? 'w-full' : 'w-1/2'} ${
+			className={`rounded-md ${isWide ? 'w-full' : 'w-1/2'} ${
 				isOutlined ? 'border border-primary' : 'bg-primary'
 			}`}
 			style={style}
@@ -33,6 +33,7 @@ export function MainButton({
 		>
 			<Pressable
 				{...pressScale}
+				className="p-2"
 				onPress={onPress}
 				disabled={isDisabled}
 				accessibilityRole="button"
