@@ -9,7 +9,7 @@ The app talked to the Supabase database directly, so its whole security rested o
 
 ## Consequences
 
-- One test goes through every route of the API without a session, and another lists the public ones: opening a new one means adding it there. The web pages (`createPages`) are all public and outside these tests.
+- One test goes through every route of the API without a session, and another lists the public ones: opening a new one means adding it there. Two things are outside these tests: the web pages (`createPages`), all public, and what Better Auth answers under `/api/auth`.
 - Data that belongs to another account answers 404, not 403, so as not to reveal that it exists.
 - What others see of a profile or an item is named field by field (`toPublicProfile`, `toPublicItem`): a new field stays private until it is added there. The `details` of an item go out whole: nothing private belongs in them.
 - A secret stays on the server. The app holds none, since anyone can read what it is built with.
