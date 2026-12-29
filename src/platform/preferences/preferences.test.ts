@@ -10,9 +10,33 @@ describe('preferences', () => {
 	});
 
 	it.each([
-		['fr', { language: 'fr', sizeUnit: 'EU', currency: 'EUR' }],
-		['en', { language: 'en', sizeUnit: 'US', currency: 'USD' }],
-		['ko', { language: 'en', sizeUnit: 'US', currency: 'USD' }],
+		[
+			'fr',
+			{
+				language: 'fr',
+				sizeUnit: 'EU',
+				currency: 'EUR',
+				displayMode: 'cards',
+			},
+		],
+		[
+			'en',
+			{
+				language: 'en',
+				sizeUnit: 'US',
+				currency: 'USD',
+				displayMode: 'cards',
+			},
+		],
+		[
+			'ko',
+			{
+				language: 'en',
+				sizeUnit: 'US',
+				currency: 'USD',
+				displayMode: 'cards',
+			},
+		],
 	])(
 		'starts from the language of the device: %s',
 		async (device, expected) => {
@@ -39,6 +63,7 @@ describe('preferences', () => {
 			language: 'fr',
 			sizeUnit: 'US',
 			currency: 'USD',
+			displayMode: 'cards',
 		});
 	});
 
@@ -53,6 +78,7 @@ describe('preferences', () => {
 			language: 'fr',
 			sizeUnit: 'US',
 			currency: 'USD',
+			displayMode: 'cards',
 		});
 	});
 
@@ -73,7 +99,17 @@ describe('preferences', () => {
 			language: 'en',
 			sizeUnit: 'EU',
 			currency: 'EUR',
+			displayMode: 'cards',
 		});
+	});
+
+	it('finds the collection as it was left, as a list', async () => {
+		await setPreference('displayMode', 'list');
+		usePreferences.setState({ displayMode: 'cards' });
+
+		await loadPreferences('fr');
+
+		expect(usePreferences.getState().displayMode).toBe('list');
 	});
 
 	it('ignores a stored value that does not exist', async () => {
@@ -112,6 +148,7 @@ describe('preferences', () => {
 			language: 'fr',
 			sizeUnit: 'US',
 			currency: 'EUR',
+			displayMode: 'cards',
 		});
 	});
 });

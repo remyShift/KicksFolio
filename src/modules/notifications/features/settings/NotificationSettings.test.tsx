@@ -113,6 +113,32 @@ describe('NotificationSettings', () => {
 		});
 	});
 
+	it.each([
+		['off while the phone refuses them', false, 'OFF'],
+		['on once the phone allows them', true, 'ON'],
+	])('shows the notifications %s', async (_, mayPush, shown) => {
+		await setup({ mayPush });
+
+		for (const name of ['following-additions', 'new-followers']) {
+			expect(
+				within(screen.getByTestId(name)).getByRole('button')
+			).toHaveAccessibilityValue({ text: shown });
+		}
+	});
+
+	it('shows my choices until the phone tells if it allows them', async () => {
+		(ExpoNotifications.getPermissionsAsync as jest.Mock).mockReturnValue(
+			new Promise(() => {})
+		);
+		await render(<NotificationSettings />, {
+			wrapper: notificationsWrapper(createMemoryNotifications()),
+		});
+
+		expect(
+			within(screen.getByTestId('new-followers')).getByRole('button')
+		).toHaveAccessibilityValue({ text: 'ON' });
+	});
+
 	it('opens the settings of the phone', async () => {
 		const openSettings = jest
 			.spyOn(Linking, 'openSettings')

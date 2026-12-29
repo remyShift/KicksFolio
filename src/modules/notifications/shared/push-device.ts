@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
+
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { askPushToken } from '@/platform/push';
+import { askPushToken, useMayPush } from '@/platform/push';
 
 import type { PushLanguage } from '../domain/notifications';
 import { useNotificationsDependencies } from './NotificationsProvider';
@@ -11,7 +13,8 @@ const deviceKey = (accountId: string | null) => ['push-device', accountId];
 export function useAddDevice(language: PushLanguage) {
 	const { accountId, notifications } = useNotificationsDependencies();
 
-	useQuery({
+	const mayPush = useMayPush();
+	const { data: added, refetch } = useQuery({
 		queryKey: [...deviceKey(accountId), language],
 		queryFn: accountId
 			? async () => {
@@ -30,6 +33,12 @@ export function useAddDevice(language: PushLanguage) {
 		// Added again each time the app starts.
 		gcTime: 0,
 	});
+
+	// Refused at first, then allowed in the settings of the phone.
+	const isAllowedSince = mayPush === true && added === null;
+	useEffect(() => {
+		if (isAllowedSince) void refetch();
+	}, [isAllowedSince, refetch]);
 }
 
 /** To call before signing out: this phone stops receiving for the account. */

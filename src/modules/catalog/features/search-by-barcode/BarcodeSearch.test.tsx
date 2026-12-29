@@ -1,6 +1,8 @@
-import { Camera } from 'expo-camera';
+import { AppState, Linking } from 'react-native';
 
-import { act, screen, waitFor } from '@testing-library/react-native';
+import { Camera, type PermissionResponse } from 'expo-camera';
+
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { SearchUnavailable } from '../../domain/reference-search';
 import { RUNNER } from '../../domain/reference-search.fixtures';
@@ -9,7 +11,10 @@ import { renderInCatalog } from '../../shared/render-in-catalog';
 import { BarcodeSearch } from './BarcodeSearch';
 
 jest.mock('expo-camera', () => ({
-	Camera: { requestCameraPermissionsAsync: jest.fn() },
+	Camera: {
+		requestCameraPermissionsAsync: jest.fn(),
+		getCameraPermissionsAsync: jest.fn(),
+	},
 	CameraView: jest.requireActual('react-native').View,
 }));
 
@@ -49,6 +54,25 @@ describe('BarcodeSearch', () => {
 		await scan(BARCODE);
 
 		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));
+	});
+
+	it('opens the settings of the phone when the camera is refused, then scans', async () => {
+		const openSettings = jest
+			.spyOn(Linking, 'openSettings')
+			.mockResolvedValue();
+		const follow = jest.spyOn(AppState, 'addEventListener');
+		await setup({ granted: false });
+
+		await fireEvent.press(await screen.findByText('Open settings'));
+		expect(openSettings).toHaveBeenCalled();
+
+		jest.mocked(Camera.getCameraPermissionsAsync).mockResolvedValue({
+			granted: true,
+		} as PermissionResponse);
+		const comeBack = follow.mock.lastCall?.[1];
+		await act(async () => comeBack?.('active'));
+
+		expect(await screen.findByTestId('camera')).toBeOnTheScreen();
 	});
 
 	it('searches an unknown barcode once, however long it is in sight', async () => {

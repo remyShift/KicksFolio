@@ -34,6 +34,9 @@ async function setup({ isAllowed = true } = {}) {
 	(ExpoNotifications.requestPermissionsAsync as jest.Mock).mockResolvedValue({
 		status: isAllowed ? 'granted' : 'denied',
 	});
+	(ExpoNotifications.getPermissionsAsync as jest.Mock).mockResolvedValue({
+		status: isAllowed ? 'granted' : 'denied',
+	});
 	(ExpoNotifications.getExpoPushTokenAsync as jest.Mock).mockResolvedValue({
 		data: TOKEN,
 	});
@@ -97,6 +100,28 @@ describe('useReceiveNotifications', () => {
 		await act(leave);
 
 		expect(removeDevice).toHaveBeenCalledWith(ACCOUNT_ID, TOKEN);
+	});
+
+	it('adds this phone once it allows what it refused', async () => {
+		const listen = jest.spyOn(AppState, 'addEventListener');
+		const { addDevice } = await setup({ isAllowed: false });
+		expect(addDevice).not.toHaveBeenCalled();
+		const allowed = { status: 'granted' };
+		(
+			ExpoNotifications.requestPermissionsAsync as jest.Mock
+		).mockResolvedValue(allowed);
+		(ExpoNotifications.getPermissionsAsync as jest.Mock).mockResolvedValue(
+			allowed
+		);
+
+		await act(async () => {
+			for (const [, onChange] of listen.mock.calls) onChange('active');
+		});
+
+		await waitFor(() =>
+			expect(addDevice).toHaveBeenCalledWith(ACCOUNT_ID, TOKEN, 'fr')
+		);
+		expect(addDevice).toHaveBeenCalledTimes(1);
 	});
 
 	it('adds nothing when the notifications are refused', async () => {

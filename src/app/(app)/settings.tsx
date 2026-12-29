@@ -4,18 +4,15 @@ import { ScrollView, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 
 import { AccountSettings } from '@/composition/AccountSettings';
-import { useSignOut } from '@/composition/use-sign-out';
 import { DeleteAccountItem, useMyProfile } from '@/modules/account';
 import { NotificationSettings } from '@/modules/notifications';
 import { ChangelogMenuItem } from '@/support/changelog/ChangelogMenuItem';
 import AppSettings from '@/support/settings/AppSettings';
 import SettingsHeader from '@/support/settings/SettingsHeader';
-import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 
 export default function Settings() {
 	const { t } = useTranslation();
 	const profile = useMyProfile();
-	const signOut = useSignOut();
 
 	return (
 		<View className="flex-1 pt-16 bg-surface">
@@ -38,13 +35,6 @@ export default function Settings() {
 				</View>
 
 				<View className="gap-3 mt-6 mb-6">
-					<SettingsMenuItem
-						icon="log-out"
-						label={t('settings.titles.logout')}
-						onPress={signOut}
-						tone="ink-soft"
-						testID="logout-button"
-					/>
 					<DeleteAccountItem />
 				</View>
 

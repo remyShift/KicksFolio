@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { FlashList } from '@shopify/flash-list';
 
+import { usePreferences } from '@/platform/preferences/preferences';
 import { AppText } from '@/ui/AppText';
 import { BrandRail } from '@/ui/BrandRail';
 import { PictureCard } from '@/ui/PictureCard';
@@ -13,7 +14,6 @@ import { Title } from '@/ui/Title';
 
 import { groupByBrand } from '../../domain/group-by-brand';
 import { sortByModel, type Wish } from '../../domain/wish';
-import { useDisplayMode } from '../../shared/display-mode';
 import { DisplayToggle } from '../../shared/DisplayToggle';
 import { useWishes } from '../../shared/use-wishes';
 import { WishRow } from './WishRow';
@@ -64,7 +64,7 @@ export function WishlistScreen({ onOpen }: WishlistScreenProps) {
 
 function Wishes({ wishes, onOpen }: WishlistScreenProps & { wishes: Wish[] }) {
 	const { t } = useTranslation();
-	const isList = useDisplayMode(({ mode }) => mode) === 'list';
+	const isList = usePreferences(({ displayMode }) => displayMode) === 'list';
 
 	const sorted = useMemo(() => sortByModel(wishes), [wishes]);
 	const groups = useMemo(

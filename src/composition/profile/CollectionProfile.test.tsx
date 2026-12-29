@@ -5,10 +5,10 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { ME, renderInApp } from '@/__tests__/support/render-in-app';
 import { JORDAN, PEGASUS } from '@/modules/collection/domain/item.fixtures';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
-import { useDisplayMode } from '@/modules/collection/shared/display-mode';
 import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-shared-collections';
 import { ALICE } from '@/modules/social/domain/collector.fixtures';
 import { createMemoryCollectors } from '@/modules/social/infra/memory-collectors';
+import { usePreferences } from '@/platform/preferences/preferences';
 
 import { CollectionProfile } from './CollectionProfile';
 import type { ProfileOwner } from './profile-owner';
@@ -41,7 +41,7 @@ describe('CollectionProfile', () => {
 		act(async () => alert.mock.lastCall[2][index].onPress());
 
 	beforeEach(() => {
-		useDisplayMode.setState({ mode: 'list' });
+		usePreferences.setState({ displayMode: 'list' });
 		alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 		jest.spyOn(Share, 'share').mockResolvedValue({
 			action: 'sharedAction',

@@ -80,7 +80,8 @@
 			"requesting": "Demande de permission pour la caméra...",
 			"noPermission": "Accès à la caméra refusé.",
 			"enablePermission": "Active l'accès à la caméra dans les paramètres de l'application.",
-			"description": "Assure-toi que le code-barres est bien visible et éclairé."
+			"description": "Assure-toi que le code-barres est bien visible et éclairé.",
+			"openSettings": "Ouvrir les réglages"
 		},
 		"descriptions": {
 			"howProceed": "Comment veux-tu procéder ?",
