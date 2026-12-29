@@ -65,19 +65,23 @@ export function BottomSheet({
 	/** What it takes to hide it: the most, until it is laid out. */
 	const height = useSharedValue(tallest);
 	const translateY = useSharedValue(tallest);
+	/** Its handle no longer holds it: it would stay up once said to close. */
+	const isLeaving = useSharedValue(false);
 
 	useEffect(() => {
 		if (!isOpen) return;
+		isLeaving.set(false);
 		translateY.set(
 			withSequence(
 				withTiming(tallest, { duration: 0 }),
 				withTiming(0, { duration: 300 })
 			)
 		);
-	}, [isOpen, tallest, translateY]);
+	}, [isOpen, tallest, translateY, isLeaving]);
 
 	const slideDown = () => {
 		'worklet';
+		isLeaving.set(true);
 		if (onClosing) scheduleOnRN(onClosing);
 		translateY.set(
 			withTiming(height.get(), { duration: 200 }, (isFinished) => {
@@ -91,9 +95,11 @@ export function BottomSheet({
 
 	const pan = Gesture.Pan()
 		.onUpdate(({ translationY }) => {
+			if (isLeaving.get()) return;
 			translateY.set(Math.max(0, translationY));
 		})
 		.onEnd(({ translationY, velocityY }) => {
+			if (isLeaving.get()) return;
 			const isPulledDown =
 				translationY > height.get() * 0.25 || velocityY > FLICK;
 			if (isPulledDown && !isGuarded) {

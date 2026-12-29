@@ -48,8 +48,6 @@ function Step() {
 	const removeItem = useRemoveItem();
 
 	const backToStart = () => open({ name: 'waysToAdd' });
-	const leaveTo = (goBack: () => void) =>
-		askToLeave ? askToLeave(goBack) : goBack();
 	const addByHand = (sku?: string) => open({ name: 'add', found: null, sku });
 	/** A search may end once its screen is gone: what replaced it stays. */
 	const unlessLeft =
@@ -57,6 +55,8 @@ function Step() {
 		(...answer: Answer) => {
 			if (stepNow() === step) goOn(...answer);
 		};
+	const leaveTo = (goBack: () => void) =>
+		askToLeave ? askToLeave(unlessLeft(goBack)) : goBack();
 	const addFound = unlessLeft((found: FoundReference) =>
 		open({ name: 'add', found })
 	);
