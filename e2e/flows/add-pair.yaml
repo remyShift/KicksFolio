@@ -1,0 +1,50 @@
+appId: app.kicksfolio
+name: Add a pair
+---
+- runScript: scripts/create-account.js
+- runFlow: steps/sign-in.yaml
+
+# The home invites a new account to add its first pair.
+- assertVisible: How do you want to proceed\?
+- waitForAnimationToEnd
+- tapOn: Search
+- tapOn: CJ5482-100
+- inputText: E2E001-100
+- tapOn:
+      id: search-button
+- assertVisible: Add photos
+- tapOn:
+      id: next-to-details-button
+- tapOn:
+      id: size-input
+- inputText: '9.5'
+- tapOn:
+      id: condition-input
+- inputText: '8'
+- tapOn:
+      id: price-input
+- inputText: '120'
+# Pressed outside the field, the keyboard closes.
+- tapOn: Price paid
+- tapOn:
+      id: add-button
+
+# The pair as it was saved, with what the catalogue knows of it.
+- assertVisible:
+      id: condition-bar
+- assertVisible: Paper Runner
+- assertVisible: '\| E2E001-100'
+- assertVisible: 9\.5 ?US
+- assertVisible: 8/10
+- assertVisible: \$240
+- assertVisible: \$120
+
+# Relaunched without what the app keeps on the phone, except the session: the
+# pair comes from the server.
+- launchApp:
+      clearState: true
+      arguments:
+          AppleLanguages: '(en)'
+- assertVisible: .*1 pair
+- tapOn: Profile, tab.*
+- assertVisible: .*Paper Runner.*

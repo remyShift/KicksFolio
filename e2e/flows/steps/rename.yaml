@@ -1,0 +1,12 @@
+# From an open pair to its form sent with the name MODEL.
+appId: app.kicksfolio
+---
+- tapOn:
+      id: edit-button
+- tapOn:
+      id: model-input
+- eraseText
+- inputText: ${MODEL}
+# Pressed outside the field, the keyboard closes.
+- tapOn: Model\*
+- tapOn: Save.*

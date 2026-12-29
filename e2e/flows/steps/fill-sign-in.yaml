@@ -1,0 +1,12 @@
+# From the welcome screen to the end of the sign-in form, with EMAIL and PASSWORD.
+appId: app.kicksfolio
+---
+- tapOn: Login
+- tapOn: Continue with Email
+- tapOn:
+      id: email-input
+- inputText: ${EMAIL}
+# The key of the keyboard goes to the next field, then sends the form.
+- pressKey: Enter
+- inputText: ${PASSWORD}
+- pressKey: Enter

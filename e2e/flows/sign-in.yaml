@@ -1,0 +1,23 @@
+appId: app.kicksfolio
+name: Sign in
+---
+- runScript:
+      file: scripts/create-account.js
+      env:
+          OWNED_MODEL: Paper Runner
+          OWNED_SKU: E2E001-100
+- runFlow: steps/start.yaml
+- runFlow:
+      file: steps/fill-sign-in.yaml
+      env:
+          EMAIL: ${output.account.email}
+          PASSWORD: Wrong-password-1
+- assertVisible: Wrong email or password\.
+- assertNotVisible:
+      id: home
+
+- runFlow: steps/sign-in.yaml
+- assertVisible: .*1 pair
+- tapOn: Profile, tab.*
+- assertVisible: '@${output.account.username}'
+- assertVisible: .*Paper Runner.*

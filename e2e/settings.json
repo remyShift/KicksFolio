@@ -1,0 +1,6 @@
+{
+	"serverUrl": "http://localhost:3100",
+	"postgresUrl": "postgres://postgres:postgres@127.0.0.1:54331",
+	"database": "kicksfolio_e2e",
+	"app": "ios/build/e2e/Build/Products/Release-iphonesimulator/KicksFolio.app"
+}
