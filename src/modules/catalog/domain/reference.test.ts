@@ -1,7 +1,7 @@
 import { isMisspelling, isSameModel } from './reference';
 
 describe('isSameModel', () => {
-	it.each(['Air Max 90', 'air max 90', '  Air  MAX 90 '])(
+	it.each(['Air Max 90', 'air max 90', 'Air  Max 90', '  Air  MAX 90 '])(
 		'reads "%s" as Air Max 90',
 		(model) => {
 			expect(isSameModel(model, 'Air Max 90')).toBe(true);
@@ -17,6 +17,7 @@ describe('isSameModel', () => {
 		expect(isSameModel('Jordan 4 Retro', '4 Retro')).toBe(true);
 		expect(isSameModel('4 Retro', 'jordan 4 Retro')).toBe(true);
 		expect(isSameModel('Air Jordan 4 Retro', '4 Retro')).toBe(true);
+		expect(isSameModel('Air Jordan 1 Mid', 'Air  1 Mid')).toBe(true);
 		expect(isSameModel('Air 4 Retro', '4 Retro')).toBe(false);
 		expect(isSameModel('Jordan 4 Retro', '5 Retro')).toBe(false);
 	});
@@ -39,6 +40,7 @@ describe('isMisspelling', () => {
 		['Airmax 90', 'Air Max 90'],
 		['Jordan 4 Retro', '4 Retro'],
 		['Air Jordan 4 Retro', '4 Retro'],
+		['Air Jordan 1 Mid', 'Air  1 Mid'],
 		['Jordan 4 Rétros', '4 Retro'],
 	])('takes "%s" for "%s"', (one, other) => {
 		expect(isMisspelling(one, other)).toBe(true);
