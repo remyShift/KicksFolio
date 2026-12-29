@@ -28,7 +28,7 @@ export function FollowedFeed({ onOpen, onBrowse }: FollowedFeedProps) {
 
 	if (followed.length === 0) {
 		return (
-			<View className="flex-1 gap-4 items-center justify-center pt-24">
+			<View className="flex-1 gap-4 items-center justify-center pt-8">
 				<Title content={t('search.noFollowingUsers')} isCentered />
 				<MainButton
 					content={t('search.buttons.browse')}

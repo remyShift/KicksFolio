@@ -1,7 +1,13 @@
 import { useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import {
+	Pressable,
+	ScrollView,
+	Text,
+	TouchableOpacity,
+	View,
+} from 'react-native';
 
 import { Icon } from '@/ui/Icon';
 
@@ -34,6 +40,9 @@ export function ListControls({
 }: ListControlsProps) {
 	const { t } = useTranslation();
 	const [showFilters, setShowFilters] = useState(false);
+	const inUse = Object.values(filters).filter(
+		(choice) => choice !== undefined
+	).length;
 
 	return (
 		<View className="py-2 bg-background border-b border-line mb-2">
@@ -45,9 +54,16 @@ export function ListControls({
 					className="flex-row items-center"
 					onPress={() => setShowFilters(!showFilters)}
 				>
-					<Icon name="filter" size={16} tone="ink-muted" />
-					<Text className="ml-1 text-ink-soft">
+					<Icon
+						name="filter"
+						size={16}
+						tone={inUse ? 'primary' : 'ink-muted'}
+					/>
+					<Text
+						className={`ml-1 ${inUse ? 'text-primary font-semibold' : 'text-ink-soft'}`}
+					>
 						{t('collection.filters.title')}
+						{inUse > 0 && ` (${inUse})`}
 					</Text>
 				</TouchableOpacity>
 			</View>
@@ -154,7 +170,12 @@ function Choices<T extends string | number>({
 			<Text className="text-sm font-medium text-ink-soft mb-2">
 				{title} :
 			</Text>
-			<View className="flex-row flex-wrap">
+			<ScrollView
+				horizontal
+				showsHorizontalScrollIndicator={false}
+				keyboardShouldPersistTaps="handled"
+				testID="filter-choices"
+			>
 				{[undefined, ...values].map((value) => {
 					const isActive = value === chosen;
 					return (
@@ -175,7 +196,7 @@ function Choices<T extends string | number>({
 						</Pressable>
 					);
 				})}
-			</View>
+			</ScrollView>
 		</View>
 	);
 }

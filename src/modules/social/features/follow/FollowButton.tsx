@@ -48,19 +48,21 @@ function ToggleFollow({
 
 	return (
 		<Pressable
-			className={`${isFollowed ? 'bg-fill-strong' : 'bg-primary'} p-2 rounded-md flex-row items-center justify-center gap-4 ${isPending ? 'opacity-50' : ''}`}
+			className={`border border-primary ${isFollowed ? 'bg-surface' : 'bg-primary'} p-2 rounded-md flex-row items-center justify-center gap-4 ${isPending ? 'opacity-50' : ''}`}
 			onPress={() => mutate(!isFollowed)}
 			disabled={isPending}
 			accessibilityRole="button"
 			testID="follow-button"
 		>
-			<Text className="font-open-sans-bold text-on-primary">
+			<Text
+				className={`font-open-sans-bold ${isFollowed ? 'text-primary' : 'text-on-primary'}`}
+			>
 				{t(`ui.buttons.${isFollowed ? 'unfollow' : 'follow'}`)}
 			</Text>
 			<Icon
 				name={isFollowed ? 'unfollow' : 'follow'}
 				size={20}
-				tone="on-primary"
+				tone={isFollowed ? 'primary' : 'on-primary'}
 			/>
 		</Pressable>
 	);

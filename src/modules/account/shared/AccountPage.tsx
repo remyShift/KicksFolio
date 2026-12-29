@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { LegalLinks } from '@/support/LegalLinks';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
 import { FIELD_MARGIN } from '@/ui/form/field-margin';
@@ -15,6 +16,8 @@ type AccountPageProps = {
 	title: string;
 	onBack: () => void;
 	error: string | null;
+	/** For who is about to have an account. */
+	hasLegalLinks?: boolean;
 	children: ReactNode;
 };
 
@@ -23,6 +26,7 @@ export function AccountPage({
 	title,
 	onBack,
 	error,
+	hasLegalLinks = false,
 	children,
 }: AccountPageProps) {
 	return (
@@ -30,9 +34,10 @@ export function AccountPage({
 			className="flex-1 bg-background"
 			keyboardShouldPersistTaps="handled"
 			contentContainerStyle={{ flexGrow: 1, padding: 8 }}
+			testID="account-page"
 			bottomOffset={FIELD_MARGIN + BUTTON_MARGIN}
 		>
-			<View className="flex-1 p-4 gap-8 mt-12">
+			<View className="grow p-4 gap-8 mt-12">
 				<View className="gap-2">
 					<View className="self-start">
 						<BackButton
@@ -43,11 +48,12 @@ export function AccountPage({
 					</View>
 					<PageTitle content={title} />
 				</View>
-				<View className="flex-1 justify-center items-center gap-8 w-full px-12">
+				<View className="grow justify-center items-center gap-8 w-full px-12">
 					<ErrorMessage content={error} />
 					{children}
 				</View>
 			</View>
+			{hasLegalLinks && <LegalLinks />}
 		</KeyboardAwareScrollView>
 	);
 }

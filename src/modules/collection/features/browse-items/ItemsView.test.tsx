@@ -117,6 +117,33 @@ describe('ItemsView', () => {
 			expect(models()).toHaveLength(3);
 		});
 
+		it('tells how many filters are in use once the panel is closed', async () => {
+			await setup();
+			await fireEvent.press(screen.getByText('Filters'));
+			await fireEvent.press(screen.getByRole('button', { name: 'Nike' }));
+			await fireEvent.press(
+				screen.getByRole('button', { name: 'STOCKING' })
+			);
+
+			await fireEvent.press(screen.getByText('Filters (2)'));
+			expect(screen.queryByText('Clear all filters')).toBeNull();
+			expect(screen.getByText('Filters (2)')).toBeOnTheScreen();
+
+			await fireEvent.press(screen.getByText('Filters (2)'));
+			await fireEvent.press(screen.getByRole('button', { name: 'Nike' }));
+			await fireEvent.press(screen.getAllByText('All')[0]);
+			expect(screen.getByText('Filters (1)')).toBeOnTheScreen();
+		});
+
+		it('keeps each criterion on one line, so that the results stay in sight', async () => {
+			await setup();
+			await fireEvent.press(screen.getByText('Filters'));
+
+			for (const line of screen.getAllByTestId('filter-choices')) {
+				expect(line.props.horizontal).toBe(true);
+			}
+		});
+
 		it('tells the choices apart from the panel behind them', async () => {
 			await setup();
 			await fireEvent.press(screen.getByText('Filters'));

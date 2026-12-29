@@ -26,6 +26,14 @@ describe('ItemDetails', () => {
 		}
 	});
 
+	it('writes what is worn in a color that can be read', async () => {
+		await render(<ItemDetails item={anItem({ condition: 5 })} />);
+
+		expect(screen.getByText('WEAR').props.className).toContain(
+			'text-ink-muted'
+		);
+	});
+
 	it('shows the description without its HTML tags', async () => {
 		await render(
 			<ItemDetails
