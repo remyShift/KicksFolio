@@ -1,19 +1,6 @@
 import { z } from 'zod';
 
-import type { PushData } from '@/modules/notifications/domain/notifications';
-
-export type PushMessage = {
-	/** The push token of a device. */
-	to: string;
-	title: string;
-	body: string;
-	/** The number on the icon of the app. */
-	badge: number;
-	data: PushData;
-};
-
-/** Gives the tokens that no longer lead to a device. */
-export type SendPush = (messages: PushMessage[]) => Promise<string[]>;
+import type { PushMessage, SendPush } from '../domain/push';
 
 const EXPO = 'https://exp.host/--/api/v2/push/send';
 

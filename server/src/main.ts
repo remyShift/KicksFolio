@@ -19,7 +19,7 @@ import { createDrizzleSearchCount } from './modules/catalog/infra/drizzle-search
 import { noSource } from './modules/catalog/infra/no-source';
 import { createPckt } from './modules/catalog/infra/pckt';
 import { openSearchLimitIssue } from './modules/catalog/infra/search-limit-issue';
-import { createExpoPush } from './modules/notifications/expo-push';
+import { createExpoPush } from './modules/notifications/infra/expo-push';
 import {
 	openIssuesWith,
 	openNoIssue,

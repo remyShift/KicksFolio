@@ -12,16 +12,11 @@ export const NOT_LAYERED_YET = [
 	'modules/account/profile.ts',
 	'modules/account/routes.ts',
 	'modules/account/schema.ts',
-	'modules/notifications/expo-push.ts',
-	'modules/notifications/notifier.ts',
-	'modules/notifications/routes.ts',
-	'modules/notifications/schema.ts',
 	'modules/sharing/routes.ts',
 	'modules/sharing/schema.ts',
 	'modules/sharing/share-page.ts',
 	'modules/social/collectors.ts',
 	'modules/social/routes.ts',
-	'modules/social/schema.ts',
 ];
 
 const LAYERS = ['domain', 'features', 'infra', 'index'];

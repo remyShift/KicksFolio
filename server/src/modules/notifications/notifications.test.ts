@@ -12,8 +12,8 @@ import { createTestDatabase } from '../../database/test-database';
 import { startApi } from '../../test-api';
 import { profiles, users } from '../account/schema';
 import { products, sneakerDetails } from '../catalog/infra/schema';
-import { createExpoPush } from './expo-push';
-import { devices, notifications } from './schema';
+import { createExpoPush } from './infra/expo-push';
+import { devices, notifications } from './infra/schema';
 
 const PRODUCT = '7e000000-0000-4000-8000-000000000001';
 

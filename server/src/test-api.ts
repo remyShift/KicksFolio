@@ -13,7 +13,7 @@ import type { CountWithin } from './kernel/limit';
 import { createAuth, type GoogleKeys } from './modules/account/auth';
 import type { SneakerSource } from './modules/catalog';
 import { noSource } from './modules/catalog/infra/no-source';
-import type { SendPush } from './modules/notifications/expo-push';
+import type { SendPush } from './modules/notifications';
 import type { OpenIssue } from './modules/support/domain/bug-report';
 import { openNoIssue } from './modules/support/infra/github-issues';
 
