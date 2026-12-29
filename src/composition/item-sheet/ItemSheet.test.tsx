@@ -364,6 +364,16 @@ describe('ItemSheet', () => {
 		});
 	});
 
+	it('shows my own item as I know it, even from a link that hides its price', async () => {
+		const mine = { ...JORDAN, pricePaid: 150 };
+		await setup(
+			{ name: 'item', item: { ...mine, pricePaid: null } },
+			{ mine: [mine] }
+		);
+
+		expect(screen.getByText('Price paid')).toBeOnTheScreen();
+	});
+
 	describe('leaving a form', () => {
 		const WAYS_OUT = [
 			[
