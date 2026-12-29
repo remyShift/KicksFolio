@@ -90,7 +90,7 @@ describe('ItemSheet', () => {
 		])('offers "%s"', async (way, findStep) => {
 			await setup({ name: 'waysToAdd' });
 
-			await fireEvent(screen.getByText(way), 'touchEnd');
+			await fireEvent.press(screen.getByText(way));
 
 			expect(await findStep()).toBeOnTheScreen();
 		});

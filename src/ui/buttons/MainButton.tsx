@@ -1,4 +1,4 @@
-import { GestureDetector } from 'react-native-gesture-handler';
+import { Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppText } from '../AppText';
@@ -21,7 +21,7 @@ export function MainButton({
 	isWide = false,
 	isOutlined = false,
 }: MainButtonProps) {
-	const { style, gesture } = usePressScale(isDisabled);
+	const { style, ...pressScale } = usePressScale();
 
 	return (
 		<Animated.View
@@ -31,22 +31,20 @@ export function MainButton({
 			style={style}
 			testID="main-button"
 		>
-			<GestureDetector gesture={gesture}>
-				<Animated.View
-					onTouchEnd={isDisabled ? undefined : onPress}
-					accessible
-					accessibilityRole="button"
-					accessibilityState={{ disabled: isDisabled }}
+			<Pressable
+				{...pressScale}
+				onPress={onPress}
+				disabled={isDisabled}
+				accessibilityRole="button"
+			>
+				<AppText
+					variant="title"
+					tone={isOutlined ? 'primary' : 'on-primary'}
+					className="text-center"
 				>
-					<AppText
-						variant="title"
-						tone={isOutlined ? 'primary' : 'on-primary'}
-						className="text-center"
-					>
-						{content}
-					</AppText>
-				</Animated.View>
-			</GestureDetector>
+					{content}
+				</AppText>
+			</Pressable>
 		</Animated.View>
 	);
 }
