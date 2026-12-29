@@ -21,14 +21,14 @@ import { useNotificationsDependencies } from '../../shared/NotificationsProvider
 const ITEMS = [
 	{
 		setting: 'newItems',
-		icon: 'heart-outline',
+		icon: 'heart',
 		text: 'following',
 		label: 'settings.notifications.followingAdditions',
 		testID: 'following-additions',
 	},
 	{
 		setting: 'newFollowers',
-		icon: 'people-outline',
+		icon: 'people',
 		text: 'newFollowers',
 		label: 'settings.notifications.newFollowers',
 		testID: 'new-followers',
@@ -63,7 +63,7 @@ export function NotificationSettings() {
 	return (
 		<SettingsCategory title={t('settings.titles.notifications')}>
 			<SettingsMenuItem
-				icon="notifications-outline"
+				icon="notifications"
 				label={`${t('settings.notifications.pushNotifications')} (${t(
 					`settings.notifications.system${mayPush ? 'Enabled' : 'Disabled'}`
 				)})`}

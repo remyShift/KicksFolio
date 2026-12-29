@@ -8,6 +8,8 @@ import {
 } from 'react-hook-form';
 import { Keyboard, type TextInputInstance } from 'react-native';
 
+import { useColors } from '../theme/use-colors';
+
 /** What every field to type in needs. `useTextForm` gives most of it. */
 export type TypingProps<Values extends FieldValues> = {
 	ref?: Ref<TextInputInstance>;
@@ -37,6 +39,7 @@ export function useTyping<Values extends FieldValues>({
 	onSubmitEditing,
 }: TypingProps<Values>) {
 	const { field } = useController({ name, control });
+	const colors = useColors();
 	const [isFocused, setIsFocused] = useState(false);
 	const value: string = field.value ?? '';
 
@@ -69,12 +72,12 @@ export function useTyping<Values extends FieldValues>({
 			returnKeyType: onSubmitEditing
 				? ('done' as const)
 				: ('next' as const),
-			placeholderTextColor: '#9CA3AF',
+			placeholderTextColor: colors['ink-faint'],
 		},
 		borderColor: error
-			? 'border-red-500'
+			? 'border-danger'
 			: isFocused
-				? 'border-orange-500'
-				: 'border-gray-200',
+				? 'border-primary'
+				: 'border-line',
 	};
 }

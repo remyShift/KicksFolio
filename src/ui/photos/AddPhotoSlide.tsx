@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { AppText } from '../AppText';
+import { Icon } from '../Icon';
 
 type AddPhotoSlideProps = {
 	width: number;
@@ -15,13 +16,13 @@ export function AddPhotoSlide({ width, onPress }: AddPhotoSlideProps) {
 		<Pressable
 			onPress={onPress}
 			style={{ width }}
-			className="h-full rounded-lg border-2 border-dashed border-gray-400 bg-gray-200 items-center justify-center"
+			className="h-full rounded-lg border-2 border-dashed border-ink-faint bg-fill items-center justify-center"
 			accessibilityRole="button"
 		>
-			<MaterialIcons name="add-a-photo" size={32} color="gray" />
-			<Text className="text-sm text-gray-600 mt-2 font-open-sans">
+			<Icon name="add-photo" size={32} tone="ink-muted" />
+			<AppText tone="ink-soft" className="mt-2">
 				{t('collection.photos.add')}
-			</Text>
+			</AppText>
 		</Pressable>
 	);
 }

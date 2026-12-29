@@ -1,15 +1,17 @@
 import { ReactNode } from 'react';
 
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
-import { Entypo, Ionicons } from '@expo/vector-icons';
+import { AppText, type TextTone } from '../AppText';
+import { Icon, type IconName } from '../Icon';
+import { useColors } from '../theme/use-colors';
 
 interface SettingsMenuItemProps {
-	icon: keyof typeof Ionicons.glyphMap;
+	icon: IconName;
 	label: string;
 	onPress?: () => void;
-	color?: string;
-	textColor?: string;
+	/** Of the text and of the icon. The icon is lighter than a text in ink. */
+	tone?: TextTone;
 	testID?: string;
 	isLoading?: boolean;
 	rightElement?: ReactNode;
@@ -19,12 +21,14 @@ export default function SettingsMenuItem({
 	icon,
 	label,
 	onPress,
-	color = '#666',
-	textColor = 'black',
+	tone = 'ink',
 	testID,
 	isLoading = false,
 	rightElement,
 }: SettingsMenuItemProps) {
+	const colors = useColors();
+	const iconTone = tone === 'ink' ? 'ink-muted' : tone;
+
 	return (
 		<TouchableOpacity
 			className="w-full p-5 bg-background/100 rounded-xl"
@@ -34,27 +38,18 @@ export default function SettingsMenuItem({
 		>
 			<View className="flex-row justify-between items-center">
 				<View className="flex-row items-center gap-4">
-					<Ionicons name={icon} size={24} color={color} />
-					<Text
-						className="font-open-sans-bold text-base"
-						style={{
-							color: textColor,
-						}}
-					>
+					<Icon name={icon} tone={iconTone} />
+					<AppText variant="label" tone={tone}>
 						{label}
-					</Text>
+					</AppText>
 				</View>
 
 				{rightElement ? (
 					rightElement
 				) : isLoading ? (
-					<ActivityIndicator size="small" color={color} />
+					<ActivityIndicator size="small" color={colors[iconTone]} />
 				) : (
-					<Entypo
-						name="chevron-small-right"
-						size={24}
-						color="black"
-					/>
+					<Icon name="open-page" />
 				)}
 			</View>
 		</TouchableOpacity>

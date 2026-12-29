@@ -45,12 +45,11 @@ export function DeleteAccountItem() {
 
 	return (
 		<SettingsMenuItem
-			icon="trash-outline"
+			icon="delete-account"
 			label={t('settings.titles.deleteAccount')}
 			onPress={confirm}
 			isLoading={isPending}
-			color="#dc2626"
-			textColor="#dc2626"
+			tone="danger"
 			testID="delete-account"
 		/>
 	);

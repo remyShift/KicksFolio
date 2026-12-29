@@ -39,11 +39,10 @@ export default function Settings() {
 
 				<View className="gap-3 mt-6 mb-6">
 					<SettingsMenuItem
-						icon="log-out-outline"
+						icon="log-out"
 						label={t('settings.titles.logout')}
 						onPress={signOut}
-						color="#6b7280"
-						textColor="#374151"
+						tone="ink-soft"
 						testID="logout-button"
 					/>
 					<DeleteAccountItem />

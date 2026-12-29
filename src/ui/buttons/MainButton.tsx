@@ -1,7 +1,7 @@
-import { Text } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
+import { AppText } from '../AppText';
 import { usePressScale } from './use-press-scale';
 
 type MainButtonProps = {
@@ -38,13 +38,13 @@ export function MainButton({
 					accessibilityRole="button"
 					accessibilityState={{ disabled: isDisabled }}
 				>
-					<Text
-						className={`font-open-sans-bold text-lg text-center ${
-							isOutlined ? 'text-primary' : 'text-white'
-						}`}
+					<AppText
+						variant="title"
+						tone={isOutlined ? 'primary' : 'on-primary'}
+						className="text-center"
 					>
 						{content}
-					</Text>
+					</AppText>
 				</Animated.View>
 			</GestureDetector>
 		</Animated.View>

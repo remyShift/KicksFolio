@@ -23,8 +23,8 @@ export function IconButton({
 	return (
 		<Pressable
 			className={`p-3 rounded-md flex items-center justify-center ${
-				isTransparent ? 'bg-transparent' : 'bg-white'
-			} ${hasBorder ? 'border border-gray-200' : ''}`}
+				isTransparent ? 'bg-transparent' : 'bg-surface'
+			} ${hasBorder ? 'border border-line' : ''}`}
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityLabel={label}

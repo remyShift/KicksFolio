@@ -26,6 +26,8 @@ export const palettes = {
 		danger: '#EF4444',
 		success: '#69C779',
 		info: '#3B82F6',
+		/** The toast that only tells something. */
+		'info-bright': '#87CEFA',
 		'info-surface': '#EFF6FF',
 		'info-line': '#BFDBFE',
 		'info-ink': '#1D4ED8',
@@ -52,6 +54,7 @@ export const palettes = {
 		danger: '#F87171',
 		success: '#69C779',
 		info: '#60A5FA',
+		'info-bright': '#87CEFA',
 		'info-surface': '#172033',
 		'info-line': '#1E3A5F',
 		'info-ink': '#93C5FD',

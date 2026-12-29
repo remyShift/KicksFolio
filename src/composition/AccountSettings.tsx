@@ -30,7 +30,7 @@ export function AccountSettings() {
 	return (
 		<SettingsCategory title={t('settings.titles.account')}>
 			<SettingsMenuItem
-				icon="person-outline"
+				icon="account"
 				label={t('settings.titles.editProfile')}
 				onPress={() => router.push('/edit-profile')}
 				testID="edit-profile"
@@ -39,7 +39,7 @@ export function AccountSettings() {
 			<Spacer />
 
 			<SettingsMenuItem
-				icon="share-social-outline"
+				icon="share"
 				label={t('settings.titles.socialMedia')}
 				onPress={() => router.push('/social-media')}
 			/>
@@ -47,7 +47,7 @@ export function AccountSettings() {
 			<Spacer />
 
 			<SettingsMenuItem
-				icon="exit-outline"
+				icon="leave"
 				label={t('settings.titles.logout')}
 				onPress={handleLogout}
 				testID="logout"

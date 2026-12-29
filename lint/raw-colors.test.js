@@ -66,6 +66,10 @@ describe('raw colors', () => {
 		['a class of a template', '<View className={`p-2 ${on} bg-white`} />'],
 		['a prop', '<Icon color="black" />'],
 		['a choice in a prop', "<Icon color={isOn ? 'white' : other} />"],
+		[
+			'an object given to a prop',
+			"<Switch trackColor={{ false: 'gray' }} />",
+		],
 		['a style', "const style = { backgroundColor: 'white' };"],
 		['a variable', "const color = 'white';"],
 		['a default', "const Item = ({ textColor = 'black' }) => textColor;"],

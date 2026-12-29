@@ -5,12 +5,12 @@ import {
 	useController,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Image } from 'expo-image';
 
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-
+import { AppText } from '../AppText';
+import { Icon } from '../Icon';
 import { useAskPictures } from '../photos/use-ask-pictures';
 
 type PictureFieldProps<Values extends FieldValues> = {
@@ -42,9 +42,7 @@ export function PictureField<Values extends FieldValues>({
 
 	return (
 		<View className="items-center gap-4">
-			<Text className="font-open-sans-bold text-lg text-gray-900">
-				{label}
-			</Text>
+			<AppText variant="title">{label}</AppText>
 			<Pressable
 				onPress={ask}
 				className="w-[128px] h-[128px] rounded-full bg-primary flex-row items-center justify-center overflow-hidden"
@@ -60,7 +58,7 @@ export function PictureField<Values extends FieldValues>({
 						cachePolicy="memory-disk"
 					/>
 				) : (
-					<MaterialIcons name="add-a-photo" size={32} color="white" />
+					<Icon name="add-photo" size={32} tone="on-primary" />
 				)}
 			</Pressable>
 		</View>

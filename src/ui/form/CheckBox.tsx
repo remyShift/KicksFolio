@@ -15,15 +15,13 @@ export function CheckBox({
 }: CheckBoxProps) {
 	return (
 		<View className="flex-row items-center gap-2">
-			<Text className="font-open-sans-semibold text-md text-gray-900">
-				{label}
-			</Text>
+			<Text className="text-ink">{label}</Text>
 			<Pressable
 				onPress={() => onChange(!isChecked)}
 				className={`w-8 h-8 border-2 rounded-md items-center justify-center ${
 					isChecked
 						? 'bg-primary border-primary'
-						: 'bg-white border-gray-200'
+						: 'bg-surface border-line'
 				}`}
 				accessibilityRole="checkbox"
 				accessibilityLabel={label}
@@ -31,7 +29,7 @@ export function CheckBox({
 				testID={testID}
 			>
 				{isChecked && (
-					<Text className="text-white text-sm font-bold">✓</Text>
+					<Text className="text-on-primary text-sm font-bold">✓</Text>
 				)}
 			</Pressable>
 		</View>

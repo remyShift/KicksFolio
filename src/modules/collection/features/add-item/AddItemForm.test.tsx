@@ -195,7 +195,7 @@ describe('AddItemForm', () => {
 			'Sneaker model must be at least 2 characters long.'
 		);
 		expect(screen.getByTestId('model-input').props.className).toContain(
-			'border-red-500'
+			'border-danger'
 		);
 
 		await fill('size-input', '2');

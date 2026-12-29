@@ -1,6 +1,7 @@
 import type { FieldValues } from 'react-hook-form';
-import { Text, TextInput, type TextInputProps, View } from 'react-native';
+import { TextInput, type TextInputProps, View } from 'react-native';
 
+import { AppText } from '../AppText';
 import { FIELD_HEIGHT, TEXT_AREA_HEIGHT } from './field-margin';
 import { type TypingProps, useTyping } from './use-typing';
 
@@ -43,11 +44,7 @@ export function TextField<Values extends FieldValues>({
 
 	return (
 		<View className="flex flex-col gap-2 w-full">
-			{label && (
-				<Text className="font-open-sans-bold text-lg text-gray-900">
-					{label}
-				</Text>
-			)}
+			{label && <AppText variant="title">{label}</AppText>}
 			<TextInput
 				ref={ref}
 				{...inputProps}
@@ -65,10 +62,10 @@ export function TextField<Values extends FieldValues>({
 				scrollEnabled={scrollEnabled}
 				textAlignVertical={textAlignVertical}
 				style={{ height: multiline ? TEXT_AREA_HEIGHT : FIELD_HEIGHT }}
-				className={`rounded-md p-2 border-2 w-full font-open-sans-semibold ${
+				className={`rounded-md p-2 border-2 w-full ${
 					editable
-						? `bg-white text-gray-900 ${borderColor}`
-						: 'bg-gray-100 text-gray-500 border-gray-200'
+						? `bg-surface text-ink ${borderColor}`
+						: 'bg-surface-muted text-ink-muted border-line'
 				}`}
 				testID={testID && `${testID}-input`}
 			/>

@@ -1,5 +1,7 @@
 import { Pressable, Text } from 'react-native';
 
+import { AppText } from '../AppText';
+
 export function NextButton({
 	onPress,
 	content,
@@ -18,10 +20,10 @@ export function NextButton({
 			disabled={disabled}
 			testID={`${testID}-button`}
 		>
-			<Text className="font-open-sans-bold text-base text-center text-white">
+			<AppText variant="label" tone="on-primary" className="text-center">
 				{content}
-			</Text>
-			<Text className="font-bold text-base text-center text-white">{`>>`}</Text>
+			</AppText>
+			<Text className="font-bold text-base text-center text-on-primary">{`>>`}</Text>
 		</Pressable>
 	);
 }

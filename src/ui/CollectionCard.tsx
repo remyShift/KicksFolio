@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Image } from 'expo-image';
 
-import { OrangeShadow } from './OrangeShadow';
+import { AppText } from './AppText';
+import { Card } from './Card';
 import { NoPicture } from './photos/NoPicture';
 
 const ROWS = [
@@ -27,45 +28,42 @@ export function CollectionCard({
 	const { t } = useTranslation();
 
 	return (
-		<View className="relative">
-			<OrangeShadow />
-			<Pressable
-				className="flex-1 bg-white rounded-md gap-4 p-4 h-full"
-				onPress={onPress}
-				testID="collection-card"
-			>
-				{ROWS.map((row) => (
-					<View
-						key={row[0]}
-						className="flex flex-row items-center gap-1 w-full"
-					>
-						{row.map((index) => {
-							const url = pictureUrls[index];
-							return url ? (
-								<Image
-									key={index}
-									source={{ uri: url }}
-									style={{
-										width: '50%',
-										height: 100,
-										borderRadius: 3,
-									}}
-									contentFit="cover"
-									contentPosition="center"
-									cachePolicy="memory-disk"
-									testID="sneaker-image"
-								/>
-							) : (
-								<NoPicture key={index} />
-							);
-						})}
-					</View>
-				))}
+		<Card
+			className="flex-1 gap-4 p-4 h-full"
+			onPress={onPress}
+			testID="collection-card"
+		>
+			{ROWS.map((row) => (
+				<View
+					key={row[0]}
+					className="flex flex-row items-center gap-1 w-full"
+				>
+					{row.map((index) => {
+						const url = pictureUrls[index];
+						return url ? (
+							<Image
+								key={index}
+								source={{ uri: url }}
+								style={{
+									width: '50%',
+									height: 100,
+									borderRadius: 3,
+								}}
+								contentFit="cover"
+								contentPosition="center"
+								cachePolicy="memory-disk"
+								testID="sneaker-image"
+							/>
+						) : (
+							<NoPicture key={index} />
+						);
+					})}
+				</View>
+			))}
 
-				<Text className="text-primary font-open-sans-bold text-lg">
-					{t('collection.stats.total', { total })}
-				</Text>
-			</Pressable>
-		</View>
+			<AppText variant="title" tone="primary">
+				{t('collection.stats.total', { total })}
+			</AppText>
+		</Card>
 	);
 }

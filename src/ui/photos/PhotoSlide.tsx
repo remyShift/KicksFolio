@@ -3,7 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { Image } from 'expo-image';
 
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Icon } from '../Icon';
 
 type PhotoSlideProps = {
 	uri: string;
@@ -54,11 +54,11 @@ export function PhotoSlide({ uri, label, width, edition }: PhotoSlideProps) {
 			{edition && (
 				<Pressable
 					onPress={askToRemove}
-					className="absolute top-2 left-2 bg-red-500 rounded-full w-8 h-8 items-center justify-center"
+					className="absolute top-2 left-2 bg-danger rounded-full w-8 h-8 items-center justify-center"
 					accessibilityRole="button"
 					accessibilityLabel={t('collection.photos.removeTitle')}
 				>
-					<MaterialIcons name="delete" size={18} color="white" />
+					<Icon name="delete" size={18} tone="on-primary" />
 				</Pressable>
 			)}
 		</View>
