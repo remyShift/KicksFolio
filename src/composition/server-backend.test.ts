@@ -85,8 +85,8 @@ describe('the app on our own server', () => {
 			new Response(JSON.stringify({ token: 'abc' }))
 		);
 
-		expect(await backend.sharedCollections.share('ada', NO_FILTER)).toBe(
-			'https://share.kicksfolio.com/shared.html?token=abc'
-		);
+		expect(
+			await backend.sharedCollections.share('ada', NO_FILTER, 'week')
+		).toBe('https://share.kicksfolio.com/shared.html?token=abc');
 	});
 });

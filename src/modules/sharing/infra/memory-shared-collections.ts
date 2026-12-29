@@ -1,3 +1,4 @@
+import { expiryOf, hasExpired } from '../domain/link-lifetime';
 import {
 	keepShared,
 	type SharedCollection,
@@ -9,18 +10,29 @@ const ADDRESS = 'https://share.test/?token=';
 
 /** `collections` holds everything the accounts own, by account. */
 export function createMemorySharedCollections(
-	collections: Record<string, SharedCollection> = {}
+	collections: Record<string, SharedCollection> = {},
+	now = () => new Date()
 ): SharedCollections {
-	const links: { accountId: string; filters: ShareFilters }[] = [];
+	const links: {
+		accountId: string;
+		filters: ShareFilters;
+		expiresAt: Date | null;
+	}[] = [];
 
 	return {
-		async share(accountId, filters) {
-			const index = links.push({ accountId, filters }) - 1;
+		async share(accountId, filters, lifetime) {
+			const index =
+				links.push({
+					accountId,
+					filters,
+					expiresAt: expiryOf(lifetime, now()),
+				}) - 1;
 			return `${ADDRESS}${index}`;
 		},
 		async open(token) {
 			const link = links[Number(token)];
-			const collection = link && collections[link.accountId];
+			if (!link || hasExpired(link.expiresAt, now())) return null;
+			const collection = collections[link.accountId];
 			if (!collection) return null;
 
 			return {

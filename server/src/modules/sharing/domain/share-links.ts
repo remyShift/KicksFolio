@@ -10,8 +10,13 @@ export type ShareLinks = {
 		token: string;
 		ownerId: string;
 		filters: ShareFilters;
+		/** Null for a permanent link. */
+		expiresAt: Date | null;
 	}): Promise<void>;
-	find(
-		token: string
-	): Promise<{ owner: SharedOwner; filters: ShareFilters } | null>;
+	/** Also gives the ones that have expired. */
+	find(token: string): Promise<{
+		owner: SharedOwner;
+		filters: ShareFilters;
+		expiresAt: Date | null;
+	} | null>;
 };

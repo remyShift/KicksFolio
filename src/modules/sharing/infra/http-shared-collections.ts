@@ -9,11 +9,11 @@ export function createHttpSharedCollections(
 	pageUrl: string
 ): SharedCollections {
 	return {
-		async share(_accountId, filters) {
+		async share(_accountId, filters, lifetime) {
 			const { token } = await server.call<{ token: string }>(
 				'POST',
 				'/v1/share-links',
-				filters
+				{ ...filters, lifetime }
 			);
 			return `${pageUrl}?token=${token}`;
 		},
