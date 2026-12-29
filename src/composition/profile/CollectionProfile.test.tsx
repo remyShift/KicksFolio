@@ -56,10 +56,7 @@ describe('CollectionProfile', () => {
 
 		await fireEvent.press(await screen.findByTestId('share-button'));
 		await fireEvent.press(screen.getByRole('radio', { name: '1 day' }));
-		await fireEvent(
-			screen.getByRole('button', { name: 'Share' }),
-			'touchEnd'
-		);
+		await fireEvent.press(screen.getByRole('button', { name: 'Share' }));
 
 		expect(share).toHaveBeenCalledWith(
 			ME.id,
