@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+	AppState,
+	Linking,
+	Pressable,
+	StyleSheet,
+	Text,
+	View,
+} from 'react-native';
 
 import { type BarcodeType, Camera, CameraView } from 'expo-camera';
 
@@ -43,6 +50,15 @@ export function BarcodeSearch({
 		Camera.requestCameraPermissionsAsync().then(({ granted }) =>
 			setIsAllowed(granted)
 		);
+
+		// It may have been allowed in the settings of the phone since.
+		const subscription = AppState.addEventListener('change', (state) => {
+			if (state !== 'active') return;
+			void Camera.getCameraPermissionsAsync().then(({ granted }) => {
+				if (granted) setIsAllowed(true);
+			});
+		});
+		return () => subscription.remove();
 	}, []);
 
 	return (
@@ -70,9 +86,20 @@ function NoCamera({ isRefused }: { isRefused: boolean }) {
 				)}
 			</AppText>
 			{isRefused && (
-				<AppText variant="label-small" className="text-center px-6">
-					{t('collection.modal.barcode.enablePermission')}
-				</AppText>
+				<>
+					<AppText variant="label-small" className="text-center px-6">
+						{t('collection.modal.barcode.enablePermission')}
+					</AppText>
+					<Pressable
+						className="bg-primary rounded-md p-3"
+						onPress={() => void Linking.openSettings()}
+						accessibilityRole="button"
+					>
+						<AppText variant="label" tone="on-primary">
+							{t('collection.modal.barcode.openSettings')}
+						</AppText>
+					</Pressable>
+				</>
 			)}
 		</View>
 	);

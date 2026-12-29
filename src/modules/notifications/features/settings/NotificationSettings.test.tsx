@@ -113,6 +113,19 @@ describe('NotificationSettings', () => {
 		});
 	});
 
+	it.each([
+		['off while the phone refuses them', false, 'OFF'],
+		['on once the phone allows them', true, 'ON'],
+	])('shows the notifications %s', async (_, mayPush, shown) => {
+		await setup({ mayPush });
+
+		for (const name of ['following-additions', 'new-followers']) {
+			expect(
+				within(screen.getByTestId(name)).getByRole('button')
+			).toHaveAccessibilityValue({ text: shown });
+		}
+	});
+
 	it('opens the settings of the phone', async () => {
 		const openSettings = jest
 			.spyOn(Linking, 'openSettings')

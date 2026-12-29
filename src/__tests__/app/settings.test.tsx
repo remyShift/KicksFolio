@@ -1,4 +1,6 @@
-import { screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+
+import { fireEvent, screen } from '@testing-library/react-native';
 
 import Settings from '@/app/(app)/settings';
 
@@ -42,6 +44,19 @@ describe('Settings', () => {
 
 		const settingsContent = screen.getByTestId('settings-content');
 		expect(settingsContent).toBeOnTheScreen();
+	});
+
+	it('should offer to sign out once, and ask before doing it', async () => {
+		const alert = jest.spyOn(Alert, 'alert').mockImplementation();
+		await renderInApp(<Settings />);
+
+		await fireEvent.press(screen.getByText('Logout'));
+
+		expect(alert).toHaveBeenCalledWith(
+			'Logout',
+			'Are you sure you want to logout ?',
+			expect.anything()
+		);
 	});
 
 	it('should render account settings section', async () => {

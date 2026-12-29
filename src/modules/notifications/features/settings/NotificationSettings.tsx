@@ -88,7 +88,9 @@ export function NotificationSettings() {
 						<Toggle
 							leftValue="OFF"
 							rightValue="ON"
-							currentValue={settings[setting] ? 'ON' : 'OFF'}
+							currentValue={
+								mayPush && settings[setting] ? 'ON' : 'OFF'
+							}
 							onToggle={(value) =>
 								mayPush
 									? change({

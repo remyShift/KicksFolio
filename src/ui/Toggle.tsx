@@ -50,6 +50,8 @@ export default function Toggle<T extends string>({
 			<Pressable
 				className={`w-24 h-8 rounded-full bg-fill relative flex-row items-center justify-between ${px ? `px-${px}` : 'px-4'}`}
 				onPress={handlePress}
+				accessibilityRole="button"
+				accessibilityValue={{ text: currentValue }}
 			>
 				<AppText
 					variant="label-tiny"

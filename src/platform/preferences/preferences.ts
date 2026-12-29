@@ -8,10 +8,14 @@ import i18n from '@/locales/i18n';
 export type Language = 'en' | 'fr';
 export type Currency = 'USD' | 'EUR';
 
+export type DisplayMode = 'cards' | 'list';
+
 export type Preferences = {
 	language: Language;
 	sizeUnit: SizeUnit;
 	currency: Currency;
+	/** How my collection, my wishlist and other collections are shown. */
+	displayMode: DisplayMode;
 };
 type Name = keyof Preferences;
 
@@ -19,12 +23,14 @@ const CHOICES: { [N in Name]: readonly Preferences[N][] } = {
 	language: ['en', 'fr'],
 	sizeUnit: ['US', 'EU'],
 	currency: ['USD', 'EUR'],
+	displayMode: ['cards', 'list'],
 };
 
 const STORAGE_KEYS: Record<Name, string> = {
 	language: 'app_language',
 	sizeUnit: 'app_size_unit',
 	currency: 'app_currency',
+	displayMode: 'app_display_mode',
 };
 
 /** How this device shows things. The backend knows nothing of it. */
@@ -32,6 +38,7 @@ export const usePreferences = create<Preferences>(() => ({
 	language: 'en',
 	sizeUnit: 'US',
 	currency: 'USD',
+	displayMode: 'cards',
 }));
 
 /**
@@ -50,8 +57,11 @@ export async function loadPreferences(deviceLanguage: string) {
 		readOrStore('currency', isFrench ? 'EUR' : 'USD'),
 	]);
 
+	const displayMode =
+		(await read('displayMode').catch(() => null)) ?? 'cards';
+
 	await i18n.changeLanguage(language);
-	usePreferences.setState({ language, sizeUnit, currency });
+	usePreferences.setState({ language, sizeUnit, currency, displayMode });
 }
 
 export async function setPreference<N extends Name>(

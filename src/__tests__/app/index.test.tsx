@@ -97,6 +97,23 @@ describe('Index', () => {
 			expect(useSheet.getState().step !== null).toBe(isOpen);
 		});
 
+		it('does not come back the next time the app opens', async () => {
+			const items = createMemoryItems([]);
+			const { unmount } = await renderInApp(<Index />, { items });
+			await act(async () => {
+				await jest.runAllTimersAsync();
+			});
+			await act(async () => useSheet.getState().close());
+			await unmount();
+
+			await renderInApp(<Index />, { items });
+			await act(async () => {
+				await jest.runAllTimersAsync();
+			});
+
+			expect(useSheet.getState().step).toBeNull();
+		});
+
 		it('stays closed once closed', async () => {
 			await renderInApp(<Index />, { items: createMemoryItems([]) });
 			await act(async () => {

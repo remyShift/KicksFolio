@@ -21,7 +21,6 @@ import {
 	type ItemSort,
 	sortItems,
 } from '../../domain/item-list';
-import { useDisplayMode } from '../../shared/display-mode';
 import { ItemRow } from './ItemRow';
 import { ListControls } from './ListControls';
 
@@ -71,7 +70,7 @@ export function ItemsView({
 		[chosen, currentUnit]
 	);
 
-	const isList = useDisplayMode(({ mode }) => mode) === 'list';
+	const isList = usePreferences(({ displayMode }) => displayMode) === 'list';
 
 	const list = useMemo(
 		() =>

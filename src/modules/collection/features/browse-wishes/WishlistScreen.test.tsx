@@ -3,10 +3,10 @@ import { Alert } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import i18n from '@/locales/i18n';
+import { usePreferences } from '@/platform/preferences/preferences';
 
 import { createMemoryWishes } from '../../infra/memory-wishes';
 import { KAYANO, SAMBA } from '../../infra/wish-repository.contract';
-import { useDisplayMode } from '../../shared/display-mode';
 import {
 	ACCOUNT_ID,
 	renderInCollection,
@@ -17,7 +17,8 @@ jest.mock('@shopify/flash-list', () => ({
 	FlashList: jest.requireActual('react-native').FlatList,
 }));
 
-const showAs = (mode: 'cards' | 'list') => useDisplayMode.setState({ mode });
+const showAs = (mode: 'cards' | 'list') =>
+	usePreferences.setState({ displayMode: mode });
 
 const onOpen = jest.fn();
 

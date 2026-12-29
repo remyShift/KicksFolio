@@ -13,12 +13,12 @@ import { palettes } from '@/ui/theme/tokens';
 
 import type { Item } from '../../domain/item';
 import { AIR_MAX, anItem, JORDAN, PEGASUS } from '../../domain/item.fixtures';
-import { useDisplayMode } from '../../shared/display-mode';
 import { ItemsView } from './ItemsView';
 
 // The setup file replaces them.
 
-const showAs = (mode: 'cards' | 'list') => useDisplayMode.setState({ mode });
+const showAs = (mode: 'cards' | 'list') =>
+	usePreferences.setState({ displayMode: mode });
 
 const ALL = [JORDAN, PEGASUS, AIR_MAX];
 
