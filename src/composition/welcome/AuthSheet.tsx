@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { router } from 'expo-router';
 
@@ -22,6 +23,7 @@ type AuthSheetProps = {
 /** Asks how to sign in or sign up: with Google, Apple or an email. */
 export function AuthSheet({ purpose, isOpen, onClose }: AuthSheetProps) {
 	const { t } = useTranslation();
+	const { bottom } = useSafeAreaInsets();
 
 	const continueWithEmail = () => {
 		onClose();
@@ -29,8 +31,8 @@ export function AuthSheet({ purpose, isOpen, onClose }: AuthSheetProps) {
 	};
 
 	return (
-		<BottomSheet isOpen={isOpen} onClose={onClose} coverage={0.4}>
-			<View className="px-2 py-5 flex-1">
+		<BottomSheet isOpen={isOpen} onClose={onClose}>
+			<View className="px-2 pt-5" style={{ paddingBottom: bottom + 20 }}>
 				<Text className="text-2xl font-bold text-gray-900 mb-8 text-center">
 					{t(`auth.titles.${purpose}`)}
 				</Text>

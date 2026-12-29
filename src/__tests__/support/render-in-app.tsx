@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
 import { render } from '@testing-library/react-native';
 
 import { AccountProvider } from '@/modules/account';
@@ -32,6 +34,12 @@ export const ME = {
 	isInstagramVisible: true,
 } as const;
 
+/** A phone with a home indicator. */
+const PHONE = {
+	frame: { x: 0, y: 0, width: 390, height: 844 },
+	insets: { top: 47, right: 0, bottom: 34, left: 0 },
+};
+
 type Dependencies = {
 	items?: ReturnType<typeof createMemoryItems>;
 	sharedCollections?: ReturnType<typeof createMemorySharedCollections>;
@@ -57,32 +65,34 @@ export function appWrapper({
 
 	return function Wrapper({ children }: { children: ReactNode }) {
 		return (
-			<Collection>
-				<AccountProvider
-					accounts={accounts}
-					profiles={profiles}
-					sessions={sessions}
-				>
-					<SharingProvider
-						accountId={ACCOUNT_ID}
-						sharedCollections={sharedCollections}
+			<SafeAreaProvider initialMetrics={PHONE}>
+				<Collection>
+					<AccountProvider
+						accounts={accounts}
+						profiles={profiles}
+						sessions={sessions}
 					>
-						<SocialProvider
+						<SharingProvider
 							accountId={ACCOUNT_ID}
-							collectors={collectors}
+							sharedCollections={sharedCollections}
 						>
-							<NotificationsProvider
+							<SocialProvider
 								accountId={ACCOUNT_ID}
-								notifications={notifications}
+								collectors={collectors}
 							>
-								<CatalogProvider search={search}>
-									{children}
-								</CatalogProvider>
-							</NotificationsProvider>
-						</SocialProvider>
-					</SharingProvider>
-				</AccountProvider>
-			</Collection>
+								<NotificationsProvider
+									accountId={ACCOUNT_ID}
+									notifications={notifications}
+								>
+									<CatalogProvider search={search}>
+										{children}
+									</CatalogProvider>
+								</NotificationsProvider>
+							</SocialProvider>
+						</SharingProvider>
+					</AccountProvider>
+				</Collection>
+			</SafeAreaProvider>
 		);
 	};
 }

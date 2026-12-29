@@ -53,4 +53,17 @@ describe('WelcomeScreen', () => {
 			screen.getByText('Sign Up')
 		);
 	});
+
+	it.each(['Sign Up', 'Login'])(
+		'should keep the email within reach on a small phone after %s',
+		async (button) => {
+			await renderInApp(<WelcomeScreen />);
+
+			await fireEvent(screen.getByText(button), 'touchEnd');
+
+			expect(screen.getByTestId('sheet-scroll')).toContainElement(
+				screen.getByText('Continue with Email')
+			);
+		}
+	);
 });
