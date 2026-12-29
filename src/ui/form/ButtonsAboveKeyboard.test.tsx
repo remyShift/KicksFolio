@@ -15,10 +15,11 @@ describe('ButtonsAboveKeyboard', () => {
 			</ButtonsAboveKeyboard>
 		);
 
-		const { top, height } = StyleSheet.flatten(
+		const { bottom, height } = StyleSheet.flatten(
 			screen.getByTestId('behind-keyboard-bar').props.style
 		);
-		expect(top).toBe('100%');
 		expect(height).toBeGreaterThanOrEqual(KEYBOARD_BAR_HEIGHT);
+		// All of it is under the buttons and their margin.
+		expect(bottom).toBe(-Number(height));
 	});
 });

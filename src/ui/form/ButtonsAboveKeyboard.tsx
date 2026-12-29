@@ -21,7 +21,10 @@ export function ButtonsAboveKeyboard({ children }: { children: ReactNode }) {
 				{children}
 				<View
 					className="absolute left-0 right-0 bg-background"
-					style={{ top: '100%', height: KEYBOARD_BAR_HEIGHT }}
+					style={{
+						bottom: -KEYBOARD_BAR_HEIGHT,
+						height: KEYBOARD_BAR_HEIGHT,
+					}}
 					testID="behind-keyboard-bar"
 				/>
 			</View>
