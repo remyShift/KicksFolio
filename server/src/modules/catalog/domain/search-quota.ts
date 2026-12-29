@@ -33,7 +33,8 @@ export function dailyQuota(countWithin: CountWithin): MaySearch {
 }
 
 export type SearchWarning = {
-	level: 'running_low' | 'used_up';
+	/** `used_up` is our own limit, `source_empty` is what the source itself says. */
+	level: 'running_low' | 'used_up' | 'source_empty';
 	/** Over the last 31 days. */
 	searches: number;
 };
@@ -87,7 +88,7 @@ export function withinMonthlyQuota(
 				error instanceof BusinessError &&
 				error.reason === 'searches_used_up'
 			) {
-				await warn({ level: 'used_up', searches });
+				await warn({ level: 'source_empty', searches });
 			}
 			throw error;
 		}

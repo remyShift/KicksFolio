@@ -10,13 +10,27 @@ const LABEL = 'search-limit';
 const TITLES: Record<SearchWarning['level'], string> = {
 	running_low: 'The searches of the month are running low',
 	used_up: 'The searches of the month are used up',
+	source_empty: 'pckt.sh has no more credits',
 };
+
+const ONLY_CATALOG =
+	'Only the sneakers already in the catalogue are found. The others are added by hand.';
 
 const EFFECTS: Record<SearchWarning['level'], string> = {
 	running_low:
 		'Nothing changes for the users yet. Once they are used up, only the sneakers already in the catalogue will be found.',
-	used_up:
-		'Only the sneakers already in the catalogue are found. The others are added by hand.',
+	used_up: ONLY_CATALOG,
+	source_empty: ONLY_CATALOG,
+};
+
+const OUR_LIMIT =
+	'They come back by themselves as the oldest ones leave the 31 days. To get more now, see the credits left on https://pckt.sh/ and the limit in `server/src/modules/catalog/domain/search-quota.ts`.';
+
+const WHAT_TO_DO: Record<SearchWarning['level'], string> = {
+	running_low: OUR_LIMIT,
+	used_up: OUR_LIMIT,
+	source_empty:
+		'They come back when pckt.sh gives the credits of the next month, or once some are bought on https://pckt.sh/. Something else may be using the key if we made few searches.',
 };
 
 /** Opens an issue that everyone can read, unless the same one is still open. */
@@ -30,7 +44,7 @@ export function openSearchLimitIssue(issues: Issues): WarnOwner {
 			body: [
 				`${searches} of ${MONTHLY_SEARCHES} searches made over the last 31 days.`,
 				EFFECTS[level],
-				'They come back by themselves as the oldest ones leave the 31 days. To get more now, see the credits left on https://pckt.sh/ and the limit in `server/src/modules/catalog/domain/search-quota.ts`.',
+				WHAT_TO_DO[level],
 				'Opened by the server. Close it once handled: another one opens if it happens again.',
 			].join('\n\n'),
 			labels: [LABEL],
