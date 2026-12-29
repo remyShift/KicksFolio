@@ -77,8 +77,9 @@ describe('wishing a reference without a picture', () => {
 	it('finds its picture, its SKU and its description by its name', async () => {
 		source.byName.mockResolvedValue([
 			{ ...RUNNER, model: 'Test Runner 1 Low', sku: 'OTHER-001' },
-			RUNNER,
+			{ ...RUNNER, description: null },
 		]);
+		source.bySku.mockResolvedValue({ ...RUNNER, barcodes: [] });
 		const id = await given({ model: 'test  runner 1' });
 
 		expect(await wished(id)).toMatchObject({
