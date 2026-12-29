@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import { useSheet } from '@/composition/item-sheet/sheet';
 import { pictureUrls, useItems } from '@/modules/collection';
 import { FollowedFeed } from '@/modules/social';
+import { TAB_BUTTON_OVERHANG } from '@/ui/buttons/TabAddButton';
 import { CollectionCard } from '@/ui/CollectionCard';
 import { PageTitle } from '@/ui/PageTitle';
 import { Title } from '@/ui/Title';
@@ -30,7 +31,11 @@ export default function Index() {
 
 	return (
 		<View className="flex-1 bg-background">
-			<ScrollView className="flex-1 mt-12">
+			<ScrollView
+				className="flex-1 mt-12"
+				contentContainerStyle={{ paddingBottom: TAB_BUTTON_OVERHANG }}
+				testID="home"
+			>
 				{/* The tall letters of the title would be cut at the very top. */}
 				<View className="flex-1 gap-8 pt-4">
 					<PageTitle content="KicksFolio" />

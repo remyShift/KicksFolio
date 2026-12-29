@@ -42,7 +42,7 @@ export function ConditionBar({ condition, isDeadstock }: ConditionBarProps) {
 					</View>
 
 					{condition < 9 && (
-						<Text className="font-open-sans-bold text-sm text-fill-strong relative right-11">
+						<Text className="font-open-sans-bold text-sm text-ink-muted relative right-11">
 							{t('collection.details.wear')}
 						</Text>
 					)}

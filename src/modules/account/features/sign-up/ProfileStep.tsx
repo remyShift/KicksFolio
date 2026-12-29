@@ -52,6 +52,7 @@ export function ProfileStep({ onSignedUp, onBack }: ProfileStepProps) {
 			title={t('auth.titles.signup')}
 			onBack={onBack}
 			error={error}
+			hasLegalLinks
 		>
 			<PictureField
 				name="pictureUri"

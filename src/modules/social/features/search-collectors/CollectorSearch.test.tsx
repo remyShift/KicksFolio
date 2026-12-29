@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { Collector } from '../../domain/collector';
@@ -114,6 +116,20 @@ describe('CollectorSearch', () => {
 		await fireEvent(list, 'endReached');
 		await answer();
 		expect(search).toHaveBeenCalledTimes(2);
+	});
+
+	it('aligns the names, with a picture or without', async () => {
+		await setup();
+		const pictureWidth = () =>
+			StyleSheet.flatten(
+				screen.getByTestId('collector-picture').props.style
+			).width;
+
+		await type('alice');
+		const withPicture = pictureWidth();
+		await type('bob');
+
+		expect(pictureWidth()).toBe(withPicture);
 	});
 
 	it('marks who I follow', async () => {

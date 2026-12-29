@@ -26,6 +26,31 @@ describe('ItemDetails', () => {
 		}
 	});
 
+	it('writes what is worn in a color that can be read', async () => {
+		await render(<ItemDetails item={anItem({ condition: 5 })} />);
+
+		expect(screen.getByText('WEAR').props.className).toContain(
+			'text-ink-muted'
+		);
+	});
+
+	it('keeps the status on one line, smaller on a narrow phone', async () => {
+		await render(<ItemDetails item={anItem({ status: 'stocking' })} />);
+
+		expect(screen.getByText('STOCKING').props).toMatchObject({
+			numberOfLines: 1,
+			adjustsFontSizeToFit: true,
+		});
+	});
+
+	it('puts the SKU under the brand when they do not fit on one line', async () => {
+		await render(<ItemDetails item={JORDAN} />);
+
+		expect(screen.getByTestId('item-brand').props.className).toContain(
+			'flex-wrap'
+		);
+	});
+
 	it('shows the description without its HTML tags', async () => {
 		await render(
 			<ItemDetails

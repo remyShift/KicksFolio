@@ -52,7 +52,10 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 							? `${reference.model} - WMNS`
 							: reference.model}
 					</AppText>
-					<View className="flex-row items-center gap-2">
+					<View
+						className="flex-row flex-wrap items-center gap-x-2"
+						testID="item-brand"
+					>
 						<AppText variant="choice">
 							{reference.brand?.name.toUpperCase() ??
 								t('ui.labels.unknownBrand')}
@@ -133,7 +136,12 @@ function Fact({ name, value, isLast = false }: FactProps) {
 			className={`flex-col items-center p-2 gap-1 w-1/3 ${isLast ? '' : 'border-r-2 border-line'}`}
 		>
 			<AppText className="text-center">{name}</AppText>
-			<AppText variant="title" className="text-center w-4/5">
+			<AppText
+				variant="title"
+				className="text-center w-full"
+				numberOfLines={1}
+				adjustsFontSizeToFit
+			>
 				{value}
 			</AppText>
 		</View>

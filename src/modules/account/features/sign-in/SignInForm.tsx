@@ -45,6 +45,7 @@ export function SignInForm({
 			title={t('auth.titles.login')}
 			onBack={onBack}
 			error={error}
+			hasLegalLinks
 		>
 			<TextField
 				{...field('email')}

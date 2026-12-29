@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { AppText } from '@/ui/AppText';
 import { MainButton } from '@/ui/buttons/MainButton';
@@ -19,7 +19,11 @@ export function WaysToAdd({ onSku, onBarcode, onManually }: WaysToAddProps) {
 	] as const;
 
 	return (
-		<View className="flex-1 justify-center items-center gap-8">
+		<ScrollView
+			contentContainerClassName="grow justify-center items-center gap-8"
+			alwaysBounceVertical={false}
+			testID="ways-scroll"
+		>
 			<Text className="font-actonia text-primary text-4xl text-center">
 				{t('collection.modal.titles.add')}
 			</Text>
@@ -42,6 +46,6 @@ export function WaysToAdd({ onSku, onBarcode, onManually }: WaysToAddProps) {
 					</View>
 				))}
 			</View>
-		</View>
+		</ScrollView>
 	);
 }

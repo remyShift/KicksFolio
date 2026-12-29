@@ -52,6 +52,17 @@ describe('FollowButton', () => {
 		expect(screen.getByText('0 followers')).toBeOnTheScreen();
 	});
 
+	it('can be read once I follow', async () => {
+		const collectors = createMemoryCollectors([ALICE]);
+		await collectors.follow(ACCOUNT_ID, ALICE.id);
+		await setup(collectors);
+
+		// White on gray looked switched off.
+		expect((await screen.findByText('Unfollow')).props.className).toContain(
+			'text-primary'
+		);
+	});
+
 	it('says so when it fails, and changes nothing', async () => {
 		await setup({
 			...createMemoryCollectors([ALICE]),

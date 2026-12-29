@@ -22,7 +22,15 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 	const { t } = useTranslation();
 
 	return (
-		<View className="flex-1 gap-4">
+		<ScrollView
+			// The next wish starts from the top.
+			key={reference.id}
+			className="flex-1"
+			// Only a small phone, or large text, has something to scroll.
+			alwaysBounceVertical={false}
+			contentContainerClassName="grow gap-4"
+			testID="wish-scroll"
+		>
 			<PhotoCarousel
 				photos={
 					reference.imageUrl
@@ -39,7 +47,10 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 							? `${reference.model} - WMNS`
 							: reference.model}
 					</AppText>
-					<View className="flex-row items-center gap-2">
+					<View
+						className="flex-row flex-wrap items-center gap-x-2"
+						testID="wish-brand"
+					>
 						<AppText variant="choice">
 							{reference.brand?.name.toUpperCase() ??
 								t('ui.labels.unknownBrand')}
@@ -57,16 +68,15 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 			</View>
 
 			<View
-				// Smaller on a small phone, where the arrows would cover it.
-				style={{ maxHeight: 250 }}
+				// Smaller on a small phone, down to a few lines.
+				style={{ minHeight: 100, maxHeight: 250 }}
 				className="flex-1 bg-surface/60 rounded-md p-2 mt-2"
 			>
 				<Text className="font-open-sans-bold text-ink">
 					{t('collection.fields.description')}
 				</Text>
-				{/* The next wish starts from the top of its description. */}
 				<ScrollView
-					key={reference.id}
+					nestedScrollEnabled
 					style={{
 						flex: 1,
 						backgroundColor: colors.surface,
@@ -81,6 +91,6 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 					</AppText>
 				</ScrollView>
 			</View>
-		</View>
+		</ScrollView>
 	);
 }

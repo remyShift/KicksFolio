@@ -37,6 +37,7 @@ export function AskResetLinkForm({ onSent, onBack }: AskResetLinkFormProps) {
 			title={t('auth.titles.forgotPassword')}
 			onBack={onBack}
 			error={error}
+			hasLegalLinks
 		>
 			<TextField
 				{...field('email')}
