@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { AppText } from '@/ui/AppText';
 import { MainButton } from '@/ui/buttons/MainButton';
 import { PageTitle } from '@/ui/PageTitle';
 
@@ -30,9 +31,9 @@ export default function WelcomeScreen() {
 				<SlideIn>
 					<View className="items-center gap-8 mt-20">
 						<PageTitle content={t('auth.titles.welcome')} />
-						<Text className="text-gray-900 font-open-sans-bold text-lg text-center px-12">
+						<AppText variant="title" className="text-center px-12">
 							{t('auth.welcome.subtitle')}
-						</Text>
+						</AppText>
 					</View>
 				</SlideIn>
 

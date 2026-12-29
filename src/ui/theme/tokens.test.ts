@@ -31,6 +31,47 @@ describe('palettes', () => {
 		}
 	);
 
+	// 3 is what WCAG AA asks of a button.
+	it.each(Object.entries(palettes))(
+		'sets the Apple button apart from what is behind it in %s',
+		(_, palette) => {
+			expect(contrast(palette.apple, palette.background)).toBeGreaterThan(
+				3
+			);
+			expect(
+				contrast(palette['on-apple'], palette.apple)
+			).toBeGreaterThan(4.5);
+		}
+	);
+
+	// The buttons under a swiped row.
+	it.each(['danger', 'info'] as const)(
+		'keeps the white text on %s as readable in dark as in light',
+		(name) => {
+			const { light, dark } = palettes;
+			expect(
+				contrast(dark['on-primary'], dark[name])
+			).toBeGreaterThanOrEqual(
+				contrast(light['on-primary'], light[name])
+			);
+			// 3 is what WCAG AA asks of an icon.
+			expect(contrast(dark[name], dark.surface)).toBeGreaterThan(3);
+		}
+	);
+
+	// The red that fills a button is too light for a text on the background.
+	it.each(Object.entries(palettes))(
+		'has a red for the texts that reads better than the one of the buttons in %s',
+		(_, palette) => {
+			const onBackground = (color: string) =>
+				contrast(color, palette.background);
+			expect(onBackground(palette['danger-ink'])).toBeGreaterThan(4);
+			expect(onBackground(palette['danger-ink'])).toBeGreaterThanOrEqual(
+				onBackground(palette.danger)
+			);
+		}
+	);
+
 	// 4.5 is what WCAG AA asks of a text.
 	it.each(['ink', 'ink-soft', 'ink-muted'] as const)(
 		'keeps %s readable in dark',

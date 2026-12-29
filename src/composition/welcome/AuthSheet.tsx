@@ -33,7 +33,7 @@ export function AuthSheet({ purpose, isOpen, onClose }: AuthSheetProps) {
 	return (
 		<BottomSheet isOpen={isOpen} onClose={onClose}>
 			<View className="px-2 pt-5" style={{ paddingBottom: bottom + 20 }}>
-				<Text className="text-2xl font-bold text-gray-900 mb-8 text-center">
+				<Text className="text-2xl font-bold text-ink mb-8 text-center">
 					{t(`auth.titles.${purpose}`)}
 				</Text>
 
@@ -45,11 +45,11 @@ export function AuthSheet({ purpose, isOpen, onClose }: AuthSheetProps) {
 				</View>
 
 				<View className="flex-row items-center gap-4 mb-6">
-					<View className="flex-1 h-px bg-gray-300" />
-					<Text className="text-gray-500 text-sm">
+					<View className="flex-1 h-px bg-fill-strong" />
+					<Text className="text-ink-muted text-sm">
 						{t('auth.oauth.orContinueWith')}
 					</Text>
-					<View className="flex-1 h-px bg-gray-300" />
+					<View className="flex-1 h-px bg-fill-strong" />
 				</View>
 
 				<Pressable onPress={continueWithEmail}>

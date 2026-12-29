@@ -1,10 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import Feather from '@expo/vector-icons/Feather';
-import Ionicons from '@expo/vector-icons/Ionicons';
-
 import { IconButton } from '@/ui/buttons/IconButton';
+import { Icon } from '@/ui/Icon';
 
 type SheetFooterProps = {
 	onPrevious: () => void;
@@ -25,7 +23,7 @@ export function SheetFooter({ onPrevious, onNext, onEdit }: SheetFooterProps) {
 					hasBorder
 					testID="back-button"
 				>
-					<Ionicons name="arrow-back" size={24} color="black" />
+					<Icon name="back" />
 				</IconButton>
 				{onEdit && (
 					<IconButton
@@ -33,7 +31,7 @@ export function SheetFooter({ onPrevious, onNext, onEdit }: SheetFooterProps) {
 						onPress={onEdit}
 						testID="edit-button"
 					>
-						<Feather name="edit" size={20} color="black" />
+						<Icon name="edit-item" size={20} />
 					</IconButton>
 				)}
 			</View>
@@ -44,7 +42,7 @@ export function SheetFooter({ onPrevious, onNext, onEdit }: SheetFooterProps) {
 				hasBorder
 				testID="next-sneaker-button"
 			>
-				<Ionicons name="arrow-forward" size={24} color="black" />
+				<Icon name="next" />
 			</IconButton>
 		</View>
 	);

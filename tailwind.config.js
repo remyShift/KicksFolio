@@ -29,17 +29,27 @@ module.exports = {
 	content: ['./src/styles/global.css', './src/**/*.{js,jsx,ts,tsx}'],
 	presets: [require('nativewind/preset')],
 	theme: {
-		extend: {
-			colors: mapValues(
+		// In place of those of Tailwind, not next to them.
+		colors: {
+			transparent: 'transparent',
+			current: 'currentColor',
+			...mapValues(
 				palettes.light,
 				(_, name) => `rgb(var(--color-${name}) / <alpha-value>)`
 			),
+		},
+		extend: {
 			fontFamily: mapValues(fonts, (file) => [file, 'sans-serif']),
 		},
 	},
 	plugins: [
 		plugin(({ addBase }) =>
-			addBase({ ':root': toVariables(palettes.light) })
+			addBase({
+				':root': toVariables(palettes.light),
+				'@media (prefers-color-scheme: dark)': {
+					':root': toVariables(palettes.dark),
+				},
+			})
 		),
 	],
 };

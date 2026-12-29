@@ -3,11 +3,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Tabs } from 'expo-router';
 
-import Feather from '@expo/vector-icons/Feather';
-import Ionicons from '@expo/vector-icons/Ionicons';
-
 import { useSheet } from '@/composition/item-sheet/sheet';
 import { TabAddButton } from '@/ui/buttons/TabAddButton';
+import { Icon } from '@/ui/Icon';
+import { useColors } from '@/ui/theme/use-colors';
 
 export const unstable_settings = {
 	anchor: '(home)',
@@ -16,6 +15,7 @@ export const unstable_settings = {
 export default function TabLayout() {
 	const { t } = useTranslation();
 	const openSheet = useSheet(({ open }) => open);
+	const colors = useColors();
 	const insets = useSafeAreaInsets();
 
 	const handleAddPress = () => openSheet({ name: 'barcode' });
@@ -24,16 +24,13 @@ export default function TabLayout() {
 		<Tabs
 			screenOptions={{
 				headerShown: false,
-				tabBarActiveTintColor: '#F27329',
+				tabBarActiveTintColor: colors.primary,
 				tabBarShowLabel: true,
 				tabBarStyle: {
 					height: 85,
 					paddingTop: 5,
 					paddingBottom: insets.bottom || 10,
 					paddingHorizontal: 15,
-				},
-				sceneStyle: {
-					backgroundColor: '#F8FAFC',
 				},
 			}}
 		>
@@ -42,11 +39,7 @@ export default function TabLayout() {
 				options={{
 					title: t('navigation.navbar.home'),
 					tabBarIcon: ({ color }) => (
-						<Ionicons
-							name="home-outline"
-							size={25}
-							color={color as string}
-						/>
+						<Icon name="home" size={25} color={color as string} />
 					),
 				}}
 			/>
@@ -55,8 +48,8 @@ export default function TabLayout() {
 				options={{
 					title: t('navigation.navbar.search'),
 					tabBarIcon: ({ color }) => (
-						<Feather
-							name="search"
+						<Icon
+							name="find-collectors"
 							size={25}
 							color={color as string}
 						/>
@@ -82,11 +75,7 @@ export default function TabLayout() {
 				options={{
 					title: t('navigation.navbar.wishlist'),
 					tabBarIcon: ({ color }) => (
-						<Feather
-							name="heart"
-							size={25}
-							color={color as string}
-						/>
+						<Icon name="wish" size={25} color={color as string} />
 					),
 				}}
 			/>
@@ -95,8 +84,8 @@ export default function TabLayout() {
 				options={{
 					title: t('navigation.navbar.profile'),
 					tabBarIcon: ({ color }) => (
-						<Feather
-							name="user"
+						<Icon
+							name="collector"
 							size={25}
 							color={color as string}
 						/>

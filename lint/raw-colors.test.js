@@ -1,13 +1,9 @@
 import { Linter } from 'eslint';
-import { existsSync } from 'node:fs';
 import tseslint from 'typescript-eslint';
 
-import { FILES_WITH_RAW_COLORS } from './files-with-raw-colors';
 import rawColors, { findRawColor } from './raw-colors';
 
-const LISTED = FILES_WITH_RAW_COLORS[0];
-
-/** What the rule says of `code`, in a file that is not in the list. */
+/** What the rule says of `code`. */
 const lint = (code, file = 'src/ui/New.tsx') =>
 	new Linter()
 		.verify(
@@ -33,6 +29,7 @@ describe('raw colors', () => {
 		['#F27329', '#F27329'],
 		['#FF6B3580', '#FF6B3580'],
 		['bg-[#fff]', '#fff'],
+		['p-2 bg-[white]', 'bg-[white]'],
 		['4px 6px 0px 0px #F27329', '#F27329'],
 		['shadow-[4px_6px_0px_0px_#F27329]', '#F27329'],
 		['linear-gradient(to right, #FF8E4C, #F27329)', '#FF8E4C'],
@@ -52,13 +49,9 @@ describe('raw colors', () => {
 
 	it('takes a name for a color only where one is expected', () => {
 		expect(findRawColor('white', { isColor: true })).toBe('white');
+		expect(findRawColor('lightgray', { isColor: true })).toBe('lightgray');
 		expect(findRawColor('white')).toBeNull();
-	});
-
-	it('lists only files that exist', () => {
-		expect(
-			FILES_WITH_RAW_COLORS.filter((file) => !existsSync(file))
-		).toEqual([]);
+		expect(findRawColor('transparent', { isColor: true })).toBeNull();
 	});
 
 	it.each([
@@ -90,16 +83,10 @@ describe('raw colors', () => {
 		expect(lint(code)).toEqual([]);
 	});
 
-	it.each(['src/ui/theme/tokens.ts', 'src/ui/New.test.tsx', LISTED])(
+	it.each(['src/ui/theme/tokens.ts', 'src/ui/New.test.tsx'])(
 		'lets %s write one',
 		(file) => {
 			expect(lint("const color = '#F27329';", file)).toEqual([]);
 		}
 	);
-
-	it('asks to take off the list a file that has none left', () => {
-		expect(lint('const size = 2;', LISTED)).toEqual([
-			expect.stringMatching(/remove this file from/),
-		]);
-	});
 });

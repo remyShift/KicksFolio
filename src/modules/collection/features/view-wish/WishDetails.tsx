@@ -5,7 +5,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { AppText } from '@/ui/AppText';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
-import { useColors } from '@/ui/theme/use-colors';
+import { useColors, useIsDark } from '@/ui/theme/use-colors';
 
 import { plainDescription } from '../../domain/new-item';
 import type { Wish } from '../../domain/wish';
@@ -18,6 +18,7 @@ type WishDetailsProps = {
 
 export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 	const colors = useColors();
+	const isDark = useIsDark();
 	const { t } = useTranslation();
 
 	return (
@@ -72,7 +73,7 @@ export function WishDetails({ wish: { reference }, action }: WishDetailsProps) {
 						marginTop: 8,
 					}}
 					showsVerticalScrollIndicator={true}
-					indicatorStyle="black"
+					indicatorStyle={isDark ? 'white' : 'black'}
 				>
 					<AppText>
 						{plainDescription(reference.description) ??

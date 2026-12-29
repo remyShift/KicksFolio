@@ -87,7 +87,7 @@ export function IdentityStep({ onNext, onSignIn, onBack }: IdentityStepProps) {
 				isDisabled={isSubmitting}
 			/>
 			<Pressable onPress={onSignIn}>
-				<Text className="text-gray-900 font-open-sans text-center">
+				<Text className="text-ink font-open-sans text-center">
 					{t('auth.links.alreadyHaveAccount')}{' '}
 					<Text className="text-primary font-open-sans-bold">
 						{t('auth.buttons.login')}

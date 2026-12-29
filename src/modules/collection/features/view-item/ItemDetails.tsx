@@ -9,7 +9,7 @@ import { useFormatPrice } from '@/platform/preferences/price';
 import { AppText } from '@/ui/AppText';
 import { Icon } from '@/ui/Icon';
 import { PhotoCarousel } from '@/ui/photos/PhotoCarousel';
-import { useColors } from '@/ui/theme/use-colors';
+import { useColors, useIsDark } from '@/ui/theme/use-colors';
 
 import { type Item, pictureUrls } from '../../domain/item';
 import { plainDescription } from '../../domain/new-item';
@@ -23,6 +23,7 @@ type ItemDetailsProps = {
 
 export function ItemDetails({ item, action }: ItemDetailsProps) {
 	const colors = useColors();
+	const isDark = useIsDark();
 	const { t } = useTranslation();
 	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const formatPrice = useFormatPrice();
@@ -111,7 +112,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 						nestedScrollEnabled
 						style={{ flex: 1, backgroundColor: colors.surface }}
 						showsVerticalScrollIndicator={true}
-						indicatorStyle="black"
+						indicatorStyle={isDark ? 'white' : 'black'}
 					>
 						<AppText>
 							{plainDescription(reference.description) ??

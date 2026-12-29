@@ -181,6 +181,7 @@ describe('ItemsView', () => {
 		expect(list.props.refreshControl.props).toMatchObject({
 			tintColor: palettes.light.primary,
 			colors: [palettes.light.primary],
+			progressBackgroundColor: palettes.light.surface,
 		});
 	});
 

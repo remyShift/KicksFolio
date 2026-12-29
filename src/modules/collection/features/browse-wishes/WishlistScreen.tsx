@@ -45,6 +45,7 @@ export function WishlistScreen({ onOpen }: WishlistScreenProps) {
 						onRefresh={refresh}
 						tintColor={colors.primary}
 						colors={[colors.primary]}
+						progressBackgroundColor={colors.surface}
 						progressViewOffset={60}
 					/>
 				}

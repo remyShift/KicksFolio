@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 
 import { Image } from 'expo-image';
 
-import Feather from '@expo/vector-icons/Feather';
+import { AppText } from '@/ui/AppText';
+import { Icon } from '@/ui/Icon';
 
 import type { Collector } from '../../domain/collector';
 
@@ -19,7 +20,7 @@ export function CollectorRow({ collector, onPress }: CollectorRowProps) {
 
 	return (
 		<TouchableOpacity
-			className="flex-row items-center p-4 bg-white"
+			className="flex-row items-center p-4 bg-surface"
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityLabel={username}
@@ -33,39 +34,35 @@ export function CollectorRow({ collector, onPress }: CollectorRowProps) {
 						cachePolicy="memory-disk"
 					/>
 				) : (
-					<View className="w-12 h-12 bg-gray-300 rounded-full items-center justify-center">
-						<Feather name="user" size={24} color="#666" />
+					<View className="w-12 h-12 bg-fill-strong rounded-full items-center justify-center">
+						<Icon name="collector" tone="ink-muted" />
 					</View>
 				)}
 			</View>
 
 			<View className="flex-1">
 				<View className="flex-row items-center gap-2">
-					<Text className="font-open-sans-bold text-lg text-gray-900">
-						{username}
-					</Text>
+					<AppText variant="title">{username}</AppText>
 					{isFollowed && (
 						<View className="bg-primary/10 px-2 py-1 rounded-full">
-							<Text className="font-open-sans-bold text-xs text-primary">
+							<AppText variant="label-tiny" tone="primary">
 								{t('social.following')}
-							</Text>
+							</AppText>
 						</View>
 					)}
 				</View>
-				<Text className="font-open-sans text-sm text-gray-600">
-					@{username}
-				</Text>
+				<AppText tone="ink-soft">@{username}</AppText>
 				<View className="flex-row gap-2">
-					<Text className="font-open-sans text-xs text-gray-500">
+					<AppText variant="caption" tone="ink-muted">
 						{followers} {t('social.followers')}
-					</Text>
-					<Text className="font-open-sans text-xs text-gray-500">
+					</AppText>
+					<AppText variant="caption" tone="ink-muted">
 						{following} {t('social.following')}
-					</Text>
+					</AppText>
 				</View>
 			</View>
 
-			<Feather name="chevron-right" size={20} color="#666" />
+			<Icon name="open-collector" size={20} tone="ink-muted" />
 		</TouchableOpacity>
 	);
 }

@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text } from 'react-native';
 
-import Feather from '@expo/vector-icons/Feather';
-
 import { useMutation } from '@tanstack/react-query';
 
+import { Icon } from '@/ui/Icon';
 import { toast } from '@/ui/toast';
 
 import type { Collector } from '../../domain/collector';
@@ -49,19 +48,19 @@ function ToggleFollow({
 
 	return (
 		<Pressable
-			className={`${isFollowed ? 'bg-gray-300' : 'bg-primary'} p-2 rounded-md flex-row items-center justify-center gap-4 ${isPending ? 'opacity-50' : ''}`}
+			className={`${isFollowed ? 'bg-fill-strong' : 'bg-primary'} p-2 rounded-md flex-row items-center justify-center gap-4 ${isPending ? 'opacity-50' : ''}`}
 			onPress={() => mutate(!isFollowed)}
 			disabled={isPending}
 			accessibilityRole="button"
 			testID="follow-button"
 		>
-			<Text className="font-open-sans-bold text-md text-white">
+			<Text className="font-open-sans-bold text-on-primary">
 				{t(`ui.buttons.${isFollowed ? 'unfollow' : 'follow'}`)}
 			</Text>
-			<Feather
-				name={isFollowed ? 'user-x' : 'user-check'}
+			<Icon
+				name={isFollowed ? 'unfollow' : 'follow'}
 				size={20}
-				color="white"
+				tone="on-primary"
 			/>
 		</Pressable>
 	);

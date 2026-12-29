@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, Text, TextInput, View } from 'react-native';
 
-import Feather from '@expo/vector-icons/Feather';
-
+import { AppText } from '@/ui/AppText';
+import { Icon, type IconName } from '@/ui/Icon';
+import { useColors } from '@/ui/theme/use-colors';
 import { Title } from '@/ui/Title';
 
 import { toSearch } from '../../domain/collector-search';
@@ -18,6 +19,7 @@ export function CollectorSearch({
 	onOpen: (collectorId: string) => void;
 }) {
 	const { t } = useTranslation();
+	const colors = useColors();
 	const [isFocused, setIsFocused] = useState(false);
 	const [refreshing, setRefreshing] = useState(false);
 	const {
@@ -42,7 +44,7 @@ export function CollectorSearch({
 		if (!toSearch(typed)) {
 			return (
 				<Message
-					icon="search"
+					icon="find-collectors"
 					text={t('search.placeholder')}
 					hint={t('search.emptyState')}
 				/>
@@ -50,9 +52,9 @@ export function CollectorSearch({
 		}
 		if (isSearching) return <></>;
 		return hasFailed ? (
-			<Message icon="alert-circle" text={t('search.error.message')} />
+			<Message icon="load-failed" text={t('search.error.message')} />
 		) : (
-			<Message icon="users" text={t('search.noResults')} />
+			<Message icon="collectors" text={t('search.noResults')} />
 		);
 	};
 
@@ -62,7 +64,7 @@ export function CollectorSearch({
 				<Title content={t('navigation.navbar.search')} />
 				<View className="px-4">
 					<TextInput
-						className={`bg-white border border-gray-200 rounded-lg p-3 font-open-sans text-base placeholder:text-gray-300 ${
+						className={`bg-surface text-ink border border-line rounded-lg p-3 font-open-sans text-base placeholder:text-fill-strong ${
 							isFocused ? 'border-primary' : ''
 						}`}
 						placeholder={t('search.inputPlaceholder')}
@@ -91,7 +93,7 @@ export function CollectorSearch({
 				ListEmptyComponent={renderEmpty()}
 				ListFooterComponent={
 					isSearching && !refreshing ? (
-						<Text className="py-4 text-center font-open-sans text-gray-700">
+						<Text className="py-4 text-center font-open-sans text-ink-soft">
 							{t('ui.loading')}
 						</Text>
 					) : (
@@ -104,7 +106,9 @@ export function CollectorSearch({
 					<RefreshControl
 						refreshing={refreshing}
 						onRefresh={onRefresh}
-						tintColor="#F27329"
+						tintColor={colors.primary}
+						colors={[colors.primary]}
+						progressBackgroundColor={colors.surface}
 					/>
 				}
 				keyboardShouldPersistTaps="handled"
@@ -116,7 +120,7 @@ export function CollectorSearch({
 }
 
 type MessageProps = {
-	icon: 'search' | 'users' | 'alert-circle';
+	icon: IconName;
 	text: string;
 	hint?: string;
 };
@@ -124,14 +128,14 @@ type MessageProps = {
 function Message({ icon, text, hint }: MessageProps) {
 	return (
 		<View className="flex-1 items-center justify-center mt-20">
-			<Feather name={icon} size={64} color="#ccc" />
-			<Text className="font-open-sans text-lg text-gray-500 mt-4 text-center px-8">
+			<Icon name={icon} size={64} tone="fill-strong" />
+			<Text className="font-open-sans text-lg text-ink-muted mt-4 text-center px-8">
 				{text}
 			</Text>
 			{hint && (
-				<Text className="font-open-sans text-sm text-gray-400 mt-2 text-center px-8">
+				<AppText tone="ink-faint" className="mt-2 text-center px-8">
 					{hint}
-				</Text>
+				</AppText>
 			)}
 		</View>
 	);

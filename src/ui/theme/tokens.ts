@@ -1,7 +1,7 @@
 /**
  * Every color, named by its role. A screen writes `bg-surface`, never the value.
- * The dark ones are not shown yet: the app follows them once every screen reads
- * its colors from here.
+ * The app takes the light or the dark ones, like the phone. The public page of a
+ * shared collection has its own copy: `server/src/modules/sharing/features/open-link/page.ts`.
  */
 export const palettes = {
 	light: {
@@ -24,6 +24,8 @@ export const palettes = {
 		'ink-faint': '#9CA3AF',
 
 		danger: '#EF4444',
+		/** For a text: the other one is too light on the background. */
+		'danger-ink': '#DC2626',
 		success: '#69C779',
 		info: '#3B82F6',
 		/** The toast that only tells something. */
@@ -31,6 +33,11 @@ export const palettes = {
 		'info-surface': '#EFF6FF',
 		'info-line': '#BFDBFE',
 		'info-ink': '#1D4ED8',
+
+		/** Theirs, not ours to change. */
+		google: '#4285F4',
+		apple: '#000000',
+		'on-apple': '#FFFFFF',
 
 		/** Laid over a screen or a picture, always with an opacity. */
 		overlay: '#000000',
@@ -51,13 +58,18 @@ export const palettes = {
 		'ink-muted': '#B3A79E',
 		'ink-faint': '#8C8078',
 
-		danger: '#F87171',
+		danger: '#EF4444',
+		'danger-ink': '#F87171',
 		success: '#69C779',
-		info: '#60A5FA',
+		info: '#3B82F6',
 		'info-bright': '#87CEFA',
 		'info-surface': '#172033',
 		'info-line': '#1E3A5F',
 		'info-ink': '#93C5FD',
+
+		google: '#4285F4',
+		apple: '#FFFFFF',
+		'on-apple': '#000000',
 
 		overlay: '#000000',
 	},

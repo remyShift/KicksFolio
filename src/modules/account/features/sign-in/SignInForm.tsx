@@ -3,6 +3,7 @@ import { type ComponentRef, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { AppText } from '@/ui/AppText';
 import { MainButton } from '@/ui/buttons/MainButton';
 import { PasswordField } from '@/ui/form/PasswordField';
 import { TextField } from '@/ui/form/TextField';
@@ -68,7 +69,7 @@ export function SignInForm({
 			/>
 			<View className="gap-3 items-center">
 				<Pressable onPress={onSignUp}>
-					<Text className="text-gray-900 font-open-sans text-center">
+					<Text className="text-ink font-open-sans text-center">
 						{t('auth.links.dontHaveAccount')}{' '}
 						<Text className="text-primary font-open-sans-bold">
 							{t('auth.buttons.signUp')}
@@ -76,9 +77,9 @@ export function SignInForm({
 					</Text>
 				</Pressable>
 				<Pressable onPress={onForgotten}>
-					<Text className="text-primary font-open-sans-bold text-sm">
+					<AppText variant="label-small" tone="primary">
 						{t('auth.links.forgotPassword')}
-					</Text>
+					</AppText>
 				</Pressable>
 			</View>
 		</AccountPage>

@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Link } from 'expo-router';
+
+import { AppText } from '@/ui/AppText';
 
 const PAGES = 'https://remyshift.github.io/KicksFolio';
 
@@ -12,21 +14,21 @@ export function LegalLinks() {
 	return (
 		<View className="pb-16 bg-background">
 			<View className="flex-row gap-1 justify-center items-center text-center flex-wrap w-3/4 mx-auto">
-				<Text className="font-open-sans-bold text-xs text-gray-900">
+				<AppText variant="label-tiny">
 					{t('auth.data-privacy.title')}
-				</Text>
+				</AppText>
 				<Link href={`${PAGES}/terms-of-use`}>
-					<Text className="text-primary font-open-sans-bold text-xs">
+					<AppText variant="label-tiny" tone="primary">
 						{t('auth.data-privacy.termsOfUse')}
-					</Text>
+					</AppText>
 				</Link>
-				<Text className="text-gray-900 font-open-sans-bold text-xs">
+				<AppText variant="label-tiny">
 					{t('auth.data-privacy.and')}
-				</Text>
+				</AppText>
 				<Link href={`${PAGES}/privacy-policy`}>
-					<Text className="text-primary font-open-sans-bold text-xs">
+					<AppText variant="label-tiny" tone="primary">
 						{t('auth.data-privacy.privacyPolicy')}
-					</Text>
+					</AppText>
 				</Link>
 			</View>
 		</View>

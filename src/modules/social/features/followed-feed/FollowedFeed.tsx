@@ -3,10 +3,11 @@ import { Text, View } from 'react-native';
 
 import { Image } from 'expo-image';
 
-import Feather from '@expo/vector-icons/Feather';
-
+import { AppText } from '@/ui/AppText';
 import { MainButton } from '@/ui/buttons/MainButton';
 import { CollectionCard } from '@/ui/CollectionCard';
+import { Icon } from '@/ui/Icon';
+import { useColors } from '@/ui/theme/use-colors';
 import { Title } from '@/ui/Title';
 
 import { type FollowedCollector, sortFeed } from '../../domain/feed';
@@ -59,9 +60,9 @@ function LoadFailed() {
 	const { t } = useTranslation();
 
 	return (
-		<Text className="font-open-sans text-base text-center px-8 pt-24 text-gray-900">
+		<AppText variant="body" className="text-center px-8 pt-24">
 			{t('social.error.feedFailed')}
-		</Text>
+		</AppText>
 	);
 }
 
@@ -70,13 +71,15 @@ function CollectorTitle({
 }: {
 	collector: FollowedCollector;
 }) {
+	const colors = useColors();
+
 	return (
 		<View className="w-full flex justify-center overflow-hidden">
 			<Text className="font-syne-extrabold w-[200%] text-4xl text-primary opacity-15 absolute">
 				{username.toUpperCase()}
 			</Text>
 			<View className="flex flex-row justify-between items-center px-6">
-				<Text className="font-syne-extrabold text-lg leading-none text-gray-900">
+				<Text className="font-syne-extrabold text-lg leading-none text-ink">
 					@{username}
 				</Text>
 
@@ -88,7 +91,7 @@ function CollectorTitle({
 							height: 32,
 							borderRadius: 20,
 							borderWidth: 1,
-							borderColor: '#F27329',
+							borderColor: colors.primary,
 						}}
 						contentFit="contain"
 						contentPosition="center"
@@ -97,7 +100,7 @@ function CollectorTitle({
 					/>
 				) : (
 					<View className="w-8 h-8 bg-primary rounded-full items-center justify-center">
-						<Feather name="user" size={14} color="white" />
+						<Icon name="collector" size={14} tone="on-primary" />
 					</View>
 				)}
 			</View>

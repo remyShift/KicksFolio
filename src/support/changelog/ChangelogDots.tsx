@@ -8,6 +8,8 @@ import Animated, {
 	useAnimatedStyle,
 } from 'react-native-reanimated';
 
+import { useColors } from '@/ui/theme/use-colors';
+
 interface DotProps {
 	index: number;
 	scrollX: SharedValue<number>;
@@ -15,6 +17,7 @@ interface DotProps {
 }
 
 function Dot({ index, scrollX, modalWidth }: DotProps) {
+	const colors = useColors();
 	const animatedStyle = useAnimatedStyle(() => {
 		const inputRange = [
 			(index - 1) * modalWidth,
@@ -28,9 +31,9 @@ function Dot({ index, scrollX, modalWidth }: DotProps) {
 		});
 
 		const backgroundColor = interpolateColor(scrollX.value, inputRange, [
-			'#d1d5db',
-			'#F27329',
-			'#d1d5db',
+			colors['fill-strong'],
+			colors.primary,
+			colors['fill-strong'],
 		]);
 
 		return {

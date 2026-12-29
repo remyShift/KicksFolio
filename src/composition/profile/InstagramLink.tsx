@@ -1,6 +1,6 @@
 import { Linking, Pressable, View } from 'react-native';
 
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/ui/Icon';
 
 export function InstagramLink({ username }: { username: string }) {
 	return (
@@ -10,7 +10,7 @@ export function InstagramLink({ username }: { username: string }) {
 					Linking.openURL(`https://instagram.com/${username}`)
 				}
 			>
-				<Ionicons name="logo-instagram" size={26} color="#F27329" />
+				<Icon name="instagram" size={26} tone="primary" />
 			</Pressable>
 		</View>
 	);

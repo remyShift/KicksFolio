@@ -21,10 +21,9 @@ import Animated, {
 	withSpring,
 	withTiming,
 } from 'react-native-reanimated';
-import Toast from 'react-native-toast-message';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { toastConfig } from './toast-config';
+import { AppToast } from './AppToast';
 
 const SPRING = { damping: 20, stiffness: 300, mass: 0.8 };
 /** Points per second. */
@@ -157,7 +156,7 @@ export function BottomSheet({
 				</Animated.View>
 
 				{/* The one of the app is under the sheet. */}
-				{isOpen && <Toast topOffset={60} config={toastConfig} />}
+				{isOpen && <AppToast />}
 			</GestureHandlerRootView>
 		</Modal>
 	);
