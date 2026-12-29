@@ -38,6 +38,11 @@ const REFUSED = [
 		/strategy/i,
 	],
 	[
+		'a chain of early returns on the same value',
+		"export function rate(kind: string) {\n if (kind === 'a') return 1;\n if (kind === 'b') return 2;\n if (kind === 'c') return 10;\n return 0;\n}",
+		/strategy/i,
+	],
+	[
 		'a condition with many operators',
 		'export const pick = (a: boolean, b: boolean) => { if (a && b && !(a || b)) return 1; return 0; };',
 		/name this condition/i,
@@ -146,6 +151,10 @@ const ACCEPTED = [
 	[
 		'two ifs on the same value',
 		"export function rate(kind: string) {\n if (kind === 'a') { return 1; } else if (kind === 'b') { return 2; }\n return 0;\n}",
+	],
+	[
+		'early returns on different questions',
+		"export function rate(kind: string, size: number) {\n if (kind === 'a') return 1;\n if (size === 1) return 2;\n if (kind === 'b') return 10;\n return 0;\n}",
 	],
 	[
 		'a chain of ifs on different questions',

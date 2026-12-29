@@ -8,20 +8,49 @@ const MAX_BRANCHES = 2;
 export const conditionalChain = defineRule({
 	query: ast('JS_IF_STATEMENT'),
 	run(first) {
-		if (first.parent?.kind === 'JS_ELSE_CLAUSE') return;
-		const subjects = branchesOf(first).map(({ test }) => subjectsOf(test));
-		if (subjects.length <= MAX_BRANCHES) return;
-		const shared = subjects[0].find((subject) =>
-			subjects.every((others) => others.includes(subject))
-		);
-		if (shared) {
-			refuse(
-				first,
-				`Every branch asks what ${shared} is: use an object with one entry per case (Strategy), or a switch.`
-			);
-		}
+		if (first.parent?.kind !== 'JS_ELSE_CLAUSE')
+			refuseChain(branchesOf(first));
 	},
 });
+
+/** The same chain, written with one `if` after the other. */
+export const earlyReturnChain = defineRule({
+	query: ast('JS_STATEMENT_LIST'),
+	run(statements) {
+		let run = [];
+		for (const statement of statements.children()) {
+			const next = [...run, statement];
+			if (isLoneIf(statement) && sharedSubject(next)) {
+				run = next;
+				continue;
+			}
+			refuseChain(run);
+			run = isLoneIf(statement) ? [statement] : [];
+		}
+		refuseChain(run);
+	},
+});
+
+const isLoneIf = (node) => node.kind === 'JS_IF_STATEMENT' && !node.elseClause;
+
+function refuseChain(branches) {
+	if (branches.length <= MAX_BRANCHES) return;
+	const shared = sharedSubject(branches);
+	if (shared) {
+		refuse(
+			branches[0],
+			`Every branch asks what ${shared} is: use an object with one entry per case (Strategy), or a switch.`
+		);
+	}
+}
+
+/** What every branch compares, if there is one. */
+function sharedSubject(branches) {
+	const [first, ...others] = branches.map(({ test }) => subjectsOf(test));
+	return first.find((subject) =>
+		others.every((subjects) => subjects.includes(subject))
+	);
+}
 
 function branchesOf(first) {
 	const branches = [];
