@@ -1,4 +1,4 @@
-import type { Brand } from './brand';
+import { type Brand, BRAND_IN_ITS_MODELS } from './brand';
 
 /** A sneaker model of the catalogue, shared by everyone. */
 export type Reference = {
@@ -11,10 +11,18 @@ export type Reference = {
 	imageUrl: string | null;
 };
 
+/** The search takes the brand out of a title, so "Jordan 4 Retro" is also known as "4 Retro". */
+const withoutItsBrand = (model: string) =>
+	model.replace(new RegExp(`\\b${BRAND_IN_ITS_MODELS}\\b`, 'i'), '');
+
 /** "Air Force 1 '07" is "air  force 1 ’07", however its owner, or their phone, types it. */
 export function isSameModel(one: string, other: string): boolean {
 	const normalize = (model: string) =>
-		model.trim().toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ');
+		withoutItsBrand(model)
+			.trim()
+			.toLowerCase()
+			.replace(/[‘’]/g, "'")
+			.replace(/\s+/g, ' ');
 	return normalize(one) === normalize(other);
 }
 
@@ -56,7 +64,7 @@ const mistakesAllowed = (one: string, other: string) =>
  */
 export function isMisspelling(one: string, other: string): boolean {
 	const normalize = (model: string) =>
-		model
+		withoutItsBrand(model)
 			.normalize('NFD')
 			.replace(/\p{M}/gu, '')
 			.toLowerCase()

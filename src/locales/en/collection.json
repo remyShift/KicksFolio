@@ -119,7 +119,8 @@
 				},
 				"model": {
 					"min": "Sneaker model must be at least 2 characters long.",
-					"brandInModel": "The model cannot contain the brand."
+					"brandInModel": "The model cannot contain the brand.",
+					"sizeInModel": "The model cannot contain the size."
 				},
 				"size": {
 					"min": "Please enter the size.",

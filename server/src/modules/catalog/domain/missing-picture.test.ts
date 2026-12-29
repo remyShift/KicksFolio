@@ -23,6 +23,20 @@ describe('the name to search', () => {
 			})
 		).toBe('Test Runner 1');
 	});
+
+	it('does not say Jordan twice', () => {
+		const jordan = { ...DESCRIBED, brand: { id: 6, name: 'Jordan' } };
+
+		expect(nameToSearch({ ...jordan, model: '4 Retro' })).toBe(
+			'Jordan 4 Retro'
+		);
+		expect(nameToSearch({ ...jordan, model: 'Jordan 4 Retro' })).toBe(
+			'Jordan 4 Retro'
+		);
+		expect(nameToSearch({ ...jordan, model: 'Air Jordan 4' })).toBe(
+			'Air Jordan 4'
+		);
+	});
 });
 
 describe('the sneaker that is surely the same', () => {
@@ -30,6 +44,17 @@ describe('the sneaker that is surely the same', () => {
 		const another = { ...RUNNER, model: 'Test Runner 1 Low' };
 
 		expect(surelyTheSame(DESCRIBED, [another, RUNNER])).toBe(RUNNER);
+	});
+
+	it('is found with or without Jordan in its model', () => {
+		const brand = { id: 6, name: 'Jordan' };
+		const found = { ...RUNNER, brand, model: '4 Retro' };
+
+		expect(
+			surelyTheSame({ ...DESCRIBED, brand, model: 'Jordan 4 Retro' }, [
+				found,
+			])
+		).toBe(found);
 	});
 
 	it('may say "Women\'s" in its model', () => {

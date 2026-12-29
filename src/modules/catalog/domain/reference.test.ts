@@ -13,6 +13,12 @@ describe('isSameModel', () => {
 		expect(isSameModel('Air Force 1 ‘07', "Air Force 1 '07")).toBe(true);
 	});
 
+	it('reads a model of Jordan with or without its brand', () => {
+		expect(isSameModel('Jordan 4 Retro', '4 Retro')).toBe(true);
+		expect(isSameModel('4 Retro', 'jordan 4 Retro')).toBe(true);
+		expect(isSameModel('Jordan 4 Retro', '5 Retro')).toBe(false);
+	});
+
 	it('tells two models apart', () => {
 		expect(isSameModel('Air Max 90', 'Air Max 95')).toBe(false);
 	});
@@ -29,6 +35,8 @@ describe('isMisspelling', () => {
 		['Chicagoo Lost and Fond', 'Chicago Lost and Found'],
 		['Stan Smith Décon', 'Stan Smith Decon'],
 		['Airmax 90', 'Air Max 90'],
+		['Jordan 4 Retro', '4 Retro'],
+		['Jordan 4 Rétros', '4 Retro'],
 	])('takes "%s" for "%s"', (one, other) => {
 		expect(isMisspelling(one, other)).toBe(true);
 		expect(isMisspelling(other, one)).toBe(true);
