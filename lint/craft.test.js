@@ -58,6 +58,11 @@ const REFUSED = [
 		/magic number/i,
 	],
 	[
+		'a negative number without a name',
+		'export const isGone = (offset: number) => offset < -40;',
+		/magic number/i,
+	],
+	[
 		'a number without a name in a calculation',
 		'export const withTax = (price: number) => price * 0.2;',
 		/magic number/i,
@@ -151,6 +156,10 @@ const ACCEPTED = [
 	[
 		'two ifs on the same value',
 		"export function rate(kind: string) {\n if (kind === 'a') { return 1; } else if (kind === 'b') { return 2; }\n return 0;\n}",
+	],
+	[
+		'three values that may be missing',
+		'export function rate(one?: string, two?: string, three?: string) {\n if (one === undefined) return 1;\n if (two === undefined) return 2;\n if (three === undefined) return 10;\n return 0;\n}',
 	],
 	[
 		'early returns on different questions',
