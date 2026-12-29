@@ -1,12 +1,35 @@
+import { randomUUID } from 'node:crypto';
+
+import type { Reference } from '@/modules/catalog/domain/reference';
 import type { Item } from '@/modules/collection/domain/item';
 
 import type { Database } from './database/database';
+import { users } from './modules/account/schema';
 import { products, sneakerDetails } from './modules/catalog/infra/schema';
 import {
 	collectionItems,
 	itemPhotos,
 	sneakerItemDetails,
-} from './modules/collection/schema';
+} from './modules/collection/infra/schema';
+
+export async function insertAccount(database: Database) {
+	const id = randomUUID();
+	await database
+		.insert(users)
+		.values({ id, name: '', email: `${id}@example.com` });
+	return id;
+}
+
+export async function insertReference(
+	database: Database,
+	{ brand, gender, sku, ...product }: Reference
+) {
+	if (!brand || !gender) throw new Error('Required by the database');
+	await database.insert(products).values({ ...product, brandId: brand.id });
+	await database
+		.insert(sneakerDetails)
+		.values({ productId: product.id, sku, gender });
+}
 
 /** Its reference comes with it. `filesUrl` is where its photos are. */
 export async function insertItem(
@@ -15,18 +38,7 @@ export async function insertItem(
 	filesUrl: string
 ) {
 	const { reference, size, ...sneaker } = item.details;
-	const { brand, gender, sku, imageUrl, model, description } = reference;
-	if (!brand || !gender) throw new Error('Required by the database');
-	await database.insert(products).values({
-		id: reference.id,
-		brandId: brand.id,
-		model,
-		description,
-		imageUrl,
-	});
-	await database
-		.insert(sneakerDetails)
-		.values({ productId: reference.id, sku, gender });
+	await insertReference(database, reference);
 	await database.insert(collectionItems).values({
 		...item,
 		ownerId,
