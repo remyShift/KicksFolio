@@ -34,7 +34,7 @@ A folder is created with the first file that needs it.
 
 ## Ports and errors
 
-- A port is a type written with business words, in the domain. The database, KicksDB, Expo and GitHub are never named there.
+- A port is a type written with business words, in the domain. The database, pckt.sh, Expo and GitHub are never named there.
 - A business refusal is a `BusinessError`. An adapter turns a violated constraint into one, and `http/errors.ts` alone gives it a status.
 - The constraints of the database stay: they decide when two requests arrive at once.
 

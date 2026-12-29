@@ -1,8 +1,11 @@
 import type { CountWithin, Limit } from '../../../kernel/limit';
 import { searchUnavailable, type SneakerSource } from './sneaker-source';
 
-/** The free plan of the source gives 1,000. The rest covers simultaneous searches. */
-export const MONTHLY_SEARCHES = 900;
+/**
+ * The free plan of the source gives 500 credits a month, and a search costs 0.8. The rest
+ * covers simultaneous searches.
+ */
+export const MONTHLY_SEARCHES = 600;
 
 /** Rather than the calendar month, since the month of the plan can start on any day. */
 const MONTH_IN_DAYS = 31;
