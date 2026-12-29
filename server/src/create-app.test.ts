@@ -5,7 +5,7 @@ import type { Database } from './database/database';
 import { createTestDatabase } from './database/test-database';
 import type { Route } from './http/route';
 import { BusinessError } from './kernel/business-error';
-import { noSource } from './modules/catalog/infra/kicksdb';
+import { noSource } from './modules/catalog/infra/no-source';
 import { openNoIssue } from './modules/support/infra/github-issues';
 import { createTestFiles, startApi } from './test-api';
 

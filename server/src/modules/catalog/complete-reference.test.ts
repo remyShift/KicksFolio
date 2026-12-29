@@ -130,7 +130,7 @@ describe('wishing a reference without a picture', () => {
 		['another brand', [{ ...RUNNER, brand: { id: 2, name: 'Adidas' } }]],
 		['the model for women', [{ ...RUNNER, gender: 'women' }]],
 		['two of the same name', [RUNNER, { ...RUNNER, sku: 'TEST01-002' }]],
-	])('leaves it as it is when KicksDB gives %s', async (_, results) => {
+	])('leaves it as it is when the source gives %s', async (_, results) => {
 		source.byName.mockResolvedValue(results);
 
 		expect(await wished(await given())).toMatchObject({
@@ -168,7 +168,7 @@ describe('wishing a reference without a picture', () => {
 		expect(source.byName).toHaveBeenCalledTimes(1);
 	});
 
-	it('is still wished when KicksDB fails, and asks again the next time', async () => {
+	it('is still wished when the source fails, and asks again the next time', async () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 		source.byName.mockRejectedValueOnce(new Error('down'));
 		source.byName.mockResolvedValue([RUNNER]);

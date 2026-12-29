@@ -12,7 +12,7 @@ import type { Route } from './http/route';
 import type { CountWithin } from './kernel/limit';
 import { createAuth, type GoogleKeys } from './modules/account/auth';
 import type { SneakerSource } from './modules/catalog';
-import { noSource } from './modules/catalog/infra/kicksdb';
+import { noSource } from './modules/catalog/infra/no-source';
 import type { SendPush } from './modules/notifications/expo-push';
 import type { OpenIssue } from './modules/support/domain/bug-report';
 import { openNoIssue } from './modules/support/infra/github-issues';
