@@ -34,6 +34,8 @@ export const palettes = {
 
 		/** Theirs, not ours to change. */
 		google: '#4285F4',
+		apple: '#000000',
+		'on-apple': '#FFFFFF',
 
 		/** Laid over a screen or a picture, always with an opacity. */
 		overlay: '#000000',
@@ -63,6 +65,8 @@ export const palettes = {
 		'info-ink': '#93C5FD',
 
 		google: '#4285F4',
+		apple: '#FFFFFF',
+		'on-apple': '#000000',
 
 		overlay: '#000000',
 	},

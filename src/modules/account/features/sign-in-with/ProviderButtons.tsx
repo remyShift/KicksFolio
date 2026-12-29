@@ -12,9 +12,9 @@ import { refusalMessage } from '../../shared/refusal-message';
 
 const BUTTONS = {
 	apple: {
-		iconTone: 'on-primary',
-		className: 'bg-overlay border-overlay',
-		textClassName: 'text-on-primary',
+		iconTone: 'on-apple',
+		className: 'bg-apple border-apple',
+		textClassName: 'text-on-apple',
 	},
 	google: {
 		iconTone: 'google',

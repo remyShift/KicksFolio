@@ -31,6 +31,19 @@ describe('palettes', () => {
 		}
 	);
 
+	// 3 is what WCAG AA asks of a button.
+	it.each(Object.entries(palettes))(
+		'sets the Apple button apart from what is behind it in %s',
+		(_, palette) => {
+			expect(contrast(palette.apple, palette.background)).toBeGreaterThan(
+				3
+			);
+			expect(
+				contrast(palette['on-apple'], palette.apple)
+			).toBeGreaterThan(4.5);
+		}
+	);
+
 	// 4.5 is what WCAG AA asks of a text.
 	it.each(['ink', 'ink-soft', 'ink-muted'] as const)(
 		'keeps %s readable in dark',
