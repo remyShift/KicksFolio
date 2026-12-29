@@ -39,6 +39,13 @@ describe('namesASize', () => {
 		'Dunk Low taille 42',
 		'Dunk Low pointure 42',
 		'Dunk Low size 9',
+		'Dunk Low EU-42',
+		'Dunk Low 42-EU',
+		'Dunk Low size: 9',
+		'Dunk Low taille : 42',
+		'Dunk Low 42 (EU)',
+		'Samba 42 2/3 EU',
+		'Samba EU 42 2/3',
 	])('finds one in "%s"', (model) => {
 		expect(namesASize(model)).toBe(true);
 	});
@@ -53,6 +60,10 @@ describe('namesASize', () => {
 		'EU 11',
 		'Plus 42',
 		'Oversize 42',
+		// "size?" is a shop.
+		'Jordan 4 size? Exclusive',
+		'Jordan 4 (US Exclusive)',
+		'Jordan 4 - US Exclusive',
 	])('finds none in "%s"', (model) => {
 		expect(namesASize(model)).toBe(false);
 	});
