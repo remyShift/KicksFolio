@@ -1,3 +1,5 @@
+import { eq } from 'drizzle-orm';
+
 import {
 	ALICE,
 	BOB,
@@ -158,6 +160,10 @@ describe('the collectors', () => {
 		// A wildcard is a plain character.
 		expect(await search('s_1', 0)).toEqual([11, false]);
 		expect(await search('%%', 0)).toEqual([0, false]);
+
+		// Exactly a page: nothing follows.
+		await database.delete(users).where(eq(users.id, others[0]!.id));
+		expect(await search('kicks', 0)).toEqual([20, false]);
 	});
 
 	it('are followed once, by someone else who exists', async () => {

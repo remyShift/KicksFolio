@@ -75,6 +75,7 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 							name="original-box"
 							size={15}
 							tone={hasOriginalBox ? 'primary' : 'ink-muted'}
+							testID="original-box"
 						/>
 					</View>
 				</View>

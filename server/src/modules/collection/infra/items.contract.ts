@@ -103,6 +103,24 @@ export function itBehavesLikeItems(
 		]);
 	});
 
+	it('shows the name that the owner gives to the model', async () => {
+		const { items, ada, addItem } = await start();
+		const named = (modelName?: string) => ({
+			...PIECE,
+			details: { ...PIECE.details, modelName },
+		});
+		const nameOf = async (id: string) =>
+			(await items.find(ada, id))!.details.reference.model;
+
+		const id = await addItem(ada, named('Sambaa'));
+		const other = await addItem(ada);
+		expect(await nameOf(id)).toBe('Sambaa');
+		expect(await nameOf(other)).toBe(SAMBA.model);
+
+		await items.save(ada, id, named());
+		expect(await nameOf(id)).toBe(SAMBA.model);
+	});
+
 	it('refuses an unknown reference', async () => {
 		const { items, ada, addItem } = await start();
 		const details = { ...PIECE.details, referenceId: newId() };

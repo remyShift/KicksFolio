@@ -10,6 +10,7 @@ import type { Item } from '../../domain/item';
 import { ItemForm } from '../../shared/item-form/ItemForm';
 import { useItems } from '../../shared/use-items';
 import { currentValues } from './current-values';
+import { useConfirmAnotherModel } from './useConfirmAnotherModel';
 import { useEditItem } from './useEditItem';
 
 type EditItemFormProps = {
@@ -45,6 +46,7 @@ function LoadedForm({
 	const { t } = useTranslation();
 	const { sizeUnit, currency } = usePreferences();
 	const editItem = useEditItem(item);
+	const confirmAnotherModel = useConfirmAnotherModel(item);
 
 	return (
 		<ItemForm
@@ -53,7 +55,10 @@ function LoadedForm({
 			firstStep="details"
 			referencePicture={item.details.reference.imageUrl}
 			canDescribe={(model) => isAnotherModel(item, model)}
-			onSubmit={async (draft) => onEdited(await editItem(draft))}
+			onSubmit={async (draft) => {
+				if (!(await confirmAnotherModel(draft))) return;
+				onEdited(await editItem(draft));
+			}}
 			onUnsavedInput={onUnsavedInput}
 			onBack={onBack}
 			texts={{

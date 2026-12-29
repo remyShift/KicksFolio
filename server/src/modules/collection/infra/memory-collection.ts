@@ -48,12 +48,21 @@ export function createMemoryCollection({
 			}
 		},
 		async save(ownerId, itemId, { details, ...piece }) {
-			const { referenceId, ...sneaker } = details;
+			const { referenceId, modelName, ...sneaker } = details;
 			const reference = findReference(referenceId);
 			if (!reference) {
 				throw new BusinessError('invalid', 'Unknown reference.');
 			}
-			const saved = { ...piece, details: { ...sneaker, reference } };
+			const saved = {
+				...piece,
+				details: {
+					...sneaker,
+					reference: {
+						...reference,
+						model: modelName ?? reference.model,
+					},
+				},
+			};
 			if (findMine(ownerId, itemId)) {
 				all = all.map((item) =>
 					item.id === itemId ? { ...item, ...saved } : item

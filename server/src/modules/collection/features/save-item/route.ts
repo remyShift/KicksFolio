@@ -7,12 +7,14 @@ import { parse } from '../../../../http/validation';
 import { DEFAULT_GENDER, MAX_LENGTH } from '../../../catalog';
 import { saveItem } from './save-item';
 
+const model = z.string().trim().min(1).max(MAX_LENGTH.model);
+
 const amount = z.number().min(0).max(99_999_999).nullable();
 
 /** What someone says of a sneaker. Its picture is not read: the catalogue is shared by everyone. */
 const describedReference = z.object({
 	brand: z.object({ id: z.int() }).nullable(),
-	model: z.string().trim().min(1).max(MAX_LENGTH.model),
+	model,
 	sku: z.string().trim().toUpperCase().max(MAX_LENGTH.sku).nullable(),
 	gender: z
 		.enum(['men', 'women'])
@@ -39,7 +41,10 @@ const itemSchema = z.object({
 		hasOriginalBox: z.boolean(),
 		isDeadstock: z.boolean(),
 		/** One of the catalogue, or a description to find or create it. */
-		reference: z.union([z.object({ id: z.uuid() }), describedReference]),
+		reference: z.union([
+			z.object({ id: z.uuid(), model: model.optional() }),
+			describedReference,
+		]),
 	}),
 });
 

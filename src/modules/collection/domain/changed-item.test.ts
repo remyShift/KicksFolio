@@ -1,4 +1,4 @@
-import { changeItem, isAnotherModel } from './changed-item';
+import { changeItem, isAnotherModel, losesValue } from './changed-item';
 import { anItem } from './item.fixtures';
 import { aDraft } from './new-item.fixtures';
 
@@ -49,6 +49,50 @@ describe('changeItem', () => {
 		});
 	});
 
+	it('corrects a misspelled name, and keeps the model with its SKU and value', () => {
+		const { details, photos, estimatedValue } = changeItem(
+			ITEM,
+			aDraft({ model: 'Air Maxx 90', pictures: [PHOTO.url] })
+		);
+
+		expect(details.reference).toEqual({
+			...ITEM.details.reference,
+			model: 'Air Maxx 90',
+		});
+		expect(photos).toEqual([PHOTO]);
+		expect(estimatedValue).toBe(90);
+	});
+
+	it('looks for the right model of a misspelled name, without a SKU nor a value to keep', () => {
+		const item = anItem({
+			...ITEM,
+			estimatedValue: null,
+			details: {
+				reference: {
+					...ITEM.details.reference,
+					model: 'Air Mxa 90',
+					sku: null,
+					imageUrl: null,
+				},
+			},
+		});
+
+		const { details } = changeItem(
+			item,
+			aDraft({ model: 'Air Max 90', description: 'Infrared' })
+		);
+
+		expect(details.reference).toEqual({
+			brand: { id: 1, name: 'Nike' },
+			model: 'Air Max 90',
+			sku: null,
+			gender: 'men',
+			// The same model: what its owner said of it is still true.
+			description: 'Infrared',
+			imageUrl: null,
+		});
+	});
+
 	it('moves to another reference instead of changing the shared one', () => {
 		const draft = aDraft({
 			model: 'Air Max 95',
@@ -86,6 +130,13 @@ describe('changeItem', () => {
 		expect(changed.estimatedValue).toBeNull();
 	});
 
+	it.each([
+		{ hasOriginalBox: true, isDeadstock: false },
+		{ hasOriginalBox: false, isDeadstock: true },
+	])('changes the box and the deadstock apart: %j', (said) => {
+		expect(changeItem(ITEM, aDraft(said)).details).toMatchObject(said);
+	});
+
 	it('reads the size again when the gender changes', () => {
 		const draft = aDraft({
 			isForWomen: true,
@@ -121,6 +172,7 @@ describe('isAnotherModel', () => {
 	it.each([
 		['the same words', {}, false],
 		['other capitals and spaces', { model: ' air  max 90' }, false],
+		['a spelling mistake', { model: 'Air Mx 90' }, false],
 		['another model', { model: 'Air Max 95' }, true],
 		['another brand', { brand: { id: 2, name: 'Adidas' } }, true],
 		['no brand', { brand: null }, true],
@@ -143,5 +195,28 @@ describe('isAnotherModel', () => {
 				isForWomen: false,
 			})
 		).toBe(false);
+	});
+});
+
+describe('losesValue', () => {
+	const ANOTHER = aDraft({ model: 'Air Max 95' });
+	const itemWith = (sku: string | null, estimatedValue: number | null) =>
+		anItem({
+			...ITEM,
+			estimatedValue,
+			details: { reference: { ...ITEM.details.reference, sku } },
+		});
+
+	it.each([
+		['its SKU and its value', itemWith('CN8490-100', 90), true],
+		['its SKU alone', itemWith('CN8490-100', null), true],
+		['its value alone', itemWith(null, 90), true],
+		['neither, since it has none', itemWith(null, null), false],
+	])('says that another model costs %s', (_, item, expected) => {
+		expect(losesValue(item, ANOTHER)).toBe(expected);
+	});
+
+	it('says that a misspelled name costs nothing', () => {
+		expect(losesValue(ITEM, aDraft({ model: 'Air Mx 90' }))).toBe(false);
 	});
 });

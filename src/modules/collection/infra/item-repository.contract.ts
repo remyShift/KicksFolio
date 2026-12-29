@@ -109,6 +109,43 @@ export function itBehavesLikeAnItemRepository(
 		expect(await items.ownedBy('me')).toEqual([saved, AIR_MAX, PEGASUS]);
 	});
 
+	it('corrects the name of the model for this item only', async () => {
+		const items = await create();
+		const add = () =>
+			items.add('me', {
+				...toNewItem(aDraft({ model: 'Air Max 97' })),
+				estimatedValue: 90,
+			});
+		const twin = await add();
+		const item = await add();
+		const correction = aDraft({ model: 'Air Maxx 97', pictures: [] });
+
+		const saved = await items.save('me', changeItem(item, correction));
+
+		expect(saved.details.reference).toEqual({
+			...item.details.reference,
+			model: 'Air Maxx 97',
+		});
+		expect(await items.ownedBy('me')).toEqual(
+			expect.arrayContaining([saved, twin])
+		);
+	});
+
+	it('finds the right model of a misspelled name that has nothing to keep', async () => {
+		const items = await create();
+		const add = (model: string) =>
+			items.add('me', toNewItem(aDraft({ model })));
+		const right = await add('Air Max 97');
+		const item = await add('Air Mxa 97');
+
+		const saved = await items.save(
+			'me',
+			changeItem(item, aDraft({ model: 'Air Max 97', pictures: [] }))
+		);
+
+		expect(saved.details.reference).toEqual(right.details.reference);
+	});
+
 	it('moves an item to another reference, and leaves the first as it was', async () => {
 		const items = await create();
 		const twin = await items.add(
