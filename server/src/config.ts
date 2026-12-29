@@ -12,7 +12,7 @@ const variables = z
 		BETTER_AUTH_SECRET: z.string().min(32),
 		/** Without it, only the catalogue is searched. */
 		PCKT_API_KEY: z.string().optional(),
-		/** Opens the bug reports as issues. It must only have access to the issues of the repository. */
+		/** Opens the bug reports, and the end of the searches, as issues. It must only have access to the issues of the repository. */
 		GITHUB_ISSUES_TOKEN: z.string().optional(),
 		/** Sends the emails, from an address of a domain verified at Resend. */
 		RESEND_API_KEY: z.string().optional(),

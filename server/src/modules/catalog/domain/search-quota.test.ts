@@ -5,9 +5,12 @@ import {
 	DAILY_SEARCHES,
 	dailyQuota,
 	MONTHLY_SEARCHES,
+	oncePerDay,
+	WARNING_SEARCHES,
+	type WarnOwner,
 	withinMonthlyQuota,
 } from './search-quota';
-import type { SneakerSource } from './sneaker-source';
+import { searchesUsedUp, type SneakerSource } from './sneaker-source';
 
 const answering: SneakerSource = {
 	bySku: async () => RUNNER,
@@ -15,7 +18,10 @@ const answering: SneakerSource = {
 	byName: async () => [RUNNER],
 };
 
+const warnOwner = vi.fn<WarnOwner>();
+
 beforeEach(() => {
+	warnOwner.mockReset().mockResolvedValue(undefined);
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -24,13 +30,13 @@ describe('the monthly quota', () => {
 		const count = createMemorySearchCount([
 			{ daysAgo: 30, searches: MONTHLY_SEARCHES - 3 },
 		]);
-		const source = withinMonthlyQuota(answering, count);
+		const source = withinMonthlyQuota(answering, count, warnOwner);
 
 		expect(await source.bySku('TEST01-001')).toEqual(RUNNER);
 		expect(await source.byBarcode('0123456789012')).toEqual(RUNNER);
 		expect(await source.byName('Nike Test Runner 1')).toEqual([RUNNER]);
 
-		const refused = { reason: 'search_unavailable' };
+		const refused = { reason: 'searches_used_up' };
 		await expect(source.bySku('TEST01-001')).rejects.toMatchObject(refused);
 		await expect(source.byBarcode('0123456789012')).rejects.toMatchObject(
 			refused
@@ -45,9 +51,92 @@ describe('the monthly quota', () => {
 			{ daysAgo: 31, searches: MONTHLY_SEARCHES },
 		]);
 
-		const source = withinMonthlyQuota(answering, count);
+		const source = withinMonthlyQuota(answering, count, warnOwner);
 
 		expect(await source.bySku('TEST01-001')).toEqual(RUNNER);
+	});
+});
+
+describe('the owner', () => {
+	const after = (searches: number, source = answering) =>
+		withinMonthlyQuota(
+			source,
+			createMemorySearchCount([{ daysAgo: 0, searches }]),
+			warnOwner
+		);
+
+	it('hears nothing while there are many searches left', async () => {
+		await after(WARNING_SEARCHES - 2).bySku('TEST01-001');
+
+		expect(warnOwner).not.toHaveBeenCalled();
+	});
+
+	it('is warned before the end, and the search still answers', async () => {
+		expect(await after(WARNING_SEARCHES - 1).bySku('TEST01-001')).toEqual(
+			RUNNER
+		);
+
+		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
+			level: 'running_low',
+			searches: WARNING_SEARCHES,
+		});
+	});
+
+	it('knows when our limit stops the searches', async () => {
+		await expect(
+			after(MONTHLY_SEARCHES).bySku('TEST01-001')
+		).rejects.toThrow();
+
+		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
+			level: 'used_up',
+			searches: MONTHLY_SEARCHES,
+		});
+	});
+
+	it('knows when the source itself has no more, before our limit', async () => {
+		const source = {
+			...answering,
+			bySku: async () => {
+				throw searchesUsedUp();
+			},
+		};
+
+		await expect(after(3, source).bySku('TEST01-001')).rejects.toThrow();
+
+		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
+			level: 'used_up',
+			searches: 4,
+		});
+	});
+
+	it('never makes a search fail', async () => {
+		warnOwner.mockRejectedValue(new Error('GitHub is down'));
+
+		expect(await after(WARNING_SEARCHES).bySku('TEST01-001')).toEqual(
+			RUNNER
+		);
+	});
+
+	it('is warned once a day of each level', async () => {
+		const seen = new Set<string>();
+		const countWithin = vi.fn(async (key: string) => {
+			const isFirst = !seen.has(key);
+			seen.add(key);
+			return isFirst;
+		});
+		const warn = oncePerDay(warnOwner, countWithin);
+
+		await warn({ level: 'running_low', searches: 480 });
+		await warn({ level: 'running_low', searches: 481 });
+		await warn({ level: 'used_up', searches: 600 });
+
+		expect(warnOwner.mock.calls.map(([{ searches }]) => searches)).toEqual([
+			480, 600,
+		]);
+		expect(countWithin).toHaveBeenCalledWith(expect.any(String), {
+			calls: 1,
+			seconds: 86_400,
+		});
 	});
 });
 

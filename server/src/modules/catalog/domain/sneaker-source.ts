@@ -18,3 +18,11 @@ export function searchUnavailable() {
 		'The search does not answer. Try again later.'
 	);
 }
+
+/** No more search until the plan of the source gives some again. */
+export function searchesUsedUp() {
+	return new BusinessError(
+		'searches_used_up',
+		'No more search for now. Try again later.'
+	);
+}

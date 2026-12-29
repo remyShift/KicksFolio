@@ -1,11 +1,15 @@
+import { BusinessError } from '../../../kernel/business-error';
 import type { CountWithin, Limit } from '../../../kernel/limit';
-import { searchUnavailable, type SneakerSource } from './sneaker-source';
+import { searchesUsedUp, type SneakerSource } from './sneaker-source';
 
 /**
  * The free plan of the source gives 500 credits a month, and a search costs 0.8. The rest
  * covers simultaneous searches.
  */
 export const MONTHLY_SEARCHES = 600;
+
+/** Early enough to decide what to do before the searches stop. */
+export const WARNING_SEARCHES = 480;
 
 /** Rather than the calendar month, since the month of the plan can start on any day. */
 const MONTH_IN_DAYS = 31;
@@ -28,31 +32,70 @@ export function dailyQuota(countWithin: CountWithin): MaySearch {
 		countWithin(`${accountId}|new reference`, DAILY_SEARCHES);
 }
 
+export type SearchWarning = {
+	level: 'running_low' | 'used_up';
+	/** Over the last 31 days. */
+	searches: number;
+};
+
+/** Tells the owner of the server, who alone can do something about it. */
+export type WarnOwner = (warning: SearchWarning) => Promise<void>;
+
+/** Each level once a day, since every search of the day would say the same. */
+export function oncePerDay(
+	warnOwner: WarnOwner,
+	countWithin: CountWithin
+): WarnOwner {
+	return async (warning) => {
+		const isFirst = await countWithin(`search limit|${warning.level}`, {
+			calls: 1,
+			seconds: 86_400,
+		});
+		if (isFirst) await warnOwner(warning);
+	};
+}
+
 /** Stops asking the source before its quota ends. */
 export function withinMonthlyQuota(
 	source: SneakerSource,
-	count: SearchCount
+	count: SearchCount,
+	warnOwner: WarnOwner
 ): SneakerSource {
-	async function countSearch() {
-		if ((await count.overLast(MONTH_IN_DAYS)) >= MONTHLY_SEARCHES) {
-			console.error('The monthly limit of searches is reached.');
-			throw searchUnavailable();
+	async function warn(warning: SearchWarning) {
+		console.error(
+			`[search-limit] ${warning.level}: ${warning.searches} of ${MONTHLY_SEARCHES} searches`
+		);
+		await warnOwner(warning).catch(console.error);
+	}
+
+	async function counted<T>(search: () => Promise<T>): Promise<T> {
+		const past = await count.overLast(MONTH_IN_DAYS);
+		if (past >= MONTHLY_SEARCHES) {
+			await warn({ level: 'used_up', searches: past });
+			throw searchesUsedUp();
 		}
+
 		await count.add();
+		const searches = past + 1;
+		if (searches >= WARNING_SEARCHES) {
+			await warn({ level: 'running_low', searches });
+		}
+		try {
+			return await search();
+		} catch (error) {
+			if (
+				error instanceof BusinessError &&
+				error.reason === 'searches_used_up'
+			) {
+				await warn({ level: 'used_up', searches });
+			}
+			throw error;
+		}
 	}
 
 	return {
-		bySku: async (sku) => {
-			await countSearch();
-			return source.bySku(sku);
-		},
-		byBarcode: async (barcode) => {
-			await countSearch();
-			return source.byBarcode(barcode);
-		},
-		byName: async (name) => {
-			await countSearch();
-			return source.byName(name);
-		},
+		bySku: (sku) => counted(() => source.bySku(sku)),
+		byBarcode: (barcode) => counted(() => source.byBarcode(barcode)),
+		byName: (name) => counted(() => source.byName(name)),
 	};
 }
