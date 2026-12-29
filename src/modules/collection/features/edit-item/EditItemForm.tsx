@@ -16,6 +16,7 @@ type EditItemFormProps = {
 	itemId: string;
 	onEdited: (item: Item) => void;
 	onRemove: () => void;
+	onUnsavedInput?: (hasUnsavedInput: boolean) => void;
 	onBack: () => void;
 };
 
@@ -34,7 +35,13 @@ export function EditItemForm({ itemId, ...props }: EditItemFormProps) {
 type LoadedFormProps = Omit<EditItemFormProps, 'itemId'> & { item: Item };
 
 /** The photos are one step away. */
-function LoadedForm({ item, onEdited, onRemove, onBack }: LoadedFormProps) {
+function LoadedForm({
+	item,
+	onEdited,
+	onRemove,
+	onUnsavedInput,
+	onBack,
+}: LoadedFormProps) {
 	const { t } = useTranslation();
 	const currentUnit = usePreferences(({ sizeUnit }) => sizeUnit);
 	const editItem = useEditItem(item);
@@ -47,6 +54,7 @@ function LoadedForm({ item, onEdited, onRemove, onBack }: LoadedFormProps) {
 			referencePicture={item.details.reference.imageUrl}
 			canDescribe={(model) => isAnotherModel(item, model)}
 			onSubmit={async (draft) => onEdited(await editItem(draft))}
+			onUnsavedInput={onUnsavedInput}
 			onBack={onBack}
 			texts={{
 				photosTitle: t('collection.modal.titles.editImages'),

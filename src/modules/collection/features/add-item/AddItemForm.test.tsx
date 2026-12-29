@@ -50,6 +50,7 @@ async function setup(found: FoundReference | null = FOUND, sku?: string) {
 	const add = jest.spyOn(items, 'add');
 	const onAdded = jest.fn();
 	const onBack = jest.fn();
+	const onUnsavedInput = jest.fn();
 	await renderInCollection(
 		<CatalogProvider search={{ bySku, byBarcode: async () => null }}>
 			<AddItemForm
@@ -57,11 +58,12 @@ async function setup(found: FoundReference | null = FOUND, sku?: string) {
 				sku={sku}
 				onAdded={onAdded}
 				onBack={onBack}
+				onUnsavedInput={onUnsavedInput}
 			/>
 		</CatalogProvider>,
 		{ items }
 	);
-	return { items, add, onAdded, onBack };
+	return { items, add, onAdded, onBack, onUnsavedInput };
 }
 
 const press = (testID: string) => fireEvent.press(screen.getByTestId(testID));
@@ -130,6 +132,15 @@ describe('AddItemForm', () => {
 		await press('next-to-details-button');
 
 		expect(await screen.findByTestId('model-input')).toBeOnTheScreen();
+	});
+
+	it('has something to lose as soon as a photo is taken', async () => {
+		const { onUnsavedInput } = await setup(null);
+		expect(onUnsavedInput).toHaveBeenLastCalledWith(false);
+
+		await takePhoto();
+
+		expect(onUnsavedInput).toHaveBeenLastCalledWith(true);
 	});
 
 	it('starts empty when the owner fills everything', async () => {
