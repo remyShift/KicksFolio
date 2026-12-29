@@ -1,4 +1,4 @@
-import { isSameModel } from './reference';
+import { isMisspelling, isSameModel } from './reference';
 
 describe('isSameModel', () => {
 	it.each(['Air Max 90', 'air max 90', '  Air  MAX 90 '])(
@@ -15,5 +15,36 @@ describe('isSameModel', () => {
 
 	it('tells two models apart', () => {
 		expect(isSameModel('Air Max 90', 'Air Max 95')).toBe(false);
+	});
+});
+
+describe('isMisspelling', () => {
+	it.each([
+		['Air Max 1 Pata', 'Air Max 1 Patta'],
+		['Air Mxa 90', 'Air Max 90'],
+		['Gazele', 'Gazelle'],
+		['Dunk Low Pandas', 'Dunk Low Panda'],
+		['air max 90', 'Air Max 90'],
+		['Air-Max 90', 'Air Max 90'],
+		['Chicagoo Lost and Fond', 'Chicago Lost and Found'],
+		['Stan Smith Décon', 'Stan Smith Decon'],
+	])('takes "%s" for "%s"', (one, other) => {
+		expect(isMisspelling(one, other)).toBe(true);
+		expect(isMisspelling(other, one)).toBe(true);
+	});
+
+	it.each([
+		['Air Max 95', 'Air Max 90'],
+		['Air Max 90', 'Air Max'],
+		['Yeezy 350 V3', 'Yeezy 350 V2'],
+		['990v6', '990v5'],
+		['Air Max III', 'Air Max II'],
+		['Dunk High', 'Dunk Low'],
+		['Dunk Low Panda', 'Air Max 1 Patta'],
+		['Samba OG', 'Samba'],
+		['Gazelle', 'Samba'],
+	])('tells "%s" from "%s"', (one, other) => {
+		expect(isMisspelling(one, other)).toBe(false);
+		expect(isMisspelling(other, one)).toBe(false);
 	});
 });

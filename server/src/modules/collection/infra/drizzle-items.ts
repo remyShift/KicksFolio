@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, type SQL, sql } from 'drizzle-orm';
 
 import {
 	type Database,
@@ -66,7 +66,10 @@ export function createDrizzleItems({
 			pricePaid: item.pricePaid,
 			estimatedValue: item.estimatedValue,
 			details: {
-				reference: toReference(reference, files),
+				reference: {
+					...toReference(reference, files),
+					model: item.modelName ?? reference.product.model,
+				},
 				size: { EU: details.sizeEu, US: details.sizeUs },
 				hasOriginalBox: details.hasOriginalBox,
 				isDeadstock: details.isDeadstock,
@@ -99,8 +102,15 @@ export function createDrizzleItems({
 		},
 
 		async save(ownerId, itemId, { details, ...columns }) {
-			const { size, referenceId, ...sneaker } = details;
-			const values = { ...columns, productId: referenceId };
+			const { size, referenceId, modelName, ...sneaker } = details;
+			const values = {
+				...columns,
+				productId: referenceId,
+				// The app sends the one it shows: only a correction is kept.
+				modelName: modelName
+					? sql`nullif(${modelName}, (select ${products.model} from ${products} where ${products.id} = ${referenceId}))`
+					: null,
+			};
 			const sneakerValues = {
 				...sneaker,
 				sizeEu: size.EU,

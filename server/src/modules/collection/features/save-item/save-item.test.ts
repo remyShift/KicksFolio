@@ -106,6 +106,19 @@ describe('saving an item', () => {
 		expect(second.details.reference).toEqual(first.details.reference);
 	});
 
+	it('keeps the name its owner corrected, on the same reference', async () => {
+		const { references, save } = await setUp();
+		const reference = { id: SAMBA.id, model: 'Sambaa' };
+
+		const item = await save(
+			{ ownerId: 'ada' },
+			{ ...PIECE, details: { ...PIECE.details, reference } }
+		);
+
+		expect(item.details.reference).toEqual({ ...SAMBA, model: 'Sambaa' });
+		expect(references.byId(SAMBA.id)).toEqual(SAMBA);
+	});
+
 	it('gives it exactly the photos named, in order', async () => {
 		const { forget, save } = await setUp();
 		const { id } = await save(

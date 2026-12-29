@@ -27,6 +27,8 @@ export const collectionItems = pgTable(
 		productId: uuid()
 			.notNull()
 			.references(() => products.id),
+		/** When its owner corrects the name of the product, which everyone shares. */
+		modelName: text(),
 		condition: integer().notNull(),
 		status: text({ enum: ['rocking', 'selling', 'stocking'] }).notNull(),
 		/** In dollars, like the estimated value. Null when unknown, 0 for a gift. */

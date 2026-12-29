@@ -1,3 +1,4 @@
+import { Alert, type AlertButton } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -142,6 +143,88 @@ describe('EditItemForm', () => {
 			gender: 'women',
 		});
 		expect(other).toEqual(twin);
+	});
+
+	describe('of a sneaker with a SKU and a value', () => {
+		const KNOWN: Item = {
+			...ITEM,
+			estimatedValue: 90,
+			details: {
+				...ITEM.details,
+				reference: { ...ITEM.details.reference, sku: 'CN8490-100' },
+			},
+		};
+		let alert: jest.SpyInstance;
+		/** What the owner does with the question, as soon as it shows. */
+		const answerWith = (answer: 'cancel' | 'destructive' | 'dismiss') =>
+			alert.mockImplementation((_title, _message, choices, options) =>
+				answer === 'dismiss'
+					? options.onDismiss()
+					: choices
+							.find(({ style }: AlertButton) => style === answer)
+							.onPress()
+			);
+
+		beforeEach(() => {
+			alert = jest.spyOn(Alert, 'alert');
+			alert.mockClear();
+		});
+
+		it('corrects a misspelled name at once, and keeps both', async () => {
+			const { items, onEdited } = await setup(KNOWN);
+
+			await fill('model', 'Air Maxx 90');
+			await press('edit-button');
+
+			await waitFor(() => expect(onEdited).toHaveBeenCalled());
+			expect(alert).not.toHaveBeenCalled();
+			const [saved] = await items.ownedBy(ACCOUNT_ID);
+			expect(saved).toMatchObject({
+				estimatedValue: 90,
+				details: {
+					reference: { model: 'Air Maxx 90', sku: 'CN8490-100' },
+				},
+			});
+		});
+
+		it('warns before another model takes them away', async () => {
+			const { items, onEdited } = await setup(KNOWN);
+			answerWith('destructive');
+
+			await fill('model', 'Dunk Low Panda');
+			await press('edit-button');
+
+			await waitFor(() => expect(onEdited).toHaveBeenCalled());
+			expect(alert).toHaveBeenCalledTimes(1);
+			const [title, message] = alert.mock.lastCall;
+			expect(title).toBe('Another model?');
+			expect(message).toBe(
+				'“Dunk Low Panda” is not “Air Max 90”: the sneaker will lose its SKU and its estimated value.'
+			);
+			const [saved] = await items.ownedBy(ACCOUNT_ID);
+			expect(saved).toMatchObject({
+				estimatedValue: null,
+				details: { reference: { model: 'Dunk Low Panda', sku: null } },
+			});
+		});
+
+		it.each(['cancel', 'dismiss'] as const)(
+			'keeps the form as typed, and can ask again, after a %s',
+			async (answer) => {
+				const { save, onEdited } = await setup(KNOWN);
+				answerWith(answer);
+
+				await fill('model', 'Dunk Low Panda');
+				await press('edit-button');
+				await press('edit-button');
+
+				expect(alert).toHaveBeenCalledTimes(2);
+				expect(save).not.toHaveBeenCalled();
+				expect(onEdited).not.toHaveBeenCalled();
+				expect(input('model').value).toBe('Dunk Low Panda');
+				expect(error()).toBeUndefined();
+			}
+		);
 	});
 
 	it('comes back from the photos with what was typed', async () => {

@@ -106,3 +106,27 @@ it('names the photo that an item gets while it is removed', async () => {
 
 	expect(await removed.removal).toEqual([photo.path]);
 });
+
+it('keeps no name of its own for an item that has the one of the catalogue', async () => {
+	const items = createDrizzleItems({ database, files: createTestFiles() });
+	await insertReference(database, SAMBA);
+	const ada = await insertAccount(database);
+
+	await items.save(ada, crypto.randomUUID(), {
+		condition: 8,
+		status: 'rocking',
+		pricePaid: null,
+		estimatedValue: null,
+		details: {
+			referenceId: SAMBA.id,
+			modelName: SAMBA.model,
+			size: { EU: 42, US: 8.5 },
+			hasOriginalBox: true,
+			isDeadstock: false,
+		},
+	});
+	await database.update(products).set({ model: 'Samba Original' });
+
+	const [item] = await items.list(ada);
+	expect(item!.details.reference.model).toBe('Samba Original');
+});

@@ -1,7 +1,7 @@
 import { type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
 import { type Brand, BRANDS } from '@/modules/catalog/domain/brand';
 import {
-	isSameModel,
+	isMisspelling,
 	type Reference,
 } from '@/modules/catalog/domain/reference';
 
@@ -29,7 +29,7 @@ function knownBrandId(brand: Brand | null): number | null {
 
 const isForWomen = ({ details }: Item) => details.reference.gender === 'women';
 
-/** Whether the owner now talks about another sneaker than the reference of the item. */
+/** Whether the owner now talks about another sneaker, and did not just correct its name. */
 export function isAnotherModel(
 	item: Item,
 	draft: Pick<ItemDraft, 'brand' | 'model' | 'isForWomen'>
@@ -37,8 +37,20 @@ export function isAnotherModel(
 	const { brand, model } = item.details.reference;
 	return (
 		knownBrandId(draft.brand) !== knownBrandId(brand) ||
-		!isSameModel(draft.model, model) ||
+		!isMisspelling(draft.model, model) ||
 		draft.isForWomen !== isForWomen(item)
+	);
+}
+
+/** Whether saving takes away what is only true of the previous model. */
+export function losesValue(
+	item: Item,
+	draft: Parameters<typeof isAnotherModel>[1]
+): boolean {
+	const { sku } = item.details.reference;
+	return (
+		(sku !== null || item.estimatedValue !== null) &&
+		isAnotherModel(item, draft)
 	);
 }
 
@@ -64,7 +76,8 @@ function changeSize(item: Item, { size, isForWomen }: ItemDraft) {
 }
 
 /**
- * Everyone shares the references. So the owner never changes one: their item moves to another.
+ * Everyone shares the references. So the owner never changes one: a corrected name is for their
+ * item only, and another model moves it to another reference.
  * Throws when the size does not exist.
  */
 export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
@@ -85,7 +98,14 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 	};
 
 	if (!isAnotherModel(item, draft)) {
-		return { ...changed, photos, details: { ...details, reference } };
+		return {
+			...changed,
+			photos,
+			details: {
+				...details,
+				reference: { ...reference, model: draft.model },
+			},
+		};
 	}
 
 	return {
