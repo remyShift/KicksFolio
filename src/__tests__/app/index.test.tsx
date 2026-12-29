@@ -7,6 +7,7 @@ import { useSheet } from '@/composition/item-sheet/sheet';
 import type { Item } from '@/modules/collection';
 import { JORDAN } from '@/modules/collection/domain/item.fixtures';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
+import { TAB_BUTTON_OVERHANG } from '@/ui/buttons/TabAddButton';
 
 import { renderInApp } from '../support/render-in-app';
 
@@ -35,6 +36,16 @@ describe('Index', () => {
 		await setup([]);
 
 		expect(await screen.findByText('Browse')).toBeOnTheScreen();
+	});
+
+	it('should scroll past the button in the middle of the tab bar', async () => {
+		await setup([]);
+
+		const { contentContainerStyle } = screen.getByTestId('home').props;
+
+		expect(contentContainerStyle.paddingBottom).toBeGreaterThanOrEqual(
+			TAB_BUTTON_OVERHANG
+		);
 	});
 
 	it('should navigate to user page when collection card is pressed', async () => {

@@ -70,4 +70,20 @@ describe('WishDetails', () => {
 			expect(screen.getByText(text)).toBeOnTheScreen();
 		}
 	});
+
+	it('scrolls down to the description when large text fills the sheet', async () => {
+		await show(SAMBA);
+
+		expect(screen.getByTestId('wish-scroll')).toContainElement(
+			screen.getByText('White and black')
+		);
+	});
+
+	it('puts the SKU under the brand when they do not fit on one line', async () => {
+		await show(SAMBA);
+
+		expect(screen.getByTestId('wish-brand').props.className).toContain(
+			'flex-wrap'
+		);
+	});
 });

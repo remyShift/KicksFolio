@@ -8,6 +8,8 @@ import { Icon } from '@/ui/Icon';
 
 import type { Collector } from '../../domain/collector';
 
+const PICTURE = { width: 50, height: 50, borderRadius: 25 };
+
 type CollectorRowProps = {
 	collector: Collector;
 	onPress: () => void;
@@ -29,12 +31,17 @@ export function CollectorRow({ collector, onPress }: CollectorRowProps) {
 				{pictureUrl ? (
 					<Image
 						source={{ uri: pictureUrl }}
-						style={{ width: 50, height: 50, borderRadius: 25 }}
+						style={PICTURE}
+						testID="collector-picture"
 						contentFit="cover"
 						cachePolicy="memory-disk"
 					/>
 				) : (
-					<View className="w-12 h-12 bg-fill-strong rounded-full items-center justify-center">
+					<View
+						className="bg-fill-strong items-center justify-center"
+						style={PICTURE}
+						testID="collector-picture"
+					>
 						<Icon name="collector" tone="ink-muted" />
 					</View>
 				)}

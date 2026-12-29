@@ -1,6 +1,12 @@
 import { Text } from 'react-native';
 
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from '@testing-library/react-native';
 
 import { usePreferences } from '@/platform/preferences/preferences';
 import { palettes } from '@/ui/theme/tokens';
@@ -115,6 +121,56 @@ describe('ItemsView', () => {
 			await fireEvent.press(screen.getByText('Clear all filters'));
 
 			expect(models()).toHaveLength(3);
+		});
+
+		it('shows the choice in use first when the panel opens again', async () => {
+			await setup();
+			await fireEvent.press(screen.getByText('Filters'));
+			const line = () =>
+				within(screen.getAllByTestId('filter-choices')[1]);
+			const sizes = () =>
+				line()
+					.getAllByRole('button')
+					.map(
+						(choice) => within(choice).getByText(/./).props.children
+					);
+			const [all, ...known] = sizes();
+			const last = known.at(-1);
+			expect(known.length).toBeGreaterThan(1);
+
+			await fireEvent.press(line().getByText(last));
+			expect(sizes()).toEqual([all, ...known]);
+
+			await fireEvent.press(screen.getByText('Filters (1)'));
+			await fireEvent.press(screen.getByText('Filters (1)'));
+			expect(sizes()).toEqual([all, last, ...known.slice(0, -1)]);
+		});
+
+		it('tells how many filters are in use once the panel is closed', async () => {
+			await setup();
+			await fireEvent.press(screen.getByText('Filters'));
+			await fireEvent.press(screen.getByRole('button', { name: 'Nike' }));
+			await fireEvent.press(
+				screen.getByRole('button', { name: 'STOCKING' })
+			);
+
+			await fireEvent.press(screen.getByText('Filters (2)'));
+			expect(screen.queryByText('Clear all filters')).toBeNull();
+			expect(screen.getByText('Filters (2)')).toBeOnTheScreen();
+
+			await fireEvent.press(screen.getByText('Filters (2)'));
+			await fireEvent.press(screen.getByRole('button', { name: 'Nike' }));
+			await fireEvent.press(screen.getAllByText('All')[0]);
+			expect(screen.getByText('Filters (1)')).toBeOnTheScreen();
+		});
+
+		it('keeps each criterion on one line, so that the results stay in sight', async () => {
+			await setup();
+			await fireEvent.press(screen.getByText('Filters'));
+
+			for (const line of screen.getAllByTestId('filter-choices')) {
+				expect(line.props.horizontal).toBe(true);
+			}
 		});
 
 		it('tells the choices apart from the panel behind them', async () => {

@@ -56,6 +56,7 @@ export function FinishSignUpForm({
 			title={t('auth.oauth.completion.title')}
 			onBack={onBack}
 			error={error}
+			hasLegalLinks
 		>
 			<TextField
 				{...field('username')}

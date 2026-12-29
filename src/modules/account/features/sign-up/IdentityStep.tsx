@@ -46,6 +46,7 @@ export function IdentityStep({ onNext, onSignIn, onBack }: IdentityStepProps) {
 			title={t('auth.titles.signup')}
 			onBack={onBack}
 			error={error}
+			hasLegalLinks
 		>
 			<TextField
 				{...field('username')}
