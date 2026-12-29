@@ -22,10 +22,18 @@ import {
 import { createDrizzleItems } from '../modules/collection/infra/drizzle-items';
 import { createDrizzlePhotos } from '../modules/collection/infra/drizzle-photos';
 import { createDrizzleWishes } from '../modules/collection/infra/drizzle-wishes';
-import type { SendPush } from '../modules/notifications/expo-push';
-import { createNotifier } from '../modules/notifications/notifier';
-import { notificationRoutes } from '../modules/notifications/routes';
+import {
+	chooseNotificationsRoutes,
+	createNotifier,
+	readNotificationsRoutes,
+	registerDeviceRoutes,
+	type SendPush,
+} from '../modules/notifications';
+import { createDrizzleDevices } from '../modules/notifications/infra/drizzle-devices';
+import { createDrizzleInbox } from '../modules/notifications/infra/drizzle-inbox';
+import { readUsernameIn } from '../modules/notifications/infra/drizzle-usernames';
 import { sharePageRoute, sharingRoutes } from '../modules/sharing/routes';
+import { readFollowersIn } from '../modules/social/infra/drizzle-followers';
 import { socialRoutes } from '../modules/social/routes';
 import { type OpenIssue, supportRoutes } from '../modules/support';
 
@@ -49,7 +57,15 @@ export function createRoutes(dependencies: {
 	sendPush: SendPush;
 }): Route[] {
 	const { database, files, source, countWithin } = dependencies;
-	const notifier = createNotifier(dependencies);
+	const inbox = createDrizzleInbox(database);
+	const devices = createDrizzleDevices(database);
+	const notifier = createNotifier({
+		inbox,
+		devices,
+		sendPush: dependencies.sendPush,
+		followersOf: readFollowersIn(database),
+		usernameOf: readUsernameIn(database),
+	});
 	const references = createDrizzleReferences(dependencies);
 	const maySearch = dailyQuota(countWithin);
 	const catalog = { references, source, maySearch };
@@ -88,7 +104,9 @@ export function createRoutes(dependencies: {
 		removeWishRoute(wishes),
 		...sharingRoutes({ ...dependencies, items }),
 		...socialRoutes({ ...dependencies, items, notifier }),
-		...notificationRoutes(dependencies),
+		...readNotificationsRoutes(inbox),
+		...chooseNotificationsRoutes(inbox),
+		...registerDeviceRoutes(devices),
 		...supportRoutes(dependencies.openIssue),
 	];
 }

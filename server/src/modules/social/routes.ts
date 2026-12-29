@@ -9,9 +9,9 @@ import { parse } from '../../http/validation';
 import { BusinessError } from '../../kernel/business-error';
 import type { Files } from '../../kernel/files';
 import { type Items, toPublicItem } from '../collection';
-import type { Notifier } from '../notifications/notifier';
+import type { Notifier } from '../notifications';
 import { findCollector, readFollowed, searchCollectors } from './collectors';
-import { follows } from './schema';
+import { follows } from './infra/schema';
 
 const address = z.object({ collectorId: z.uuid() });
 

@@ -4,7 +4,7 @@ import type { Reference } from '@/modules/catalog/domain/reference';
 import type { Item } from '@/modules/collection/domain/item';
 
 import type { Database } from './database/database';
-import { users } from './modules/account/schema';
+import { profiles, users } from './modules/account/schema';
 import { products, sneakerDetails } from './modules/catalog/infra/schema';
 import {
 	collectionItems,
@@ -18,6 +18,19 @@ export async function insertAccount(database: Database) {
 		.insert(users)
 		.values({ id, name: '', email: `${id}@example.com` });
 	return id;
+}
+
+/** An account that chose its username. */
+export async function insertProfile(database: Database, username: string) {
+	const userId = await insertAccount(database);
+	await database.insert(profiles).values({
+		userId,
+		username,
+		size: 42,
+		sizeUnit: 'EU',
+		isInstagramVisible: false,
+	});
+	return userId;
 }
 
 export async function insertReference(

@@ -8,7 +8,7 @@ import {
 	uuid,
 } from 'drizzle-orm/pg-core';
 
-import { profiles } from '../account/schema';
+import { profiles } from '../../account/schema';
 
 const profileId = () =>
 	uuid()

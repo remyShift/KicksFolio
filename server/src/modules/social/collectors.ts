@@ -13,7 +13,7 @@ import { toPublicProfile } from '../account/profile';
 import { profiles } from '../account/schema';
 import { products } from '../catalog/infra/schema';
 import { collectionItems, itemPhotos } from '../collection/infra/schema';
-import { follows } from './schema';
+import { follows } from './infra/schema';
 
 const PAGE_SIZE = 20;
 
