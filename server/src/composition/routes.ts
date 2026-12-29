@@ -33,8 +33,14 @@ import { createDrizzleDevices } from '../modules/notifications/infra/drizzle-dev
 import { createDrizzleInbox } from '../modules/notifications/infra/drizzle-inbox';
 import { readUsernameIn } from '../modules/notifications/infra/drizzle-usernames';
 import { sharePageRoute, sharingRoutes } from '../modules/sharing/routes';
-import { readFollowersIn } from '../modules/social/infra/drizzle-followers';
-import { socialRoutes } from '../modules/social/routes';
+import {
+	followRoutes,
+	listFollowedRoute,
+	searchCollectorsRoute,
+	visitCollectorRoutes,
+} from '../modules/social';
+import { createDrizzleCollectors } from '../modules/social/infra/drizzle-collectors';
+import { createDrizzleFollows } from '../modules/social/infra/drizzle-follows';
 import { type OpenIssue, supportRoutes } from '../modules/support';
 
 const health: Route = {
@@ -59,11 +65,13 @@ export function createRoutes(dependencies: {
 	const { database, files, source, countWithin } = dependencies;
 	const inbox = createDrizzleInbox(database);
 	const devices = createDrizzleDevices(database);
+	const collectors = createDrizzleCollectors(dependencies);
+	const follows = createDrizzleFollows(database);
 	const notifier = createNotifier({
 		inbox,
 		devices,
 		sendPush: dependencies.sendPush,
-		followersOf: readFollowersIn(database),
+		followersOf: follows.followersOf,
 		usernameOf: readUsernameIn(database),
 	});
 	const references = createDrizzleReferences(dependencies);
@@ -103,7 +111,10 @@ export function createRoutes(dependencies: {
 		addWishRoute({ wishes, complete }),
 		removeWishRoute(wishes),
 		...sharingRoutes({ ...dependencies, items }),
-		...socialRoutes({ ...dependencies, items, notifier }),
+		searchCollectorsRoute(collectors),
+		...visitCollectorRoutes({ collectors, items }),
+		listFollowedRoute(collectors),
+		...followRoutes({ follows, tellFollowed: notifier.followed }),
 		...readNotificationsRoutes(inbox),
 		...chooseNotificationsRoutes(inbox),
 		...registerDeviceRoutes(devices),

@@ -15,8 +15,6 @@ export const NOT_LAYERED_YET = [
 	'modules/sharing/routes.ts',
 	'modules/sharing/schema.ts',
 	'modules/sharing/share-page.ts',
-	'modules/social/collectors.ts',
-	'modules/social/routes.ts',
 ];
 
 const LAYERS = ['domain', 'features', 'infra', 'index'];
