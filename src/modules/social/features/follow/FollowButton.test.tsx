@@ -8,6 +8,8 @@ import {
 	waitFor,
 } from '@testing-library/react-native';
 
+import { UnreachableError } from '@/platform/unreachable';
+
 import { ALICE } from '../../domain/collector.fixtures';
 import { createMemoryCollectors } from '../../infra/memory-collectors';
 import { useCollector } from '../../shared/follow-queries';
@@ -66,7 +68,7 @@ describe('FollowButton', () => {
 	it('says so when it fails, and changes nothing', async () => {
 		await setup({
 			...createMemoryCollectors([ALICE]),
-			follow: () => Promise.reject(new Error('offline')),
+			follow: () => Promise.reject(new UnreachableError()),
 		});
 
 		await fireEvent.press(await screen.findByText('Follow'));
@@ -76,6 +78,7 @@ describe('FollowButton', () => {
 				expect.objectContaining({
 					type: 'error',
 					text1: 'Follow Error',
+					text2: 'The server does not answer. Check your connection, then try again.',
 				})
 			)
 		);

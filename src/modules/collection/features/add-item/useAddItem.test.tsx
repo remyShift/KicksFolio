@@ -2,6 +2,8 @@ import Toast from 'react-native-toast-message';
 
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
+import { UnreachableError } from '@/platform/unreachable';
+
 import { aDraft } from '../../domain/new-item.fixtures';
 import { createMemoryItems } from '../../infra/memory-items';
 import { collectionWrapper } from '../../shared/render-in-collection';
@@ -44,16 +46,19 @@ describe('useAddItem', () => {
 
 	it('says so when the backend fails, and announces nothing', async () => {
 		const { result, add, onItemAdded } = await setup();
-		add.mockRejectedValue(new Error('offline'));
+		add.mockRejectedValue(new UnreachableError());
 
 		await act(async () => {
 			await expect(result.current.addItem(aDraft())).rejects.toThrow(
-				'offline'
+				UnreachableError
 			);
 		});
 
 		expect(showToast).toHaveBeenLastCalledWith(
-			expect.objectContaining({ type: 'error' })
+			expect.objectContaining({
+				type: 'error',
+				text2: 'The server does not answer. Check your connection, then try again.',
+			})
 		);
 		expect(onItemAdded).not.toHaveBeenCalled();
 	});

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { failureMessage } from '@/platform/unreachable';
 import { toast } from '@/ui/toast';
 
 import { useCollectionDependencies } from './CollectionProvider';
@@ -40,10 +41,15 @@ export function useSetWished(referenceId: string) {
 				queryKey: wishesKey(accountId),
 			});
 		},
-		onError: () => {
+		onError: (error) => {
 			toast.error(
 				t('social.wishlist.messages.error.title'),
-				t('social.wishlist.messages.error.description')
+				t(
+					failureMessage(
+						error,
+						'social.wishlist.messages.error.description'
+					)
+				)
 			);
 		},
 	});

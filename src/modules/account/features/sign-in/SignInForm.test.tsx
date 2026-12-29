@@ -1,5 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
+import { UnreachableError } from '@/platform/unreachable';
+
 import { ADA } from '../../infra/accounts.contract';
 import { createMemoryAccounts } from '../../infra/memory-accounts';
 import {
@@ -61,6 +63,19 @@ describe('SignInForm', () => {
 
 		expect(
 			await screen.findByText('You could not be signed in. Try again.')
+		).toBeOnTheScreen();
+	});
+
+	it('says when the server cannot be reached', async () => {
+		const { accounts } = await setup();
+		accounts.signIn = () => Promise.reject(new UnreachableError());
+
+		await signIn(ADA.email, ADA.password);
+
+		expect(
+			await screen.findByText(
+				'The server does not answer. Check your connection, then try again.'
+			)
 		).toBeOnTheScreen();
 	});
 

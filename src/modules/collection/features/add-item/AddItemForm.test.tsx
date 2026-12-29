@@ -17,6 +17,7 @@ import {
 	type FoundReference,
 	SearchUnavailable,
 } from '@/modules/catalog';
+import { UnreachableError } from '@/platform/unreachable';
 
 import { createMemoryItems } from '../../infra/memory-items';
 import {
@@ -337,6 +338,13 @@ describe('AddItemForm, when the owner fills everything', () => {
 				throw new Error('offline');
 			},
 			'The SKU cannot be searched for now. Leave it empty or try again later.',
+		],
+		[
+			'cannot be searched without a connection',
+			async () => {
+				throw new UnreachableError();
+			},
+			'The server does not answer. Check your connection, then try again.',
 		],
 		[
 			'is a model for women',

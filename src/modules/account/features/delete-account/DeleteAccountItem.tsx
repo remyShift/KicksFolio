@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import { useMutation } from '@tanstack/react-query';
 
+import { failureMessage } from '@/platform/unreachable';
 import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 import { toast } from '@/ui/toast';
 
@@ -22,10 +23,15 @@ export function DeleteAccountItem() {
 				t('settings.deleteAccount.accountDeleted'),
 				t('settings.deleteAccount.accountDeletedDescription')
 			),
-		onError: () =>
+		onError: (error) =>
 			toast.error(
 				t('settings.deleteAccount.accountDeletionFailed'),
-				t('settings.deleteAccount.accountDeletionFailedDescription')
+				t(
+					failureMessage(
+						error,
+						'settings.deleteAccount.accountDeletionFailedDescription'
+					)
+				)
 			),
 	});
 
