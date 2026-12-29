@@ -26,7 +26,7 @@ describe('our server', () => {
 		expect(await server.call('GET', '/v1/wishes')).toEqual([1]);
 		expect(fetch).toHaveBeenCalledWith('https://server.test/v1/wishes', {
 			method: 'GET',
-			headers: { 'expo-origin': 'kicksfolio://', cookie: 'session=ada' },
+			headers: { cookie: 'session=ada' },
 			credentials: 'omit',
 		});
 	});
@@ -53,35 +53,42 @@ describe('our server', () => {
 
 		await server.call('GET', '/v1/wishes');
 
-		expect(fetch.mock.calls[0][1].headers).toEqual({
-			'expo-origin': 'kicksfolio://',
-		});
+		expect(fetch.mock.calls[0][1].headers).toEqual({});
 	});
 
-	it('gives the cookie of a session it opens, and only this one', async () => {
+	it('gives an answer as it is, with the headers it was asked with', async () => {
+		const answer = json({ code: 'NOPE' }, 401);
+		const { server, fetch } = setup(answer);
+
+		expect(await server.send('POST', '/other', {}, { from: 'app' })).toBe(
+			answer
+		);
+		expect(fetch).toHaveBeenCalledWith(
+			'https://server.test/other',
+			expect.objectContaining({
+				headers: {
+					cookie: 'session=ada',
+					from: 'app',
+					'content-type': 'application/json',
+				},
+			})
+		);
+	});
+
+	it('opens a session apart until it is kept', async () => {
 		const saveCookie = jest.fn();
-		const answerWith = (cookies: string) => {
-			const answer = json({});
-			answer.headers.set('set-cookie', cookies);
-			globalThis.fetch = jest.fn().mockResolvedValue(answer);
-		};
-		const server = createServer({
+		const { server: apart, keep } = createServer({
 			url: 'https://server.test',
 			readCookie: () => null,
 			saveCookie,
-		});
+		}).apart();
 
-		answerWith('other=1; Path=/');
-		await server.call('GET', '/v1/wishes');
+		keep();
+		apart.changeSession('session=ada');
 		expect(saveCookie).not.toHaveBeenCalled();
 
-		answerWith(
-			'other=1; Path=/, __Secure-better-auth.session_token=ada.signed%3D; Max-Age=604800; Secure'
-		);
-		await server.call('POST', '/api/auth/sign-in/email', {});
-		expect(saveCookie).toHaveBeenCalledWith(
-			'__Secure-better-auth.session_token=ada.signed%3D'
-		);
+		keep();
+		expect(saveCookie.mock.calls).toEqual([['session=ada']]);
 	});
 
 	it('forgets a session that is over, unless another one opened since', async () => {

@@ -12,11 +12,9 @@ import type { Route } from './http/route';
 import type { Files } from './kernel/files';
 import type { CountWithin } from './kernel/limit';
 import {
-	answerWith,
 	createAuth,
 	type GoogleKeys,
-	readAccountWith,
-} from './modules/account/infra/better-auth';
+} from './modules/account/infra/better-auth/auth';
 import type { SneakerSource } from './modules/catalog';
 import { noSource } from './modules/catalog/infra/no-source';
 import type { SendPush } from './modules/notifications';
@@ -100,8 +98,7 @@ export async function startApi(
 		google,
 	});
 	const server = createApp({
-		answerAuth: answerWith(auth),
-		readAccount: readAccountWith(auth),
+		auth,
 		countWithin,
 		routes,
 		pages: createPages({ database, files }),

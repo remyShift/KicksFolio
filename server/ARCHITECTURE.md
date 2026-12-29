@@ -27,6 +27,7 @@ A folder is created with the first file that needs it.
 - `domain/` and `kernel/` import no package. A domain imports only itself, the kernel, and the `domain/` and `kernel/` of the app.
 - A use case imports no package, no adapter and nothing from `http/`: it receives ports. `route.ts` reads the request, calls it and answers, with the HTML of `page.ts` when it is for a browser.
 - Only `infra/` and `database/` import Drizzle or `pg`. Only `http/` and `create-app.ts` import Express.
+- Only `modules/account/infra/better-auth/` imports Better Auth. Its tables are there too, and only `database/` lists them: the rest reads `users` and `profiles`.
 - Only `composition/` and `main.ts` import `infra/`. An adapter may read the tables of another context (`schema.ts`, `rows.ts`), never write in them.
 - A context is imported through its `index.ts`. A slice never imports another slice.
 
@@ -39,7 +40,7 @@ A folder is created with the first file that needs it.
 ## Kept simple
 
 - No use case without a rule: the route then calls the port.
-- Better Auth stays as it is, in the `infra/` of `account`. The rest of the server only asks it which account sends a request.
+- No port copies Better Auth ([ADR 0013](../docs/adr/0013-better-auth-stays-behind-one-adapter-on-each-side.md)). It answers under `/api/auth` by itself, and the rest of the server only asks it which account sends a request.
 - No event bus, no dependency container, no entity class.
 
 ## Tests
