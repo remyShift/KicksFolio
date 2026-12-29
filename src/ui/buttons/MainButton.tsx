@@ -1,4 +1,4 @@
-import { GestureDetector } from 'react-native-gesture-handler';
+import { Keyboard, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppText } from '../AppText';
@@ -21,32 +21,35 @@ export function MainButton({
 	isWide = false,
 	isOutlined = false,
 }: MainButtonProps) {
-	const { style, gesture } = usePressScale(isDisabled);
+	const { style, ...pressScale } = usePressScale();
 
 	return (
 		<Animated.View
-			className={`p-2 rounded-md ${isWide ? 'w-full' : 'w-1/2'} ${
+			className={`rounded-md ${isWide ? 'w-full' : 'w-1/2'} ${
 				isOutlined ? 'border border-primary' : 'bg-primary'
 			}`}
 			style={style}
 			testID="main-button"
 		>
-			<GestureDetector gesture={gesture}>
-				<Animated.View
-					onTouchEnd={isDisabled ? undefined : onPress}
-					accessible
-					accessibilityRole="button"
-					accessibilityState={{ disabled: isDisabled }}
+			<Pressable
+				{...pressScale}
+				className="p-2"
+				onPress={() => {
+					// A form answers above its fields, out of sight while one is typed in.
+					Keyboard.dismiss();
+					onPress();
+				}}
+				disabled={isDisabled}
+				accessibilityRole="button"
+			>
+				<AppText
+					variant="title"
+					tone={isOutlined ? 'primary' : 'on-primary'}
+					className="text-center"
 				>
-					<AppText
-						variant="title"
-						tone={isOutlined ? 'primary' : 'on-primary'}
-						className="text-center"
-					>
-						{content}
-					</AppText>
-				</Animated.View>
-			</GestureDetector>
+					{content}
+				</AppText>
+			</Pressable>
 		</Animated.View>
 	);
 }

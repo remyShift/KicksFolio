@@ -32,7 +32,7 @@ const toggle = (name: string, value: string) =>
 	fireEvent.press(within(screen.getByTestId(name)).getByText(value));
 const fill = (field: string, text: string) =>
 	fillAndBlurInput(screen.getByTestId(`bug-${field}-input`), text);
-const send = () => fireEvent(screen.getByText('Send'), 'touchEnd');
+const send = () => fireEvent.press(screen.getByText('Send'));
 
 /** What the mail app opens on. */
 function draft() {
