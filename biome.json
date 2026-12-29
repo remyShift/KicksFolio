@@ -122,6 +122,7 @@
 			"suspicious": {
 				"noConsole": "error",
 				"noImportCycles": "error",
+				"noUnusedExpressions": "error",
 				"noSkippedTests": "error",
 				"noFocusedTests": "error",
 				"noConditionalExpect": "error",

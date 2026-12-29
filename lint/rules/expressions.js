@@ -145,7 +145,9 @@ const calculationAround = ({ parent }) =>
 function isInConstant(number) {
 	const holder = number
 		.ancestors()
-		.find(({ kind }) => /DECLARATOR$|FUNCTION|MEMBER$/.test(kind));
+		.find(({ kind }) =>
+			/DECLARATOR$|FUNCTION|(?<!PROPERTY_OBJECT_)MEMBER$/.test(kind)
+		);
 	return (
 		holder?.kind === 'JS_VARIABLE_DECLARATOR' &&
 		CONSTANT.test(codeOf(holder.id))

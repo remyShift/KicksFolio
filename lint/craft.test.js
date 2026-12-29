@@ -140,6 +140,10 @@ const REFUSED = [
 ];
 
 const ACCEPTED = [
+	[
+		'a duration in an object of constants',
+		'export const LIMITS = { staleMs: 5 * 60 * 1000 };',
+	],
 	['a setter given a boolean', 'setIsOpen(true);'],
 	[
 		'one boolean parameter',
@@ -285,6 +289,11 @@ const BUILT_IN = [
 		'a parameter that is given another value',
 		'noParameterAssign',
 		"export function trim(name: string) { name = 'x'; return name; }",
+	],
+	[
+		'a comparison meant as an assignment',
+		'noUnusedExpressions',
+		'export function finish(isDone: boolean) { isDone === true; }',
 	],
 	[
 		'an unused variable',
