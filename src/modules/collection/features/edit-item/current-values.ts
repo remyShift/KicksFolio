@@ -7,7 +7,7 @@ import type { Item } from '../../domain/item';
 import { plainDescription } from '../../domain/new-item';
 import type { ItemValues } from '../../shared/item-form/item-schema';
 
-const toText = (value: number | null) => (value ? `${value}` : '');
+const toText = (value: number | null) => (value === null ? '' : `${value}`);
 
 /** The form as it opens, filled with the item. */
 export function currentValues(
@@ -26,7 +26,9 @@ export function currentValues(
 		status: item.status,
 		size: toText(size[unit]),
 		condition: toText(item.condition),
-		pricePaid: toText(item.pricePaid && amountIn(currency, item.pricePaid)),
+		pricePaid: toText(
+			item.pricePaid === null ? null : amountIn(currency, item.pricePaid)
+		),
 		description: plainDescription(reference.description) ?? '',
 		hasOriginalBox,
 		isDeadstock,

@@ -77,7 +77,18 @@ describe('itemSchema', () => {
 			brand: null,
 			pricePaid: null,
 		});
+		expect(check({ pricePaid: ' ' }).data?.pricePaid).toBeNull();
 	});
+
+	it.each(['0', '0,00', ' 0 '])(
+		'keeps %j as the price of a gift',
+		(typed) => {
+			expect(check({ pricePaid: typed }).data?.pricePaid).toBe(0);
+			expect(
+				check({ pricePaid: typed }, 'US', 'EUR').data?.pricePaid
+			).toBe(0);
+		}
+	);
 
 	it.each([
 		['images.required', { photos: [] }],

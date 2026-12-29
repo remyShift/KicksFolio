@@ -45,11 +45,13 @@ export function itemSchema(
 	const isKnownModel = (model: string) =>
 		model === reference?.model || model === found?.model;
 
-	const toStoredPrice = (typed: number) => {
+	/** Null when nothing was typed. A 0 is the price of a gift. */
+	const toStoredPrice = (typed: number | null) => {
+		if (typed === null) return null;
 		const known = item?.pricePaid;
 		// The form shows it rounded: untouched, it keeps its cents.
 		if (known && typed === amountIn(currency, known)) return known;
-		return toDollars(typed, currency) || null;
+		return toDollars(typed, currency);
 	};
 
 	return z
@@ -104,8 +106,11 @@ export function itemSchema(
 				),
 			pricePaid: z
 				.string()
-				.transform(toNumber)
-				.refine((price) => price >= 0, error('price_paid.min')),
+				.transform((text) => (text.trim() ? toNumber(text) : null))
+				.refine(
+					(price) => price === null || price >= 0,
+					error('price_paid.min')
+				),
 			description: z.string(),
 			hasOriginalBox: z.boolean(),
 			isDeadstock: z.boolean(),

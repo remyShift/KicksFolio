@@ -126,6 +126,27 @@ describe('EditItemForm', () => {
 		});
 	});
 
+	it('opens on the 0 of a gift, and saves it as it was', async () => {
+		const gift = { ...ITEM, pricePaid: 0 };
+		const { onEdited } = await setup(gift);
+
+		expect(input('price').value).toBe('0');
+		await press('edit-button');
+
+		await waitFor(() => expect(onEdited).toHaveBeenCalledWith(gift));
+	});
+
+	it('leaves the price of an item without one empty', async () => {
+		const { onEdited } = await setup({ ...ITEM, pricePaid: null });
+
+		expect(input('price').value).toBe('');
+		await press('edit-button');
+
+		await waitFor(() =>
+			expect(onEdited).toHaveBeenCalledWith({ ...ITEM, pricePaid: null })
+		);
+	});
+
 	it('corrects the model of this item only', async () => {
 		const { items, onEdited, twin } = await setup();
 		expect(input('description').editable).toBe(false);
