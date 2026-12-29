@@ -1,6 +1,7 @@
 import type { Server } from '@/platform/server';
 
 import type { Profile, Profiles } from '../domain/profiles';
+import { createAuthClient } from './auth-client';
 import { refuse } from './http-accounts';
 
 type Me = {
@@ -76,8 +77,6 @@ export function createHttpProfiles(
 			if (picture) await server.call('PUT', '/v1/me/picture', picture);
 		},
 
-		remove: async () => {
-			await server.call('POST', '/api/auth/delete-user', {});
-		},
+		remove: () => createAuthClient(server).deleteAccount(),
 	};
 }

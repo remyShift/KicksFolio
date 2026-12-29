@@ -32,7 +32,7 @@ A refusal of the business is thrown as a `BusinessError`, which `src/http/errors
 
 ## Database
 
-The tables are in `src/modules/*/infra/schema.ts`, gathered in `src/database/schema.ts`. After a change, `npm run db:generate` writes the migration to commit, and `npm run db:migrate` applies the migrations to `KICKSFOLIO_DATABASE_URL`. A migration already on `master` is never edited.
+The tables are in `src/modules/*/infra/schema.ts`, except those of Better Auth (`src/modules/account/infra/better-auth/schema.ts`) and the call counters (`src/database/call-counts.ts`). `src/database/schema.ts` gathers them all. After a change, `npm run db:generate` writes the migration to commit, and `npm run db:migrate` applies the migrations to `KICKSFOLIO_DATABASE_URL`. A migration already on `master` is never edited.
 
 Each test file that needs a database gets its own from `src/database/test-database.ts`. `TEST_DATABASE_URL` replaces the server of `compose.yaml`.
 

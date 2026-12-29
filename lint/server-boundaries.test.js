@@ -62,6 +62,16 @@ describe('server boundaries', () => {
 		['the index of a context in main.ts', 'main.ts', './modules/catalog'],
 		['express in http/', 'http/route.ts', 'express'],
 		['infra/ in main.ts', 'main.ts', './modules/catalog/infra/pckt'],
+		[
+			'Better Auth in its folder',
+			'modules/account/infra/better-auth/auth.ts',
+			'better-auth/minimal',
+		],
+		[
+			'the tables of Better Auth in database/',
+			'database/schema.ts',
+			'../modules/account/infra/better-auth/schema',
+		],
 	])('allow %s', (_, file, source) => {
 		expect(findViolation({ file, source })).toBeNull();
 	});
@@ -198,6 +208,36 @@ describe('server boundaries', () => {
 			'modules/collection/items.ts',
 			'zod',
 			/layer/,
+		],
+		[
+			'Better Auth elsewhere in the infra/ of account',
+			'modules/account/infra/drizzle-profiles.ts',
+			'better-auth/node',
+			/better-auth\//,
+		],
+		[
+			'a plugin of Better Auth in main.ts',
+			'main.ts',
+			'@better-auth/expo',
+			/better-auth\//,
+		],
+		[
+			'the tables of Better Auth in another context',
+			adapter,
+			'../../account/infra/better-auth/schema',
+			/better-auth\//,
+		],
+		[
+			'the list of all the tables in infra/',
+			adapter,
+			'../../../database/schema',
+			/its context/,
+		],
+		[
+			'the tables of Better Auth in the rest of account',
+			'modules/account/infra/drizzle-profiles.ts',
+			'./better-auth/schema',
+			/better-auth\//,
 		],
 	])('refuse %s', (_, file, source, reason) => {
 		expect(findViolation({ file, source })).toMatch(reason);
