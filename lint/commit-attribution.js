@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const CLAUDE_NAME = /^claude( (code|fable|opus|sonnet|haiku)\b.*)?$/i;
+const CLAUDE_NAME = /^claude(\[bot\]| (code|fable|opus|sonnet|haiku)\b.*)?$/i;
 const CLAUDE_EMAIL = /@anthropic\.com$/i;
 const IDENTITY = /^(?<name>.*?)\s*<(?<email>[^>]*)>/;
 const CO_AUTHOR = /^\s*co-authored-by:\s*(?<identity>.*)$/i;

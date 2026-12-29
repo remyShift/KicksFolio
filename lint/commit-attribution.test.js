@@ -15,6 +15,10 @@ const ATTRIBUTED_MESSAGES = [
 	['a co-author', 'Co-Authored-By: Claude <noreply@anthropic.com>'],
 	['a co-author with its model', 'Co-authored-by: Claude Opus 5.6 <x@y.z>'],
 	['a co-author known by email', 'co-authored-by: AI <bot@anthropic.com>'],
+	[
+		'the GitHub App as a co-author',
+		'Co-authored-by: claude[bot] <1+claude[bot]@users.noreply.github.com>',
+	],
 	['a session trailer', `Claude-Session: ${SESSION}`],
 	['a session link', `See ${SESSION}`],
 	[
