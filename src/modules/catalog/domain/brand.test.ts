@@ -22,6 +22,13 @@ describe('modelFromTitle', () => {
 		expect(modelFromTitle(title, findBrand(brand))).toBe(model);
 	});
 
+	it.each(['Jordan 4 Retro', 'Air Jordan 1 Mid'])(
+		'keeps "%s", which has no other name',
+		(title) => {
+			expect(modelFromTitle(title, findBrand('Jordan'))).toBe(title);
+		}
+	);
+
 	it('keeps the whole title when the brand is unknown', () => {
 		expect(modelFromTitle('Salomon XT-6', null)).toBe('Salomon XT-6');
 	});

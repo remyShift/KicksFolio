@@ -16,6 +16,8 @@ describe('isSameModel', () => {
 	it('reads a model of Jordan with or without its brand', () => {
 		expect(isSameModel('Jordan 4 Retro', '4 Retro')).toBe(true);
 		expect(isSameModel('4 Retro', 'jordan 4 Retro')).toBe(true);
+		expect(isSameModel('Air Jordan 4 Retro', '4 Retro')).toBe(true);
+		expect(isSameModel('Air 4 Retro', '4 Retro')).toBe(false);
 		expect(isSameModel('Jordan 4 Retro', '5 Retro')).toBe(false);
 	});
 
@@ -36,6 +38,7 @@ describe('isMisspelling', () => {
 		['Stan Smith Décon', 'Stan Smith Decon'],
 		['Airmax 90', 'Air Max 90'],
 		['Jordan 4 Retro', '4 Retro'],
+		['Air Jordan 4 Retro', '4 Retro'],
 		['Jordan 4 Rétros', '4 Retro'],
 	])('takes "%s" for "%s"', (one, other) => {
 		expect(isMisspelling(one, other)).toBe(true);
