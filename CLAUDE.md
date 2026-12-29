@@ -5,6 +5,7 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 ## Rules
 
 - New code follows [ARCHITECTURE.md](ARCHITECTURE.md), and [server/ARCHITECTURE.md](server/ARCHITECTURE.md) in `server/`: one folder per business context, one per user intent inside it. Lint checks who imports whom.
+- Architecture decisions are in [docs/adr/](docs/adr/): read the ones that govern an area before touching it. A new decision gets its own ADR in the same pull request, next number, same shape as the others (the decision as title, a paragraph, `## Considered Options`, `## Consequences` when there are some). It never holds a secret, personal data or an open vulnerability: the repository is public.
 - Every string the app shows is in `src/locales/fr/` and `src/locales/en/`: a key added to one is added to the other.
 - An `EXPO_PUBLIC_` variable is compiled into the app, where anyone can read it: never put a secret in one.
 - Sizes exist in US and EU: a change that reads or writes one is checked in both units.
