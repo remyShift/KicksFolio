@@ -10,8 +10,8 @@ import { PhotoSlide } from './PhotoSlide';
 import { useAskPictures } from './use-ask-pictures';
 import { usePages } from './use-pages';
 
-/** `alt` says what it shows. */
-type Photo = { uri: string; alt?: string };
+/** `alt` says what it shows. A picture cut out close to its subject is shown whole. */
+type Photo = { uri: string; alt?: string; isWhole?: boolean };
 
 type PhotoCarouselProps = {
 	photos: Photo[];
@@ -83,7 +83,7 @@ export function PhotoCarousel({ photos, height, edition }: PhotoCarouselProps) {
 				onScroll={onScroll}
 				scrollEventThrottle={16}
 			>
-				{photos.map(({ uri, alt }, index) => (
+				{photos.map(({ uri, alt, isWhole }, index) => (
 					<PhotoSlide
 						key={`${uri}-${index}`}
 						uri={uri}
@@ -97,6 +97,7 @@ export function PhotoCarousel({ photos, height, edition }: PhotoCarouselProps) {
 							.filter(Boolean)
 							.join(', ')}
 						width={width}
+						isWhole={isWhole}
 						edition={
 							edition && {
 								onReplace: () => replace(index),

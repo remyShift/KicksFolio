@@ -51,6 +51,28 @@ describe('ItemDetails', () => {
 		);
 	});
 
+	it('shows the picture of the model whole, and fills the frame with mine', async () => {
+		await render(
+			<ItemDetails
+				item={anItem({
+					photos: [
+						{ id: 'side', url: 'https://images.test/side.png' },
+					],
+					details: {
+						reference: {
+							imageUrl: 'https://images.test/model.png',
+						},
+					},
+				})}
+			/>
+		);
+
+		const fits = screen
+			.getAllByTestId('photo')
+			.map(({ props }) => props.contentFit);
+		expect(fits).toEqual(['contain', 'cover']);
+	});
+
 	it('shows the description without its HTML tags', async () => {
 		await render(
 			<ItemDetails
