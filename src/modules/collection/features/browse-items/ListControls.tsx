@@ -9,6 +9,7 @@ import {
 	View,
 } from 'react-native';
 
+import { countForm } from '@/locales/count-form';
 import { Icon } from '@/ui/Icon';
 
 import {
@@ -38,7 +39,7 @@ export function ListControls({
 	onFilter,
 	options,
 }: ListControlsProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const [showFilters, setShowFilters] = useState(false);
 	const inUse = Object.values(filters).filter(
 		(choice) => choice !== undefined
@@ -48,7 +49,10 @@ export function ListControls({
 		<View className="py-2 bg-background border-b border-line mb-2">
 			<View className="flex-row justify-between items-center mb-3 px-4">
 				<Text className="text-lg font-semibold text-ink">
-					{count} {count > 1 ? 'sneakers' : 'sneaker'}
+					{count}{' '}
+					{t(
+						`collection.stats.sneakers.${countForm(count, i18n.language)}`
+					).toLowerCase()}
 				</Text>
 				<TouchableOpacity
 					className="flex-row items-center"

@@ -14,8 +14,14 @@
 		}
 	},
 	"stats": {
-		"sneakers": "Sneakers",
-		"total": "{{total}} paires"
+		"sneakers": {
+			"one": "Sneaker",
+			"many": "Sneakers"
+		},
+		"total": {
+			"one": "{{total}} paire",
+			"many": "{{total}} paires"
+		}
 	},
 	"actions": {
 		"add": "Ajouter",
@@ -26,7 +32,7 @@
 	"messages": {
 		"searching": {
 			"title": "🔍 Recherche de la sneaker...",
-			"description": "Veuillez patienter ..."
+			"description": "Patiente..."
 		},
 		"found": {
 			"title": "🔍 Sneaker trouvée",
@@ -47,7 +53,7 @@
 		},
 		"deleting": {
 			"title": "🗑️ Suppression de la sneaker...",
-			"description": "Veuillez patienter..."
+			"description": "Patiente..."
 		},
 		"deleted": {
 			"title": "🗑️ Sneaker supprimée",
@@ -65,7 +71,7 @@
 	"modal": {
 		"titles": {
 			"add": "Ajouter une sneaker",
-			"skuStep": "Entres le SKU ou le modèle de ta sneaker ci-dessous",
+			"skuStep": "Entre le SKU de ta sneaker ci-dessous",
 			"addImages": "Ajouter des photos",
 			"editImages": "Modifier les photos",
 			"selectedImages": "Photos sélectionnées"
@@ -73,18 +79,19 @@
 		"barcode": {
 			"requesting": "Demande de permission pour la caméra...",
 			"noPermission": "Accès à la caméra refusé.",
-			"enablePermission": "Veuillez activer l'accès à la caméra dans les paramètres de l'application.",
-			"description": "Assurez-vous que le code-barres est bien visible et éclairé."
+			"enablePermission": "Active l'accès à la caméra dans les paramètres de l'application.",
+			"description": "Assure-toi que le code-barres est bien visible et éclairé."
 		},
 		"descriptions": {
 			"howProceed": "Comment veux-tu procéder ?",
-			"bySearch": "Précharges les informations de ta sneaker à partir d'une requête (SKU, modèle...).",
-			"byBarcode": "Scannes le code-barres de ta sneaker pour précharger les informations.",
+			"bySearch": "Précharge les informations de ta sneaker à partir de son SKU.",
+			"byBarcode": "Scanne le code-barres de ta sneaker pour précharger les informations.",
 			"manually": "Tu fournis les informations de ta sneaker manuellement dans un formulaire.",
 			"skuNote": "NB : Pour les SKU de Nike, n'oublie pas le '-' et les 3 chiffres qui suivent.",
-			"addImages": "Ajoutes 1 à 3 photos de ta sneaker pour commencer.",
-			"editImages": "Modifies ou remplaces les photos de ta sneaker.",
-			"sharedDescription": "Description commune à tous ceux qui ont ce modèle."
+			"addImages": "Ajoute 1 à 3 photos de ta sneaker pour commencer.",
+			"editImages": "Modifie ou remplace les photos de ta sneaker.",
+			"sharedDescription": "Description commune à tous ceux qui ont ce modèle.",
+			"skuDescription": "Avec un SKU, la description vient du catalogue."
 		},
 		"buttons": {
 			"bySearch": "Recherche",
@@ -107,14 +114,14 @@
 			},
 			"errors": {
 				"images": {
-					"required": "Veuillez ajouter au moins une image avant de continuer."
+					"required": "Ajoute au moins une image avant de continuer."
 				},
 				"model": {
 					"min": "Le modèle de la sneaker doit contenir au moins 2 caractères.",
 					"brandInModel": "Le modèle ne peut pas contenir la marque."
 				},
 				"size": {
-					"min": "Veuillez entrer la taille.",
+					"min": "Entre la taille.",
 					"multiple": "La taille doit être un multiple de 0.5.",
 					"eu": "La taille doit être comprise entre 35 et 50 (EU).",
 					"us": "La taille doit être comprise entre 3 et 17 (US).",
@@ -125,10 +132,10 @@
 					"refine": "L'état doit être compris entre 1 et 10."
 				},
 				"price_paid": {
-					"min": "Veuillez entrer un prix valide."
+					"min": "Entre un prix valide."
 				},
 				"sku": {
-					"required": "Veuillez entrer un SKU.",
+					"required": "Entre un SKU.",
 					"notFound": "Aucune donnée trouvée pour ce SKU.",
 					"notFoundOptional": "Aucune paire trouvée pour ce SKU. Corrige-le ou laisse-le vide.",
 					"unavailable": "Impossible de chercher ce SKU pour le moment. Laisse-le vide ou réessaie plus tard.",
@@ -141,9 +148,10 @@
 				},
 				"sneaker": {
 					"error": "Une erreur est survenue lors de l'enregistrement de la sneaker",
-					"errorDescription": "Veuillez réessayer."
+					"errorDescription": "Réessaie."
 				}
-			}
+			},
+			"otherBrand": "Autre"
 		}
 	},
 	"fields": {
@@ -166,7 +174,7 @@
 	},
 	"details": {
 		"noDescription": "Aucune description",
-		"wear": "WEAR"
+		"wear": "USURE"
 	},
 	"photos": {
 		"position": "Photo {{position}} sur {{total}}",
@@ -181,5 +189,9 @@
 		"removeDescription": "Es-tu sûr de vouloir supprimer cette photo ?",
 		"noPicture": "Pas d'image",
 		"checkAccess": "Vérifie que KicksFolio a accès à ta caméra et à tes photos."
+	},
+	"gender": {
+		"men": "Homme",
+		"women": "Femme"
 	}
 }

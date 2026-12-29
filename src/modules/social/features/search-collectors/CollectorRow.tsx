@@ -3,6 +3,7 @@ import { TouchableOpacity, View } from 'react-native';
 
 import { Image } from 'expo-image';
 
+import { countForm } from '@/locales/count-form';
 import { AppText } from '@/ui/AppText';
 import { Icon } from '@/ui/Icon';
 
@@ -16,9 +17,10 @@ type CollectorRowProps = {
 };
 
 export function CollectorRow({ collector, onPress }: CollectorRowProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const { username, pictureUrl, followers, following, isFollowed } =
 		collector;
+	const form = (count: number) => countForm(count, i18n.language);
 
 	return (
 		<TouchableOpacity
@@ -53,7 +55,7 @@ export function CollectorRow({ collector, onPress }: CollectorRowProps) {
 					{isFollowed && (
 						<View className="bg-primary/10 px-2 py-1 rounded-full">
 							<AppText variant="label-tiny" tone="primary">
-								{t('social.following')}
+								{t('social.isFollowed')}
 							</AppText>
 						</View>
 					)}
@@ -61,10 +63,10 @@ export function CollectorRow({ collector, onPress }: CollectorRowProps) {
 				<AppText tone="ink-soft">@{username}</AppText>
 				<View className="flex-row gap-2">
 					<AppText variant="caption" tone="ink-muted">
-						{followers} {t('social.followers')}
+						{followers} {t(`social.followers.${form(followers)}`)}
 					</AppText>
 					<AppText variant="caption" tone="ink-muted">
-						{following} {t('social.following')}
+						{following} {t(`social.following.${form(following)}`)}
 					</AppText>
 				</View>
 			</View>

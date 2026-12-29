@@ -5,15 +5,15 @@
 	},
 	"editProfile": {
 		"profileUpdated": "👤 Profil mis à jour.",
-		"profileUpdatedDescription": "Votre profil a été mis à jour avec succès.",
+		"profileUpdatedDescription": "Ton profil a été mis à jour avec succès.",
 		"profileUpdateFailedDescription": "Une erreur est survenue."
 	},
 	"socialMedia": {
 		"instagramPlaceholder": "Nom d'utilisateur Instagram",
 		"visibility": "Visibilité des réseaux sociaux",
 		"updated": "✅ Réseaux sociaux mis à jour.",
-		"updatedDescription": "Vos paramètres de réseaux sociaux ont été sauvegardés.",
-		"updateFailedDescription": "Une erreur est survenue lors de la mise à jour de vos paramètres de réseaux sociaux.",
+		"updatedDescription": "Tes paramètres de réseaux sociaux ont été sauvegardés.",
+		"updateFailedDescription": "Une erreur est survenue lors de la mise à jour de tes paramètres de réseaux sociaux.",
 		"instagram": {
 			"label": "Instagram",
 			"error": {
@@ -21,11 +21,11 @@
 				"format": "Le nom d'utilisateur Instagram ne peut contenir que des lettres, chiffres, points et underscores."
 			}
 		},
-		"visibilityDescription": "NB: Vous pouvez demander plus de comptes de réseaux sociaux en nous contactant."
+		"visibilityDescription": "NB : Tu peux demander plus de comptes de réseaux sociaux en nous contactant."
 	},
 	"deleteAccount": {
 		"accountDeleted": "🗑️ Compte supprimé.",
-		"accountDeletedDescription": "Votre compte a été supprimé avec succès.",
+		"accountDeletedDescription": "Ton compte a été supprimé avec succès.",
 		"accountDeletionFailed": "❌ Échec de la suppression du compte.",
 		"accountDeletionFailedDescription": "Une erreur est survenue."
 	},
@@ -59,12 +59,12 @@
 		"modal": {
 			"title": "Signaler un bug",
 			"submitButton": "Envoyer",
-			"infoText": "Votre texte et le modèle de votre appareil seront publics, sur la page GitHub de l'app, sans votre nom. N'y mettez rien de personnel. Un email pour le support s'ouvre aussi."
+			"infoText": "Ton texte et le modèle de ton appareil seront publics, sur la page GitHub de l'app, sans ton nom. N'y mets rien de personnel. Un email pour le support s'ouvre aussi."
 		},
 		"fields": {
 			"title": {
 				"label": "Titre du bug*",
-				"placeholder": "Décrivez brièvement le problème.",
+				"placeholder": "Décris brièvement le problème.",
 				"error": {
 					"min": "Le titre doit contenir au moins 5 caractères.",
 					"max": "Le titre ne peut pas dépasser 100 caractères."
@@ -72,7 +72,7 @@
 			},
 			"description": {
 				"label": "Description détaillée*",
-				"placeholder": "Expliquez le problème en détail.",
+				"placeholder": "Explique le problème en détail.",
 				"error": {
 					"min": "La description doit contenir au moins 10 caractères.",
 					"max": "La description ne peut pas dépasser 1000 caractères."
@@ -81,24 +81,24 @@
 		}
 	},
 	"notifications": {
-		"pushNotifications": "Notifications Push",
-		"followingAdditions": "Activité des Abonnements",
-		"newFollowers": "Nouveaux Followers",
-		"followingTitle": "Notifications de Suivi",
+		"pushNotifications": "Notifications push",
+		"followingAdditions": "Activité des abonnements",
+		"newFollowers": "Nouveaux abonnés",
+		"followingTitle": "Notifications des abonnements",
 		"followingEnabled": "Notifications d'activité des abonnements activées.",
 		"followingDisabled": "Notifications d'activité des abonnements désactivées.",
-		"newFollowersTitle": "Notifications de Nouveaux Followers",
-		"newFollowersEnabled": "Notifications de nouveaux followers activées.",
-		"newFollowersDisabled": "Notifications de nouveaux followers désactivées.",
-		"permissionRequired": "Permission Requise",
-		"permissionDescription": "Veuillez autoriser les notifications dans les paramètres de votre appareil pour activer les notifications push.",
-		"error": "Erreur de Paramètres",
+		"newFollowersTitle": "Notifications de nouveaux abonnés",
+		"newFollowersEnabled": "Notifications de nouveaux abonnés activées.",
+		"newFollowersDisabled": "Notifications de nouveaux abonnés désactivées.",
+		"permissionRequired": "Permission requise",
+		"permissionDescription": "Autorise les notifications dans les paramètres de ton appareil pour activer les notifications push.",
+		"error": "Erreur de paramètres",
 		"errorDescription": "Une erreur est survenue lors de la mise à jour des paramètres de notification.",
 		"systemEnabled": "Activées",
 		"systemDisabled": "Désactivées"
 	},
 	"version": "Version {{version}}",
 	"madeWithLove": "Fait avec ❤️ par remyShift",
-	"mailError": "Aucune application mail n'a pu s'ouvrir. Écrivez à {{email}}.",
+	"mailError": "Aucune application mail n'a pu s'ouvrir. Écris à {{email}}.",
 	"contactGreeting": "Bonjour,\n\n"
 }

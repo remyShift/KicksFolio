@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { countForm } from '@/locales/count-form';
 import { FollowButton } from '@/modules/social';
 import { useFormatPrice } from '@/platform/preferences/price';
 import { AppText } from '@/ui/AppText';
@@ -20,8 +21,9 @@ export default function ProfileStats({
 	totalValue,
 	canFollow,
 }: ProfileStatsProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const formatPrice = useFormatPrice();
+	const form = (count: number) => countForm(count, i18n.language);
 
 	return (
 		<View className="flex justify-center">
@@ -31,7 +33,7 @@ export default function ProfileStats({
 						{itemsCount}
 					</AppText>
 					<AppText variant="body">
-						{t('collection.stats.sneakers')}
+						{t(`collection.stats.sneakers.${form(itemsCount)}`)}
 					</AppText>
 				</View>
 
@@ -39,7 +41,7 @@ export default function ProfileStats({
 					<View className="p-3 rounded-lg">
 						<AppText variant="heading">{owner.followers}</AppText>
 						<AppText variant="body">
-							{t('social.followers')}
+							{t(`social.followers.${form(owner.followers)}`)}
 						</AppText>
 					</View>
 				)}
@@ -48,7 +50,7 @@ export default function ProfileStats({
 					<View className="p-3 rounded-lg">
 						<AppText variant="heading">{owner.following}</AppText>
 						<AppText variant="body">
-							{t('social.following')}
+							{t(`social.following.${form(owner.following)}`)}
 						</AppText>
 					</View>
 				)}

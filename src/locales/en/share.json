@@ -7,7 +7,7 @@
 	},
 	"confirm": {
 		"title": "Share with these filters?",
-		"description": "Your filters keep {{total}} of your sneakers. The link will only show those.",
+		"description": "The link will only show the sneakers that your filters keep: {{total}}.",
 		"share": "Share"
 	},
 	"error": {

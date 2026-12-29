@@ -3,6 +3,8 @@ import { View } from 'react-native';
 
 import { Image } from 'expo-image';
 
+import { countForm } from '@/locales/count-form';
+
 import { AppText } from './AppText';
 import { Card } from './Card';
 import { NoPicture } from './photos/NoPicture';
@@ -25,7 +27,7 @@ export function CollectionCard({
 	total,
 	onPress,
 }: CollectionCardProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 
 	return (
 		<Card
@@ -62,7 +64,10 @@ export function CollectionCard({
 			))}
 
 			<AppText variant="title" tone="primary">
-				{t('collection.stats.total', { total })}
+				{t(
+					`collection.stats.total.${countForm(total, i18n.language)}`,
+					{ total }
+				)}
 			</AppText>
 		</Card>
 	);

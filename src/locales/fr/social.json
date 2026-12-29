@@ -1,15 +1,21 @@
 {
-	"followers": "Abonnés",
-	"following": "Suivi(e)s",
+	"followers": {
+		"one": "Abonné",
+		"many": "Abonnés"
+	},
+	"following": {
+		"one": "Abonnement",
+		"many": "Abonnements"
+	},
 	"followed": "💫 Abonné !",
 	"unfollowed": "🔓 Désabonné !",
-	"followedDesc": "Vous suivez maintenant @{{username}}.",
-	"unfollowedDesc": "Vous ne suivez plus @{{username}}.",
+	"followedDesc": "Tu suis maintenant @{{username}}.",
+	"unfollowedDesc": "Tu ne suis plus @{{username}}.",
 	"error": {
 		"followFailed": "Erreur de suivi",
 		"followFailedDesc": "Impossible de suivre/se désabonner de cet utilisateur pour le moment",
 		"loadFailed": "Ce profil n'a pas pu être chargé",
-		"feedFailed": "Les collections que vous suivez n'ont pas pu être chargées"
+		"feedFailed": "Les collections que tu suis n'ont pas pu être chargées"
 	},
 	"wishlist": {
 		"title": "Wishlist",
@@ -36,5 +42,6 @@
 				"description": "Réessaye plus tard"
 			}
 		}
-	}
+	},
+	"isFollowed": "Suivi"
 }

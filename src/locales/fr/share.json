@@ -7,7 +7,7 @@
 	},
 	"confirm": {
 		"title": "Partager avec ces filtres ?",
-		"description": "Tes filtres gardent {{total}} de tes sneakers. Le lien ne montrera que celles-là.",
+		"description": "Le lien ne montrera que les sneakers gardées par tes filtres : {{total}}.",
 		"share": "Partager"
 	},
 	"error": {
@@ -21,7 +21,7 @@
 			"loadFailed": "Impossible de charger cette collection"
 		}
 	},
-	"connectToAccess": "Connectez-vous pour accéder à toutes les fonctionnalités",
+	"connectToAccess": "Connecte-toi pour accéder à toutes les fonctionnalités",
 	"connectNow": "Se connecter maintenant",
-	"connectToAccessDescription": "Créez un compte pour sauvegarder vos préférences et accéder à toutes les fonctionnalités"
+	"connectToAccessDescription": "Crée un compte pour sauvegarder tes préférences et accéder à toutes les fonctionnalités"
 }

@@ -14,8 +14,14 @@
 		}
 	},
 	"stats": {
-		"sneakers": "Sneakers",
-		"total": "{{total}} shoes"
+		"sneakers": {
+			"one": "Sneaker",
+			"many": "Sneakers"
+		},
+		"total": {
+			"one": "{{total}} pair",
+			"many": "{{total}} pairs"
+		}
 	},
 	"actions": {
 		"add": "Add",
@@ -84,7 +90,8 @@
 			"skuNote": "NB: For Nike's SKU, don't forget the '-' and the 3 numbers following it or it will not work.",
 			"addImages": "Add 1 to 3 photos of your sneaker to get started",
 			"editImages": "Edit or replace your sneaker photos",
-			"sharedDescription": "Everyone who has this model shares its description."
+			"sharedDescription": "Everyone who has this model shares its description.",
+			"skuDescription": "With a SKU, the description comes from the catalog."
 		},
 		"buttons": {
 			"bySearch": "Search",
@@ -143,7 +150,8 @@
 					"error": "An error occurred while submitting the sneaker",
 					"errorDescription": "Please try again."
 				}
-			}
+			},
+			"otherBrand": "Other"
 		}
 	},
 	"fields": {
@@ -181,5 +189,9 @@
 		"removeDescription": "Are you sure you want to delete this photo ?",
 		"noPicture": "No picture",
 		"checkAccess": "Check that KicksFolio can use your camera and your photos."
+	},
+	"gender": {
+		"men": "Men",
+		"women": "Women"
 	}
 }

@@ -21,10 +21,10 @@ import { type ItemValues, toBrand } from './item-schema';
 
 export type Field = Exclude<keyof ItemValues, 'photos'>;
 
-const BRAND_OPTIONS = [
-	...BRANDS.map(({ id, name }) => ({ label: name, value: `${id}` })),
-	{ label: 'Other', value: '' },
-];
+const BRAND_OPTIONS = BRANDS.map(({ id, name }) => ({
+	label: name,
+	value: `${id}`,
+}));
 
 const STATUS_OPTIONS = [
 	{ label: 'Stocking', value: 'stocking' },
@@ -74,8 +74,9 @@ export function ItemFields({
 	});
 	// A SKU names a model of the catalogue, which has its own description. Without an answer,
 	// the model may have none.
+	const namesModel = sku.trim() !== '' && normalizeSku(sku) !== unansweredSku;
 	const isDescriptionOpen =
-		(!sku.trim() || normalizeSku(sku) === unansweredSku) &&
+		!namesModel &&
 		canDescribe({ brand: toBrand(brandId), model, isForWomen });
 	const skuRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -139,7 +140,13 @@ export function ItemFields({
 				<SelectField
 					{...field('brandId')}
 					placeholder={t('collection.modal.form.placeholders.brand')}
-					options={BRAND_OPTIONS}
+					options={[
+						...BRAND_OPTIONS,
+						{
+							label: t('collection.modal.form.otherBrand'),
+							value: '',
+						},
+					]}
 					testID="brand"
 				/>
 				<SelectField
@@ -231,7 +238,9 @@ export function ItemFields({
 			/>
 			{!isDescriptionOpen && (
 				<AppText tone="ink-muted">
-					{t('collection.modal.descriptions.sharedDescription')}
+					{t(
+						`collection.modal.descriptions.${namesModel ? 'skuDescription' : 'sharedDescription'}`
+					)}
 				</AppText>
 			)}
 		</>
