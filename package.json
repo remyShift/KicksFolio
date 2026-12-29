@@ -26,6 +26,7 @@
     "commit": "cz",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "ios:free-account": "export APP_VARIANT=free-account && expo prebuild --clean --platform ios && expo run:ios --device --configuration Release",
     "update": "eas update --auto",
     "update:dev": "eas update --branch development --message \"Dev update\"",
     "update:master": "eas update --branch master --message \"Production update from master\""

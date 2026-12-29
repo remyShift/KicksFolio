@@ -33,6 +33,18 @@ Everything named `EXPO_PUBLIC_` ends up in the app, where anyone can read it.
 
 Once the app is installed on a simulator, `npm start` is enough to work on it.
 
+### On an iPhone, without a paid Apple account
+
+```bash
+npm run ios:free-account
+```
+
+It installs a separate app, `app.kicksfolio.test`, that runs without the Mac. The iPhone is plugged in, with its developer mode on. Xcode holds the Apple account (Settings > Accounts) and an Apple Development certificate (Manage Certificates).
+
+- It gets no push, its Apple button fails, and a share link opens the web page: Apple only signs these for a paid account.
+- It stops after 7 days. Running the command again keeps its data.
+- It generates `ios/` again. `npx expo prebuild --clean --platform ios` brings back the one of the app.
+
 ## Work on it
 
 [ARCHITECTURE.md](ARCHITECTURE.md) says where code goes: one folder per business context, one per user intent inside it. [docs/adr/](docs/adr/) says why, one decision per file. [CLAUDE.md](CLAUDE.md) holds the rules of the repository, for people too.
