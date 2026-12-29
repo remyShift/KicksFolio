@@ -15,7 +15,7 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 - Split a long function into functions you can each name in one sentence, each at one level of abstraction. Name a constant after its meaning (`SESSION_TIMEOUT_MS`), never after its value.
 - Order a file top-down, callers above the functions they call. Talk to direct collaborators only; reaching through plain data structures is fine.
 - Comment only what the code cannot say: why (a constraint, a workaround, an invariant), or a rule the reader would not guess. No comment that restates a name or a signature, no narration of what the JSX draws. Most functions need none.
-- When a lint rule blocks a change, say so in your answer and leave the call to the owner. An `eslint-disable` carries `-- reason`.
+- When a lint rule blocks a change, say so in your answer and leave the call to the owner. A `biome-ignore` ends with its reason.
 
 ## Working
 

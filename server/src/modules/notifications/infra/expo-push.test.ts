@@ -15,12 +15,12 @@ const expo = createServer(async (req, res) => {
 		return;
 	}
 	received.push(...messages.map(({ to }) => to));
-	const data = messages.map(({ to }) =>
+	const tickets = messages.map(({ to }) =>
 		gone.includes(to)
 			? { status: 'error', details: { error: 'DeviceNotRegistered' } }
 			: { status: 'ok' }
 	);
-	res.end(JSON.stringify({ data }));
+	res.end(JSON.stringify({ data: tickets }));
 });
 const received: string[] = [];
 let gone: string[] = [];

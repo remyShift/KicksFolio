@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { Keyboard } from 'react-native';
 import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
@@ -20,11 +20,11 @@ export function useVisibleField() {
 	/** When the field can be checked at the earliest, null when none waits. */
 	const earliestRef = useRef<number | null>(null);
 
-	const cancel = () => {
+	const cancel = useCallback(() => {
 		clearTimeout(timeoutRef.current);
 		earliestRef.current = null;
-	};
-	const wait = () => {
+	}, []);
+	const wait = useCallback(() => {
 		if (earliestRef.current === null) return;
 		clearTimeout(timeoutRef.current);
 		timeoutRef.current = setTimeout(
@@ -34,7 +34,7 @@ export function useVisibleField() {
 			},
 			Math.max(earliestRef.current - Date.now(), STILL)
 		);
-	};
+	}, []);
 	const showField = () => {
 		earliestRef.current = Date.now() + STARTED;
 		wait();
@@ -46,7 +46,7 @@ export function useVisibleField() {
 			keyboard.remove();
 			cancel();
 		};
-	}, []);
+	}, [cancel, wait]);
 
 	return {
 		showField,

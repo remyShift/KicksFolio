@@ -2,7 +2,14 @@ import { type ComponentRef, useRef } from 'react';
 
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Alert, Dimensions, Modal, Text, TextInput, View } from 'react-native';
+import {
+	Alert,
+	Dimensions,
+	Modal,
+	Text,
+	type TextInput,
+	View,
+} from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { zodResolver } from '@hookform/resolvers/zod';

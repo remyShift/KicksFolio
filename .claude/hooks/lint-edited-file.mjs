@@ -1,10 +1,9 @@
-// Exit code 2 feeds stderr back to Claude, for violations and for an ESLint that could not run.
+// Exit code 2 feeds stderr back to Claude, for violations and for a Biome that could not run.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const FEEDBACK_EXIT_CODE = 2;
-const ESLINT_FOUND_ERRORS = 1;
 // The files of `npm run lint`.
 const LINTED_FILE = /^(src|server\/src)\/.*\.tsx?$/;
 
@@ -15,9 +14,9 @@ if (editedFile) lintEditedFile(relative(projectDir, editedFile));
 
 function lintEditedFile(pathInProject) {
 	if (!LINTED_FILE.test(pathInProject)) return;
-	const eslint = join(projectDir, 'node_modules', '.bin', 'eslint');
+	const biome = join(projectDir, 'node_modules', '.bin', 'biome');
 	try {
-		execFileSync(eslint, ['--no-warn-ignored', pathInProject], {
+		execFileSync(biome, ['lint', '--error-on-warnings', pathInProject], {
 			cwd: projectDir,
 			encoding: 'utf8',
 			stdio: 'pipe',
@@ -30,10 +29,8 @@ function lintEditedFile(pathInProject) {
 function describeFailure(failure) {
 	const output = `${failure.stdout ?? ''}${failure.stderr ?? ''}`.trim();
 	if (!output)
-		return `ESLint did not run on this file (${failure.code ?? failure.message}): run npm install, then npm run lint.`;
-	return failure.status === ESLINT_FOUND_ERRORS
-		? `ESLint flags this change (ARCHITECTURE.md has the import and color rules).\n${output}`
-		: `ESLint could not lint this file (exit code ${failure.status}).\n${output}`;
+		return `Biome did not run on this file (${failure.code ?? failure.message}): run npm install, then npm run lint.`;
+	return `Biome refuses this change, or could not read it (ARCHITECTURE.md has our rules).\n${output}`;
 }
 
 function giveFeedback(feedback) {

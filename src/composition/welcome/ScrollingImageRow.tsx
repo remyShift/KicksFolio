@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 
-import { Image, ImageSourcePropType, View } from 'react-native';
+import { Image, type ImageSourcePropType, View } from 'react-native';
 import Animated, {
 	cancelAnimation,
 	Easing,
@@ -9,6 +9,11 @@ import Animated, {
 	withRepeat,
 	withTiming,
 } from 'react-native-reanimated';
+
+/** How much wider than high a picture is, in pixels. */
+const EXTRA_WIDTH = 50;
+/** One long move: the picture would jump at the start of each short one. */
+const SETS_PER_MOVE = 10_000;
 
 export interface ScrollingImageRowProps {
 	images: ImageSourcePropType[];
@@ -25,7 +30,7 @@ export default function ScrollingImageRow({
 }: ScrollingImageRowProps) {
 	const scrollValue = useSharedValue(0);
 
-	const actualImageWidth = imageSize + 50;
+	const actualImageWidth = imageSize + EXTRA_WIDTH;
 	const singleSetWidth = images.length * actualImageWidth;
 
 	const duplicatedImages = useMemo(() => {
@@ -35,13 +40,14 @@ export default function ScrollingImageRow({
 	useEffect(() => {
 		const duration = (singleSetWidth / speed) * 1000;
 
-		scrollValue.value = withRepeat(
-			withTiming(singleSetWidth * 10000, {
-				duration: duration * 10000,
-				easing: Easing.linear,
-			}),
-			-1,
-			false
+		scrollValue.set(
+			withRepeat(
+				withTiming(singleSetWidth * SETS_PER_MOVE, {
+					duration: duration * SETS_PER_MOVE,
+					easing: Easing.linear,
+				}),
+				-1
+			)
 		);
 
 		return () => {
@@ -52,7 +58,7 @@ export default function ScrollingImageRow({
 	const animatedStyle = useAnimatedStyle(() => {
 		'worklet';
 
-		const wrappedValue = scrollValue.value % singleSetWidth;
+		const wrappedValue = scrollValue.get() % singleSetWidth;
 
 		const translateValue =
 			direction === 'left'

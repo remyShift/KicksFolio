@@ -33,11 +33,9 @@ describe('sortByModel', () => {
 			wish('3', 'Dunk Low'),
 		];
 
-		expect(sortByModel(wishes).map((w) => w.reference.model)).toEqual([
-			'air force 1',
-			'Dunk Low',
-			'Samba OG',
-		]);
+		expect(
+			sortByModel(wishes).map(({ reference }) => reference.model)
+		).toEqual(['air force 1', 'Dunk Low', 'Samba OG']);
 		expect(wishes[0].reference.model).toBe('Samba OG');
 	});
 });

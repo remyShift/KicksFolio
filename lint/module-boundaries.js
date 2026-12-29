@@ -1,8 +1,6 @@
-import { readdirSync } from 'node:fs';
-import path from 'node:path';
+import { followImport } from './import-path.js';
 
 const READS_CATALOG = ['collection', 'sharing', 'social'];
-const MAX_SLICE_FILES = 15;
 /** What calls the server. */
 const SERVER_CLIENT = 'platform/server';
 const WITHOUT_SERVER = ['modules', 'ui', 'support'];
@@ -23,10 +21,7 @@ export function locate(file) {
 /** Path relative to `src/` of an import, or null for a package. */
 function resolveImport(source, file) {
 	if (source.startsWith('@/')) return source.slice(2);
-	if (source.startsWith('.')) {
-		return path.posix.join(path.posix.dirname(file), source);
-	}
-	return null;
+	return source.startsWith('.') ? followImport(file, source) : null;
 }
 
 /** Why `file` (relative to `src/`) cannot import `source`, or null when it can. */
@@ -116,45 +111,3 @@ export function findViolation({ file, source }) {
 	}
 	return null;
 }
-
-function countSliceFiles(file) {
-	const directory = file.split('/').slice(0, 4).join('/');
-	return readdirSync(path.join('src', directory), {
-		recursive: true,
-		withFileTypes: true,
-	}).filter((entry) => entry.isFile()).length;
-}
-
-export default {
-	meta: { type: 'problem', schema: [] },
-	create(context) {
-		const file = path
-			.relative(path.join(context.cwd, 'src'), context.filename)
-			.split(path.sep)
-			.join('/');
-
-		const check = (node) => {
-			if (typeof node.source?.value !== 'string') return;
-			const message = findViolation({ file, source: node.source.value });
-			if (message) context.report({ node: node.source, message });
-		};
-
-		return {
-			Program(node) {
-				const { layer, slice } = locate(file);
-				if (layer !== 'features' || !slice) return;
-				const count = countSliceFiles(file);
-				if (count > MAX_SLICE_FILES) {
-					context.report({
-						node,
-						message: `The ${slice} slice has ${count} files, split it by intention (maximum ${MAX_SLICE_FILES}).`,
-					});
-				}
-			},
-			ImportDeclaration: check,
-			ExportNamedDeclaration: check,
-			ExportAllDeclaration: check,
-			ImportExpression: check,
-		};
-	},
-};

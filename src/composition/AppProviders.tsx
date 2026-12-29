@@ -30,7 +30,7 @@ import { createServerBackend } from './server-backend';
 
 // The one place where a failed read or write is logged.
 function logError(error: Error) {
-	// eslint-disable-next-line no-console
+	// biome-ignore lint/suspicious/noConsole: every other file throws instead.
 	console.error(error);
 }
 
@@ -72,18 +72,6 @@ const {
 	collectors,
 	notifications,
 } = createServerBackend(serverUrl);
-
-/** Forgets everything when the account signs out. */
-function useForgetOnSignOut(accountId: string | null) {
-	const lastAccountId = useRef(accountId);
-
-	useEffect(() => {
-		if (lastAccountId.current && lastAccountId.current !== accountId) {
-			queryClient.clear();
-		}
-		lastAccountId.current = accountId;
-	}, [accountId]);
-}
 
 export function AppProviders({ children }: { children: ReactNode }) {
 	return (
@@ -136,4 +124,16 @@ function SignedInProviders({ children }: { children: ReactNode }) {
 			</SharingProvider>
 		</CollectionProvider>
 	);
+}
+
+/** Forgets everything when the account signs out. */
+function useForgetOnSignOut(accountId: string | null) {
+	const lastAccountId = useRef(accountId);
+
+	useEffect(() => {
+		if (lastAccountId.current && lastAccountId.current !== accountId) {
+			queryClient.clear();
+		}
+		lastAccountId.current = accountId;
+	}, [accountId]);
 }

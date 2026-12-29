@@ -50,7 +50,7 @@ export function CollectorSearch({
 				/>
 			);
 		}
-		if (isSearching) return <></>;
+		if (isSearching) return;
 		return hasFailed ? (
 			<Message icon="load-failed" text={t('search.error.message')} />
 		) : (
@@ -96,9 +96,7 @@ export function CollectorSearch({
 						<Text className="py-4 text-center font-open-sans text-ink-soft">
 							{t('ui.loading')}
 						</Text>
-					) : (
-						<></>
-					)
+					) : undefined
 				}
 				onEndReached={loadMore}
 				onEndReachedThreshold={0.5}

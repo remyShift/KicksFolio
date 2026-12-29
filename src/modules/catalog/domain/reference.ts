@@ -22,28 +22,6 @@ export function isSameModel(one: string, other: string): boolean {
 	return normalize(one) === normalize(other);
 }
 
-/** The fewest letters to add, remove, change or swap with the next one, from one to the other. */
-function editsBetween(one: string, other: string): number {
-	let beforePrevious: number[] = [];
-	let previous = Array.from({ length: other.length + 1 }, (_, j) => j);
-
-	for (let i = 1; i <= one.length; i++) {
-		const current = [i];
-		for (let j = 1; j <= other.length; j++) {
-			const isSwapped =
-				one[i - 1] === other[j - 2] && one[i - 2] === other[j - 1];
-			current[j] = Math.min(
-				previous[j]! + 1,
-				current[j - 1]! + 1,
-				previous[j - 1]! + (one[i - 1] === other[j - 1] ? 0 : 1),
-				isSwapped ? beforePrevious[j - 2]! + 1 : Infinity
-			);
-		}
-		[beforePrevious, previous] = [previous, current];
-	}
-	return previous[other.length]!;
-}
-
 const LETTERS_PER_MISTAKE = 8;
 const MOST_MISTAKES = 3;
 
@@ -87,6 +65,33 @@ export function isMisspelling(one: string, other: string): boolean {
 		mistakes.reduce((total, count) => total + count, 0) <=
 			Math.min(mistakesAllowed(a, b), MOST_MISTAKES)
 	);
+}
+
+/** The fewest letters to add, remove, change or swap with the next one, from one to the other. */
+function editsBetween(one: string, other: string): number {
+	let beforePrevious: number[] = [];
+	let previous = Array.from(
+		{ length: other.length + 1 },
+		(_, column) => column
+	);
+
+	for (let row = 1; row <= one.length; row++) {
+		const current = [row];
+		for (let column = 1; column <= other.length; column++) {
+			const isSwapped =
+				one[row - 1] === other[column - 2] &&
+				one[row - 2] === other[column - 1];
+			current[column] = Math.min(
+				previous[column]! + 1,
+				current[column - 1]! + 1,
+				previous[column - 1]! +
+					(one[row - 1] === other[column - 1] ? 0 : 1),
+				isSwapped ? beforePrevious[column - 2]! + 1 : Infinity
+			);
+		}
+		[beforePrevious, previous] = [previous, current];
+	}
+	return previous[other.length]!;
 }
 
 /**

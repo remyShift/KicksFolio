@@ -64,8 +64,8 @@ export default function TabLayout() {
 					tabBarIcon: () => <TabAddButton onPress={handleAddPress} />,
 				}}
 				listeners={{
-					tabPress: (e) => {
-						e.preventDefault();
+					tabPress: (event) => {
+						event.preventDefault();
 						handleAddPress();
 					},
 				}}

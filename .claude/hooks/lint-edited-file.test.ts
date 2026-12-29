@@ -5,11 +5,11 @@ import { join } from 'node:path';
 
 const hook = join(__dirname, 'lint-edited-file.mjs');
 const repository = join(__dirname, '..', '..');
-// Inside src/ so that ESLint reads it with the real rules.
+// Inside src/ so that Biome reads it with the real rules.
 const probes = join(repository, 'src', '.lint-probes');
 const GIVES_FEEDBACK = 2;
 const SILENT = 0;
-const ESLINT_TIMEOUT_MS = 30_000;
+const BIOME_TIMEOUT_MS = 30_000;
 
 function runHook(filePath: string, projectDir = repository) {
 	return spawnSync(process.execPath, [hook], {
@@ -40,9 +40,22 @@ describe('the edited file lint hook', () => {
 			);
 
 			expect(status).toBe(GIVES_FEEDBACK);
-			expect(stderr).toContain('no-console');
+			expect(stderr).toContain('noConsole');
 		},
-		ESLINT_TIMEOUT_MS
+		BIOME_TIMEOUT_MS
+	);
+
+	it(
+		'sends back what our own rules refuse',
+		() => {
+			const { status, stderr } = runHook(
+				writeProbe('vague.ts', "export const data = 'hello';\n")
+			);
+
+			expect(status).toBe(GIVES_FEEDBACK);
+			expect(stderr).toContain('"data" says nothing');
+		},
+		BIOME_TIMEOUT_MS
 	);
 
 	it(
@@ -55,7 +68,7 @@ describe('the edited file lint hook', () => {
 			expect(status).toBe(SILENT);
 			expect(stderr).toBe('');
 		},
-		ESLINT_TIMEOUT_MS
+		BIOME_TIMEOUT_MS
 	);
 
 	it.each([
@@ -66,7 +79,7 @@ describe('the edited file lint hook', () => {
 		expect(runHook(file).status).toBe(SILENT);
 	});
 
-	it('says so when ESLint is not installed', () => {
+	it('says so when Biome is not installed', () => {
 		const project = mkdtempSync(join(tmpdir(), 'no-install-'));
 		mkdirSync(join(project, 'src'));
 		writeFileSync(join(project, 'src', 'file.ts'), 'export {};\n');

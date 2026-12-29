@@ -63,17 +63,22 @@ export function CollectorView({
 	return (
 		<View className="flex-1 gap-4 bg-background pt-32 items-center justify-center">
 			<Text className="font-open-sans text-ink-muted text-center">
-				{t(
-					profile.isPending
-						? 'ui.loading'
-						: profile.isError
-							? 'social.error.loadFailed'
-							: 'search.error.notFound'
-				)}
+				{t(messageOf(profile))}
 			</Text>
 			{!profile.isPending && (
 				<MainButton content={t('ui.buttons.back')} onPress={onLeave} />
 			)}
 		</View>
 	);
+}
+
+function messageOf({
+	isPending,
+	isError,
+}: {
+	isPending: boolean;
+	isError: boolean;
+}) {
+	if (isPending) return 'ui.loading';
+	return isError ? 'social.error.loadFailed' : 'search.error.notFound';
 }

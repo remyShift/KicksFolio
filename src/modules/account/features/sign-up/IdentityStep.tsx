@@ -1,7 +1,7 @@
 import { type ComponentRef, useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, TextInput } from 'react-native';
+import { Pressable, Text, type TextInput } from 'react-native';
 
 import { MainButton } from '@/ui/buttons/MainButton';
 import { PasswordField } from '@/ui/form/PasswordField';

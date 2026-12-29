@@ -7,6 +7,8 @@ import { USERNAME } from '../../domain/username';
 
 const instagramUsername = z.string().regex(/^[A-Za-z0-9_.]{1,30}$/);
 
+const SIZES = { EU: { min: 35, max: 50 }, US: { min: 3, max: 17 } };
+
 const profileSchema = z
 	.object({
 		username: z.string().regex(USERNAME),
@@ -17,9 +19,7 @@ const profileSchema = z
 	})
 	.refine(
 		({ size, sizeUnit }) =>
-			sizeUnit === 'EU'
-				? size >= 35 && size <= 50
-				: size >= 3 && size <= 17,
+			size >= SIZES[sizeUnit].min && size <= SIZES[sizeUnit].max,
 		{ path: ['size'], message: 'This size does not exist.' }
 	);
 

@@ -23,12 +23,10 @@ const CLOSED_SESSION = /better-auth\.session_token=(?:[;,]|$)/;
 /** Opens and closes the session of `server`. Throws an `AccountError` when refused. */
 export function createAuthClient(server: Server) {
 	async function post<Answer>(path: string, body: object): Promise<Answer> {
-		const response = await server.send(
-			'POST',
-			`/api/auth${path}`,
+		const response = await server.send('POST', `/api/auth${path}`, {
 			body,
-			FROM_THE_APP
-		);
+			headers: FROM_THE_APP,
+		});
 		if (!response.ok) {
 			// What fails around Better Auth answers like our routes.
 			throw toRefusal(

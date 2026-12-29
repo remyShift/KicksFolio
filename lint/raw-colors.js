@@ -1,7 +1,3 @@
-import path from 'node:path';
-
-const THEME = 'src/ui/theme/';
-
 const FAMILIES =
 	'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
 /** `text-gray-900`, `border-b-white`, `bg-black/50`. */
@@ -24,53 +20,3 @@ export function findRawColor(text, { isColor = false } = {}) {
 	}
 	return isColor && NAMED.test(text) ? text : null;
 }
-
-/** What holds the string is called `color`, `tintColor`, `backgroundColor`... */
-function isInColor(node) {
-	for (let at = node.parent; at; at = at.parent) {
-		const name =
-			at.type === 'JSXAttribute'
-				? at.name.name
-				: at.type === 'Property'
-					? (at.key.name ?? at.key.value)
-					: at.type === 'AssignmentPattern'
-						? at.left.name
-						: at.type === 'VariableDeclarator'
-							? at.id.name
-							: undefined;
-		if (name !== undefined && /color$/i.test(String(name))) return true;
-		if (at.type.endsWith('Statement') || at.type.includes('Function')) {
-			return false;
-		}
-	}
-	return false;
-}
-
-export default {
-	meta: { type: 'problem', schema: [] },
-	create(context) {
-		const file = path
-			.relative(context.cwd, context.filename)
-			.split(path.sep)
-			.join('/');
-		if (file.startsWith(THEME) || /\.test\.tsx?$/.test(file)) return {};
-
-		const check = (node, text) => {
-			const color = findRawColor(text, { isColor: isInColor(node) });
-			if (!color) return;
-			context.report({
-				node,
-				message: `Use a color of ${THEME}tokens.ts instead of ${color}.`,
-			});
-		};
-
-		return {
-			Literal(node) {
-				if (typeof node.value === 'string') check(node, node.value);
-			},
-			TemplateElement(node) {
-				check(node, node.value.raw);
-			},
-		};
-	},
-};
