@@ -1,6 +1,7 @@
 import type { Reference } from '@/modules/catalog/domain/reference';
 import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 
+import { toNewReference } from '../../domain/references';
 import {
 	searchUnavailable,
 	type SneakerSource,
@@ -71,6 +72,35 @@ describe('a reference without a picture', () => {
 			});
 		}
 	);
+
+	it('reads the rest only for an account that may search twice', async () => {
+		const { complete, source, maySearch, references } = setUp(DESCRIBED);
+		maySearch.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+		await complete('ada', 'runner');
+
+		expect(source.bySku).not.toHaveBeenCalled();
+		expect(await references.bySku(RUNNER.sku!)).toMatchObject({
+			imageUrl: RUNNER.imageUrl,
+		});
+	});
+
+	it('leaves the SKU to a reference added while the rest is read', async () => {
+		const { complete, source, references } = setUp(DESCRIBED);
+		const fill = vi.spyOn(references, 'complete');
+		source.bySku.mockImplementation(async () => {
+			await references.add(toNewReference(RUNNER)!);
+			return { ...RUNNER, barcodes: [] };
+		});
+
+		await complete('ada', 'runner');
+
+		expect(fill).toHaveBeenCalledWith('runner', {
+			imageUrl: RUNNER.imageUrl,
+			description: RUNNER.description,
+			sku: null,
+		});
+	});
 
 	it('takes the description of the same model in the catalogue, for free', async () => {
 		const { complete, source, references } = setUp(DESCRIBED, {
