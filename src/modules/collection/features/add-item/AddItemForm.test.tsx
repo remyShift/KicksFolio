@@ -11,6 +11,7 @@ import {
 	assureFocusedInputVisible,
 	scrollTo,
 } from '@/__tests__/support/KeyboardAwareScrollView';
+import i18n from '@/locales/i18n';
 import {
 	CatalogProvider,
 	type FoundReference,
@@ -44,6 +45,8 @@ beforeEach(() => {
 	bySku.mockReset().mockResolvedValue(null);
 	scrollTo.mockClear();
 });
+
+afterEach(() => i18n.changeLanguage('en'));
 
 async function setup(found: FoundReference | null = FOUND, sku?: string) {
 	const items = createMemoryItems([]);
@@ -151,6 +154,14 @@ describe('AddItemForm', () => {
 		expect(screen.getByTestId('brand-input-value').props.children).toBe(
 			'OTHER'
 		);
+	});
+
+	it('names the brand that is not in the list in the language of the app', async () => {
+		await i18n.changeLanguage('fr');
+		await setup({ ...FOUND, brand: null });
+		await press('next-to-details-button');
+
+		expect(screen.getByText('AUTRE')).toBeOnTheScreen();
 	});
 
 	it('shows the brands only while one is being chosen', async () => {
@@ -509,7 +520,7 @@ describe('AddItemForm, when the owner fills everything', () => {
 		expect(isOpen()).toBe(false);
 		expect(
 			screen.getByText(
-				'Everyone who has this model shares its description.'
+				'With a SKU, the description comes from the catalog.'
 			)
 		).toBeOnTheScreen();
 	});

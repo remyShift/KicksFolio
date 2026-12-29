@@ -6,11 +6,11 @@
 	"105": {
 		"feature1": {
 			"title": "Backlog des Mises à Jour !",
-			"description": "À chaque mise à jour, vous pouvez retrouver ici et lors du premier lancement de l'application après une mise à jour, les changements apportés."
+			"description": "À chaque mise à jour, tu peux retrouver ici et lors du premier lancement de l'application après une mise à jour, les changements apportés."
 		},
 		"feature2": {
 			"title": "Filtres lors du partage de la collection.",
-			"description": "Vous pouvez maintenant appliquer des filtres lors du partage de la collection."
+			"description": "Tu peux maintenant appliquer des filtres lors du partage de la collection."
 		},
 		"feature3": {
 			"title": "Écran de chargement d'ouverture de l'application.",
@@ -18,7 +18,7 @@
 		},
 		"feature4": {
 			"title": "Connexion avec Apple ou Google.",
-			"description": "L'écran d'accueil a été amélioré et vous pouvez maintenant créer un compte avec Apple ou Google."
+			"description": "L'écran d'accueil a été amélioré et tu peux maintenant créer un compte avec Apple ou Google."
 		},
 		"feature5": {
 			"title": "Signaler un bug et nous contacter.",

@@ -1,8 +1,8 @@
 {
-	"placeholder": "Tapez au moins 2 caractères pour rechercher des utilisateurs",
+	"placeholder": "Tape au moins 2 caractères pour rechercher des utilisateurs",
 	"inputPlaceholder": "remyShift",
 	"noResults": "Aucun utilisateur trouvé",
-	"emptyState": "Recherchez par nom d'utilisateur ou nom...",
+	"emptyState": "Recherche par nom d'utilisateur ou nom...",
 	"noFollowingUsers": "Aucun utilisateur suivi",
 	"error": {
 		"message": "Impossible de rechercher des utilisateurs pour le moment",

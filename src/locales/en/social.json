@@ -1,6 +1,12 @@
 {
-	"followers": "Followers",
-	"following": "Following",
+	"followers": {
+		"one": "Follower",
+		"many": "Followers"
+	},
+	"following": {
+		"one": "Following",
+		"many": "Following"
+	},
 	"followed": "💫 Followed !",
 	"unfollowed": "🔓 Unfollowed !",
 	"followedDesc": "You are now following @{{username}}.",
@@ -36,5 +42,6 @@
 				"description": "Please try again later"
 			}
 		}
-	}
+	},
+	"isFollowed": "Following"
 }
