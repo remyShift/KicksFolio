@@ -225,6 +225,27 @@ describe('AppProviders', () => {
 		expect(await screen.findByText('0 shared')).toBeOnTheScreen();
 	});
 
+	it('logs a form of the account that the server fails to answer', async () => {
+		const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+		delete answers['POST /api/auth/sign-in/email'];
+		await render(app);
+
+		await signIn();
+
+		expect(
+			await screen.findByText('You could not be signed in. Try again.')
+		).toBeOnTheScreen();
+		expect(log.mock.calls).toEqual([
+			[
+				expect.objectContaining({
+					name: 'ServerError',
+					message: 'POST /api/auth/sign-in/email',
+				}),
+			],
+		]);
+		log.mockRestore();
+	});
+
 	it('forgets everything when the account signs out', async () => {
 		await render(app);
 		await signIn();
