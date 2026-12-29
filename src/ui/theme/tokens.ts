@@ -1,7 +1,7 @@
 /**
  * Every color, named by its role. A screen writes `bg-surface`, never the value.
  * The app takes the light or the dark ones, like the phone. The public page of a
- * shared collection has its own copy: `server/src/modules/sharing/share-page.ts`.
+ * shared collection has its own copy: `server/src/modules/sharing/features/open-link/page.ts`.
  */
 export const palettes = {
 	light: {
