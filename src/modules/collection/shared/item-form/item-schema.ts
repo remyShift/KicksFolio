@@ -8,6 +8,8 @@ import {
 	isSku,
 	normalizeSku,
 } from '@/modules/catalog';
+import type { Preferences } from '@/platform/preferences/preferences';
+import { amountIn, toDollars } from '@/platform/preferences/price';
 
 import { isSizeOf } from '../../domain/changed-item';
 import { type Item, ITEM_STATUSES } from '../../domain/item';
@@ -40,10 +42,17 @@ type FormSubject = {
 
 /** Turns what is typed into a draft. The messages are translation keys. */
 export function itemSchema(
-	unit: SizeUnit,
+	{ unit, currency }: Pick<Preferences, 'currency'> & { unit: SizeUnit },
 	{ found = null, item = null }: FormSubject
 ) {
 	const reference = item?.details.reference;
+
+	const toStoredPrice = (typed: number) => {
+		const known = item?.pricePaid;
+		// The form shows it rounded: untouched, it keeps its cents.
+		if (known && typed === amountIn(currency, known)) return known;
+		return toDollars(typed, currency) || null;
+	};
 
 	return z
 		.object({
@@ -112,7 +121,7 @@ export function itemSchema(
 			brand: toBrand(brandId),
 			size: { value: size, unit },
 			condition: Math.trunc(values.condition),
-			pricePaid: values.pricePaid || null,
+			pricePaid: toStoredPrice(values.pricePaid),
 			description: plainDescription(values.description),
 			typedSku: sku || null,
 			pictures: photos.map(({ uri }) => uri),

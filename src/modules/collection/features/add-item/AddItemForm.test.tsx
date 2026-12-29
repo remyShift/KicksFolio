@@ -17,6 +17,7 @@ import {
 	type FoundReference,
 	SearchUnavailable,
 } from '@/modules/catalog';
+import { usePreferences } from '@/platform/preferences/preferences';
 import { UnreachableError } from '@/platform/unreachable';
 
 import { createMemoryItems } from '../../infra/memory-items';
@@ -170,6 +171,16 @@ describe('AddItemForm', () => {
 		expect(screen.getByTestId('brand-input-value').props.children).toBe(
 			'OTHER'
 		);
+	});
+
+	it('gives an example of price in the chosen currency', async () => {
+		usePreferences.setState({ currency: 'EUR' });
+		await setup();
+		await press('next-to-details-button');
+		expect(screen.getByPlaceholderText('€150')).toBeOnTheScreen();
+
+		await act(() => usePreferences.setState({ currency: 'USD' }));
+		expect(screen.getByPlaceholderText('$150')).toBeOnTheScreen();
 	});
 
 	it('names the brand that is not in the list in the language of the app', async () => {
