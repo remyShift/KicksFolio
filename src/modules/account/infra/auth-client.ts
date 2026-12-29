@@ -18,18 +18,7 @@ const REFUSALS: Record<string, AccountError['refusal']> = {
 	INVALID_TOKEN: 'linkExpired',
 };
 
-function toRefusal(error: ServerError) {
-	const refusal = REFUSALS[error.code];
-	return refusal ? new AccountError(refusal) : error;
-}
-
-/** The name of the cookie starts with `__Secure-` over https. */
-const readOpened = (cookies: string) =>
-	/(?:__Secure-)?better-auth\.session_token=[^;,\s]+/.exec(cookies)?.[0];
-
 const CLOSED_SESSION = /better-auth\.session_token=(?:[;,]|$)/;
-
-export type AuthClient = ReturnType<typeof createAuthClient>;
 
 /** Opens and closes the session of `server`. Throws an `AccountError` when refused. */
 export function createAuthClient(server: Server) {
@@ -124,4 +113,16 @@ export function createAuthClient(server: Server) {
 			});
 		},
 	};
+}
+
+function toRefusal(error: ServerError) {
+	const refusal = REFUSALS[error.code];
+	return refusal ? new AccountError(refusal) : error;
+}
+
+/** The name of the cookie starts with `__Secure-` over https. */
+function readOpened(cookies: string) {
+	return /(?:__Secure-)?better-auth\.session_token=[^;,\s]+/.exec(
+		cookies
+	)?.[0];
 }

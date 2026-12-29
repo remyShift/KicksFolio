@@ -228,6 +228,12 @@ describe('server boundaries', () => {
 			/better-auth\//,
 		],
 		[
+			'the list of all the tables in infra/',
+			adapter,
+			'../../../database/schema',
+			/its context/,
+		],
+		[
 			'the tables of Better Auth in the rest of account',
 			'modules/account/infra/drizzle-profiles.ts',
 			'./better-auth/schema',

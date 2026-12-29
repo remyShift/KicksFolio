@@ -48,21 +48,6 @@ export class ServerError extends Error {
 type WrittenError = { code?: string; message?: string };
 type RefusedAnswer = WrittenError & { error?: WrittenError };
 
-/** The error of an answer. `find` says where its code is. */
-export async function readError(
-	response: Response,
-	find: (answer: RefusedAnswer) => WrittenError | undefined
-) {
-	try {
-		const error = find(await response.json());
-		if (!error?.code) throw new Error('No code');
-		return new ServerError(error.code, error.message ?? '');
-	} catch {
-		// Not from our code: the host is down, or a proxy answered.
-		return new ServerError('unknown', `Status ${response.status}`);
-	}
-}
-
 /** Calls our own server, in the name of the current session. */
 export function createServer({
 	url,
@@ -140,4 +125,19 @@ export function createServer({
 				: response.json();
 		},
 	};
+}
+
+/** The error of an answer. `find` says where its code is. */
+export async function readError(
+	response: Response,
+	find: (answer: RefusedAnswer) => WrittenError | undefined
+) {
+	try {
+		const error = find(await response.json());
+		if (!error?.code) throw new Error('No code');
+		return new ServerError(error.code, error.message ?? '');
+	} catch {
+		// Not from our code: the host is down, or a proxy answered.
+		return new ServerError('unknown', `Status ${response.status}`);
+	}
 }

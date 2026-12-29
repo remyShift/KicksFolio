@@ -109,6 +109,10 @@ export function findViolation({ file, source }) {
 	) {
 		return 'Only infra/ and composition/ import the database.';
 	}
+	// It lists the tables of Better Auth too.
+	if (inModules && imported === 'database/schema') {
+		return 'Import a table from the schema.ts of its context, not from the list of all of them.';
+	}
 	if (to.zone !== 'modules') return null;
 
 	const isTables = to.layer === 'infra' && /\/(schema|rows)$/.test(source);
