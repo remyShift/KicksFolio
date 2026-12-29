@@ -28,7 +28,7 @@ export function useEditItem(item: Item) {
 				t('collection.messages.updating.description')
 			),
 		onSuccess: async (saved) => {
-			await refreshItems();
+			await refreshItems(saved);
 			toast.success(
 				`♻️ ${saved.details.reference.model} ${t('collection.modal.form.success.updated')}`,
 				t('collection.modal.form.success.updatedDescription')
