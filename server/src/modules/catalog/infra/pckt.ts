@@ -51,6 +51,14 @@ const sneakerSchema = z.object({
 
 type Sneaker = z.output<typeof sneakerSchema>;
 
+/** StockX makes its pictures at the size asked, and the source often gives a thumbnail. */
+function larger(picture: string | null): string | null {
+	if (!picture?.startsWith('https://images.stockx.com/')) return picture;
+	return picture
+		.replace(/([?&]w=)\d+/, (_, width) => `${width}700`)
+		.replace(/([?&]h=)\d+/, (_, height) => `${height}500`);
+}
+
 function toFoundReference(sneaker: Sneaker): FoundReference {
 	const brand = findBrand(sneaker.brand ?? '');
 
@@ -63,7 +71,7 @@ function toFoundReference(sneaker: Sneaker): FoundReference {
 		gender: sneaker.gender ?? null,
 		description:
 			sneaker.description?.slice(0, MAX_LENGTH.description) || null,
-		imageUrl: sneaker.gallery?.[0] ?? sneaker.image_url ?? null,
+		imageUrl: larger(sneaker.gallery?.[0] ?? sneaker.image_url ?? null),
 		estimatedValue: sneaker.avg_price ?? null,
 	};
 }
