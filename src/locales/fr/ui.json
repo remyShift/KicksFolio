@@ -14,6 +14,7 @@
 		"hidePassword": "Masquer le mot de passe"
 	},
 	"loading": "Chargement...",
+	"unreachable": "Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.",
 	"labels": {
 		"value": "Valeur estimée",
 		"noPicture": "Aucune photo",

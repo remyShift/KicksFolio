@@ -3,6 +3,7 @@ import Toast from 'react-native-toast-message';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { UnreachableError } from '@/platform/unreachable';
 import { palettes } from '@/ui/theme/tokens';
 
 import { createMemoryWishes } from '../../infra/memory-wishes';
@@ -84,7 +85,7 @@ describe('WishButton', () => {
 			...createMemoryWishes([SAMBA]),
 			add: () =>
 				new Promise<void>((_, reject) => {
-					fail = () => reject(new Error('offline'));
+					fail = () => reject(new UnreachableError());
 				}),
 		};
 		await renderInCollection(<WishButton referenceId={SAMBA.id} />, {
@@ -98,7 +99,10 @@ describe('WishButton', () => {
 
 		expect(await emptyHeart()).toBeEnabled();
 		expect(showToast).toHaveBeenLastCalledWith(
-			expect.objectContaining({ type: 'error' })
+			expect.objectContaining({
+				type: 'error',
+				text2: 'The server does not answer. Check your connection, then try again.',
+			})
 		);
 	});
 });

@@ -1,4 +1,5 @@
 import { createServer } from './server';
+import { UnreachableError } from './unreachable';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -111,6 +112,15 @@ describe('our server', () => {
 		const { server } = setup(new Response(null, { status: 204 }));
 
 		expect(await server.call('PUT', '/v1/wishes/1')).toBeUndefined();
+	});
+
+	it('says when it cannot be reached', async () => {
+		const { server, fetch } = setup(json([]));
+		fetch.mockRejectedValue(new TypeError('Network request failed'));
+
+		await expect(server.call('GET', '/v1/wishes')).rejects.toThrow(
+			UnreachableError
+		);
 	});
 
 	it('fails with its own error', async () => {

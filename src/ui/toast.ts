@@ -8,4 +8,6 @@ export const toast = {
 	info: show('info'),
 	success: show('success'),
 	error: show('error'),
+	/** Takes back what it says, once the screen says more. */
+	hide: () => Toast.hide(),
 };

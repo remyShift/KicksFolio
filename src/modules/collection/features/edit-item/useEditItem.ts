@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation } from '@tanstack/react-query';
 
+import { failureMessage } from '@/platform/unreachable';
 import { toast } from '@/ui/toast';
 
 import { changeItem } from '../../domain/changed-item';
@@ -33,10 +34,15 @@ export function useEditItem(item: Item) {
 				t('collection.modal.form.success.updatedDescription')
 			);
 		},
-		onError: () =>
+		onError: (error) =>
 			toast.error(
 				t('collection.modal.form.errors.sneaker.error'),
-				t('collection.modal.form.errors.sneaker.errorDescription')
+				t(
+					failureMessage(
+						error,
+						'collection.modal.form.errors.sneaker.errorDescription'
+					)
+				)
 			),
 	});
 

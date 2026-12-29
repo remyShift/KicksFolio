@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query';
 
 import { useMayPush } from '@/platform/push';
+import { failureMessage } from '@/platform/unreachable';
 import SettingsCategory from '@/ui/settings/SettingsCategory';
 import SettingsMenuItem from '@/ui/settings/SettingsMenuItem';
 import Spacer from '@/ui/settings/Spacer';
@@ -47,10 +48,15 @@ export function NotificationSettings() {
 					`settings.notifications.${text}${isOn ? 'Enabled' : 'Disabled'}`
 				)
 			),
-		onError: () =>
+		onError: (error) =>
 			toast.error(
 				t('settings.notifications.error'),
-				t('settings.notifications.errorDescription')
+				t(
+					failureMessage(
+						error,
+						'settings.notifications.errorDescription'
+					)
+				)
 			),
 	});
 
@@ -117,7 +123,7 @@ function useSettings({
 	onError,
 }: {
 	onChanged: (text: Change['text'], isOn: boolean) => void;
-	onError: () => void;
+	onError: (error: Error) => void;
 }) {
 	const { accountId, notifications } = useNotificationsDependencies();
 	const queryClient = useQueryClient();

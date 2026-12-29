@@ -3,6 +3,8 @@ import Toast from 'react-native-toast-message';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { UnreachableError } from '@/platform/unreachable';
+
 import { AIR_MAX, anItem, JORDAN } from '../../domain/item.fixtures';
 import { createMemoryItems } from '../../infra/memory-items';
 import {
@@ -73,13 +75,16 @@ describe('useRemoveItem', () => {
 
 	it('keeps the item when the backend fails', async () => {
 		const { remove } = await setup();
-		remove.mockRejectedValue(new Error('offline'));
+		remove.mockRejectedValue(new UnreachableError());
 
 		await confirm();
 
 		await waitFor(() =>
 			expect(showToast).toHaveBeenLastCalledWith(
-				expect.objectContaining({ type: 'error' })
+				expect.objectContaining({
+					type: 'error',
+					text2: 'The server does not answer. Check your connection, then try again.',
+				})
 			)
 		);
 		expect(screen.getByText('Air Jordan 1')).toBeOnTheScreen();

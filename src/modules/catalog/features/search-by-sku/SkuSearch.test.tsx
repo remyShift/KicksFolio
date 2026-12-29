@@ -1,4 +1,8 @@
+import Toast from 'react-native-toast-message';
+
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { UnreachableError } from '@/platform/unreachable';
 
 import { SearchUnavailable } from '../../domain/reference-search';
 import { RUNNER } from '../../domain/reference-search.fixtures';
@@ -82,10 +86,21 @@ describe('SkuSearch', () => {
 		expect(onFound).not.toHaveBeenCalled();
 	});
 
+	it('no longer says that it searches once nothing is found', async () => {
+		const hideToast = jest.spyOn(Toast, 'hide');
+		const { type, pressSearch } = await setup();
+		await type('NOPE-000');
+
+		await pressSearch();
+
+		await waitFor(() => expect(hideToast).toHaveBeenCalledTimes(1));
+	});
+
 	it('lets me try again after a failure', async () => {
+		const showToast = jest.spyOn(Toast, 'show');
 		const { bySku, onFound, onUnavailable, type, pressSearch } =
 			await setup();
-		bySku.mockRejectedValueOnce(new Error('offline'));
+		bySku.mockRejectedValueOnce(new UnreachableError());
 		await type('TEST01-001');
 
 		await pressSearch();
@@ -94,6 +109,12 @@ describe('SkuSearch', () => {
 		);
 		expect(onFound).not.toHaveBeenCalled();
 		expect(onUnavailable).not.toHaveBeenCalled();
+		expect(showToast).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: 'error',
+				text2: 'The server does not answer. Check your connection, then try again.',
+			})
+		);
 		await pressSearch();
 
 		await waitFor(() => expect(onFound).toHaveBeenCalledWith(RUNNER));

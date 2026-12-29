@@ -2,6 +2,8 @@ import { Pressable, Text } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { UnreachableError } from '@/platform/unreachable';
+
 import {
 	DUNK,
 	EVERYTHING,
@@ -78,6 +80,29 @@ describe('SharedCollectionView', () => {
 			await screen.findByText('This collection could not be loaded')
 		).toBeOnTheScreen();
 		expect(screen.getByText('Back')).toBeOnTheScreen();
+	});
+
+	it('opens at the next try, once the server can be reached', async () => {
+		const { open, show } = await setup();
+		open.mockRejectedValueOnce(new UnreachableError());
+		await show();
+		expect(
+			await screen.findByText(
+				'The server does not answer. Check your connection, then try again.'
+			)
+		).toBeOnTheScreen();
+
+		await fireEvent.press(screen.getByText('Try again'));
+
+		expect(await screen.findByText('Dunk Low')).toBeOnTheScreen();
+	});
+
+	it('has nothing to try again for an unknown link', async () => {
+		const { show } = await setup();
+		await show('unknown');
+
+		expect(await screen.findByText('Back')).toBeOnTheScreen();
+		expect(screen.queryByText('Try again')).toBeNull();
 	});
 
 	it('keeps the collection on screen when a refresh fails', async () => {

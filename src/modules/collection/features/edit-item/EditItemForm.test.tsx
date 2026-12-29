@@ -3,6 +3,7 @@ import Toast from 'react-native-toast-message';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
+import { UnreachableError } from '@/platform/unreachable';
 
 import type { Item } from '../../domain/item';
 import { anItem } from '../../domain/item.fixtures';
@@ -152,20 +153,23 @@ describe('EditItemForm', () => {
 
 	it('keeps what is typed when the backend fails', async () => {
 		const { save, onEdited } = await setup();
-		save.mockRejectedValue(new Error('offline'));
+		save.mockRejectedValue(new UnreachableError());
 		await fill('condition', '5');
 
 		await press('edit-button');
 
 		await waitFor(() =>
 			expect(error()).toBe(
-				'An error occurred while submitting the sneaker'
+				'The server does not answer. Check your connection, then try again.'
 			)
 		);
 		expect(input('condition').value).toBe('5');
 		expect(onEdited).not.toHaveBeenCalled();
 		expect(showToast).toHaveBeenLastCalledWith(
-			expect.objectContaining({ type: 'error' })
+			expect.objectContaining({
+				type: 'error',
+				text2: 'The server does not answer. Check your connection, then try again.',
+			})
 		);
 	});
 

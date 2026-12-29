@@ -3,6 +3,7 @@ import { Alert, Share } from 'react-native';
 
 import { useMutation } from '@tanstack/react-query';
 
+import { failureMessage } from '@/platform/unreachable';
 import { toast } from '@/ui/toast';
 
 import type { ShareFilters } from '../../domain/shared-collection';
@@ -67,8 +68,11 @@ export function useShareCollection() {
 				message: `${t('share.message.invitation', { username })}\n\n${scope}\n\n${url}`,
 			});
 		},
-		onError: () =>
-			toast.error(t('share.error.title'), t('share.error.description')),
+		onError: (error) =>
+			toast.error(
+				t('share.error.title'),
+				t(failureMessage(error, 'share.error.description'))
+			),
 	});
 
 	return (selection: Selection) => {

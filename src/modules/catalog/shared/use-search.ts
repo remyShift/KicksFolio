@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation } from '@tanstack/react-query';
 
+import { failureMessage } from '@/platform/unreachable';
 import { toast } from '@/ui/toast';
 
 import {
@@ -26,7 +27,7 @@ export function useSearch(
 				t('collection.messages.searching.description')
 			),
 		onSuccess: (reference) => {
-			if (!reference) return;
+			if (!reference) return toast.hide();
 			toast.success(
 				t('collection.messages.found.title'),
 				t('collection.messages.found.description')
@@ -40,7 +41,12 @@ export function useSearch(
 			}
 			toast.error(
 				t('collection.messages.error.title'),
-				t('collection.messages.error.description')
+				t(
+					failureMessage(
+						error,
+						'collection.messages.error.description'
+					)
+				)
 			);
 		},
 	});
