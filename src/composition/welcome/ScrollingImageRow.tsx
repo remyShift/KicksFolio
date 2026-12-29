@@ -12,6 +12,8 @@ import Animated, {
 
 /** How much wider than high a picture is, in pixels. */
 const EXTRA_WIDTH = 50;
+/** After each picture, the last one of a set too. */
+const GAP = 12;
 /** One long move: the picture would jump at the start of each short one. */
 const SETS_PER_MOVE = 10_000;
 
@@ -31,7 +33,7 @@ export default function ScrollingImageRow({
 	const scrollValue = useSharedValue(0);
 
 	const actualImageWidth = imageSize + EXTRA_WIDTH;
-	const singleSetWidth = images.length * actualImageWidth;
+	const singleSetWidth = images.length * (actualImageWidth + GAP);
 
 	const duplicatedImages = useMemo(() => {
 		return [...images, ...images];
@@ -72,14 +74,19 @@ export default function ScrollingImageRow({
 
 	return (
 		<View className="overflow-hidden" style={{ height: imageSize }}>
-			<Animated.View className="flex-row absolute" style={animatedStyle}>
+			<Animated.View
+				className="flex-row absolute"
+				style={animatedStyle}
+				testID="scrolling-strip"
+			>
 				{duplicatedImages.map((imageSource, index) => (
 					<View
 						key={`image-${index}`}
-						className="mr-3 rounded-xl overflow-hidden"
+						className="rounded-xl overflow-hidden"
 						style={{
 							width: actualImageWidth,
 							height: imageSize,
+							marginRight: GAP,
 						}}
 					>
 						<Image
