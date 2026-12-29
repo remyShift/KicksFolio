@@ -64,7 +64,7 @@ const health: Route = {
 	},
 };
 
-/** Every route of the API, except those of Better Auth. The access tests go through this list. */
+/** Every route of the API, except those under /api/auth. The access tests go through this list. */
 export function createRoutes(dependencies: {
 	database: Database;
 	files: Files;

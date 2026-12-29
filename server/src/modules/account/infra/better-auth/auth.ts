@@ -4,13 +4,14 @@ import { betterAuth } from 'better-auth/minimal';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import type { IncomingHttpHeaders } from 'node:http';
 
-import type { Database } from '../../../database/database';
+import type { Database } from '../../../../database/database';
 import {
 	confirmAddressEmail,
 	resetPasswordEmail,
-} from '../../../email/account-emails';
-import type { SendEmail } from '../../../email/send-email';
-import { accounts, rateLimits, sessions, users, verifications } from './schema';
+} from '../../../../email/account-emails';
+import type { SendEmail } from '../../../../email/send-email';
+import { users } from '../schema';
+import { accounts, rateLimits, sessions, verifications } from './schema';
 
 /** Apple writes a token for this app only. The same as in app.json. */
 const APP_ID = 'app.kicksfolio';
@@ -32,7 +33,23 @@ type Settings = {
 	google?: GoogleKeys;
 };
 
-export function createAuth({
+/** What the server asks of whoever keeps the accounts. */
+export function createAuth(settings: Settings) {
+	const auth = configure(settings);
+	return {
+		/** Answers under /api/auth, and reads the body itself. */
+		answer: toNodeHandler(auth),
+		/** Who has the session of this request, or null. */
+		async readAccount(req: { headers: IncomingHttpHeaders }) {
+			const session = await auth.api.getSession({
+				headers: fromNodeHeaders(req.headers),
+			});
+			return session && { id: session.user.id };
+		},
+	};
+}
+
+function configure({
 	database,
 	url,
 	secret,
@@ -106,19 +123,4 @@ export function createAuth({
 		},
 		telemetry: { enabled: false },
 	});
-}
-
-type Auth = ReturnType<typeof createAuth>;
-
-/** Answers under /api/auth, and reads the body itself. */
-export const answerWith = (auth: Auth) => toNodeHandler(auth);
-
-/** Who has the session of this request, or null. */
-export function readAccountWith(auth: Auth) {
-	return async (req: { headers: IncomingHttpHeaders }) => {
-		const session = await auth.api.getSession({
-			headers: fromNodeHeaders(req.headers),
-		});
-		return session && { id: session.user.id };
-	};
 }

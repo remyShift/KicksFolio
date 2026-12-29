@@ -1,4 +1,4 @@
-import { eq, like, sql } from 'drizzle-orm';
+import { like } from 'drizzle-orm';
 import {
 	afterAll,
 	beforeAll,
@@ -17,10 +17,11 @@ import {
 } from '@/modules/catalog/infra/reference-search.contract';
 import { createServer } from '@/platform/server';
 
+import { callCounts } from '../../../../database/call-counts';
 import type { Database } from '../../../../database/database';
 import { createTestDatabase } from '../../../../database/test-database';
 import { startApi } from '../../../../test-api';
-import { rateLimits, users } from '../../../account/infra/schema';
+import { users } from '../../../account/infra/schema';
 import { DAILY_SEARCHES } from '../../domain/search-quota';
 import {
 	PCKT_KEY,
@@ -125,9 +126,9 @@ describe('the search', () => {
 	it('stops one account that asks the source too often, but not the others', async () => {
 		await search('sku=TEST01-001');
 		await database
-			.update(rateLimits)
+			.update(callCounts)
 			.set({ count: DAILY_SEARCHES.calls })
-			.where(like(rateLimits.key, '%new reference'));
+			.where(like(callCounts.key, '%new reference'));
 
 		expect((await search('sku=TEST02-002')).status).toBe(429);
 		// Already in the catalogue.
@@ -135,30 +136,6 @@ describe('the search', () => {
 
 		ada = await api.signUp('bob@example.com');
 		expect((await search('sku=TEST02-002')).status).toBe(200);
-	});
-
-	it('still stops the account after the counters of the sign-in are cleaned', async () => {
-		await search('sku=TEST01-001');
-		await database
-			.update(rateLimits)
-			.set({ count: DAILY_SEARCHES.calls })
-			.where(like(rateLimits.key, '%new reference'));
-
-		// Two minutes later: the next sign-in deletes the counters that are too old.
-		await database
-			.update(rateLimits)
-			.set({ lastRequest: sql`${rateLimits.lastRequest} - 120000` });
-		await database
-			.insert(rateLimits)
-			.values({ key: 'old', count: 1, lastRequest: 0 });
-		await api.signUp('carol@example.com');
-		await vi.waitFor(async () =>
-			expect(
-				await database.$count(rateLimits, eq(rateLimits.key, 'old'))
-			).toBe(0)
-		);
-
-		expect((await search('sku=TEST02-002')).status).toBe(429);
 	});
 
 	it('keeps one reference, however many people look for it', async () => {

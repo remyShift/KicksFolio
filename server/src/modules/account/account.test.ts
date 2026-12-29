@@ -10,7 +10,8 @@ import {
 	PASSWORD,
 	startApi,
 } from '../../test-api';
-import { accounts, profiles, sessions, users } from './infra/schema';
+import { accounts, sessions } from './infra/better-auth/schema';
+import { profiles, users } from './infra/schema';
 
 let database: Database;
 let files: ReturnType<typeof createTestFiles>;

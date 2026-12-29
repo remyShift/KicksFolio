@@ -10,7 +10,11 @@ import { createSessionCookie } from '@/platform/session-cookie';
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { createTestFiles, JPEG, PASSWORD, startApi } from '../../test-api';
-import { rateLimits, sessions as sessionRows, users } from './infra/schema';
+import {
+	rateLimits,
+	sessions as sessionRows,
+} from './infra/better-auth/schema';
+import { users } from './infra/schema';
 import {
 	answerForGoogleAndApple,
 	appleToken,

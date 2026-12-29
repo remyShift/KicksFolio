@@ -10,9 +10,6 @@ type Settings = {
 	readLanguage?: () => string;
 };
 
-/** Better Auth only answers the app when it knows the app is asking. */
-const APP_ORIGIN = 'kicksfolio://';
-
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type Server = {
@@ -24,8 +21,14 @@ export type Server = {
 		/** The bytes of a file, or anything else to send as JSON. */
 		body?: unknown
 	) => Promise<Answer>;
-	/** Enters the session that these cookies hold. False when they hold none. */
-	openSession: (cookies: string) => boolean;
+	/** Gives the answer as it is, even a refusal, for what does not answer like our routes. */
+	send: (
+		method: Method,
+		path: string,
+		content?: { body?: unknown; headers?: Record<string, string> }
+	) => Promise<Response>;
+	/** Enters the session of this cookie, or leaves the current one. */
+	changeSession: (cookie: string | null) => void;
 	/** The same server, with a session of its own until `keep` makes it the current one. */
 	apart: () => { server: Server; keep: () => void };
 };
@@ -41,19 +44,10 @@ export class ServerError extends Error {
 	}
 }
 
-/**
- * The cookie of the session in what the server sends, or null. Its name starts
- * with `__Secure-` over https.
- */
-export const readSessionCookie = (cookies: string | null) =>
-	/(?:__Secure-)?better-auth\.session_token=[^;,\s]+/.exec(
-		cookies ?? ''
-	)?.[0] ?? null;
-
 const NO_CONTENT = 204;
 
-/** How the server says that it closed the session. */
-const CLOSED_SESSION = /better-auth\.session_token=(?:[;,]|$)/;
+type WrittenError = { code?: string; message?: string };
+type RefusedAnswer = WrittenError & { error?: WrittenError };
 
 /** Calls our own server, in the name of the current session. */
 export function createServer({
@@ -62,27 +56,15 @@ export function createServer({
 	saveCookie,
 	readLanguage,
 }: Settings): Server {
-	const openSession = (cookies: string | null) => {
-		const cookie = readSessionCookie(cookies);
-		if (cookie) saveCookie?.(cookie);
-		return cookie !== null;
-	};
+	const changeSession = (cookie: string | null) => saveCookie?.(cookie);
 
-	/** An answer may open a session, or close the current one. */
-	const followSession = (cookies: string | null) => {
-		const isOpened = openSession(cookies);
-		if (!isOpened && CLOSED_SESSION.test(cookies ?? '')) {
-			saveCookie?.(null);
-		}
-	};
-
-	const send = (method: Method, path: string, body: unknown) => {
+	const send: Server['send'] = (method, path, { body, headers } = {}) => {
 		const cookie = readCookie();
 		const language = readLanguage?.();
 		return fetch(`${url}${path}`, {
 			method,
 			headers: {
-				'expo-origin': APP_ORIGIN,
+				...headers,
 				...(cookie && { cookie }),
 				...(language && { 'accept-language': language }),
 				...(body !== undefined && {
@@ -102,7 +84,8 @@ export function createServer({
 
 	return {
 		url,
-		openSession,
+		send,
+		changeSession,
 
 		apart() {
 			let cookie: string | null = null;
@@ -114,7 +97,12 @@ export function createServer({
 					cookie = opened;
 				},
 			});
-			return { server, keep: () => void openSession(cookie) };
+			return {
+				server,
+				keep: () => {
+					if (cookie) changeSession(cookie);
+				},
+			};
 		},
 
 		async call<Answer>(
@@ -123,17 +111,16 @@ export function createServer({
 			body?: unknown
 		): Promise<Answer> {
 			const cookie = readCookie();
-			const response = await send(method, path, body);
+			const response = await send(method, path, { body });
 			if (!response.ok) {
-				const error = await readError(response);
+				const error = await readError(response, ({ error }) => error);
 				const isOver = error.code === 'unauthenticated';
 				// Unless another session opened since.
 				if (isOver && cookie && cookie === readCookie()) {
-					saveCookie?.(null);
+					changeSession(null);
 				}
 				throw error;
 			}
-			followSession(response.headers.get('set-cookie'));
 			return response.status === NO_CONTENT
 				? (undefined as Answer)
 				: response.json();
@@ -141,13 +128,15 @@ export function createServer({
 	};
 }
 
-async function readError(response: Response) {
+/** The error of an answer. `find` says where its code is. */
+export async function readError(
+	response: Response,
+	find: (answer: RefusedAnswer) => WrittenError | undefined
+) {
 	try {
-		const answer = await response.json();
-		// Our routes put it in `error`, those of Better Auth do not.
-		const { code, message } = answer.error ?? answer;
-		if (!code) throw new Error('No code');
-		return new ServerError(code, message);
+		const error = find(await response.json());
+		if (!error?.code) throw new Error('No code');
+		return new ServerError(error.code, error.message ?? '');
 	} catch {
 		// Not from our code: the host is down, or a proxy answered.
 		return new ServerError('unknown', `Status ${response.status}`);

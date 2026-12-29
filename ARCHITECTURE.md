@@ -42,6 +42,7 @@ A folder is created with the first file that needs it.
 - A slice never imports another slice. Duplicate until the third occurrence, then move it to `shared/`. Data read from the backend is the exception: one query per kind of data, in `shared/` from the second slice, so that a change shows everywhere. So is the form of an item, which `add-item` and `edit-item` fill the same way.
 - A context is imported through its `index.ts`. Only `collection`, `sharing` and `social` import `catalog`.
 - Only `infra/` talks to the backend, and only `composition/` imports `infra/`. Tests can use the in-memory adapters.
+- Only `modules/account/infra/auth-client.ts` knows the addresses, the cookie and the errors of Better Auth.
 - Only `app/` imports `composition/`.
 - A slice holds 15 files at most, which `lint/slice-size.test.js` checks. Beyond that, split it by intention.
 
