@@ -34,7 +34,8 @@
 		},
 		"noSearch": {
 			"title": "La recherche est en pause",
-			"description": "Remplis ta paire à la main."
+			"description": "Remplis ta paire à la main.",
+			"withoutSku": "Remplis ta paire à la main. Son SKU ne sera pas gardé."
 		},
 		"adding": {
 			"title": "🔍 Ajout de la sneaker à ta collection...",

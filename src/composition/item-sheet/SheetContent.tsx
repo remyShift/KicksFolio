@@ -59,7 +59,11 @@ function Step() {
 	const goOnByHand = unlessLeft((sku?: string) => {
 		toast.info(
 			t('collection.messages.noSearch.title'),
-			t('collection.messages.noSearch.description')
+			t(
+				sku
+					? 'collection.messages.noSearch.withoutSku'
+					: 'collection.messages.noSearch.description'
+			)
 		);
 		addByHand(sku);
 	});
