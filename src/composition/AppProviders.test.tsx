@@ -229,6 +229,10 @@ describe('AppProviders', () => {
 		await render(app);
 		await signIn();
 		expect(await screen.findByText('Air Max 90')).toBeOnTheScreen();
+		// Written a moment later: without it, there would be nothing to forget.
+		await waitFor(async () => expect(await stored()).toContain('Air Max'), {
+			timeout: 3000,
+		});
 
 		await signOut();
 

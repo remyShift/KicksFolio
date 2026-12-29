@@ -1,7 +1,7 @@
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import { cookieOf, startApi } from '../../test-api';
-import { users } from './infra/schema';
+import { accounts, users } from './infra/schema';
 import {
 	answerForGoogleAndApple,
 	appleToken,
@@ -97,6 +97,15 @@ describe('Google', () => {
 			email: ADA,
 			profile: null,
 		});
+	});
+
+	it('gives a token that nobody can read in the database', async () => {
+		await signInWithGoogle();
+
+		const [account] = await database.select().from(accounts);
+		expect(account!.accessToken).toEqual(expect.any(String));
+		// What `answerForGoogleAndApple` gives.
+		expect(account!.accessToken).not.toBe('access');
 	});
 
 	it('joins the account of an address that was confirmed', async () => {

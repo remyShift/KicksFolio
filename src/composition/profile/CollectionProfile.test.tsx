@@ -1,9 +1,14 @@
-import { Alert, Share } from 'react-native';
+import { Alert, Linking, Share } from 'react-native';
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { ME, renderInApp } from '@/__tests__/support/render-in-app';
-import { JORDAN, PEGASUS } from '@/modules/collection/domain/item.fixtures';
+import type { Item } from '@/modules/collection';
+import {
+	AIR_MAX,
+	JORDAN,
+	PEGASUS,
+} from '@/modules/collection/domain/item.fixtures';
 import { createMemoryItems } from '@/modules/collection/infra/memory-items';
 import { createMemorySharedCollections } from '@/modules/sharing/infra/memory-shared-collections';
 import { ALICE } from '@/modules/social/domain/collector.fixtures';
@@ -13,7 +18,10 @@ import { usePreferences } from '@/platform/preferences/preferences';
 import { CollectionProfile } from './CollectionProfile';
 import type { ProfileOwner } from './profile-owner';
 
-async function setup(owner: ProfileOwner = ME) {
+async function setup(
+	owner: ProfileOwner = ME,
+	shown: Item[] = [JORDAN, PEGASUS]
+) {
 	const items = createMemoryItems([]);
 	const remove = jest.spyOn(items, 'remove');
 	const sharedCollections = createMemorySharedCollections();
@@ -21,7 +29,7 @@ async function setup(owner: ProfileOwner = ME) {
 	await renderInApp(
 		<CollectionProfile
 			owner={owner}
-			items={[JORDAN, PEGASUS]}
+			items={shown}
 			refreshing={false}
 			onRefresh={jest.fn()}
 		/>,
@@ -67,6 +75,23 @@ describe('CollectionProfile', () => {
 				statuses: ['selling'],
 			},
 			'day'
+		);
+	});
+
+	it('adds up what the sneakers are worth', async () => {
+		await setup(ME, [JORDAN, AIR_MAX, PEGASUS]);
+
+		expect(await screen.findByText('$340')).toBeOnTheScreen();
+	});
+
+	it('opens the Instagram of the owner', async () => {
+		const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+		await setup(ALICE);
+
+		await fireEvent.press(await screen.findByTestId('instagram-link'));
+
+		expect(openURL).toHaveBeenCalledWith(
+			'https://instagram.com/alice.kicks'
 		);
 	});
 

@@ -9,6 +9,7 @@ export function InstagramLink({ username }: { username: string }) {
 				onPress={() =>
 					Linking.openURL(`https://instagram.com/${username}`)
 				}
+				testID="instagram-link"
 			>
 				<Icon name="instagram" size={26} tone="primary" />
 			</Pressable>
