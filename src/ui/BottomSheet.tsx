@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 
 import {
 	Modal,
+	Platform,
 	Pressable,
 	ScrollView,
 	useWindowDimensions,
@@ -137,7 +138,10 @@ export function BottomSheet({
 	return (
 		<Modal
 			// Its fade would take the presses for half a second more, with nothing left to see.
-			animationType={isGoingDown ? 'none' : 'fade'}
+			// Not on Android, which opens another window when this changes.
+			animationType={
+				isGoingDown && Platform.OS === 'ios' ? 'none' : 'fade'
+			}
 			transparent={true}
 			visible={isOpen}
 			testID="sheet-window"

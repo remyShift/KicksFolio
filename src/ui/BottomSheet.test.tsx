@@ -1,4 +1,4 @@
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 
 import {
@@ -129,6 +129,8 @@ describe('BottomSheet', () => {
 			</BottomSheet>
 		);
 
+		afterEach(() => jest.restoreAllMocks());
+
 		it('should fade with a sheet that is still up', async () => {
 			await render(sheet(true));
 
@@ -141,6 +143,16 @@ describe('BottomSheet', () => {
 			await fireEvent.press(screen.getByTestId('around-sheet'));
 
 			expect(animation()).toBe('none');
+		});
+
+		// It would open another window there, over the sheet that goes down.
+		it('should keep its fade on Android', async () => {
+			jest.replaceProperty(Platform, 'OS', 'android');
+			await render(sheet(true));
+
+			await fireEvent.press(screen.getByTestId('around-sheet'));
+
+			expect(animation()).toBe('fade');
 		});
 
 		it('should fade again at the next opening', async () => {
