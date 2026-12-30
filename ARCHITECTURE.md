@@ -26,7 +26,7 @@ A folder is created with the first file that needs it.
 
 | Context         | Holds                                                               |
 | --------------- | ------------------------------------------------------------------- |
-| `collection`    | `Item`, what I own, and `Wish`, a reference I want                  |
+| `collection`    | `Item`, a sneaker I own, `Garment`, and `Wish`, a reference I want  |
 | `catalog`       | `Reference`, a sneaker model shared by everyone                     |
 | `sharing`       | `SharedCollection`, a read-only link, never with the price paid     |
 | `social`        | `Follow`, the feed and other collectors' profiles                   |

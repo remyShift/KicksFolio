@@ -120,6 +120,13 @@
       "when": 1798633658753,
       "tag": "0016_item_note",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798647737292,
+      "tag": "0017_clothes",
+      "breakpoints": true
     }
   ]
 }

@@ -11,6 +11,8 @@ import { createTestFiles } from '../../../test-api';
 import { insertAccount, insertReference } from '../../../test-items';
 import { users } from '../../account/infra/schema';
 import { products } from '../../catalog/infra/schema';
+import { itBehavesLikeClothes } from './clothes.contract';
+import { createDrizzleClothes } from './drizzle-clothes';
 import { createDrizzleItems } from './drizzle-items';
 import { createDrizzlePhotos } from './drizzle-photos';
 import { createDrizzleWishes } from './drizzle-wishes';
@@ -61,6 +63,19 @@ describe('Drizzle items and photos', () => {
 					})
 					.where(eq(itemPhotos.id, photoId));
 			},
+		};
+	});
+});
+
+describe('Drizzle clothes', () => {
+	itBehavesLikeClothes(async () => {
+		const files = createTestFiles();
+		return {
+			clothes: createDrizzleClothes({ database, files }),
+			photos: createDrizzlePhotos(database),
+			ada: await insertAccount(database),
+			bob: await insertAccount(database),
+			urlOf: files.urlOf,
 		};
 	});
 });

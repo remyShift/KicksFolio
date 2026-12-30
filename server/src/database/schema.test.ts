@@ -156,6 +156,8 @@ describe('the schema', () => {
 	it.each([
 		{ condition: 0 },
 		{ condition: 11 },
+		{ condition: null },
+		{ status: null },
 		{ pricePaid: -1 },
 		{ estimatedValue: -1 },
 	])('refuses an item with %o', async (values) => {
