@@ -1,6 +1,6 @@
 # A color is named by its role, in one file
 
-Raw colors were written about 300 times in 76 files, with four different oranges: changing the one of the config changed only part of the app. Every color now has a role (`primary`, `surface`, `ink-muted`) and its value in `src/ui/theme/tokens.ts`, in light and in dark. The palette of Tailwind is removed, and `lint/raw-colors.js` refuses a value written elsewhere. The app follows the theme of the phone: a class changes by itself, and what takes no class (icons, navigators, status bar) reads the same tokens.
+Raw colors were written about 300 times in 76 files, with four different oranges: changing the one of the config changed only part of the app. Every color now has a role (`primary`, `surface`, `ink-muted`) and its value in `src/ui/theme/tokens.ts`, in light and in dark. The palette of Tailwind is removed, and `lint/raw-colors.js` refuses a value written elsewhere. The app is shown in one of the two themes (ADR 0022 says which): a class changes by itself, and what takes no class (icons, navigators, status bar) reads the same tokens.
 
 ## Considered Options
 

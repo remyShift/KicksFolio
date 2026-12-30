@@ -8,6 +8,7 @@ import {
 	waitFor,
 	within,
 } from '@testing-library/react-native';
+import { colorScheme } from 'nativewind';
 
 import { fillAndBlurInput } from '@/__tests__/setup';
 import i18n from '@/locales/i18n';
@@ -69,6 +70,23 @@ describe('AppSettings', () => {
 				expect.objectContaining({ type: 'success' })
 			)
 		);
+	});
+
+	it('goes to the dark theme, and back', async () => {
+		await render(<AppSettings />);
+		const button = () =>
+			within(screen.getByTestId('theme-toggle')).getByRole('button');
+
+		await fireEvent.press(button());
+		expect(button()).toHaveAccessibilityValue({ text: 'dark' });
+		expect(colorScheme.get()).toBe('dark');
+		expect(showToast).toHaveBeenLastCalledWith(
+			expect.objectContaining({ text1: 'Theme changed.' })
+		);
+
+		await fireEvent.press(button());
+		expect(button()).toHaveAccessibilityValue({ text: 'light' });
+		expect(colorScheme.get()).toBe('light');
 	});
 
 	it('confirms a new language in that language', async () => {

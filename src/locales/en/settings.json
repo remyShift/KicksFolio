@@ -44,6 +44,7 @@
 		"app": "App Settings",
 		"sizeUnit": "Size display",
 		"currency": "Currency",
+		"theme": "Theme",
 		"reportBug": "Report a bug",
 		"notifications": "Notifications"
 	},
@@ -54,6 +55,10 @@
 	"currency": {
 		"title": "Currency changed.",
 		"description": "The currency has been updated successfully."
+	},
+	"theme": {
+		"title": "Theme changed.",
+		"description": "The theme has been updated successfully."
 	},
 	"bugReport": {
 		"modal": {

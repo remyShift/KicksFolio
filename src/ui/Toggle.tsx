@@ -5,12 +5,15 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AppText } from './AppText';
+import { Icon, type IconName } from './Icon';
 
 interface ToggleProps<T extends string> {
 	leftValue: T;
 	rightValue: T;
 	currentValue: NoInfer<T>;
 	onToggle: (newValue: NoInfer<T>) => void;
+	/** Shown instead of the values. */
+	icons?: Record<T, IconName>;
 	testID?: string;
 	px?: number;
 }
@@ -20,6 +23,7 @@ export default function Toggle<T extends string>({
 	rightValue,
 	currentValue,
 	onToggle,
+	icons,
 	testID,
 	px = 4,
 }: ToggleProps<T>) {
@@ -53,25 +57,39 @@ export default function Toggle<T extends string>({
 				accessibilityRole="button"
 				accessibilityValue={{ text: currentValue }}
 			>
-				<AppText
-					variant="label-tiny"
-					tone={isLeftSelected ? 'on-primary' : 'ink-soft'}
-					className="z-10"
-				>
-					{leftValue.toUpperCase()}
-				</AppText>
-				<AppText
-					variant="label-tiny"
-					tone={isLeftSelected ? 'ink-soft' : 'on-primary'}
-					className="z-10"
-				>
-					{rightValue.toUpperCase()}
-				</AppText>
+				<ToggleSide
+					value={leftValue}
+					icon={icons?.[leftValue]}
+					isSelected={isLeftSelected}
+				/>
+				<ToggleSide
+					value={rightValue}
+					icon={icons?.[rightValue]}
+					isSelected={!isLeftSelected}
+				/>
 				<Animated.View
 					className="w-10 h-7 rounded-full bg-primary absolute top-0.5"
 					style={animatedStyle}
 				/>
 			</Pressable>
 		</View>
+	);
+}
+
+type ToggleSideProps = { value: string; icon?: IconName; isSelected: boolean };
+
+function ToggleSide({ value, icon, isSelected }: ToggleSideProps) {
+	const tone = isSelected ? 'on-primary' : 'ink-soft';
+	if (icon) {
+		return (
+			<View className="z-10">
+				<Icon name={icon} size={16} tone={tone} />
+			</View>
+		);
+	}
+	return (
+		<AppText variant="label-tiny" tone={tone} className="z-10">
+			{value.toUpperCase()}
+		</AppText>
 	);
 }

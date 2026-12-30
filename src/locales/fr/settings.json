@@ -44,6 +44,7 @@
 		"app": "Paramètres de l'application",
 		"sizeUnit": "Affichage des tailles",
 		"currency": "Devise",
+		"theme": "Thème",
 		"reportBug": "Signaler un bug",
 		"notifications": "Notifications"
 	},
@@ -54,6 +55,10 @@
 	"currency": {
 		"title": "Devise modifiée.",
 		"description": "La devise a été mise à jour avec succès."
+	},
+	"theme": {
+		"title": "Thème modifié.",
+		"description": "Le thème a été mis à jour avec succès."
 	},
 	"bugReport": {
 		"modal": {

@@ -68,7 +68,7 @@ A test is free of the limits on length, parameters, flags and numbers. An except
 ## Colors
 
 - A color is named by its role in `src/ui/theme/tokens.ts`, in light and in dark, and used as a class: `bg-surface`, `text-ink-muted`. `npm run lint` refuses a value written elsewhere (`lint/raw-colors.js`).
-- The app follows the theme of the phone. A class changes by itself; `useColors()` gives the same colors to what takes no class, and `AppTheme` to the navigators and the status bar.
+- The theme is chosen in the settings of the app, light at first ([ADR 0022](docs/adr/0022-the-theme-is-chosen-in-the-app-light-at-first.md)). A class changes by itself; `useColors()` gives the same colors to what takes no class, and `AppTheme` to the navigators and the status bar.
 - Texts and fields always set their color: left out, the phone chooses it.
 
 ## Ports
