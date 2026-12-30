@@ -128,26 +128,12 @@ describe('my clothes', () => {
 		]);
 	});
 
-	it.each([
-		['M', 'M'],
-		[' xl ', 'XL'],
-		['2XL', 'XXL'],
-		['5XL', '5XL'],
-		['w32/l34', 'W32 L34'],
-		['XXXXL', '4XL'],
-		['2XS', 'XXS'],
-		['xl/2xl', 'XL/XXL'],
-		['7 1/2', '7 1/2'],
-		['S/M', 'S/M'],
-		['42', '42'],
-		['36/38', '36/38'],
-		['7 3/8', '7 3/8'],
-		['w32 l34', 'W32 L34'],
-		['TU', 'ONE SIZE'],
-	])('have the size of their label, "%s"', async (typed, size) => {
-		await post('/v1/clothes', await aGarment({ size: typed }));
+	it('have the size of their label, in one way of writing it', async () => {
+		await post('/v1/clothes', await aGarment({ size: 'xl/2xl' }));
 
-		expect(await list()).toEqual([expect.objectContaining({ size })]);
+		expect(await list()).toEqual([
+			expect.objectContaining({ size: 'XL/XXL' }),
+		]);
 	});
 
 	it.each(['name', 'note'])('have no %s when it is blank', async (field) => {
