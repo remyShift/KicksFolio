@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 
 import { palettes } from '../theme/tokens';
+import Toggle from '../Toggle';
 import SettingsMenuItem from './SettingsMenuItem';
 
 const { light } = palettes;
@@ -12,6 +13,20 @@ const iconColors = () =>
 	screen
 		.root!.queryAll(({ props }) => props.allowFontScaling === false)
 		.map(({ props }) => StyleSheet.flatten(props.style).color);
+
+/**
+ * What a screen reader stops on: an accessible element hides the ones inside it,
+ * which `getByRole` does not know.
+ */
+const stops = () =>
+	screen
+		.root!.parent!.queryAll(({ props }) => props.accessible === true)
+		.filter(({ parent }) => {
+			for (let above = parent; above; above = above.parent)
+				if (above.props.accessible === true) return false;
+			return true;
+		})
+		.map(({ props }) => props.accessibilityLabel ?? props.testID);
 
 describe('SettingsMenuItem', () => {
 	it('shows a text in ink next to a lighter icon', async () => {
@@ -36,5 +51,38 @@ describe('SettingsMenuItem', () => {
 			'text-danger-ink'
 		);
 		expect(iconColors()).toEqual([light['danger-ink'], light.ink]);
+	});
+
+	it('lets a screen reader reach the switch of a row', async () => {
+		await render(
+			<SettingsMenuItem
+				icon="size"
+				label="Size unit"
+				rightElement={
+					<Toggle
+						label="Size unit"
+						leftValue="US"
+						rightValue="EU"
+						currentValue="US"
+						onToggle={jest.fn()}
+					/>
+				}
+			/>
+		);
+
+		expect(stops()).toEqual(['Size unit']);
+	});
+
+	it('is one stop for a screen reader when the row itself is pressed', async () => {
+		await render(
+			<SettingsMenuItem
+				icon="mail"
+				label="Contact"
+				onPress={jest.fn()}
+				testID="contact"
+			/>
+		);
+
+		expect(stops()).toEqual(['drawer-button-contact']);
 	});
 });

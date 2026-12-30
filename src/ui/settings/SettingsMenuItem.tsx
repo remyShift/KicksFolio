@@ -41,6 +41,8 @@ export default function SettingsMenuItem({
 			onPress={onPress}
 			testID={`drawer-button-${testID}`}
 			disabled={!onPress || isLoading}
+			// An accessible row hides from a screen reader the switch inside it.
+			accessible={!rightElement}
 		>
 			<View className="flex-row justify-between items-center">
 				<View className="flex-row items-center gap-4">
