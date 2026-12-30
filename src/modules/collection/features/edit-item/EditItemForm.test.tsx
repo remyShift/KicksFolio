@@ -6,6 +6,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { fillAndBlurInput } from '@/__tests__/setup';
 import { usePreferences } from '@/platform/preferences/preferences';
 import { UnreachableError } from '@/platform/unreachable';
+import { BUTTONS_HEIGHT } from '@/ui/form/ButtonsAboveKeyboard';
+import { FIELD_MARGIN, TEXT_AREA_MARGIN } from '@/ui/form/field-margin';
 
 import type { Item } from '../../domain/item';
 import { anItem } from '../../domain/item.fixtures';
@@ -60,6 +62,9 @@ const press = (testID: string) => fireEvent.press(screen.getByTestId(testID));
 const input = (name: string) => screen.getByTestId(`${name}-input`).props;
 const fill = (name: string, text: string) =>
 	fillAndBlurInput(screen.getByTestId(`${name}-input`), text);
+const focus = (name: string) =>
+	fireEvent(screen.getByTestId(`${name}-input`), 'focus');
+const bottomOffset = () => screen.getByTestId('item-form').props.bottomOffset;
 const error = () => screen.queryByTestId('error-message')?.props.children;
 
 describe('EditItemForm', () => {
@@ -69,6 +74,46 @@ describe('EditItemForm', () => {
 
 	beforeEach(() => {
 		showToast = jest.spyOn(Toast, 'show').mockImplementation(() => {});
+	});
+
+	it('keeps its buttons above the keyboard while the description is typed', async () => {
+		await setup();
+		// Only a new model can be described.
+		await fill('model', 'Dunk Low');
+
+		await focus('description');
+
+		const aboveKeyboard = screen.getByTestId('above-keyboard');
+		for (const name of ['edit-button', 'delete-button', 'back-button']) {
+			expect(aboveKeyboard).toContainElement(screen.getByTestId(name));
+		}
+		expect(bottomOffset()).toBe(TEXT_AREA_MARGIN + BUTTONS_HEIGHT);
+	});
+
+	// Next leads to the description, and the form has little room to scroll.
+	it('leaves the room to the other fields while they are typed', async () => {
+		await setup();
+		await fill('model', 'Dunk Low');
+		await focus('description');
+
+		await focus('size');
+
+		expect(screen.queryByTestId('above-keyboard')).toBeNull();
+		expect(bottomOffset()).toBe(FIELD_MARGIN);
+	});
+
+	// A list leaves the focus, and the keyboard, to the description.
+	it('keeps its buttons above the keyboard when a list opens meanwhile', async () => {
+		await setup();
+		await fill('model', 'Dunk Low');
+		await focus('description');
+
+		await press('status-input');
+
+		expect(screen.getByTestId('above-keyboard')).toContainElement(
+			screen.getByTestId('edit-button')
+		);
+		expect(bottomOffset()).toBe(TEXT_AREA_MARGIN + BUTTONS_HEIGHT);
 	});
 
 	it('opens on what the item is, and saves it as it was', async () => {

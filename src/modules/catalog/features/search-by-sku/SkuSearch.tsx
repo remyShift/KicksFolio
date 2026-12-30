@@ -2,10 +2,7 @@ import { useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
-import {
-	KeyboardAwareScrollView,
-	KeyboardStickyView,
-} from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { Link } from 'expo-router';
 
@@ -13,6 +10,7 @@ import { AppText } from '@/ui/AppText';
 import { BackButton } from '@/ui/buttons/BackButton';
 import { NextButton } from '@/ui/buttons/NextButton';
 import { ErrorMessage } from '@/ui/ErrorMessage';
+import { ButtonsAboveKeyboard } from '@/ui/form/ButtonsAboveKeyboard';
 import { FIELD_MARGIN } from '@/ui/form/field-margin';
 import { Icon } from '@/ui/Icon';
 import { useColors } from '@/ui/theme/use-colors';
@@ -23,9 +21,6 @@ import {
 } from '../../domain/reference-search';
 import { useReferenceSearch } from '../../shared/CatalogProvider';
 import { useSearch } from '../../shared/use-search';
-
-/** Under the buttons. The keyboard covers it. */
-const BUTTONS_MARGIN = 24;
 
 type SkuSearchProps = {
 	onFound: (reference: FoundReference) => void;
@@ -111,20 +106,15 @@ export function SkuSearch({ onFound, onUnavailable, onBack }: SkuSearchProps) {
 				</View>
 			</KeyboardAwareScrollView>
 
-			<KeyboardStickyView offset={{ opened: BUTTONS_MARGIN }}>
-				<View
-					className="flex-row justify-between w-full bg-background"
-					style={{ paddingBottom: BUTTONS_MARGIN }}
-				>
-					<BackButton onPress={onBack} />
-					<NextButton
-						content={t('collection.modal.buttons.search')}
-						onPress={search}
-						disabled={isPending}
-						testID="search"
-					/>
-				</View>
-			</KeyboardStickyView>
+			<ButtonsAboveKeyboard>
+				<BackButton onPress={onBack} />
+				<NextButton
+					content={t('collection.modal.buttons.search')}
+					onPress={search}
+					disabled={isPending}
+					testID="search"
+				/>
+			</ButtonsAboveKeyboard>
 		</View>
 	);
 }

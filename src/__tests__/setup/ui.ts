@@ -76,11 +76,11 @@ jest.mock('expo-haptics', () => ({
 }));
 
 jest.mock('react-native-keyboard-controller', () => {
-	const { View } = require('react-native');
 	return {
 		KeyboardAwareScrollView: require('../support/KeyboardAwareScrollView')
 			.KeyboardAwareScrollView,
-		KeyboardStickyView: View,
+		KeyboardStickyView: require('../support/KeyboardStickyView')
+			.KeyboardStickyView,
 		KeyboardProvider: ({ children }: { children: React.ReactNode }) =>
 			children,
 		KeyboardController: {
