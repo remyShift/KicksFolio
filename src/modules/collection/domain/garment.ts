@@ -34,6 +34,8 @@ const LETTERS = '(X{0,3}S|M|X{0,3}L|[4-6]XL)';
 /** The same size, written in another way. */
 const SAME_SIZES: Record<string, string> = {
 	TU: 'ONE SIZE',
+	'2XS': 'XXS',
+	'3XS': 'XXXS',
 	'2XL': 'XXL',
 	'3XL': 'XXXL',
 };
@@ -43,15 +45,19 @@ const LABEL_SIZES = [
 	/^\d{1,3}(\/\d{1,3})?$/,
 	/^ONE SIZE$/,
 	// Of a cap.
-	/^\d [1-7]\/8$/,
+	/^\d ([1357]\/8|[13]\/4|1\/2)$/,
 	// The waist and the length of trousers.
 	/^W\d{2} L\d{2}$/,
 ];
 
 /** Null when no label has it. */
 export function toLabelSize(typed: string): string | null {
-	const written = typed.trim().toUpperCase();
-	const size = SAME_SIZES[written] ?? written;
+	const size = typed
+		.trim()
+		.toUpperCase()
+		.split('/')
+		.map((side) => SAME_SIZES[side] ?? side)
+		.join('/');
 	return LABEL_SIZES.some((form) => form.test(size)) ? size : null;
 }
 
