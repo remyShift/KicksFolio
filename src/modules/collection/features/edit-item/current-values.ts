@@ -4,7 +4,6 @@ import type { Currency } from '@/platform/preferences/preferences';
 import { amountIn } from '@/platform/preferences/price';
 
 import type { Item } from '../../domain/item';
-import { plainDescription } from '../../domain/new-item';
 import type { ItemValues } from '../../shared/item-form/item-schema';
 
 const toText = (value: number | null) => (value === null ? '' : `${value}`);
@@ -29,7 +28,7 @@ export function currentValues(
 		pricePaid: toText(
 			item.pricePaid === null ? null : amountIn(currency, item.pricePaid)
 		),
-		description: plainDescription(reference.description) ?? '',
+		note: item.note ?? '',
 		hasOriginalBox,
 		isDeadstock,
 		isForWomen: reference.gender === 'women',

@@ -10,16 +10,16 @@ import { useTranslation } from 'react-i18next';
 import { Text, type TextInput, View } from 'react-native';
 
 import type { SizeUnit } from '@/kernel/shoe-size';
-import { BRANDS, normalizeSku } from '@/modules/catalog';
+import { BRANDS } from '@/modules/catalog';
 import { usePreferences } from '@/platform/preferences/preferences';
 import { toDollars, useFormatPrice } from '@/platform/preferences/price';
-import { AppText } from '@/ui/AppText';
 import { CheckBox } from '@/ui/form/CheckBox';
 import { SelectField } from '@/ui/form/SelectField';
 import { TextField } from '@/ui/form/TextField';
 
+import { MAX_NOTE_LENGTH } from '../../domain/item';
 import type { ItemDraft } from '../../domain/new-item';
-import { type ItemValues, toBrand } from './item-schema';
+import type { ItemValues } from './item-schema';
 
 export type Field = Exclude<keyof ItemValues, 'photos'>;
 
@@ -40,8 +40,6 @@ const CHECK_BOXES = [
 	{ name: 'isForWomen', label: 'WMNS ?' },
 ] as const;
 
-export type ModelDraft = Pick<ItemDraft, 'brand' | 'model' | 'isForWomen'>;
-
 export type ItemFormApi = UseFormReturn<ItemValues, unknown, ItemDraft>;
 
 type ItemFieldsProps = {
@@ -49,10 +47,6 @@ type ItemFieldsProps = {
 	unit: SizeUnit;
 	/** Whether the owner can name the exact model with its SKU. */
 	asksSku: boolean;
-	/** One that a search left without an answer. */
-	unansweredSku?: string;
-	/** False when someone may have described this model already. */
-	canDescribe: (model: ModelDraft) => boolean;
 	/** The field that takes the keyboard, null when it closes. */
 	onTyping: (field: Field | null) => void;
 };
@@ -61,35 +55,19 @@ const FieldLabel = ({ children }: { children: ReactNode }) => (
 	<Text className="text-base mt-2 text-ink">{children}</Text>
 );
 
-export function ItemFields({
-	form,
-	unit,
-	asksSku,
-	unansweredSku,
-	canDescribe,
-	onTyping,
-}: ItemFieldsProps) {
+export function ItemFields({ form, unit, asksSku, onTyping }: ItemFieldsProps) {
 	const { t } = useTranslation();
 	const currency = usePreferences((preferences) => preferences.currency);
 	const formatPrice = useFormatPrice();
 	const { control } = form;
 	const { field, textField } = useFieldProps(form, onTyping);
-	const [isDeadstock, brandId, model, sku, isForWomen] = useWatch({
-		control,
-		name: ['isDeadstock', 'brandId', 'model', 'sku', 'isForWomen'],
-	});
+	const isDeadstock = useWatch({ control, name: 'isDeadstock' });
 	useBestCondition(form);
-	// A SKU names a model of the catalogue, which has its own description. Without an answer,
-	// the model may have none.
-	const namesModel = sku.trim() !== '' && normalizeSku(sku) !== unansweredSku;
-	const isDescriptionOpen =
-		!namesModel &&
-		canDescribe({ brand: toBrand(brandId), model, isForWomen });
 	const skuRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const sizeRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const conditionRef = useRef<ComponentRef<typeof TextInput>>(null);
 	const pricePaidRef = useRef<ComponentRef<typeof TextInput>>(null);
-	const descriptionRef = useRef<ComponentRef<typeof TextInput>>(null);
+	const noteRef = useRef<ComponentRef<typeof TextInput>>(null);
 
 	return (
 		<>
@@ -199,9 +177,7 @@ export function ItemFields({
 							{...textField('pricePaid')}
 							placeholder={formatPrice(toDollars(150, currency))}
 							ref={pricePaidRef}
-							nextInputRef={
-								isDescriptionOpen ? descriptionRef : undefined
-							}
+							nextInputRef={noteRef}
 							keyboardType="numeric"
 							testID="price"
 						/>
@@ -210,23 +186,16 @@ export function ItemFields({
 			</View>
 
 			<TextField
-				{...textField('description')}
-				placeholder={t(
-					'collection.modal.form.placeholders.description'
-				)}
-				ref={descriptionRef}
+				{...textField('note')}
+				placeholder={t('collection.modal.form.placeholders.note')}
+				accessibilityLabel={t('collection.fields.note')}
+				ref={noteRef}
+				autoCapitalize="sentences"
 				multiline
 				scrollEnabled
-				editable={isDescriptionOpen}
-				testID="description"
+				maxLength={MAX_NOTE_LENGTH}
+				testID="note"
 			/>
-			{!isDescriptionOpen && (
-				<AppText tone="ink-muted">
-					{t(
-						`collection.modal.descriptions.${namesModel ? 'skuDescription' : 'sharedDescription'}`
-					)}
-				</AppText>
-			)}
 		</>
 	);
 }

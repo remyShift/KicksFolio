@@ -90,9 +90,7 @@
 			"manually": "You provide the sneaker information manually in a form.",
 			"skuNote": "NB: For Nike's SKU, don't forget the '-' and the 3 numbers following it or it will not work.",
 			"addImages": "Add 1 to 3 photos of your sneaker to get started",
-			"editImages": "Edit or replace your sneaker photos",
-			"sharedDescription": "Everyone who has this model shares its description.",
-			"skuDescription": "With a SKU, the description comes from the catalog."
+			"editImages": "Edit or replace your sneaker photos"
 		},
 		"buttons": {
 			"bySearch": "Search",
@@ -105,7 +103,7 @@
 			"placeholders": {
 				"status": "Rocking",
 				"brand": "Nike",
-				"description": "Describe this model..."
+				"note": "Your note, only you can see it..."
 			},
 			"success": {
 				"added": "added!",
@@ -141,7 +139,7 @@
 					"notFound": "No data found for this SKU.",
 					"notFoundOptional": "No sneaker found for this SKU. Correct it or leave it empty.",
 					"unavailable": "The SKU cannot be searched for now. Leave it empty or try again later.",
-					"leftOut": "The search is taking a break, so this SKU will be left out. Describe your pair if you like, then add it.",
+					"leftOut": "The search is taking a break, so this SKU will be left out. Add your pair without it, or try again later.",
 					"women": "This SKU comes in women's sizes. Tick \"WMNS ?\" and check the size.",
 					"men": "This SKU comes in men's sizes. Untick \"WMNS ?\" and check the size."
 				},
@@ -166,6 +164,7 @@
 		"value": "Value",
 		"status": "Status",
 		"description": "Description",
+		"note": "My note",
 		"price_paid": "Price paid"
 	},
 	"filters": {

@@ -5,6 +5,8 @@ export type SavedItem = Pick<
 	Item,
 	'condition' | 'status' | 'pricePaid' | 'estimatedValue'
 > & {
+	/** Left as it is when missing. */
+	note?: Item['note'];
 	details: Omit<Item['details'], 'reference'> & {
 		referenceId: string;
 		/** When its owner corrects the name that the catalogue gives. */

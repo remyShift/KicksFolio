@@ -53,11 +53,15 @@ export function itBehavesLikeAnItemRepository(
 	it('adds an item on top of the others', async () => {
 		const items = await create();
 
-		const added = await items.add('me', toNewItem(aDraft()));
+		const added = await items.add(
+			'me',
+			toNewItem(aDraft({ note: 'Found in Seoul' }))
+		);
 
 		expect(added).toMatchObject({
 			ownerId: 'me',
 			condition: 9,
+			note: 'Found in Seoul',
 			details: {
 				size: { EU: 42, US: 8.5 },
 				reference: { model: 'Air Max 90' },

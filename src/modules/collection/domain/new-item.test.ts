@@ -2,16 +2,19 @@ import { toNewItem } from './new-item';
 import { aDraft } from './new-item.fixtures';
 
 const FOUND = {
+	brand: { id: 1, name: 'Nike' },
+	model: 'Air Max 90',
 	sku: 'CN8490-100',
 	gender: 'men',
 	imageUrl: 'https://images.test/found.png',
 	estimatedValue: 120,
+	description: 'Made up',
 } as const;
 
 describe('toNewItem', () => {
 	it('keeps what the owner says', () => {
 		const draft = aDraft({
-			description: 'Infrared',
+			note: 'Found in Seoul',
 			pricePaid: 100,
 			status: 'selling',
 			isDeadstock: true,
@@ -22,6 +25,7 @@ describe('toNewItem', () => {
 			status: 'selling',
 			pricePaid: 100,
 			estimatedValue: null,
+			note: 'Found in Seoul',
 			photos: ['file:///side.jpg'],
 			details: {
 				size: { EU: 42, US: 8.5 },
@@ -32,7 +36,7 @@ describe('toNewItem', () => {
 					model: 'Air Max 90',
 					sku: null,
 					gender: 'men',
-					description: 'Infrared',
+					description: null,
 					imageUrl: null,
 				},
 			},
@@ -74,20 +78,48 @@ describe('toNewItem', () => {
 			estimatedValue: 120,
 			photos: ['file:///side.jpg'],
 			details: {
-				reference: { sku: 'CN8490-100', imageUrl: FOUND.imageUrl },
+				reference: {
+					sku: 'CN8490-100',
+					imageUrl: FOUND.imageUrl,
+					description: 'Made up',
+				},
 			},
 		});
 	});
 
-	it('leaves the SKU of the search when the owner says it is the other gender', () => {
+	it('leaves the SKU and the description of the search when the owner says it is the other gender', () => {
 		const draft = aDraft({ found: FOUND, isForWomen: true });
 
 		expect(toNewItem(draft)).toMatchObject({
 			estimatedValue: null,
 			details: {
-				reference: { sku: null, gender: 'women' },
+				reference: { sku: null, gender: 'women', description: null },
 			},
 		});
+	});
+
+	it.each([
+		['another model', { model: 'Air Max 95' }, null],
+		['another brand', { brand: { id: 2, name: 'Adidas' } }, null],
+		['a corrected name', { model: 'Air Maxx 90' }, 'Made up'],
+	])(
+		'takes %s for what it is, and its description with it',
+		(_, said, description) => {
+			const draft = aDraft({ found: { ...FOUND, sku: null }, ...said });
+
+			expect(toNewItem(draft).details.reference.description).toBe(
+				description
+			);
+		}
+	);
+
+	it('knows the brand "Other" of a search, which the form leaves empty', () => {
+		const found = { ...FOUND, brand: { id: 10, name: 'Other' } };
+
+		expect(
+			toNewItem(aDraft({ found, brand: null })).details.reference
+				.description
+		).toBe('Made up');
 	});
 
 	it('keeps the SKU of a search that gave no gender', () => {

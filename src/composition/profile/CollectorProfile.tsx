@@ -26,6 +26,7 @@ export function CollectorProfile({
 				...item,
 				ownerId: collector.id,
 				pricePaid: null,
+				note: null,
 			})),
 		[visitedItems, collector.id]
 	);

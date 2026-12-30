@@ -21,7 +21,7 @@ import { useVisibleField } from '@/ui/form/use-visible-field';
 
 import type { ItemDraft } from '../../domain/new-item';
 import { itemSchema, type ItemValues } from './item-schema';
-import { type Field, ItemFields, type ModelDraft } from './ItemFields';
+import { type Field, ItemFields } from './ItemFields';
 import { PhotosStep, Thumbnails } from './PhotosStep';
 
 /** Something wrong with one field, found while saving. The message is a translation key. */
@@ -44,9 +44,6 @@ type ItemFormProps = {
 	/** Shown with the photos, but not one of them. */
 	referencePicture?: string | null;
 	asksSku?: boolean;
-	/** One that a search left without an answer. */
-	unansweredSku?: string;
-	canDescribe?: (model: ModelDraft) => boolean;
 	/**
 	 * The form tells when it fails, and keeps what is typed. A `FieldError` is
 	 * about one field.
@@ -73,8 +70,6 @@ export function ItemForm({
 	firstStep,
 	referencePicture = null,
 	asksSku = false,
-	unansweredSku,
-	canDescribe = () => true,
 	onSubmit,
 	onUnsavedInput,
 	onBack,
@@ -85,7 +80,7 @@ export function ItemForm({
 	const { t } = useTranslation();
 	const { sizeUnit: unit, currency } = usePreferences();
 	const [step, setStep] = useState(firstStep);
-	const { follow, isDescribing, scrollToTop, scrollViewProps } =
+	const { follow, isWritingNote, scrollToTop, scrollViewProps } =
 		useTypedField();
 
 	const form = useForm<ItemValues, unknown, ItemDraft>({
@@ -163,14 +158,12 @@ export function ItemForm({
 						form={form}
 						unit={unit}
 						asksSku={asksSku}
-						unansweredSku={unansweredSku}
-						canDescribe={canDescribe}
 						onTyping={follow}
 					/>
 				</View>
 			</KeyboardAwareScrollView>
 
-			<ButtonsAboveKeyboard isRaised={isDescribing}>
+			<ButtonsAboveKeyboard isRaised={isWritingNote}>
 				<View className="flex-row gap-3">
 					<BackButton onPress={goBack} />
 					{action}
@@ -197,25 +190,25 @@ function useTellUnsavedInput({
 }
 
 /**
- * Keeps the field being typed in above the keyboard. The description has no key
+ * Keeps the field being typed in above the keyboard. The note has no key
  * to go on, so the buttons come above the keyboard too, and it stays over them.
  */
 function useTypedField() {
-	const [isDescribing, setIsDescribing] = useState(false);
+	const [isWritingNote, setIsWritingNote] = useState(false);
 	const { showField, scrollToTop, scrollProps } = useVisibleField();
 
 	const follow = (field: Field | null) => {
 		if (field === null) return;
-		setIsDescribing(field === 'description');
+		setIsWritingNote(field === 'note');
 		showField();
 	};
 	return {
 		follow,
-		isDescribing,
+		isWritingNote,
 		scrollToTop,
 		scrollViewProps: {
 			...scrollProps,
-			bottomOffset: isDescribing
+			bottomOffset: isWritingNote
 				? TEXT_AREA_MARGIN + BUTTONS_HEIGHT
 				: FIELD_MARGIN,
 		},

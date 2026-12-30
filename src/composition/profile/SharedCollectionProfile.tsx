@@ -27,6 +27,7 @@ export function SharedCollectionProfile({
 				ownerId: owner.id,
 				addedAt: '',
 				pricePaid: null,
+				note: null,
 			})),
 		[sharedItems, owner.id]
 	);

@@ -13,7 +13,7 @@ const VALID: ItemValues = {
 	size: '9.5',
 	condition: '8',
 	pricePaid: '',
-	description: '',
+	note: '',
 	hasOriginalBox: false,
 	isDeadstock: false,
 	isForWomen: false,
@@ -37,6 +37,10 @@ const errorOf = (...args: Parameters<typeof check>) =>
 	);
 
 describe('itemSchema', () => {
+	it.each(['', '  '])('takes no note from "%s"', (note) => {
+		expect(check({ note }).data?.note).toBeNull();
+	});
+
 	it('turns what is typed into a draft', () => {
 		const values = {
 			sku: ' cj5482-100 ',
@@ -45,14 +49,14 @@ describe('itemSchema', () => {
 			size: '9,5',
 			condition: '8.5',
 			pricePaid: '99,90',
-			description: ' <b>Bred</b> ',
+			note: ' Bought <3 in Seoul ',
 			hasOriginalBox: true,
 		} as const;
 
 		expect(check(values).data).toEqual({
 			brand: { id: 6, name: 'Jordan' },
 			model: 'Air Max 90',
-			description: 'Bred',
+			note: 'Bought <3 in Seoul',
 			size: { value: 9.5, unit: 'US' },
 			isForWomen: false,
 			condition: 8,

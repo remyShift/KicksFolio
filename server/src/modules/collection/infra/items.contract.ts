@@ -11,6 +11,7 @@ const PIECE: SavedItem = {
 	status: 'rocking',
 	pricePaid: 80.5,
 	estimatedValue: null,
+	note: 'Found in Seoul',
 	details: {
 		referenceId: SAMBA.id,
 		size: { EU: 42, US: 8.5 },
@@ -91,6 +92,7 @@ export function itBehavesLikeItems(
 		await items.save(ada, id, {
 			...PIECE,
 			condition: 3,
+			note: null,
 			details: { ...PIECE.details, referenceId: KAYANO.id },
 		});
 
@@ -98,9 +100,22 @@ export function itBehavesLikeItems(
 			{
 				...before,
 				condition: 3,
+				note: null,
 				details: { ...before!.details, reference: KAYANO },
 			},
 		]);
+	});
+
+	it('leaves the note as it is when nobody says anything of it', async () => {
+		const { items, ada, addItem } = await start();
+		const { note, ...silent } = PIECE;
+		const id = await addItem(ada);
+		const neverNoted = await addItem(ada, silent);
+
+		await items.save(ada, id, silent);
+
+		expect((await items.find(ada, id))!.note).toBe(note);
+		expect((await items.find(ada, neverNoted))!.note).toBeNull();
 	});
 
 	it('shows the name that the owner gives to the model', async () => {

@@ -1,7 +1,5 @@
 import { type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
-import { type Brand, BRANDS } from '@/modules/catalog/domain/brand';
 import {
-	isMisspelling,
 	isSameModel,
 	type Reference,
 } from '@/modules/catalog/domain/reference';
@@ -10,8 +8,8 @@ import type { Item, Photo, SneakerDetails } from './item';
 import {
 	genderOf,
 	type ItemDraft,
+	namesAnotherModel,
 	type NewReference,
-	plainDescription,
 } from './new-item';
 
 /** An item as its owner changed it. A reference without an id is to find or to create. */
@@ -30,17 +28,10 @@ export function isAnotherModel(
 	item: Item,
 	draft: Pick<ItemDraft, 'brand' | 'model' | 'isForWomen'>
 ): boolean {
-	const { brand, model } = item.details.reference;
 	return (
-		knownBrandId(draft.brand) !== knownBrandId(brand) ||
-		!isMisspelling(draft.model, model) ||
+		namesAnotherModel(item.details.reference, draft) ||
 		draft.isForWomen !== isForWomen(item)
 	);
-}
-
-/** Null for every brand the app does not know. */
-function knownBrandId(brand: Brand | null): number | null {
-	return BRANDS.find(({ id }) => id === brand?.id)?.id ?? null;
 }
 
 const hasValue = ({ details, estimatedValue }: Item) =>
@@ -80,6 +71,7 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 		condition: draft.condition,
 		status: draft.status,
 		pricePaid: draft.pricePaid,
+		note: draft.note,
 	};
 	const details = {
 		size: changeSize(item, draft),
@@ -120,12 +112,7 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 				sku: null,
 				gender: genderOf(draft.isForWomen),
 				// Everyone will read it: not the one of another model.
-				description:
-					isAnother &&
-					draft.description ===
-						plainDescription(reference.description)
-						? null
-						: draft.description,
+				description: isAnother ? null : reference.description,
 				imageUrl: null,
 			},
 		},

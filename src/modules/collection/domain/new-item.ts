@@ -1,6 +1,9 @@
 import { type Gender, type SizeUnit, toBothUnits } from '@/kernel/shoe-size';
-import type { Brand } from '@/modules/catalog/domain/brand';
-import type { Reference } from '@/modules/catalog/domain/reference';
+import { type Brand, BRANDS } from '@/modules/catalog/domain/brand';
+import {
+	isMisspelling,
+	type Reference,
+} from '@/modules/catalog/domain/reference';
 import type { FoundReference } from '@/modules/catalog/domain/reference-search';
 
 import type { Item, SneakerDetails } from './item';
@@ -25,12 +28,12 @@ export type NewReference = Omit<Reference, 'id' | 'gender'> & {
 export type ItemDraft = {
 	brand: Brand | null;
 	model: string;
-	description: string | null;
 	size: { value: number; unit: SizeUnit };
 	isForWomen: boolean;
 	condition: number;
 	status: Item['status'];
 	pricePaid: number | null;
+	note: string | null;
 	hasOriginalBox: boolean;
 	isDeadstock: boolean;
 	/** The SKU that the owner typed, to search before adding. */
@@ -40,7 +43,13 @@ export type ItemDraft = {
 	/** Null when the owner typed everything. */
 	found: Pick<
 		FoundReference,
-		'sku' | 'gender' | 'imageUrl' | 'estimatedValue'
+		| 'brand'
+		| 'model'
+		| 'sku'
+		| 'gender'
+		| 'imageUrl'
+		| 'estimatedValue'
+		| 'description'
 	> | null;
 };
 
@@ -57,6 +66,22 @@ export function plainDescription(description: string | null): string | null {
 export const genderOf = (isForWomen: boolean): Gender =>
 	isForWomen ? 'women' : 'men';
 
+/** Whether the owner names another brand or model, and did not just correct the name. */
+export function namesAnotherModel(
+	{ brand, model }: Pick<Reference, 'brand' | 'model'>,
+	draft: Pick<ItemDraft, 'brand' | 'model'>
+): boolean {
+	return (
+		knownBrandId(draft.brand) !== knownBrandId(brand) ||
+		!isMisspelling(draft.model, model)
+	);
+}
+
+/** Null for every brand the app does not know. */
+function knownBrandId(brand: Brand | null): number | null {
+	return BRANDS.find(({ id }) => id === brand?.id)?.id ?? null;
+}
+
 /** Throws when the size does not exist. */
 export function toNewItem(draft: ItemDraft): NewItem {
 	const { found, pictures } = draft;
@@ -72,6 +97,7 @@ export function toNewItem(draft: ItemDraft): NewItem {
 		condition: draft.condition,
 		status: draft.status,
 		pricePaid: draft.pricePaid,
+		note: draft.note,
 		estimatedValue: sameModel?.estimatedValue ?? null,
 		photos: pictures.filter((picture) => picture !== imageUrl),
 		details: {
@@ -83,7 +109,11 @@ export function toNewItem(draft: ItemDraft): NewItem {
 				model: draft.model,
 				sku: sameModel?.sku ?? null,
 				gender,
-				description: draft.description,
+				// Everyone will read it: not the one of another model.
+				description:
+					sameModel && !namesAnotherModel(sameModel, draft)
+						? sameModel.description
+						: null,
 				imageUrl,
 			},
 		},

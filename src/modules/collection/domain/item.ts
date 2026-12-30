@@ -3,6 +3,9 @@ import type { Reference } from '@/modules/catalog/domain/reference';
 
 export const ITEM_STATUSES = ['rocking', 'selling', 'stocking'] as const;
 
+/** What the owner writes for themselves. The server refuses more. */
+export const MAX_NOTE_LENGTH = 2000;
+
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
 export type Photo = {
@@ -31,6 +34,8 @@ export type Item = {
 	/** In dollars, like the estimated value. */
 	pricePaid: number | null;
 	estimatedValue: number | null;
+	/** What only its owner reads. */
+	note: string | null;
 	details: SneakerDetails;
 };
 

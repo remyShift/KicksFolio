@@ -1,6 +1,6 @@
 # KicksFolio Privacy Policy
 
-Last update : 29/12/2026
+Last update : 30/12/2026
 
 ## 1. Collected data
 
@@ -12,7 +12,7 @@ Last update : 29/12/2026
 
 ### Collection
 
--   The sneakers of your collection and your wishlist: model, description, size, condition, status, price paid, estimated value
+-   The sneakers of your collection and your wishlist: model, description, size, condition, status, price paid, estimated value, and the note you write on each
 -   The photos you add
 -   The links you create to share your collection
 -   The collectors you follow, and those who follow you
@@ -30,7 +30,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 
 ## 3. Who sees your data
 
--   **Everyone with an account** can find your profile and see your collection, with its photos and estimated values, but never the price you paid. Your Instagram username shows only if you allow it
+-   **Everyone with an account** can find your profile and see your collection, with its photos and estimated values, but never the price you paid nor your notes. Your Instagram username shows only if you allow it
 -   **Everyone who has a link you created** sees the items it shares, your username, your profile picture, and your Instagram username if you allow it, even without an account. You choose how long a link works: a day, a week (unless you change it), a month, or as long as your account. Write to contact@kicksfolio.com to disable one
 -   **Nobody else** sees your wishlist
 
@@ -41,7 +41,7 @@ We use this data to run KicksFolio: your account, your collection, sharing, noti
 -   The app and our server only talk over HTTPS, and the server checks every request, so that an account can only change its own data
 -   A session ends when you sign out, or after a year without using the app
 -   We keep the data of your account as long as your account. Your bug reports stay public after that: write to contact@kicksfolio.com to have them removed
--   When you are the first to add a sneaker, its model and the description you write join a catalogue shared by everyone. They stay there without your name after you delete your account, so do not write personal information in a description
+-   When you are the first to add a sneaker, its brand and its model join a catalogue shared by everyone. They stay there without your name after you delete your account, so do not write personal information in the name of a model. Your notes are not in the catalogue, and are deleted with your account
 
 ## 5. Service providers
 

@@ -5,12 +5,12 @@ export function aDraft(overrides: Partial<ItemDraft> = {}): ItemDraft {
 	return {
 		brand: { id: 1, name: 'Nike' },
 		model: 'Air Max 90',
-		description: null,
 		size: { value: 42, unit: 'EU' },
 		isForWomen: false,
 		condition: 9,
 		status: 'rocking',
 		pricePaid: null,
+		note: null,
 		hasOriginalBox: false,
 		isDeadstock: false,
 		typedSku: null,

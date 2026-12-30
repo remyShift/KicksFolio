@@ -34,6 +34,8 @@ export const collectionItems = pgTable(
 		/** In dollars, like the estimated value. Null when unknown, 0 for a gift. */
 		pricePaid: numeric({ precision: 10, scale: 2, mode: 'number' }),
 		estimatedValue: numeric({ precision: 10, scale: 2, mode: 'number' }),
+		/** What only its owner reads. */
+		note: text(),
 		addedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [

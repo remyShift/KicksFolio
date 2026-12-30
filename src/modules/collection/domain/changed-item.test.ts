@@ -32,7 +32,7 @@ describe('changeItem', () => {
 			size: { value: 9, unit: 'US' },
 			hasOriginalBox: true,
 			pictures: [PHOTO.url, 'file:///sole.jpg'],
-			description: 'Not read, the model has its own',
+			note: 'Found in Seoul',
 		});
 
 		expect(changeItem(ITEM, draft)).toEqual({
@@ -40,6 +40,7 @@ describe('changeItem', () => {
 			condition: 4,
 			status: 'selling',
 			pricePaid: null,
+			note: 'Found in Seoul',
 			photos: [PHOTO, 'file:///sole.jpg'],
 			details: {
 				...ITEM.details,
@@ -77,17 +78,14 @@ describe('changeItem', () => {
 			},
 		});
 
-		const { details } = changeItem(
-			item,
-			aDraft({ model: 'Air Max 90', description: 'Infrared' })
-		);
+		const { details } = changeItem(item, aDraft({ model: 'Air Max 90' }));
 
 		expect(details.reference).toEqual({
 			brand: { id: 1, name: 'Nike' },
 			model: 'Air Max 90',
 			sku: null,
 			gender: 'men',
-			// The same model: what its owner said of it is still true.
+			// The same model: its description is still true.
 			description: 'Infrared',
 			imageUrl: null,
 		});
@@ -96,20 +94,22 @@ describe('changeItem', () => {
 	it('moves to another reference instead of changing the shared one', () => {
 		const draft = aDraft({
 			model: 'Air Max 95',
-			description: 'Neon',
+			note: 'Found in Seoul',
 			pictures: [PHOTO.url],
 		});
 
-		const { photos, details } = changeItem(ITEM, draft);
+		const { photos, details, note } = changeItem(ITEM, draft);
 
 		expect(details.reference).toEqual({
 			brand: { id: 1, name: 'Nike' },
 			model: 'Air Max 95',
 			sku: null,
 			gender: 'men',
-			description: 'Neon',
+			// Everyone reads it: what the owner writes stays in their note.
+			description: null,
 			imageUrl: null,
 		});
+		expect(note).toBe('Found in Seoul');
 		expect(photos).toEqual(['https://images.test/air-max.png', PHOTO]);
 	});
 
@@ -121,10 +121,7 @@ describe('changeItem', () => {
 			},
 		});
 
-		const changed = changeItem(
-			item,
-			aDraft({ model: 'Air Max 95', description: 'Infrared' })
-		);
+		const changed = changeItem(item, aDraft({ model: 'Air Max 95' }));
 
 		expect(changed.details.reference.description).toBeNull();
 		expect(changed.estimatedValue).toBeNull();
