@@ -20,7 +20,7 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 ## Design skills
 
 - `.claude/skills/` has four skills for the screens: `frontend-design` for the visual direction, `mobile-taste` for a new screen, `expo-animation` for anything that moves, `expo-design-system` for tokens and shared components. Read [.claude/skills/README.md](.claude/skills/README.md) before updating one.
-- They are written for any app. This file, ARCHITECTURE.md, the ADRs and the visual direction chosen for KicksFolio win over them, even when a skill calls something forbidden: the orange stays, and a custom navigation bar is allowed.
+- They are written for any app. This file, ARCHITECTURE.md and the ADRs win over them when they disagree.
 - Colors and fonts stay in `src/ui/theme/tokens.ts`: no second theme, no `MOBILE-DESIGN.md`. Shared components stay in `src/ui/`.
 - For motion, `expo-animation` wins over `mobile-taste`: `scheduleOnRN` instead of `runOnJS`, `.get()` and `.set()` instead of `.value`.
 
