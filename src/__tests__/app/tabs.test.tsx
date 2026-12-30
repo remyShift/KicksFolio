@@ -1,4 +1,5 @@
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
@@ -24,12 +25,12 @@ jest.unmock('expo-router');
 
 const page = (name: string) => () => <Text>{name}</Text>;
 
-async function openHome() {
+async function openHome({ tabs = TabLayout } = {}) {
 	const collectors = createMemoryCollectors([ALICE]);
 	await collectors.follow(ACCOUNT_ID, ALICE.id);
 	return renderRouter(
 		{
-			'(app)/(tabs)/_layout': TabLayout,
+			'(app)/(tabs)/_layout': tabs,
 			'(app)/(tabs)/(home)/_layout': HomeLayout,
 			'(app)/(tabs)/(home)/index': Index,
 			'(app)/(tabs)/(home)/collector/[userId]': CollectorScreen,
@@ -47,11 +48,50 @@ async function openHome() {
 	);
 }
 
+/**
+ * The tabs on a phone whose system takes this height at the bottom. Set around
+ * them, because Expo Router puts its own safe area inside the wrapper.
+ */
+const tabsAbove = (bottom: number): typeof TabLayout => ({
+	...TabLayout,
+	default: () => (
+		<SafeAreaInsetsContext.Provider
+			value={{ top: 24, right: 0, bottom, left: 0 }}
+		>
+			<TabLayout.default />
+		</SafeAreaInsetsContext.Provider>
+	),
+});
+
+/** The height of the tab bar, and what is left in it for the icons and the names. */
+function tabBar() {
+	const { height, paddingTop, paddingBottom } = StyleSheet.flatten(
+		screen.root!.queryAll(
+			({ props }) =>
+				StyleSheet.flatten(props.style)?.paddingBottom !== undefined &&
+				StyleSheet.flatten(props.style)?.paddingHorizontal === 15
+		)[0].props.style
+	);
+	return { height, room: height - paddingTop - paddingBottom };
+}
+
 describe('The tabs', () => {
 	it('say what the one in the middle does', async () => {
 		await openHome();
 
 		expect(await screen.findByLabelText('Add')).toBeOnTheScreen();
+	});
+
+	it.each([
+		['no bar of the system', 0, 85],
+		['the gesture bar of Android', 24, 85],
+		['the home indicator of an iPhone', 34, 85],
+		['the three buttons of Android', 48, 99],
+	])('keep room for their names above %s', async (_, bottom, height) => {
+		await openHome({ tabs: tabsAbove(bottom) });
+
+		expect(tabBar().room).toBeGreaterThanOrEqual(46);
+		expect(tabBar().height).toBe(height);
 	});
 
 	it('come back to the home from a profile opened there', async () => {

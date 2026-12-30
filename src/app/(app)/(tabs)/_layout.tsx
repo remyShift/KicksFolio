@@ -12,11 +12,17 @@ export const unstable_settings = {
 	anchor: '(home)',
 };
 
+const TAB_BAR_HEIGHT = 85;
+const TAB_BAR_PADDING_TOP = 5;
+/** What an icon and its name take. The buttons of Android leave less in the bar. */
+const TAB_HEIGHT = 46;
+
 export default function TabLayout() {
 	const { t } = useTranslation();
 	const openSheet = useSheet(({ open }) => open);
 	const colors = useColors();
 	const insets = useSafeAreaInsets();
+	const paddingBottom = insets.bottom || 10;
 
 	const handleAddPress = () => openSheet({ name: 'barcode' });
 
@@ -27,9 +33,12 @@ export default function TabLayout() {
 				tabBarActiveTintColor: colors.primary,
 				tabBarShowLabel: true,
 				tabBarStyle: {
-					height: 85,
-					paddingTop: 5,
-					paddingBottom: insets.bottom || 10,
+					height: Math.max(
+						TAB_BAR_HEIGHT,
+						TAB_BAR_PADDING_TOP + TAB_HEIGHT + paddingBottom
+					),
+					paddingTop: TAB_BAR_PADDING_TOP,
+					paddingBottom,
 					paddingHorizontal: 15,
 				},
 			}}
