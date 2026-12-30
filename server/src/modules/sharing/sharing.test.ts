@@ -344,6 +344,7 @@ describe('the page of a share link', () => {
 	it.each([
 		['Nike', 1, 'Air Max 90', 'Nike Air Max 90'],
 		['Nike', 1, 'NIKE Air Max 90', 'NIKE Air Max 90'],
+		['Nike', 1, 'Dunk Low (Nike)', 'Dunk Low (Nike)'],
 		['Other', OTHER_BRAND_ID, 'Salomon XT-6', 'Salomon XT-6'],
 	])(
 		'names a pair of %s (%i) called "%s"',
