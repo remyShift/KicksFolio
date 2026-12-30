@@ -1,3 +1,4 @@
+import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
 
 import type { useMyAccount } from '@/modules/account';
@@ -9,27 +10,32 @@ type RootStackProps = Pick<ReturnType<typeof useMyAccount>, 'status'>;
 export function RootStack({ status }: RootStackProps) {
 	const isSignedIn = status === 'signedIn';
 	const isUnfinished = status === 'unfinished';
-	// On iOS, a screen without one follows the theme of the phone.
-	const statusBarStyle = useIsDark() ? 'light' : 'dark';
+	// Both bars follow the theme of the phone when nothing sets them.
+	const barStyle = useIsDark() ? 'light' : 'dark';
 
 	return (
-		<Stack screenOptions={{ headerShown: false, statusBarStyle }}>
-			{/* While the account loads after a sign in too, to stay on its screen. */}
-			<Stack.Protected guard={!isSignedIn && !isUnfinished}>
-				<Stack.Screen name="(auth)" />
-				<Stack.Screen name="share-collection/anonymous-settings" />
-			</Stack.Protected>
+		<>
+			<NavigationBar style={barStyle} />
+			<Stack
+				screenOptions={{ headerShown: false, statusBarStyle: barStyle }}
+			>
+				{/* While the account loads after a sign in too, to stay on its screen. */}
+				<Stack.Protected guard={!isSignedIn && !isUnfinished}>
+					<Stack.Screen name="(auth)" />
+					<Stack.Screen name="share-collection/anonymous-settings" />
+				</Stack.Protected>
 
-			<Stack.Protected guard={isUnfinished}>
-				<Stack.Screen name="finish-sign-up" />
-			</Stack.Protected>
+				<Stack.Protected guard={isUnfinished}>
+					<Stack.Screen name="finish-sign-up" />
+				</Stack.Protected>
 
-			{/* Before the shared collections: where signing in leads. */}
-			<Stack.Protected guard={isSignedIn}>
-				<Stack.Screen name="(app)" />
-			</Stack.Protected>
+				{/* Before the shared collections: where signing in leads. */}
+				<Stack.Protected guard={isSignedIn}>
+					<Stack.Screen name="(app)" />
+				</Stack.Protected>
 
-			<Stack.Screen name="share-collection/[shareToken]" />
-		</Stack>
+				<Stack.Screen name="share-collection/[shareToken]" />
+			</Stack>
+		</>
 	);
 }
