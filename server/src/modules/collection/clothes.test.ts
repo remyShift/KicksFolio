@@ -192,6 +192,7 @@ describe('my clothes', () => {
 		['a negative price', { pricePaid: -1 }],
 		['a note that is too long', { note: 'x'.repeat(MAX_NOTE_LENGTH + 1) }],
 		['a size that no label has', { size: 'huge' }],
+		['a size that is too long', { size: `M${' '.repeat(50)}` }],
 		['an unknown colour', { color: 'loud' }],
 		['a brand without a letter', { brand: '???' }],
 		['a brand and none', { brand: 'Nike', isUnbranded: true }],

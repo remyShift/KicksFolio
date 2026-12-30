@@ -17,6 +17,7 @@ import { saveGarment } from './save-garment';
 
 const MAX_NAME_LENGTH = 100;
 const MAX_BRAND_LENGTH = 50;
+const MAX_SIZE_LENGTH = 20;
 
 /** Null when it is missing or blank. */
 const textUpTo = (length: number) =>
@@ -28,11 +29,14 @@ const textUpTo = (length: number) =>
 		.default(null)
 		.transform((text) => text || null);
 
-const labelSize = z.string().transform((typed, context) => {
-	const size = toLabelSize(typed);
-	if (size === null) context.addIssue('No label has this size.');
-	return size;
-});
+const labelSize = z
+	.string()
+	.max(MAX_SIZE_LENGTH)
+	.transform((typed, context) => {
+		const size = toLabelSize(typed);
+		if (size === null) context.addIssue('No label has this size.');
+		return size;
+	});
 
 const garmentSchema = z
 	.object({

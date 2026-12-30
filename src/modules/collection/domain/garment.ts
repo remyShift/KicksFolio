@@ -57,7 +57,8 @@ export function toLabelSize(typed: string): string | null {
 		.trim()
 		.toUpperCase()
 		.replace(/^(W\d{2})[ /]*(L\d{2})$/, '$1 $2')
-		.split(/ *\/ */)
+		.split('/')
+		.map((side) => side.trim())
 		.map((side) => SAME_SIZES[side] ?? side)
 		.join('/');
 	return LABEL_SIZES.some((form) => form.test(size)) ? size : null;

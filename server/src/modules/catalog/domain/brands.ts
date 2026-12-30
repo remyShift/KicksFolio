@@ -31,4 +31,6 @@ const toKey = (name: string) =>
 	name
 		.normalize('NFD')
 		.toLowerCase()
+		// Unlike the accents, it does not come apart.
+		.replaceAll('ø', 'o')
 		.replace(/[^\p{L}\p{N}]/gu, '');
