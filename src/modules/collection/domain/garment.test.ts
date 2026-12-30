@@ -18,6 +18,8 @@ describe('the size of a label', () => {
 		['w32 l34', 'W32 L34'],
 		['W32/L34', 'W32 L34'],
 		['W32L34', 'W32 L34'],
+		['W32', 'W32'],
+		['S / M', 'S/M'],
 	])('reads "%s" as %s', (typed, size) => {
 		expect(toLabelSize(typed)).toBe(size);
 	});

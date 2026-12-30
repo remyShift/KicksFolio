@@ -1,7 +1,14 @@
 import type { Garment } from '@/modules/collection/domain/garment';
 
 /** What someone says of their garment. Its photos were sent before. */
-export type SavedGarment = Omit<Garment, 'id' | 'addedAt' | 'photos'>;
+export type SavedGarment = Omit<
+	Garment,
+	'id' | 'addedAt' | 'photos' | 'brand'
+> & {
+	brandId: number | null;
+	/** One that the catalogue does not know. */
+	unverifiedBrand: string | null;
+};
 
 /** The clothes that each account owns. */
 export type Clothes = {

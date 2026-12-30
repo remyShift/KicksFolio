@@ -17,4 +17,4 @@ A wardrobe is more personal than a collection of sneakers, and following someone
 - A query on `collection_items` that answers someone else joins `sneaker_item_details`, as the feed does.
 - `DELETE /v1/items/:itemId` removes any piece.
 - A share link does not show clothes yet, even when its owner would like it to.
-- A garment has no brand yet.
+- Its brand is another decision: [ADR 0025](0025-a-brand-that-the-catalogue-does-not-know-stays-on-its-garment.md).

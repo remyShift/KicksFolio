@@ -127,6 +127,20 @@
       "when": 1798647737292,
       "tag": "0017_clothes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798649357022,
+      "tag": "0018_clothing_brands",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798649357637,
+      "tag": "0019_brands_of_clothes",
+      "breakpoints": true
     }
   ]
 }

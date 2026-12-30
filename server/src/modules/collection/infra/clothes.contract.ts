@@ -1,7 +1,7 @@
 import type { Clothes, SavedGarment } from '../domain/clothes';
 import type { Photos } from '../domain/photos';
 
-const TEE: SavedGarment = {
+const PIECE = {
 	type: 'top',
 	color: 'white',
 	name: 'Box logo tee',
@@ -11,7 +11,11 @@ const TEE: SavedGarment = {
 	status: 'rocking',
 	pricePaid: 40.5,
 	note: 'Found in Seoul',
-};
+	isUnbranded: false,
+} as const;
+
+/** Of Nike. */
+const TEE: SavedGarment = { ...PIECE, brandId: 1, unverifiedBrand: null };
 
 const newId = () => crypto.randomUUID();
 
@@ -45,7 +49,8 @@ export function itBehavesLikeClothes(
 		await photos.attach(ada, id, [photo.id]);
 
 		const saved = {
-			...TEE,
+			...PIECE,
+			brand: { name: 'Nike', isVerified: true },
 			id,
 			addedAt: expect.stringMatching(/Z$/),
 			photos: [{ id: photo.id, url: urlOf(photo.path) }],
@@ -73,6 +78,22 @@ export function itBehavesLikeClothes(
 		expect(await clothes.list(ada)).toEqual([
 			{ ...before, color: 'black', note: null },
 		]);
+	});
+
+	it('tells a brand to verify from a known one', async () => {
+		const { clothes, ada, addGarment } = await start();
+		const id = await addGarment(ada);
+
+		await clothes.save(ada, id, {
+			...PIECE,
+			brandId: null,
+			unverifiedBrand: 'Mamie Tricote',
+		});
+
+		expect((await clothes.find(ada, id))!.brand).toEqual({
+			name: 'Mamie Tricote',
+			isVerified: false,
+		});
 	});
 
 	it('keeps the clothes of each account apart', async () => {

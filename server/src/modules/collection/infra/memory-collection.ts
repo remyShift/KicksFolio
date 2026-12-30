@@ -1,9 +1,13 @@
+import { BRANDS } from '@/modules/catalog/domain/brand';
 import type { Reference } from '@/modules/catalog/domain/reference';
-import type { Garment } from '@/modules/collection/domain/garment';
+import type {
+	Garment,
+	GarmentBrand,
+} from '@/modules/collection/domain/garment';
 import type { Item } from '@/modules/collection/domain/item';
 
 import { BusinessError } from '../../../kernel/business-error';
-import type { Clothes } from '../domain/clothes';
+import type { Clothes, SavedGarment } from '../domain/clothes';
 import type { Items } from '../domain/items';
 import type { Photos, StoredPhoto } from '../domain/photos';
 
@@ -102,7 +106,9 @@ export function createMemoryCollection({
 				throw new BusinessError('not_found', 'No such garment.');
 			}
 		},
-		async save(ownerId, garmentId, garment) {
+		async save(ownerId, garmentId, { brandId, unverifiedBrand, ...said }) {
+			const brand = toGarmentBrand({ brandId, unverifiedBrand });
+			const garment = { ...said, brand };
 			if (await clothes.find(ownerId, garmentId)) {
 				wardrobe = wardrobe.map((previous) =>
 					previous.id === garmentId
@@ -177,4 +183,15 @@ export function createMemoryCollection({
 	}
 
 	return { items, clothes, photos, age, urlOf };
+}
+
+function toGarmentBrand({
+	brandId,
+	unverifiedBrand,
+}: Pick<SavedGarment, 'brandId' | 'unverifiedBrand'>): GarmentBrand | null {
+	const verified = BRANDS.find(({ id }) => id === brandId);
+	if (verified) return { name: verified.name, isVerified: true };
+	return unverifiedBrand
+		? { name: unverifiedBrand, isVerified: false }
+		: null;
 }

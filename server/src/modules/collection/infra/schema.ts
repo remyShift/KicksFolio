@@ -19,7 +19,7 @@ import type {
 } from '@/modules/collection/domain/garment';
 
 import { users } from '../../account/infra/schema';
-import { products } from '../../catalog/infra/schema';
+import { brands, products } from '../../catalog/infra/schema';
 
 /** One piece someone owns. Owning the same product twice is allowed. */
 export const collectionItems = pgTable(
@@ -86,16 +86,29 @@ export const sneakerItemDetails = pgTable(
 );
 
 /** What only a garment has. */
-export const clothingItemDetails = pgTable('clothing_item_details', {
-	itemId: uuid()
-		.primaryKey()
-		.references(() => collectionItems.id, { onDelete: 'cascade' }),
-	type: text().$type<GarmentType>().notNull(),
-	color: text().$type<GarmentColor>().notNull(),
-	name: text(),
-	size: text(),
-	hasTags: boolean().notNull(),
-});
+export const clothingItemDetails = pgTable(
+	'clothing_item_details',
+	{
+		itemId: uuid()
+			.primaryKey()
+			.references(() => collectionItems.id, { onDelete: 'cascade' }),
+		type: text().$type<GarmentType>().notNull(),
+		color: text().$type<GarmentColor>().notNull(),
+		name: text(),
+		size: text(),
+		hasTags: boolean().notNull(),
+		brandId: integer().references(() => brands.id),
+		/** One that the catalogue does not know, as its owner typed it. */
+		unverifiedBrand: text(),
+		isUnbranded: boolean().notNull().default(false),
+	},
+	(table) => [
+		check(
+			'clothing_item_details_one_brand',
+			sql`num_nonnulls(${table.brandId}, ${table.unverifiedBrand}, nullif(${table.isUnbranded}, false)) <= 1`
+		),
+	]
+);
 
 /** A photo is sent first, then given to an item. Until then it has no item and no position. */
 export const itemPhotos = pgTable(

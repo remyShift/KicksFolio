@@ -1,3 +1,4 @@
+export { type Brands, findBrand, isBrandName } from './domain/brands';
 export {
 	DEFAULT_GENDER,
 	MAX_LENGTH,
@@ -19,4 +20,5 @@ export {
 	type DescribedReference,
 	findOrCreateReference,
 } from './features/find-or-create-reference/find-or-create-reference';
+export { searchBrandsRoute } from './features/search-brands/route';
 export { searchReferenceRoute } from './features/search-reference/route';

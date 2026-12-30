@@ -7,6 +7,7 @@ import { OTHER_BRAND_ID } from '../modules/catalog';
 import type { Database } from './database';
 import {
 	brands,
+	clothingItemDetails,
 	collectionItems,
 	itemPhotos,
 	products,
@@ -61,12 +62,13 @@ async function refusalOf(query: PromiseLike<unknown>) {
 }
 
 it('has every brand the app offers, and the one for all the others', async () => {
-	const rows = await database.select().from(brands).orderBy(brands.id);
+	const rows = await database.select().from(brands);
 
 	expect(rows).toEqual(
-		[...BRANDS, { id: OTHER_BRAND_ID, name: 'Other' }].sort(
-			(a, b) => a.id - b.id
-		)
+		expect.arrayContaining([
+			...BRANDS,
+			{ id: OTHER_BRAND_ID, name: 'Other' },
+		])
 	);
 });
 
@@ -172,6 +174,29 @@ describe('the schema', () => {
 		expect(
 			await refusalOf(database.insert(collectionItems).values(item))
 		).toMatch(/^collection_items_/);
+	});
+
+	it.each([
+		{ brandId: 1, unverifiedBrand: 'Mamie Tricote' },
+		{ brandId: 1, isUnbranded: true },
+		{ unverifiedBrand: 'Mamie Tricote', isUnbranded: true },
+	])('refuses a garment with %o', async (brand) => {
+		const [garment] = await database
+			.insert(collectionItems)
+			.values({ ownerId: await givenAccount() })
+			.returning();
+
+		expect(
+			await refusalOf(
+				database.insert(clothingItemDetails).values({
+					itemId: garment!.id,
+					type: 'top',
+					color: 'white',
+					hasTags: false,
+					...brand,
+				})
+			)
+		).toBe('clothing_item_details_one_brand');
 	});
 
 	it.each([

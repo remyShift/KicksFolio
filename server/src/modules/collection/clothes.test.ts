@@ -103,6 +103,8 @@ describe('my clothes', () => {
 				color: 'white',
 				photos: [photo],
 				name: null,
+				brand: null,
+				isUnbranded: false,
 				size: null,
 				hasTags: false,
 				condition: null,
@@ -136,6 +138,44 @@ describe('my clothes', () => {
 		]);
 	});
 
+	it('have the brand that their owner names', async () => {
+		await post('/v1/clothes', await aGarment({ brand: 'nike' }));
+
+		expect(await list()).toEqual([
+			expect.objectContaining({
+				brand: { name: 'Nike', isVerified: true },
+			}),
+		]);
+	});
+
+	it('keep a brand that the catalogue does not know, to verify', async () => {
+		await post('/v1/clothes', await aGarment({ brand: 'Mamie Tricote' }));
+
+		expect(await list()).toEqual([
+			expect.objectContaining({
+				brand: { name: 'Mamie Tricote', isVerified: false },
+			}),
+		]);
+	});
+
+	it('have a brand to verify, even when it is called Other', async () => {
+		await post('/v1/clothes', await aGarment({ brand: 'Other' }));
+
+		expect(await list()).toEqual([
+			expect.objectContaining({
+				brand: { name: 'Other', isVerified: false },
+			}),
+		]);
+	});
+
+	it('can be without any brand, as their owner says', async () => {
+		await post('/v1/clothes', await aGarment({ isUnbranded: true }));
+
+		expect(await list()).toEqual([
+			expect.objectContaining({ isUnbranded: true, brand: null }),
+		]);
+	});
+
 	it.each(['name', 'note'])('have no %s when it is blank', async (field) => {
 		await post('/v1/clothes', await aGarment({ [field]: '  ' }));
 
@@ -153,6 +193,8 @@ describe('my clothes', () => {
 		['a note that is too long', { note: 'x'.repeat(MAX_NOTE_LENGTH + 1) }],
 		['a size that no label has', { size: 'huge' }],
 		['an unknown colour', { color: 'loud' }],
+		['a brand without a letter', { brand: '???' }],
+		['a brand and none', { brand: 'Nike', isUnbranded: true }],
 	])('are refused with %s', async (_, change) => {
 		const garment = await aGarment(change);
 

@@ -12,9 +12,11 @@ import {
 
 import type { Route } from '../../../../http/route';
 import { parse } from '../../../../http/validation';
+import { isBrandName } from '../../../catalog';
 import { saveGarment } from './save-garment';
 
 const MAX_NAME_LENGTH = 100;
+const MAX_BRAND_LENGTH = 50;
 
 /** Null when it is missing or blank. */
 const textUpTo = (length: number) =>
@@ -32,19 +34,29 @@ const labelSize = z.string().transform((typed, context) => {
 	return size;
 });
 
-const garmentSchema = z.object({
-	type: z.enum(GARMENT_TYPES),
-	color: z.enum(GARMENT_COLORS),
-	name: textUpTo(MAX_NAME_LENGTH),
-	condition: z.int().min(1).max(10).nullable().default(null),
-	status: z.enum(ITEM_STATUSES).nullable().default(null),
-	pricePaid: z.number().min(0).max(99_999_999).nullable().default(null),
-	note: textUpTo(MAX_NOTE_LENGTH),
-	size: labelSize.nullable().default(null),
-	hasTags: z.boolean().default(false),
-	/** The ids of photos already sent, in order. */
-	photos: z.array(z.uuid()).min(1).max(10),
-});
+const garmentSchema = z
+	.object({
+		type: z.enum(GARMENT_TYPES),
+		color: z.enum(GARMENT_COLORS),
+		name: textUpTo(MAX_NAME_LENGTH),
+		brand: textUpTo(MAX_BRAND_LENGTH).refine(
+			(typed) => typed === null || isBrandName(typed),
+			'It names no brand.'
+		),
+		isUnbranded: z.boolean().default(false),
+		condition: z.int().min(1).max(10).nullable().default(null),
+		status: z.enum(ITEM_STATUSES).nullable().default(null),
+		pricePaid: z.number().min(0).max(99_999_999).nullable().default(null),
+		note: textUpTo(MAX_NOTE_LENGTH),
+		size: labelSize.nullable().default(null),
+		hasTags: z.boolean().default(false),
+		/** The ids of photos already sent, in order. */
+		photos: z.array(z.uuid()).min(1).max(10),
+	})
+	.refine(
+		({ brand, isUnbranded }) => !(brand && isUnbranded),
+		'It has a brand, or none.'
+	);
 
 const addressSchema = z.object({ garmentId: z.uuid() });
 

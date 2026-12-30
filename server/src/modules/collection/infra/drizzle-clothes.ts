@@ -1,8 +1,11 @@
 import { and, asc, desc, eq, type SQL } from 'drizzle-orm';
 
+import type { GarmentBrand } from '@/modules/collection/domain/garment';
+
 import type { Database, Transaction } from '../../../database/database';
 import { BusinessError } from '../../../kernel/business-error';
 import type { Files } from '../../../kernel/files';
+import { brands } from '../../catalog/infra/schema';
 import type { Clothes } from '../domain/clothes';
 import { clothingItemDetails, collectionItems, itemPhotos } from './schema';
 
@@ -21,12 +24,17 @@ export function createDrizzleClothes({
 }): Clothes {
 	async function read(clothes: SQL | undefined, photosOfThem: SQL) {
 		const rows = await database
-			.select({ item: collectionItems, details: clothingItemDetails })
+			.select({
+				item: collectionItems,
+				details: clothingItemDetails,
+				brand: brands.name,
+			})
 			.from(collectionItems)
 			.innerJoin(
 				clothingItemDetails,
 				eq(clothingItemDetails.itemId, collectionItems.id)
 			)
+			.leftJoin(brands, eq(brands.id, clothingItemDetails.brandId))
 			.where(clothes)
 			.orderBy(desc(collectionItems.addedAt), asc(collectionItems.id));
 		const photos = await database
@@ -36,19 +44,28 @@ export function createDrizzleClothes({
 			.orderBy(asc(itemPhotos.position));
 		const photosByItem = Map.groupBy(photos, ({ itemId }) => itemId);
 
-		return rows.map(({ item, details: { itemId, ...details } }) => ({
-			id: itemId,
-			addedAt: item.addedAt.toISOString(),
-			...details,
-			condition: item.condition,
-			status: item.status,
-			pricePaid: item.pricePaid,
-			note: item.note,
-			photos: (photosByItem.get(itemId) ?? []).map(({ id, path }) => ({
-				id,
-				url: files.urlOf(path),
-			})),
-		}));
+		return rows.map(
+			({
+				item,
+				brand,
+				details: { itemId, brandId: _, unverifiedBrand, ...details },
+			}) => ({
+				id: itemId,
+				addedAt: item.addedAt.toISOString(),
+				...details,
+				brand: toGarmentBrand(brand, unverifiedBrand),
+				condition: item.condition,
+				status: item.status,
+				pricePaid: item.pricePaid,
+				note: item.note,
+				photos: (photosByItem.get(itemId) ?? []).map(
+					({ id, path }) => ({
+						id,
+						url: files.urlOf(path),
+					})
+				),
+			})
+		);
 	}
 
 	return {
@@ -100,4 +117,13 @@ export function createDrizzleClothes({
 					});
 			}),
 	};
+}
+
+function toGarmentBrand(
+	verified: string | null,
+	unverified: string | null
+): GarmentBrand | null {
+	if (verified !== null) return { name: verified, isVerified: true };
+	if (unverified !== null) return { name: unverified, isVerified: false };
+	return null;
 }

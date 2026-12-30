@@ -1,6 +1,7 @@
 import type { Garment } from '@/modules/collection/domain/garment';
 
 import { type Files, forgetFiles } from '../../../../kernel/files';
+import { type Brands, findBrand } from '../../../catalog';
 import type { Clothes, SavedGarment } from '../../domain/clothes';
 import { type Photos, setPhotos } from '../../domain/photos';
 
@@ -12,20 +13,31 @@ type Ports = {
 		work: (stores: Stores) => Promise<Result>
 	) => Promise<Result>;
 	files: Pick<Files, 'remove'>;
+	brands: Brands;
 };
 
-export type GarmentToSave = SavedGarment & {
+export type GarmentToSave = Omit<
+	SavedGarment,
+	'brandId' | 'unverifiedBrand'
+> & {
+	brand: string | null;
 	/** The ids of photos already sent, in order. */
 	photos: string[];
 };
 
 /** Adds a garment, or changes the one that `garmentId` names. */
 export const saveGarment =
-	({ together, files }: Ports) =>
+	({ together, files, brands }: Ports) =>
 	async (
 		{ ownerId, garmentId }: { ownerId: string; garmentId?: string },
-		{ photos: photoIds, ...garment }: GarmentToSave
+		{ photos: photoIds, brand: typed, ...said }: GarmentToSave
 	): Promise<Garment> => {
+		const brand = typed ? findBrand(await brands.list(), typed) : null;
+		const garment = {
+			...said,
+			brandId: brand?.id ?? null,
+			unverifiedBrand: brand ? null : typed,
+		};
 		const { saved, lost } = await together(async ({ clothes, photos }) => {
 			if (garmentId) await clothes.claim(ownerId, garmentId);
 			const id = garmentId ?? crypto.randomUUID();
