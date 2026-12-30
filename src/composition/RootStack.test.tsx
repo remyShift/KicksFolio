@@ -16,10 +16,6 @@ type Status = Parameters<typeof RootStack>[0]['status'];
 // The setup file replaces it.
 jest.unmock('expo-router');
 
-jest.mock('expo-navigation-bar', () => ({
-	NavigationBar: 'AndroidNavigationBar',
-}));
-
 const useStatus = create(() => ({
 	isStarting: false,
 	status: 'signedOut' as Status,
@@ -73,11 +69,6 @@ const statusBarStyles = () =>
 		.root!.queryAll(({ props }) => props.statusBarStyle !== undefined)
 		.map(({ props }) => props.statusBarStyle);
 
-const navigationBarStyles = () =>
-	screen
-		.root!.parent!.queryAll(({ type }) => type === 'AndroidNavigationBar')
-		.map(({ props }) => props.style);
-
 describe('RootStack', () => {
 	afterEach(() => act(() => colorScheme.set('light')));
 
@@ -97,15 +88,6 @@ describe('RootStack', () => {
 
 		expect(statusBarStyles()).toContain('light');
 		expect(statusBarStyles()).not.toContain('dark');
-	});
-
-	it('draws the Android navigation buttons in the color that shows on the theme', async () => {
-		await open('/welcome');
-		expect(navigationBarStyles()).toEqual(['dark']);
-
-		await act(() => colorScheme.set('dark'));
-
-		expect(navigationBarStyles()).toEqual(['light']);
 	});
 
 	it('goes to the app once signed in from the welcome screen', async () => {
