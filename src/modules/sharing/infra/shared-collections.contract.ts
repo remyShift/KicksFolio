@@ -3,13 +3,14 @@ import {
 	EVERYTHING,
 	GAZELLE,
 	OWNER,
+	TEE,
 } from '../domain/shared-collection.fixtures';
 import type { SharedCollections } from '../domain/shared-collections';
 
 const tokenOf = (address: string) =>
 	new URL(address).searchParams.get('token') ?? '';
 
-/** What every adapter does. `setup` starts with `OWNER`, who has `DUNK` and `GAZELLE`. */
+/** What every adapter does. `setup` starts with `OWNER`, who has `DUNK`, `GAZELLE` and `TEE`. */
 export function itBehavesLikeSharedCollections(
 	setup: () => Promise<{
 		sharedCollections: SharedCollections;
@@ -18,7 +19,7 @@ export function itBehavesLikeSharedCollections(
 		letDaysPass(days: number): Promise<void>;
 	}>
 ) {
-	it('opens what was shared', async () => {
+	it('opens the sneakers, and no clothes unless the link chooses them', async () => {
 		const { sharedCollections, accountId } = await setup();
 
 		const all = await sharedCollections.share(
@@ -30,6 +31,7 @@ export function itBehavesLikeSharedCollections(
 		expect(await sharedCollections.open(tokenOf(all))).toEqual({
 			owner: OWNER,
 			items: [DUNK, GAZELLE],
+			clothes: [],
 		});
 	});
 
@@ -47,6 +49,22 @@ export function itBehavesLikeSharedCollections(
 
 		const opened = await sharedCollections.open(tokenOf(nike));
 		expect(opened?.items).toEqual([DUNK]);
+	});
+
+	it('opens the clothes too when the link chooses them', async () => {
+		const { sharedCollections, accountId } = await setup();
+
+		const both = await sharedCollections.share(
+			accountId,
+			{ ...EVERYTHING, kinds: ['sneakers', 'clothes'] },
+			'week'
+		);
+
+		expect(await sharedCollections.open(tokenOf(both))).toEqual({
+			owner: OWNER,
+			items: [DUNK, GAZELLE],
+			clothes: [TEE],
+		});
 	});
 
 	it.each([

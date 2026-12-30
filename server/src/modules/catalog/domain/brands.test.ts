@@ -2,13 +2,14 @@ import { findBrand, searchBrands } from './brands';
 
 const named = (...names: string[]) =>
 	names.map((name, index) => ({ id: index + 1, name }));
-const BRANDS = named('Nike', "Arc'teryx", 'H&M', 'Stüssy', 'Norrøna');
+const BRANDS = named('Nike', "Arc'teryx", 'H&M', 'Stüssy', 'Norrøna', 'Sœur');
 
 describe('a typed brand', () => {
 	it.each([
 		['arcteryx', "Arc'teryx"],
 		['Stussy', 'Stüssy'],
 		['Norrona', 'Norrøna'],
+		['Soeur', 'Sœur'],
 	])('is known when someone writes "%s"', (typed, name) => {
 		expect(findBrand(BRANDS, typed)?.name).toBe(name);
 	});

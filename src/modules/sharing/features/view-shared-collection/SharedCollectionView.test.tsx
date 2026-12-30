@@ -16,7 +16,7 @@ import { SharedCollectionView } from './SharedCollectionView';
 
 const createCollections = () =>
 	createMemorySharedCollections({
-		owner: { owner: OWNER, items: [DUNK, GAZELLE] },
+		owner: { owner: OWNER, items: [DUNK, GAZELLE], clothes: [] },
 	});
 
 async function setup(sharedCollections = createCollections()) {

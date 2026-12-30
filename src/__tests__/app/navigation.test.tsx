@@ -161,7 +161,7 @@ describe('Without an account', () => {
 describe('A visitor of a shared collection', () => {
 	async function openShared() {
 		const sharedCollections = createMemorySharedCollections({
-			[OWNER.id]: { owner: OWNER, items: [DUNK] },
+			[OWNER.id]: { owner: OWNER, items: [DUNK], clothes: [] },
 		});
 		await sharedCollections.share(OWNER.id, EVERYTHING, 'permanent');
 		const app = await open('/share-collection/0', {

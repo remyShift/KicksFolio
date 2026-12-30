@@ -14,7 +14,11 @@ import { usePreferences } from '@/platform/preferences/preferences';
 
 import { SharedCollectionProfile } from './SharedCollectionProfile';
 
-const COLLECTION: SharedCollection = { owner: OWNER, items: [DUNK] };
+const COLLECTION: SharedCollection = {
+	owner: OWNER,
+	items: [DUNK],
+	clothes: [],
+};
 
 const show = ({
 	isVisitor,

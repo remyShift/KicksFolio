@@ -16,5 +16,5 @@ A wardrobe is more personal than a collection of sneakers, and following someone
 - `product_id`, `condition` and `status` can be null, and the database still requires the last two for a piece that has a product.
 - A query on `collection_items` that answers someone else joins `sneaker_item_details`, as the feed does.
 - `DELETE /v1/items/:itemId` removes any piece.
-- A share link does not show clothes yet, even when its owner would like it to.
+- A share link shows them only when its owner chooses to: [ADR 0026](0026-a-link-shows-clothes-only-when-its-owner-chooses-them.md).
 - Its brand is another decision: [ADR 0025](0025-a-brand-that-the-catalogue-does-not-know-stays-on-its-garment.md).

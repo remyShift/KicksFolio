@@ -35,10 +35,7 @@ export function createMemorySharedCollections(
 			const collection = collections[link.accountId];
 			if (!collection) return null;
 
-			return {
-				...collection,
-				items: keepShared(collection.items, link.filters),
-			};
+			return keepShared(collection, link.filters);
 		},
 	};
 }
