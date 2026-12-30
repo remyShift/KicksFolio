@@ -323,8 +323,13 @@ function withBrand(brand: string | undefined, name: string) {
 	return isNamed ? name : `${brand} ${name}`;
 }
 
-/** Between spaces, so that "On" is not found in "Cotton". */
-const inWords = (text: string) => ` ${text.toLowerCase()} `;
+/** Its words between spaces, so that "On" is not found in "Cotton", and "Nike" is in "(Nike)". */
+const inWords = (text: string) =>
+	` ${text
+		.toLowerCase()
+		.split(/[^\p{L}\p{N}]+/u)
+		.filter(Boolean)
+		.join(' ')} `;
 
 function ownerHeader(
 	{ username, pictureUrl, instagram }: SharedOwner,

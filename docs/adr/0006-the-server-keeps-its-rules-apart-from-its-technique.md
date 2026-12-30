@@ -9,7 +9,8 @@ A business refusal is a `BusinessError`, and `http/errors.ts` alone gives it a s
 - **A use case for every route:** rejected. Reading one's settings has no rule, so the route calls the port.
 - **Forbidding an adapter to read the tables of another context:** rejected. A list that joins two contexts stays one SQL query behind a port. The adapter may read these tables, never write in them.
 - **Moving the constraints of the database into the rules:** rejected. When two requests arrive at once, only the database can decide. The adapter turns a violated constraint into a `BusinessError`.
-- **Entity classes, an event bus, a dependency container:** rejected, for the reasons of ADR 0001.
+- **Classes:** not now. The reasons of ADR 0001, React and the local cache, do not hold on a server. But a rule is written once for the app and the server, so it works on plain objects, and nothing here holds a state that a class would protect. The owner chose to keep functions, and to move the server to classes when outfits arrive.
+- **An event bus, a dependency container:** rejected, for the reasons of ADR 0001.
 
 ## Consequences
 
