@@ -187,8 +187,8 @@ function itemCard(
 	const texts = TEXTS[language];
 	const { reference, size, hasOriginalBox, isDeadstock } = details;
 	const name = nameOf(reference);
-	const photo = photos[0]?.url;
-	const url = photo ?? reference.imageUrl;
+	// The one of the catalogue first, like the app.
+	const url = reference.imageUrl ?? photos[0]?.url;
 	const facts = [
 		STATUSES[status],
 		isDeadstock ? 'Deadstock' : `${texts.condition} ${condition}/10`,
@@ -199,7 +199,7 @@ function itemCard(
 		${
 			url
 				? html`<img
-						class="picture${photo ? ' photo' : ''}"
+						class="picture${reference.imageUrl ? '' : ' photo'}"
 						src="${url}"
 						alt="${name}"
 						loading="lazy"
