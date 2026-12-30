@@ -102,6 +102,20 @@ describe('EditItemForm', () => {
 		expect(bottomOffset()).toBe(FIELD_MARGIN);
 	});
 
+	// A list leaves the focus, and the keyboard, to the description.
+	it('keeps its buttons above the keyboard when a list opens meanwhile', async () => {
+		await setup();
+		await fill('model', 'Dunk Low');
+		await focus('description');
+
+		await press('status-input');
+
+		expect(screen.getByTestId('above-keyboard')).toContainElement(
+			screen.getByTestId('edit-button')
+		);
+		expect(bottomOffset()).toBe(TEXT_AREA_MARGIN + BUTTONS_HEIGHT);
+	});
+
 	it('opens on what the item is, and saves it as it was', async () => {
 		const { onEdited } = await setup();
 

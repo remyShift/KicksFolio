@@ -252,14 +252,15 @@ function useFieldProps(
 		name,
 		control,
 		error: errors[name]?.message,
-		onFocus: () => {
-			onTyping(name);
-			clearErrors(name);
-		},
+		onFocus: () => clearErrors(name),
 	});
 	const textField = (name: Field) => ({
 		...field(name),
 		getFieldError: () => control.getFieldState(name).error?.message,
+		onFocus: () => {
+			onTyping(name);
+			clearErrors(name);
+		},
 		onBlur: async () => {
 			onTyping(null);
 			await trigger(name);
