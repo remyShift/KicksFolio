@@ -53,9 +53,10 @@ async function start() {
 		picturePath: 'collector.png',
 	});
 
+	const PRIVATE = { pricePaid: 80, note: 'A gift from my ex' };
 	const owned: Item[] = [
-		{ ...DUNK, ownerId, pricePaid: 80, addedAt: '2026-01-02T00:00:00Z' },
-		{ ...GAZELLE, ownerId, pricePaid: 80, addedAt: '2026-01-01T00:00:00Z' },
+		{ ...DUNK, ...PRIVATE, ownerId, addedAt: '2026-01-02T00:00:00Z' },
+		{ ...GAZELLE, ...PRIVATE, ownerId, addedAt: '2026-01-01T00:00:00Z' },
 	];
 	for (const item of owned) await insertItem(database, item, FILES_URL);
 
@@ -99,13 +100,16 @@ describe('HTTP shared collections', () => {
 });
 
 describe('a share link', () => {
-	it('never says what the owner paid', async () => {
+	it('never says what the owner paid, nor their note', async () => {
 		const { openNew } = await start();
 
 		const { items } = await (await openNew()).json();
 
 		expect(items).toHaveLength(2);
-		for (const item of items) expect(item).not.toHaveProperty('pricePaid');
+		for (const item of items) {
+			expect(item).not.toHaveProperty('pricePaid');
+			expect(item).not.toHaveProperty('note');
+		}
 	});
 
 	it('hides the Instagram account of an owner who keeps it private', async () => {

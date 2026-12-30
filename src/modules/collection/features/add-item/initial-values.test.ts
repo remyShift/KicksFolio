@@ -17,7 +17,7 @@ describe('initialValues', () => {
 			model: 'Test Runner 1',
 			brandId: '1',
 			status: 'stocking',
-			description: 'Red\nBlack',
+			note: '',
 			isForWomen: true,
 		});
 	});

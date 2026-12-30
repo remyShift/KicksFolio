@@ -25,12 +25,12 @@ export type NewReference = Omit<Reference, 'id' | 'gender'> & {
 export type ItemDraft = {
 	brand: Brand | null;
 	model: string;
-	description: string | null;
 	size: { value: number; unit: SizeUnit };
 	isForWomen: boolean;
 	condition: number;
 	status: Item['status'];
 	pricePaid: number | null;
+	note: string | null;
 	hasOriginalBox: boolean;
 	isDeadstock: boolean;
 	/** The SKU that the owner typed, to search before adding. */
@@ -40,7 +40,7 @@ export type ItemDraft = {
 	/** Null when the owner typed everything. */
 	found: Pick<
 		FoundReference,
-		'sku' | 'gender' | 'imageUrl' | 'estimatedValue'
+		'sku' | 'gender' | 'imageUrl' | 'estimatedValue' | 'description'
 	> | null;
 };
 
@@ -72,6 +72,7 @@ export function toNewItem(draft: ItemDraft): NewItem {
 		condition: draft.condition,
 		status: draft.status,
 		pricePaid: draft.pricePaid,
+		note: draft.note,
 		estimatedValue: sameModel?.estimatedValue ?? null,
 		photos: pictures.filter((picture) => picture !== imageUrl),
 		details: {
@@ -83,7 +84,7 @@ export function toNewItem(draft: ItemDraft): NewItem {
 				model: draft.model,
 				sku: sameModel?.sku ?? null,
 				gender,
-				description: draft.description,
+				description: sameModel?.description ?? null,
 				imageUrl,
 			},
 		},

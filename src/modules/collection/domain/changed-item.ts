@@ -7,12 +7,7 @@ import {
 } from '@/modules/catalog/domain/reference';
 
 import type { Item, Photo, SneakerDetails } from './item';
-import {
-	genderOf,
-	type ItemDraft,
-	type NewReference,
-	plainDescription,
-} from './new-item';
+import { genderOf, type ItemDraft, type NewReference } from './new-item';
 
 /** An item as its owner changed it. A reference without an id is to find or to create. */
 export type ChangedItem = Omit<Item, 'photos' | 'details'> & {
@@ -80,6 +75,7 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 		condition: draft.condition,
 		status: draft.status,
 		pricePaid: draft.pricePaid,
+		note: draft.note,
 	};
 	const details = {
 		size: changeSize(item, draft),
@@ -120,12 +116,7 @@ export function changeItem(item: Item, draft: ItemDraft): ChangedItem {
 				sku: null,
 				gender: genderOf(draft.isForWomen),
 				// Everyone will read it: not the one of another model.
-				description:
-					isAnother &&
-					draft.description ===
-						plainDescription(reference.description)
-						? null
-						: draft.description,
+				description: isAnother ? null : reference.description,
 				imageUrl: null,
 			},
 		},

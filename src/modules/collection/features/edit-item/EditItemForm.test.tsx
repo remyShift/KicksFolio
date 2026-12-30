@@ -76,12 +76,10 @@ describe('EditItemForm', () => {
 		showToast = jest.spyOn(Toast, 'show').mockImplementation(() => {});
 	});
 
-	it('keeps its buttons above the keyboard while the description is typed', async () => {
+	it('keeps its buttons above the keyboard while the note is typed', async () => {
 		await setup();
-		// Only a new model can be described.
-		await fill('model', 'Dunk Low');
 
-		await focus('description');
+		await focus('note');
 
 		const aboveKeyboard = screen.getByTestId('above-keyboard');
 		for (const name of ['edit-button', 'delete-button', 'back-button']) {
@@ -90,11 +88,10 @@ describe('EditItemForm', () => {
 		expect(bottomOffset()).toBe(TEXT_AREA_MARGIN + BUTTONS_HEIGHT);
 	});
 
-	// Next leads to the description, and the form has little room to scroll.
+	// Next leads to the note, and the form has little room to scroll.
 	it('leaves the room to the other fields while they are typed', async () => {
 		await setup();
-		await fill('model', 'Dunk Low');
-		await focus('description');
+		await focus('note');
 
 		await focus('size');
 
@@ -102,11 +99,10 @@ describe('EditItemForm', () => {
 		expect(bottomOffset()).toBe(FIELD_MARGIN);
 	});
 
-	// A list leaves the focus, and the keyboard, to the description.
+	// A list leaves the focus, and the keyboard, to the note.
 	it('keeps its buttons above the keyboard when a list opens meanwhile', async () => {
 		await setup();
-		await fill('model', 'Dunk Low');
-		await focus('description');
+		await focus('note');
 
 		await press('status-input');
 
@@ -171,6 +167,25 @@ describe('EditItemForm', () => {
 		});
 	});
 
+	it('opens on the note, which can be written then emptied without changing the model', async () => {
+		const { items, onEdited } = await setup({
+			...ITEM,
+			note: 'Found in Seoul',
+		});
+		const saved = async () => (await items.ownedBy(ACCOUNT_ID))[0];
+		expect(input('note').value).toBe('Found in Seoul');
+
+		await fill('note', 'A gift from Mina');
+		await press('edit-button');
+		await waitFor(() => expect(onEdited).toHaveBeenCalledTimes(1));
+		expect(await saved()).toEqual({ ...ITEM, note: 'A gift from Mina' });
+
+		await fill('note', '');
+		await press('edit-button');
+		await waitFor(() => expect(onEdited).toHaveBeenCalledTimes(2));
+		expect(await saved()).toEqual(ITEM);
+	});
+
 	it('opens on the 0 of a gift, and saves it as it was', async () => {
 		const gift = { ...ITEM, pricePaid: 0 };
 		const { onEdited } = await setup(gift);
@@ -194,18 +209,14 @@ describe('EditItemForm', () => {
 
 	it('corrects the model of this item only', async () => {
 		const { items, onEdited, twin } = await setup();
-		expect(input('description').editable).toBe(false);
-
 		await fill('model', 'Air Max 95');
-		expect(input('description').editable).toBe(true);
-		await fill('description', 'Neon');
 		await press('edit-button');
 
 		await waitFor(() => expect(onEdited).toHaveBeenCalled());
 		const [saved, other] = await items.ownedBy(ACCOUNT_ID);
 		expect(saved.details.reference).toMatchObject({
 			model: 'Air Max 95',
-			description: 'Neon',
+			description: null,
 			gender: 'women',
 		});
 		expect(other).toEqual(twin);

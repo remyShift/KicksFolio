@@ -6,12 +6,13 @@ const FOUND = {
 	gender: 'men',
 	imageUrl: 'https://images.test/found.png',
 	estimatedValue: 120,
+	description: 'Made up',
 } as const;
 
 describe('toNewItem', () => {
 	it('keeps what the owner says', () => {
 		const draft = aDraft({
-			description: 'Infrared',
+			note: 'Found in Seoul',
 			pricePaid: 100,
 			status: 'selling',
 			isDeadstock: true,
@@ -22,6 +23,7 @@ describe('toNewItem', () => {
 			status: 'selling',
 			pricePaid: 100,
 			estimatedValue: null,
+			note: 'Found in Seoul',
 			photos: ['file:///side.jpg'],
 			details: {
 				size: { EU: 42, US: 8.5 },
@@ -32,7 +34,7 @@ describe('toNewItem', () => {
 					model: 'Air Max 90',
 					sku: null,
 					gender: 'men',
-					description: 'Infrared',
+					description: null,
 					imageUrl: null,
 				},
 			},
@@ -74,18 +76,22 @@ describe('toNewItem', () => {
 			estimatedValue: 120,
 			photos: ['file:///side.jpg'],
 			details: {
-				reference: { sku: 'CN8490-100', imageUrl: FOUND.imageUrl },
+				reference: {
+					sku: 'CN8490-100',
+					imageUrl: FOUND.imageUrl,
+					description: 'Made up',
+				},
 			},
 		});
 	});
 
-	it('leaves the SKU of the search when the owner says it is the other gender', () => {
+	it('leaves the SKU and the description of the search when the owner says it is the other gender', () => {
 		const draft = aDraft({ found: FOUND, isForWomen: true });
 
 		expect(toNewItem(draft)).toMatchObject({
 			estimatedValue: null,
 			details: {
-				reference: { sku: null, gender: 'women' },
+				reference: { sku: null, gender: 'women', description: null },
 			},
 		});
 	});

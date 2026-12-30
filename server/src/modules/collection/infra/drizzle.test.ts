@@ -76,6 +76,7 @@ it('names the photo that an item gets while it is removed', async () => {
 		status: 'rocking',
 		pricePaid: null,
 		estimatedValue: null,
+		note: null,
 		details: {
 			referenceId: SAMBA.id,
 			size: { EU: 42, US: 8.5 },
@@ -117,6 +118,7 @@ it('keeps no name of its own for an item that has the one of the catalogue', asy
 		status: 'rocking',
 		pricePaid: null,
 		estimatedValue: null,
+		note: null,
 		details: {
 			referenceId: SAMBA.id,
 			modelName: SAMBA.model,

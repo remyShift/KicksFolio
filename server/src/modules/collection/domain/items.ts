@@ -3,7 +3,7 @@ import type { Item } from '@/modules/collection/domain/item';
 /** What someone says of their piece. Its reference is in the catalogue, its photos were sent before. */
 export type SavedItem = Pick<
 	Item,
-	'condition' | 'status' | 'pricePaid' | 'estimatedValue'
+	'condition' | 'status' | 'pricePaid' | 'estimatedValue' | 'note'
 > & {
 	details: Omit<Item['details'], 'reference'> & {
 		referenceId: string;

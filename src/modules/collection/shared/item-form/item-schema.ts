@@ -13,11 +13,7 @@ import { amountIn, toDollars } from '@/platform/preferences/price';
 
 import { isSizeOf } from '../../domain/changed-item';
 import { type Item, ITEM_STATUSES } from '../../domain/item';
-import {
-	genderOf,
-	type ItemDraft,
-	plainDescription,
-} from '../../domain/new-item';
+import { genderOf, type ItemDraft } from '../../domain/new-item';
 import { namesABrand, namesASize } from './model-name';
 
 export const MAX_PHOTOS = 3;
@@ -111,7 +107,10 @@ export function itemSchema(
 					(price) => price === null || price >= 0,
 					error('price_paid.min')
 				),
-			description: z.string(),
+			note: z
+				.string()
+				.trim()
+				.transform((note) => note || null),
 			hasOriginalBox: z.boolean(),
 			isDeadstock: z.boolean(),
 			isForWomen: z.boolean(),
@@ -128,7 +127,6 @@ export function itemSchema(
 			size: { value: size, unit },
 			condition: Math.trunc(values.condition),
 			pricePaid: toStoredPrice(values.pricePaid),
-			description: plainDescription(values.description),
 			typedSku: sku || null,
 			pictures: photos.map(({ uri }) => uri),
 			found,

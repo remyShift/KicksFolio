@@ -39,7 +39,6 @@ export function AddItemForm({
 			initialValues={initialValues(found, sku)}
 			firstStep="photos"
 			asksSku={!found}
-			unansweredSku={unansweredSku}
 			onSubmit={async (draft) =>
 				onAdded(await addItem(await identify(draft)))
 			}

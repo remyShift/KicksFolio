@@ -121,6 +121,15 @@ export function ItemDetails({ item, action }: ItemDetailsProps) {
 					</View>
 				)}
 
+				{item.note && (
+					<View className="bg-surface/60 rounded-md p-2 mt-2">
+						<Text className="font-open-sans-bold text-ink">
+							{t('collection.fields.note')}
+						</Text>
+						<AppText>{item.note}</AppText>
+					</View>
+				)}
+
 				<View
 					style={{ height: DESCRIPTION_HEIGHT * fontScale }}
 					testID="description"

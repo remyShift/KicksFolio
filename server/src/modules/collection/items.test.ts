@@ -2,6 +2,8 @@ import { eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MAX_NOTE_LENGTH } from '@/modules/collection/domain/item';
+
 import type { Database } from '../../database/database';
 import { createTestDatabase } from '../../database/test-database';
 import {
@@ -58,6 +60,7 @@ function anItem({
 		status: 'rocking',
 		pricePaid: 80.5,
 		estimatedValue: null,
+		note: 'Found in Seoul',
 		photos: [],
 		...overrides,
 		details: {
@@ -120,6 +123,7 @@ describe('my items', () => {
 		['a condition over 10', { condition: 11 }],
 		['an unknown status', { status: 'lost' }],
 		['a negative price', { pricePaid: -1 }],
+		['a note that is too long', { note: 'x'.repeat(MAX_NOTE_LENGTH + 1) }],
 		['the same photo twice', { photos: [SAMBA, SAMBA] }],
 		[
 			'a size that does not exist',
@@ -136,6 +140,13 @@ describe('my items', () => {
 	])('refuse %s', async (_, change) => {
 		expect((await post('/v1/items', anItem(change))).status).toBe(400);
 		expect(await list()).toEqual([]);
+	});
+
+	it.each([
+		['is empty', { note: '  ' }],
+		['is not sent, by an app from before the notes', { note: undefined }],
+	])('have no note when it %s', async (_, change) => {
+		expect((await add(anItem(change))).note).toBeNull();
 	});
 
 	it('cannot be changed by someone else, who creates nothing either', async () => {

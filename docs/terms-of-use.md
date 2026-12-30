@@ -55,8 +55,8 @@ Your username must not:
   - Images containing visible personal information (addresses, phone numbers, etc.)
   - Content violating copyright or intellectual property rights
 
-### Descriptions and Data
-- Descriptions must be factual and relevant to sneakers
+### Models and Data
+- The models you name must be factual and relevant to sneakers
 - No promotional or advertising content
 - No contact information or commercial attempts
 - Respect for other users in all interactions
@@ -132,9 +132,9 @@ To report inappropriate content or abusive behavior:
 ## 9. Intellectual Property
 
 ### Your Content
-- You retain all rights to your photos and descriptions
+- You retain all rights to your photos and notes
 - By posting content, you grant us a license to use it to provide our services
-- You can delete your items and photos at any time. A description you write for a sneaker that the catalogue does not have joins the catalogue, and stays there
+- You can delete your items and photos at any time. The model you name for a sneaker that the catalogue does not have joins the catalogue, and stays there
 
 ### Our Property
 - KicksFolio, its code, design, and features are protected by copyright
@@ -183,7 +183,7 @@ Your account may be suspended or deleted for:
 ### Voluntary Termination
 - You can delete your account at any time through settings
 - Complete deletion of your personal data
-- The model and the description of a sneaker you were the first to add stay in the shared catalogue, without your name
+- The brand and the model of a sneaker you were the first to add stay in the shared catalogue, without your name
 - Bug reports stay public after the account is deleted: write to contact@kicksfolio.com to have them removed
 
 ## 12. Protection of Minors

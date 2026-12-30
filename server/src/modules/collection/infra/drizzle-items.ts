@@ -65,6 +65,7 @@ export function createDrizzleItems({
 			})),
 			pricePaid: item.pricePaid,
 			estimatedValue: item.estimatedValue,
+			note: item.note,
 			details: {
 				reference: {
 					...toReference(reference, files),

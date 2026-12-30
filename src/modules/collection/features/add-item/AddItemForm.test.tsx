@@ -20,6 +20,7 @@ import {
 import { usePreferences } from '@/platform/preferences/preferences';
 import { UnreachableError } from '@/platform/unreachable';
 
+import { MAX_NOTE_LENGTH } from '../../domain/item';
 import { createMemoryItems } from '../../infra/memory-items';
 import {
 	ACCOUNT_ID,
@@ -124,6 +125,30 @@ describe('AddItemForm', () => {
 		});
 	});
 
+	it('keeps the note of the owner on the pair, and the description of the search on the model', async () => {
+		const { items, onAdded } = await setup();
+		await press('next-to-details-button');
+		await fill('size-input', '9.5');
+		await fill('condition-input', '8');
+		await fill('note-input', 'Found in Seoul');
+
+		await press('add-button');
+
+		await waitFor(() => expect(onAdded).toHaveBeenCalled());
+		const [added] = await items.ownedBy(ACCOUNT_ID);
+		expect(added.note).toBe('Found in Seoul');
+		expect(added.details.reference.description).toBe('Made up');
+	});
+
+	it('does not let a note grow past what the server takes', async () => {
+		await setup();
+		await press('next-to-details-button');
+
+		expect(screen.getByTestId('note-input').props.maxLength).toBe(
+			MAX_NOTE_LENGTH
+		);
+	});
+
 	it('shows the picture of the model whole, and fills the frame with mine', async () => {
 		await setup();
 		expect(screen.getByTestId('photo').props.contentFit).toBe('contain');
@@ -212,7 +237,7 @@ describe('AddItemForm', () => {
 		expect(await next('model-input')).toEqual(['size-input']);
 		expect(await next('size-input')).toEqual(['condition-input']);
 		expect(await next('condition-input')).toEqual(['price-input']);
-		expect(await next('price-input')).toEqual(['description-input']);
+		expect(await next('price-input')).toEqual(['note-input']);
 	});
 
 	it('skips the condition of a deadstock pair, which is locked', async () => {
@@ -402,7 +427,7 @@ describe('AddItemForm, when the owner fills everything', () => {
 		}
 	);
 
-	it('says that the SKU is left out when there is no search for now, and lets the owner describe the pair', async () => {
+	it('says that the SKU is left out when there is no search for now, then adds the pair with its note', async () => {
 		bySku.mockRejectedValue(new SearchUnavailable());
 		const context = await fillAll(' test01-001 ');
 
@@ -410,24 +435,22 @@ describe('AddItemForm, when the owner fills everything', () => {
 
 		await waitFor(() =>
 			expect(error()).toBe(
-				'The search is taking a break, so this SKU will be left out. Describe your pair if you like, then add it.'
+				'The search is taking a break, so this SKU will be left out. Add your pair without it, or try again later.'
 			)
 		);
 		expect(context.add).not.toHaveBeenCalled();
 
-		expect(screen.getByTestId('description-input').props.editable).toBe(
-			true
-		);
-		await fill('description-input', 'Found in Seoul');
+		await fill('note-input', 'Found in Seoul');
 		await press('add-button');
 
 		expect(await added(context)).toMatchObject({
 			photos: [{ url: 'file:///side.jpg' }],
+			note: 'Found in Seoul',
 			details: {
 				reference: {
 					model: 'My runner',
 					sku: null,
-					description: 'Found in Seoul',
+					description: null,
 				},
 			},
 		});
@@ -455,19 +478,6 @@ describe('AddItemForm, when the owner fills everything', () => {
 		await press('next-to-details-button');
 
 		expect(screen.getByTestId('sku-input').props.value).toBe('TEST01-001');
-	});
-
-	it('lets the owner describe the model of a SKU that nobody could search', async () => {
-		await setup(null, 'TEST01-001');
-		await takePhoto();
-		await press('next-to-details-button');
-		const isOpen = () =>
-			screen.getByTestId('description-input').props.editable;
-		expect(isOpen()).toBe(true);
-
-		await fill('sku-input', 'TEST01-002');
-
-		expect(isOpen()).toBe(false);
 	});
 
 	it('keeps the estimated value when the first submit does not go through', async () => {
@@ -531,32 +541,15 @@ describe('AddItemForm, when the owner fills everything', () => {
 			expect(behavior(`${name}-input`)).toBe('submit');
 		}
 
-		// The description is closed: nothing takes the keyboard after the price.
+		// The note stays open with a SKU: it is about the pair, not the model.
 		await fill('sku-input', 'TEST01-001');
-		expect(behavior('price-input')).toBeUndefined();
-		expect(await next('price-input')).toEqual([]);
+		expect(await next('price-input')).toEqual(['note-input']);
 	});
 
 	it('leaves the SKU as it is typed', async () => {
 		await fillAll('');
 
 		expect(screen.getByTestId('sku-input').props.autoCorrect).toBe(false);
-	});
-
-	it('closes the description once there is a SKU, which has its own', async () => {
-		await fillAll('');
-		const isOpen = () =>
-			screen.getByTestId('description-input').props.editable;
-		expect(isOpen()).toBe(true);
-
-		await fill('sku-input', 'TEST01-001');
-
-		expect(isOpen()).toBe(false);
-		expect(
-			screen.getByText(
-				'With a SKU, the description comes from the catalog.'
-			)
-		).toBeOnTheScreen();
 	});
 
 	it('goes from the model to the SKU with the keyboard, then to the size', async () => {

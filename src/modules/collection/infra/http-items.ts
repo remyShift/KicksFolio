@@ -23,6 +23,7 @@ export function createHttpItems(
 		status,
 		pricePaid,
 		estimatedValue,
+		note,
 		photos,
 		details,
 	}: NewItem | ChangedItem) {
@@ -36,6 +37,7 @@ export function createHttpItems(
 			status,
 			pricePaid,
 			estimatedValue,
+			note,
 			photos: sent.map(({ id }) => id),
 			details,
 		};

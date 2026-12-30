@@ -126,6 +126,20 @@ describe('ItemDetails', () => {
 		expect(screen.queryByText('Price paid')).toBeNull();
 	});
 
+	it('shows my note, apart from the description of the model', async () => {
+		await render(<ItemDetails item={anItem({ note: 'Found in Seoul' })} />);
+
+		expect(screen.getByText('My note')).toBeOnTheScreen();
+		expect(screen.getByText('Found in Seoul')).toBeOnTheScreen();
+		expect(screen.getByText('No description')).toBeOnTheScreen();
+	});
+
+	it('says nothing of a note it does not have', async () => {
+		await render(<ItemDetails item={anItem({ note: null })} />);
+
+		expect(screen.queryByText('My note')).toBeNull();
+	});
+
 	it('gives the description more room with large text', async () => {
 		const { fontScale } = Dimensions.get('window');
 		expect(fontScale).toBeGreaterThan(1);

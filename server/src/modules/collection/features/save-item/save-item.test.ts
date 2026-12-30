@@ -9,6 +9,7 @@ const PIECE: ItemToSave = {
 	status: 'rocking',
 	pricePaid: null,
 	estimatedValue: null,
+	note: null,
 	photos: [],
 	details: {
 		reference: { id: SAMBA.id },

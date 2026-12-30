@@ -20,7 +20,7 @@ import { FieldError } from '../../shared/item-form/ItemForm';
  * Gives the draft with the model that its SKU names. Throws what is wrong with this SKU.
  *
  * When there is no search for now, nothing proves that the SKU is the right one, so it is left
- * out. The owner is told so once, and can describe the pair before adding it.
+ * out. The owner is told so once, before the pair is added.
  */
 export function useIdentify(
 	/** The owner knows already that this one is left out. */

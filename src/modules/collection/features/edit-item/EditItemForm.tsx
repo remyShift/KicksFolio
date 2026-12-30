@@ -5,7 +5,6 @@ import { usePreferences } from '@/platform/preferences/preferences';
 import { IconButton } from '@/ui/buttons/IconButton';
 import { Icon } from '@/ui/Icon';
 
-import { isAnotherModel } from '../../domain/changed-item';
 import type { Item } from '../../domain/item';
 import { ItemForm } from '../../shared/item-form/ItemForm';
 import { useItems } from '../../shared/use-items';
@@ -54,7 +53,6 @@ function LoadedForm({
 			initialValues={currentValues(item, sizeUnit, currency)}
 			firstStep="details"
 			referencePicture={item.details.reference.imageUrl}
-			canDescribe={(model) => isAnotherModel(item, model)}
 			onSubmit={async (draft) => {
 				if (!(await confirmAnotherModel(draft))) return;
 				onEdited(await editItem(draft));

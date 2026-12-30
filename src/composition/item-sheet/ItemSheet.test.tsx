@@ -351,10 +351,10 @@ describe('ItemSheet', () => {
 			}
 		);
 
-		it('keeps the price paid when a shared link opened my item without it', async () => {
+		it('keeps the price paid and the note when a shared link opened my item without them', async () => {
 			const items = await setup(
 				{ name: 'edit', item: { ...JORDAN, pricePaid: null } },
-				{ mine: [JORDAN] }
+				{ mine: [{ ...JORDAN, note: 'Found in Seoul' }] }
 			);
 
 			await fireEvent.press(await screen.findByTestId('edit-button'));
@@ -363,7 +363,7 @@ describe('ItemSheet', () => {
 				expect(useSheet.getState().step?.name).toBe('item')
 			);
 			expect(await items.ownedBy(ME.id)).toMatchObject([
-				{ pricePaid: JORDAN.pricePaid },
+				{ pricePaid: JORDAN.pricePaid, note: 'Found in Seoul' },
 			]);
 		});
 

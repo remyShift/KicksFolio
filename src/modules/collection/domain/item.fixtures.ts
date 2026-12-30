@@ -19,6 +19,7 @@ export function anItem({ details = {}, ...overrides }: Overrides = {}): Item {
 		photos: [],
 		pricePaid: null,
 		estimatedValue: null,
+		note: null,
 		...overrides,
 		details: {
 			size: { EU: 42, US: 8.5 },

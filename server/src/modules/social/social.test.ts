@@ -63,7 +63,7 @@ describe('HTTP collectors', () => {
 		for (const item of [GAZELLE, DUNK]) {
 			await insertItem(
 				database,
-				{ ...item, ownerId: alice.id, pricePaid: 80 },
+				{ ...item, ownerId: alice.id, pricePaid: 80, note: null },
 				FILES_URL
 			);
 		}
@@ -110,13 +110,18 @@ describe('HTTP collectors', () => {
 });
 
 describe('the collectors', () => {
-	it('never say what someone paid', async () => {
+	it('never say what someone paid, nor their note', async () => {
 		const { signUp } = await start();
 		const ada = await signUp('ada');
 		const bob = await signUp('bob');
 		await insertItem(
 			database,
-			{ ...DUNK, ownerId: bob.id, pricePaid: 80 },
+			{
+				...DUNK,
+				ownerId: bob.id,
+				pricePaid: 80,
+				note: 'A gift from my ex',
+			},
 			FILES_URL
 		);
 
@@ -128,6 +133,7 @@ describe('the collectors', () => {
 		const [item] = await response.json();
 		expect(item).toMatchObject({ id: DUNK.id });
 		expect(item).not.toHaveProperty('pricePaid');
+		expect(item).not.toHaveProperty('note');
 	});
 
 	it('come 20 at a time', async () => {
@@ -195,6 +201,7 @@ describe('the collectors', () => {
 					id: crypto.randomUUID(),
 					ownerId: bob.id,
 					pricePaid: null,
+					note: null,
 					addedAt: `2026-01-0${day}T00:00:00.000Z`,
 					details: {
 						...DUNK.details,
