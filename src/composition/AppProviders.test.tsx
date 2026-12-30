@@ -163,6 +163,7 @@ describe('AppProviders', () => {
 			body: {
 				owner: { ...OWNER, username: 'bob_kicks' },
 				items: [],
+				clothes: [],
 			} satisfies SharedCollection,
 		};
 		const { rerender } = await render(app);

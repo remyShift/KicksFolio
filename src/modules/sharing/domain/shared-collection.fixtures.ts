@@ -1,4 +1,5 @@
 import type {
+	SharedGarment,
 	SharedItem,
 	SharedOwner,
 	ShareFilters,
@@ -85,6 +86,26 @@ export const GAZELLE = aSharedItem({
 		},
 	},
 });
+
+export const TEE: SharedGarment = {
+	id: '5d1e8a30-0000-4000-8000-000000000006',
+	type: 'top',
+	// biome-ignore lint/plugin: the color of a garment, not of the screen.
+	color: 'white',
+	name: 'Box logo tee',
+	brand: { name: 'Nike', isVerified: true },
+	isUnbranded: false,
+	size: 'L',
+	hasTags: false,
+	condition: 9,
+	status: 'rocking',
+	photos: [
+		{
+			id: '5d1e8a30-0000-4000-8000-000000000007',
+			url: 'https://images.test/tee.jpg',
+		},
+	],
+};
 
 export const EVERYTHING: ShareFilters = {
 	brands: [],

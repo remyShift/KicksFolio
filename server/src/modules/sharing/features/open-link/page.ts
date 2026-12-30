@@ -1,6 +1,7 @@
 import type { Reference } from '@/modules/catalog/domain/reference';
 import type {
 	SharedCollection,
+	SharedGarment,
 	SharedItem,
 	SharedOwner,
 } from '@/modules/sharing/domain/shared-collection';
@@ -12,8 +13,19 @@ import { OTHER_BRAND_ID } from '../../../catalog';
 const TEXTS = {
 	en: {
 		title: (name: string) => `${name}’s collection`,
-		count: (items: number) => (items === 1 ? '1 pair' : `${items} pairs`),
+		pairs: (count: number) => (count === 1 ? '1 pair' : `${count} pairs`),
+		garments: (count: number) =>
+			count === 1 ? '1 garment' : `${count} garments`,
 		open: 'Open in the app',
+		types: {
+			top: 'Top',
+			outerwear: 'Outerwear',
+			bottom: 'Bottoms',
+			one_piece: 'One-piece',
+			accessory: 'Accessory',
+		},
+		size: 'Size',
+		oneSize: 'One size',
 		condition: 'Condition',
 		boxed: 'Original box',
 		empty: 'There is nothing in this collection yet.',
@@ -23,9 +35,20 @@ const TEXTS = {
 	},
 	fr: {
 		title: (name: string) => `La collection de ${name}`,
-		count: (items: number) =>
-			items > 1 ? `${items} paires` : `${items} paire`,
+		pairs: (count: number) =>
+			count > 1 ? `${count} paires` : `${count} paire`,
+		garments: (count: number) =>
+			count > 1 ? `${count} vêtements` : `${count} vêtement`,
 		open: 'Ouvrir dans l’app',
+		types: {
+			top: 'Haut',
+			outerwear: 'Veste ou manteau',
+			bottom: 'Bas',
+			one_piece: 'Pièce entière',
+			accessory: 'Accessoire',
+		},
+		size: 'Taille',
+		oneSize: 'Taille unique',
 		condition: 'État',
 		boxed: 'Boîte d’origine',
 		empty: 'Il n’y a encore rien dans cette collection.',
@@ -162,21 +185,41 @@ const page = (language: Language, title: string, body: Html) =>
 
 /** What a link shows in a browser, in one document without any script. */
 export function sharePage(
-	{ owner, items }: SharedCollection,
+	{ owner, items, clothes }: SharedCollection,
 	{ token, language }: { token: string; language: Language }
 ) {
 	const texts = TEXTS[language];
-	const header = ownerHeader(owner, { count: items.length, token, language });
+	const cards = [
+		...items.map((item) => itemCard(item, language)),
+		...clothes.map((garment) => garmentCard(garment, language)),
+	];
+	const header = ownerHeader(owner, {
+		count: countOf({ items, clothes }, language),
+		token,
+		language,
+	});
 	return page(
 		language,
 		texts.title(owner.username),
-		items.length === 0
+		cards.length === 0
 			? html`${header}
 					<p>${texts.empty}</p>`
 			: html`${header}
 					<ul>
-						${items.map((item) => itemCard(item, language))}
+						${cards}
 					</ul>`
+	);
+}
+
+/** "0 pairs" when there is nothing at all. */
+function countOf(
+	{ items, clothes }: Pick<SharedCollection, 'items' | 'clothes'>,
+	language: Language
+) {
+	const { pairs, garments } = TEXTS[language];
+	return listed(
+		(items.length > 0 || clothes.length === 0) && pairs(items.length),
+		clothes.length > 0 && garments(clothes.length)
 	);
 }
 
@@ -186,20 +229,74 @@ function itemCard(
 ) {
 	const texts = TEXTS[language];
 	const { reference, size, hasOriginalBox, isDeadstock } = details;
-	const name = nameOf(reference);
-	// The one of the catalogue first, like the app.
-	const url = reference.imageUrl ?? photos[0]?.url;
-	const facts = [
-		STATUSES[status],
-		isDeadstock ? 'Deadstock' : `${texts.condition} ${condition}/10`,
-		...(hasOriginalBox ? [texts.boxed] : []),
-	];
+	return card({
+		name: nameOf(reference),
+		// The one of the catalogue first, like the app.
+		picture: reference.imageUrl,
+		photo: photos[0]?.url,
+		lines: [
+			`${size.EU} EU · ${size.US} US`,
+			listed(
+				STATUSES[status],
+				isDeadstock
+					? 'Deadstock'
+					: `${texts.condition} ${condition}/10`,
+				hasOriginalBox && texts.boxed
+			),
+		],
+	});
+}
 
+function garmentCard(
+	{
+		type,
+		name,
+		brand,
+		size,
+		hasTags,
+		condition,
+		status,
+		photos,
+	}: SharedGarment,
+	language: Language
+) {
+	const texts = TEXTS[language];
+	const wear = hasTags
+		? 'DSWT'
+		: condition && `${texts.condition} ${condition}/10`;
+
+	return card({
+		name: name
+			? withBrand(brand?.name, name)
+			: listed(brand?.name, texts.types[type]),
+		photo: photos[0]?.url,
+		lines: [
+			size === 'ONE SIZE'
+				? texts.oneSize
+				: size && `${texts.size} ${size}`,
+			listed(status && STATUSES[status], wear),
+		],
+	});
+}
+
+/** `picture` is the one of the catalogue, shown before the `photo` of the owner. */
+function card({
+	name,
+	picture,
+	photo,
+	lines,
+}: {
+	name: string;
+	picture?: string | null;
+	photo: string | undefined;
+	lines: (string | null)[];
+}) {
+	const url = picture ?? photo;
 	return html`<li>
 		${
 			url
 				? html`<img
-						class="picture${reference.imageUrl ? '' : ' photo'}"
+						class="picture${picture ? '' : ' photo'}"
 						src="${url}"
 						alt="${name}"
 						loading="lazy"
@@ -208,20 +305,26 @@ function itemCard(
 		}
 		<div class="text">
 			<h2>${name}</h2>
-			<p>${size.EU} EU · ${size.US} US</p>
-			<p>${facts.join(' · ')}</p>
+			${lines.filter(Boolean).map((line) => html`<p>${line}</p>`)}
 		</div>
 	</li>`;
 }
 
-/** Names the brand unless it is unknown, or the model already does, as in "Air Jordan 1". */
-function nameOf({ brand, model }: Reference) {
-	const isNamed =
-		!brand ||
-		brand.id === OTHER_BRAND_ID ||
-		model.toLowerCase().includes(brand.name.toLowerCase());
-	return isNamed ? model : `${brand.name} ${model}`;
+/** What is known, side by side. */
+const listed = (...facts: (string | number | false | null | undefined)[]) =>
+	facts.filter(Boolean).join(' · ');
+
+const nameOf = ({ brand, model }: Reference) =>
+	withBrand(brand?.id === OTHER_BRAND_ID ? undefined : brand?.name, model);
+
+/** Names the brand unless it is unknown, or the name already does, as in "Air Jordan 1". */
+function withBrand(brand: string | undefined, name: string) {
+	const isNamed = !brand || inWords(name).includes(inWords(brand));
+	return isNamed ? name : `${brand} ${name}`;
 }
+
+/** Between spaces, so that "On" is not found in "Cotton". */
+const inWords = (text: string) => ` ${text.toLowerCase()} `;
 
 function ownerHeader(
 	{ username, pictureUrl, instagram }: SharedOwner,
@@ -229,7 +332,7 @@ function ownerHeader(
 		count,
 		token,
 		language,
-	}: { count: number; token: string; language: Language }
+	}: { count: string; token: string; language: Language }
 ) {
 	const texts = TEXTS[language];
 	return html`<header>
@@ -237,7 +340,7 @@ function ownerHeader(
 		<div>
 			<h1>${texts.title(username)}</h1>
 			<p>
-				${texts.count(count)}${
+				${count}${
 					instagram &&
 					html` ·
 						<a

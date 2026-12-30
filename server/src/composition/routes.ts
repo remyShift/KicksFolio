@@ -148,7 +148,7 @@ export function createRoutes(dependencies: {
 		addWishRoute({ wishes, complete }),
 		removeWishRoute(wishes),
 		createLinkRoute(links),
-		openLinkRoute({ links, items }),
+		openLinkRoute(sharingPorts(dependencies)),
 		searchCollectorsRoute(collectors),
 		...visitCollectorRoutes({ collectors, items }),
 		listFollowedRoute(collectors),
@@ -164,9 +164,11 @@ export function createRoutes(dependencies: {
 export const createPages = (dependencies: {
 	database: Database;
 	files: Files;
-}): Route[] => [
-	sharePageRoute({
-		links: createDrizzleShareLinks(dependencies),
-		items: createDrizzleItems(dependencies),
-	}),
-];
+}): Route[] => [sharePageRoute(sharingPorts(dependencies))];
+
+/** What opens a link, in the app and in a browser. */
+const sharingPorts = (dependencies: { database: Database; files: Files }) => ({
+	links: createDrizzleShareLinks(dependencies),
+	items: createDrizzleItems(dependencies),
+	clothes: createDrizzleClothes(dependencies),
+});

@@ -1,4 +1,9 @@
-import { DUNK, GAZELLE, OWNER } from '../domain/shared-collection.fixtures';
+import {
+	DUNK,
+	GAZELLE,
+	OWNER,
+	TEE,
+} from '../domain/shared-collection.fixtures';
 import { createMemorySharedCollections } from './memory-shared-collections';
 import { itBehavesLikeSharedCollections } from './shared-collections.contract';
 
@@ -10,7 +15,13 @@ describe('memory shared collections', () => {
 
 		return {
 			sharedCollections: createMemorySharedCollections(
-				{ me: { owner: OWNER, items: [DUNK, GAZELLE] } },
+				{
+					me: {
+						owner: OWNER,
+						items: [DUNK, GAZELLE],
+						clothes: [TEE],
+					},
+				},
 				() => new Date(now)
 			),
 			accountId: 'me',

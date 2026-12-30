@@ -1,4 +1,6 @@
+export type { Clothes } from './domain/clothes';
 export type { Items } from './domain/items';
+export { toPublicGarment } from './domain/public-garment';
 export { toPublicItem } from './domain/public-item';
 export { addWishRoute } from './features/add-wish/route';
 export { listClothesRoute } from './features/list-clothes/route';

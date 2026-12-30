@@ -5,6 +5,7 @@ import {
 	DEFAULT_LIFETIME,
 	LINK_LIFETIMES,
 } from '@/modules/sharing/domain/link-lifetime';
+import { SHARED_KINDS } from '@/modules/sharing/domain/shared-collection';
 
 import type { Route } from '../../../../http/route';
 import { parse } from '../../../../http/validation';
@@ -14,6 +15,7 @@ import { createLink } from './create-link';
 const atMost50 = <T extends z.ZodType>(value: T) => z.array(value).max(50);
 
 const linkSchema = z.object({
+	kinds: z.array(z.enum(SHARED_KINDS)).min(1).optional(),
 	brands: atMost50(z.string().max(100)),
 	sizes: atMost50(z.number()),
 	conditions: atMost50(z.int()),

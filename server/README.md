@@ -46,7 +46,7 @@ A reference described by hand has no picture. When someone wishes one, `complete
 
 ## Clothes
 
-`/v1/clothes` lists, adds and changes the clothes of the account, and `DELETE /v1/items/:itemId` removes one, like a sneaker. A photo, a type and a colour are enough. Nobody else sees them, not even their number ([ADR 0024](../docs/adr/0024-a-garment-is-an-item-without-a-reference-that-only-its-owner-sees.md)).
+`/v1/clothes` lists, adds and changes the clothes of the account, and `DELETE /v1/items/:itemId` removes one, like a sneaker. A photo, a type and a colour are enough. In the app, nobody else sees them, not even their number ([ADR 0024](../docs/adr/0024-a-garment-is-an-item-without-a-reference-that-only-its-owner-sees.md)).
 
 `GET /v1/brands?search=` gives the brands to choose from. A garment can also have none, or one that the list misses, which stays to verify ([ADR 0025](../docs/adr/0025-a-brand-that-the-catalogue-does-not-know-stays-on-its-garment.md)). To see them:
 
@@ -75,11 +75,11 @@ Resend sends the link to reset a password, and the one to confirm an address aft
 
 ## Share links
 
-`POST /v1/share-links` keeps the filters and the lifetime chosen by the owner (`day`, `week`, `month` or `permanent`, a week by default) and gives a token. An expired link answers like an unknown one. Whoever has it reads the owner and the items the filters keep with `GET /v1/share-links/:token`, without an account and never with the price paid. The app builds the address of the page around the token: `GET /shared.html?token=…`, outside `/v1`, shows the same thing in a browser, as HTML written by the server (`features/open-link/page.ts`). `html` escapes every value put in it.
+`POST /v1/share-links` keeps the filters and the lifetime chosen by the owner (`day`, `week`, `month` or `permanent`, a week by default) and gives a token. `kinds` says what the link shows, `sneakers`, `clothes` or both, and it is the sneakers alone when it is left out ([ADR 0026](../docs/adr/0026-a-link-shows-clothes-only-when-its-owner-chooses-them.md)). An expired link answers like an unknown one. Whoever has it reads the owner and what the filters keep with `GET /v1/share-links/:token`, without an account and without the price paid nor the note. The app builds the address of the page around the token: `GET /shared.html?token=…`, outside `/v1`, shows the same thing in a browser, as HTML written by the server (`features/open-link/page.ts`). `html` escapes every value put in it.
 
 ## Following people
 
-`/v1/collectors` searches the profiles, and gives one with its items. `/v1/follows` holds who I follow. An account reads the profile and the items of any other, never the price paid: `toPublicProfile` and `toPublicItem` name the fields that others see, here and in a share link.
+`/v1/collectors` searches the profiles, and gives one with its items. `/v1/follows` holds who I follow. An account reads the profile and the items of any other, never the price paid: `toPublicProfile` and `toPublicItem` name the fields that others see, here and in a share link, and `toPublicGarment` those of a garment in a link.
 
 ## Notifications
 

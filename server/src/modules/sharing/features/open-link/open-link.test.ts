@@ -1,12 +1,22 @@
+import type { Garment } from '@/modules/collection/domain/garment';
 import { AIR_MAX, JORDAN } from '@/modules/collection/domain/item.fixtures';
 import {
 	EVERYTHING,
 	OWNER,
+	TEE,
 } from '@/modules/sharing/domain/shared-collection.fixtures';
 
 import { openLink } from './open-link';
 
 const NOW = new Date('2026-12-29T10:00:00Z');
+
+const MY_TEE: Garment = {
+	...TEE,
+	color: 'white',
+	addedAt: '2026-01-01T00:00:00Z',
+	pricePaid: 80,
+	note: 'A gift from my ex',
+};
 
 const setUp = (filters = EVERYTHING, expiresAt: Date | null = null) =>
 	openLink({
@@ -17,6 +27,9 @@ const setUp = (filters = EVERYTHING, expiresAt: Date | null = null) =>
 		items: {
 			list: async (ownerId) =>
 				ownerId === OWNER.id ? [JORDAN, AIR_MAX] : [],
+		},
+		clothes: {
+			list: async (ownerId) => (ownerId === OWNER.id ? [MY_TEE] : []),
 		},
 		now: () => NOW,
 	});
@@ -33,6 +46,14 @@ describe('opening a link', () => {
 		for (const item of collection!.items) {
 			expect(item).not.toHaveProperty('pricePaid');
 		}
+	});
+
+	it('shows the clothes that it chooses, never their price nor their note', async () => {
+		const collection = await setUp({ ...EVERYTHING, kinds: ['clothes'] })(
+			'known'
+		);
+
+		expect(collection!.clothes).toEqual([TEE]);
 	});
 
 	it('shows only what the filters keep', async () => {
