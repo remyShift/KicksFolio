@@ -38,6 +38,7 @@ const SAME_SIZES: Record<string, string> = {
 	'3XS': 'XXXS',
 	'2XL': 'XXL',
 	'3XL': 'XXXL',
+	XXXXL: '4XL',
 };
 
 const LABEL_SIZES = [
@@ -55,6 +56,7 @@ export function toLabelSize(typed: string): string | null {
 	const size = typed
 		.trim()
 		.toUpperCase()
+		.replace(/^(W\d{2})[ /]*(L\d{2})$/, '$1 $2')
 		.split('/')
 		.map((side) => SAME_SIZES[side] ?? side)
 		.join('/');

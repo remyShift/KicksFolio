@@ -1,7 +1,9 @@
 import type { Reference } from '@/modules/catalog/domain/reference';
+import type { Garment } from '@/modules/collection/domain/garment';
 import type { Item } from '@/modules/collection/domain/item';
 
 import { BusinessError } from '../../../kernel/business-error';
+import type { Clothes } from '../domain/clothes';
 import type { Items } from '../domain/items';
 import type { Photos, StoredPhoto } from '../domain/photos';
 
@@ -14,23 +16,23 @@ type Kept = StoredPhoto & {
 
 const urlOf = (path: string) => `https://files.test/${path}`;
 
-/** For tests. The items show their photos, so both are together. */
+/** For tests. The items and the clothes show their photos, so all are together. */
 export function createMemoryCollection({
 	findReference = () => undefined,
 }: { findReference?: (id: string) => Reference | undefined } = {}) {
 	let all: Item[] = [];
+	let wardrobe: (Garment & { ownerId: string })[] = [];
 	let kept: Kept[] = [];
 
 	const photosOf = (itemId: string) =>
 		kept
 			.filter((photo) => photo.itemId === itemId)
 			.sort((a, b) => a.position - b.position);
+	const shownPhotosOf = (itemId: string) =>
+		photosOf(itemId).map(({ id, path }) => ({ id, url: urlOf(path) }));
 	const withPhotos = (item: Item): Item => ({
 		...item,
-		photos: photosOf(item.id).map(({ id, path }) => ({
-			id,
-			url: urlOf(path),
-		})),
+		photos: shownPhotosOf(item.id),
 	});
 	const findMine = (ownerId: string, itemId: string) =>
 		all.find((item) => item.id === itemId && item.ownerId === ownerId);
@@ -80,6 +82,43 @@ export function createMemoryCollection({
 			all = all.filter((item) => item.id !== itemId);
 			kept = kept.filter((photo) => photo.itemId !== itemId);
 			return paths;
+		},
+	};
+
+	const clothes: Clothes = {
+		list: async (ownerId) =>
+			wardrobe
+				.filter((garment) => garment.ownerId === ownerId)
+				.map(({ ownerId: _, ...garment }) => ({
+					...garment,
+					photos: shownPhotosOf(garment.id),
+				})),
+		async find(ownerId, garmentId) {
+			const mine = await clothes.list(ownerId);
+			return mine.find(({ id }) => id === garmentId) ?? null;
+		},
+		async claim(ownerId, garmentId) {
+			if (!(await clothes.find(ownerId, garmentId))) {
+				throw new BusinessError('not_found', 'No such garment.');
+			}
+		},
+		async save(ownerId, garmentId, garment) {
+			if (await clothes.find(ownerId, garmentId)) {
+				wardrobe = wardrobe.map((previous) =>
+					previous.id === garmentId
+						? { ...previous, ...garment }
+						: previous
+				);
+				return;
+			}
+			const addedAt = new Date().toISOString();
+			wardrobe.unshift({
+				id: garmentId,
+				ownerId,
+				addedAt,
+				photos: [],
+				...garment,
+			});
 		},
 	};
 
@@ -137,5 +176,5 @@ export function createMemoryCollection({
 		}
 	}
 
-	return { items, photos, age, urlOf };
+	return { items, clothes, photos, age, urlOf };
 }

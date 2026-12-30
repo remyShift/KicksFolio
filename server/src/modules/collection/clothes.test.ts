@@ -133,6 +133,8 @@ describe('my clothes', () => {
 		[' xl ', 'XL'],
 		['2XL', 'XXL'],
 		['5XL', '5XL'],
+		['w32/l34', 'W32 L34'],
+		['XXXXL', '4XL'],
 		['2XS', 'XXS'],
 		['xl/2xl', 'XL/XXL'],
 		['7 1/2', '7 1/2'],
