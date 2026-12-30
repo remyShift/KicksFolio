@@ -18,13 +18,16 @@ import {
 import { createDrizzleReferences } from '../modules/catalog/infra/drizzle-references';
 import {
 	addWishRoute,
+	listClothesRoute,
 	listItemsRoute,
 	listWishesRoute,
 	receivePhotoRoute,
 	removeItemRoute,
 	removeWishRoute,
+	saveGarmentRoutes,
 	saveItemRoutes,
 } from '../modules/collection';
+import { createDrizzleClothes } from '../modules/collection/infra/drizzle-clothes';
 import { createDrizzleItems } from '../modules/collection/infra/drizzle-items';
 import { createDrizzlePhotos } from '../modules/collection/infra/drizzle-photos';
 import { createDrizzleWishes } from '../modules/collection/infra/drizzle-wishes';
@@ -120,6 +123,20 @@ export function createRoutes(dependencies: {
 				),
 			files,
 			tellFollowers: notifier.itemAdded,
+		}),
+		listClothesRoute(createDrizzleClothes(dependencies)),
+		...saveGarmentRoutes({
+			together: (work) =>
+				database.transaction((transaction) =>
+					work({
+						clothes: createDrizzleClothes({
+							database: transaction,
+							files,
+						}),
+						photos: createDrizzlePhotos(transaction),
+					})
+				),
+			files,
 		}),
 		removeItemRoute({ items, files }),
 		receivePhotoRoute({ photos: createDrizzlePhotos(database), files }),

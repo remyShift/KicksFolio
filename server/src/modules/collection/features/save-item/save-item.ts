@@ -1,6 +1,5 @@
 import type { Item } from '@/modules/collection/domain/item';
 
-import { BusinessError } from '../../../../kernel/business-error';
 import { type Files, forgetFiles } from '../../../../kernel/files';
 import {
 	type DescribedReference,
@@ -8,7 +7,7 @@ import {
 	type References,
 } from '../../../catalog';
 import type { Items, SavedItem } from '../../domain/items';
-import type { Photos } from '../../domain/photos';
+import { type Photos, setPhotos } from '../../domain/photos';
 
 export type ItemToSave = Omit<SavedItem, 'details'> & {
 	/** The ids of photos already sent, in order. */
@@ -76,20 +75,4 @@ export function saveItem({ together, files, tellFollowers }: Ports) {
 		if (!itemId) await tellFollowers(ownerId);
 		return item;
 	};
-}
-
-/** Gives the item exactly these photos, and the paths of the ones it lost. */
-async function setPhotos(
-	photos: Photos,
-	{ ownerId, itemId }: { ownerId: string; itemId: string },
-	ids: string[]
-) {
-	const previous = await photos.detachAll(itemId);
-	const attached = await photos.attach(ownerId, itemId, ids);
-	if (attached !== ids.length) {
-		throw new BusinessError('invalid', 'Unknown photo.');
-	}
-	const lost = previous.filter(({ id }) => !ids.includes(id));
-	await photos.remove(lost.map(({ id }) => id));
-	return lost.map(({ path }) => path);
 }

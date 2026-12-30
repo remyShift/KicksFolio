@@ -8,7 +8,11 @@ import type { Files } from '../../../kernel/files';
 import { readPublicProfile } from '../../account/infra/rows';
 import { profiles } from '../../account/infra/schema';
 import { products } from '../../catalog/infra/schema';
-import { collectionItems, itemPhotos } from '../../collection/infra/schema';
+import {
+	collectionItems,
+	itemPhotos,
+	sneakerItemDetails,
+} from '../../collection/infra/schema';
 import type { Collectors } from '../domain/collectors';
 import { follows } from './schema';
 
@@ -120,6 +124,11 @@ export function createDrizzleCollectors({
 							.as('total'),
 					})
 					.from(collectionItems)
+					// Nobody but their owner knows that they have clothes.
+					.innerJoin(
+						sneakerItemDetails,
+						eq(sneakerItemDetails.itemId, collectionItems.id)
+					)
 					.innerJoin(
 						follows,
 						eq(follows.followedId, collectionItems.ownerId)

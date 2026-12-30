@@ -44,6 +44,10 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 A reference described by hand has no picture. When someone wishes one, `completeReference` asks the source for it by its SKU, or else by its name, once for each reference. A name only counts when a single result has the same brand, model and gender: everyone sees the picture.
 
+## Clothes
+
+`/v1/clothes` lists, adds and changes the clothes of the account, and `DELETE /v1/items/:itemId` removes one, like a sneaker. A photo, a type and a colour are enough. Nobody else sees them, not even their number ([ADR 0024](../docs/adr/0024-a-garment-is-an-item-without-a-reference-that-only-its-owner-sees.md)).
+
 ## Pictures
 
 `src/files/files.ts` keeps them in Vercel Blob when `BLOB_STORE_ID` is set, or in `FILES_FOLDER` to work locally. `FILES_URL` is their public address. The database only holds their path.

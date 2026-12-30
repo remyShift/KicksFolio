@@ -13,6 +13,11 @@ import {
 	uuid,
 } from 'drizzle-orm/pg-core';
 
+import type {
+	GarmentColor,
+	GarmentType,
+} from '@/modules/collection/domain/garment';
+
 import { users } from '../../account/infra/schema';
 import { products } from '../../catalog/infra/schema';
 
@@ -24,13 +29,12 @@ export const collectionItems = pgTable(
 		ownerId: uuid()
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
-		productId: uuid()
-			.notNull()
-			.references(() => products.id),
+		/** Null for a garment, which has no model in the catalogue. */
+		productId: uuid().references(() => products.id),
 		/** When its owner corrects the name of the product, which everyone shares. */
 		modelName: text(),
-		condition: integer().notNull(),
-		status: text({ enum: ['rocking', 'selling', 'stocking'] }).notNull(),
+		condition: integer(),
+		status: text({ enum: ['rocking', 'selling', 'stocking'] }),
 		/** In dollars, like the estimated value. Null when unknown, 0 for a gift. */
 		pricePaid: numeric({ precision: 10, scale: 2, mode: 'number' }),
 		estimatedValue: numeric({ precision: 10, scale: 2, mode: 'number' }),
@@ -48,6 +52,11 @@ export const collectionItems = pgTable(
 		check(
 			'collection_items_status_known',
 			sql`${table.status} in ('rocking', 'selling', 'stocking')`
+		),
+		// They may be missing from a garment only.
+		check(
+			'collection_items_sneaker_complete',
+			sql`${table.productId} is null or (${table.condition} is not null and ${table.status} is not null)`
 		),
 		check(
 			'collection_items_amounts_positive',
@@ -75,6 +84,18 @@ export const sneakerItemDetails = pgTable(
 		),
 	]
 );
+
+/** What only a garment has. */
+export const clothingItemDetails = pgTable('clothing_item_details', {
+	itemId: uuid()
+		.primaryKey()
+		.references(() => collectionItems.id, { onDelete: 'cascade' }),
+	type: text().$type<GarmentType>().notNull(),
+	color: text().$type<GarmentColor>().notNull(),
+	name: text(),
+	size: text(),
+	hasTags: boolean().notNull(),
+});
 
 /** A photo is sent first, then given to an item. Until then it has no item and no position. */
 export const itemPhotos = pgTable(

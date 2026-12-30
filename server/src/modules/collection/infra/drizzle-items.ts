@@ -57,8 +57,9 @@ export function createDrizzleItems({
 			id: item.id,
 			ownerId: item.ownerId,
 			addedAt: item.addedAt.toISOString(),
-			condition: item.condition,
-			status: item.status,
+			// The database refuses a sneaker without them.
+			condition: item.condition!,
+			status: item.status!,
 			photos: (photosByItem.get(item.id) ?? []).map(({ id, path }) => ({
 				id,
 				url: files.urlOf(path),
@@ -97,6 +98,10 @@ export function createDrizzleItems({
 			const [mine] = await database
 				.select({ id: collectionItems.id })
 				.from(collectionItems)
+				.innerJoin(
+					sneakerItemDetails,
+					eq(sneakerItemDetails.itemId, collectionItems.id)
+				)
 				.where(isItem(ownerId, itemId))
 				.for('update');
 			if (!mine) throw new BusinessError('not_found', 'No such item.');
