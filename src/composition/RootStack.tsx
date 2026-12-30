@@ -9,6 +9,7 @@ type RootStackProps = Pick<ReturnType<typeof useMyAccount>, 'status'>;
 export function RootStack({ status }: RootStackProps) {
 	const isSignedIn = status === 'signedIn';
 	const isUnfinished = status === 'unfinished';
+	// On iOS, a screen without one follows the theme of the phone.
 	const statusBarStyle = useIsDark() ? 'light' : 'dark';
 
 	return (

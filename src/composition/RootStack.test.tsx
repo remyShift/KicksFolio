@@ -9,7 +9,6 @@ import { act, screen } from '@testing-library/react-native';
 import { colorScheme } from 'nativewind';
 import { create } from 'zustand';
 
-import appJson from '../../app.json';
 import { RootStack } from './RootStack';
 
 type Status = Parameters<typeof RootStack>[0]['status'];
@@ -81,7 +80,6 @@ describe('RootStack', () => {
 		})
 	);
 
-	// The screens draw the status bar since the SDK of iOS 27, if the app lets them.
 	it('writes the status bar in the color that shows on the theme', async () => {
 		await open('/welcome');
 		expect(statusBarStyles()).toContain('dark');
@@ -90,9 +88,6 @@ describe('RootStack', () => {
 
 		expect(statusBarStyles()).toContain('light');
 		expect(statusBarStyles()).not.toContain('dark');
-		expect(
-			appJson.expo.ios.infoPlist.UIViewControllerBasedStatusBarAppearance
-		).toBe(true);
 	});
 
 	it('goes to the app once signed in from the welcome screen', async () => {

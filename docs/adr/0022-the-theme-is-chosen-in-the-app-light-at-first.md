@@ -10,4 +10,4 @@ The app followed the theme of the phone, and nothing in it could change that. It
 ## Consequences
 
 - `app.json` keeps `userInterfaceStyle` on `automatic`: the native side has to allow both for the choice to apply.
-- The app and the phone can now be in two different themes, so the app colors the status bar itself. An app built with the SDK of iOS 27 can only do it from its screens: `app.json` sets `UIViewControllerBasedStatusBarAppearance`, and `RootStack` gives the color.
+- The app and the phone can now be in two different themes. On iOS, the screens of the navigator color the status bar, over what `StatusBar` asks, and they followed the phone: `RootStack` gives them the color of the theme of the app.
