@@ -48,6 +48,15 @@ A reference described by hand has no picture. When someone wishes one, `complete
 
 `/v1/clothes` lists, adds and changes the clothes of the account, and `DELETE /v1/items/:itemId` removes one, like a sneaker. A photo, a type and a colour are enough. Nobody else sees them, not even their number ([ADR 0024](../docs/adr/0024-a-garment-is-an-item-without-a-reference-that-only-its-owner-sees.md)).
 
+`GET /v1/brands?search=` gives the brands to choose from. A garment can also have none, or one that the list misses, which stays to verify ([ADR 0025](../docs/adr/0025-a-brand-that-the-catalogue-does-not-know-stays-on-its-garment.md)). To see them:
+
+```sql
+select unverified_brand, count(*) from clothing_item_details
+where unverified_brand is not null group by 1 order by 2 desc;
+```
+
+A brand is added by a migration, which also gives its id to the garments that name it and empties their `unverified_brand`.
+
 ## Pictures
 
 `src/files/files.ts` keeps them in Vercel Blob when `BLOB_STORE_ID` is set, or in `FILES_FOLDER` to work locally. `FILES_URL` is their public address. The database only holds their path.

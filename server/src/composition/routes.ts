@@ -12,9 +12,11 @@ import { createDrizzleProfiles } from '../modules/account/infra/drizzle-profiles
 import {
 	completeReference,
 	dailyQuota,
+	searchBrandsRoute,
 	searchReferenceRoute,
 	type SneakerSource,
 } from '../modules/catalog';
+import { createDrizzleBrands } from '../modules/catalog/infra/drizzle-brands';
 import { createDrizzleReferences } from '../modules/catalog/infra/drizzle-references';
 import {
 	addWishRoute,
@@ -104,6 +106,7 @@ export function createRoutes(dependencies: {
 		...changePictureRoutes({ profiles, files }),
 		checkUsernameRoute(profiles),
 		searchReferenceRoute(catalog),
+		searchBrandsRoute(createDrizzleBrands(database)),
 		listItemsRoute(items),
 		...saveItemRoutes({
 			// The item, its photos and its new reference: one transaction.
@@ -137,6 +140,7 @@ export function createRoutes(dependencies: {
 					})
 				),
 			files,
+			brands: createDrizzleBrands(database),
 		}),
 		removeItemRoute({ items, files }),
 		receivePhotoRoute({ photos: createDrizzlePhotos(database), files }),

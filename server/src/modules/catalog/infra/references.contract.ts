@@ -86,7 +86,7 @@ export function itBehavesLikeReferences(create: () => Promise<References>) {
 		const references = await create();
 
 		await expect(
-			references.describe({ ...DESCRIBED, brandId: 99 }, null)
+			references.describe({ ...DESCRIBED, brandId: 0 }, null)
 		).rejects.toMatchObject({ reason: 'invalid' });
 	});
 

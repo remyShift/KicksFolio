@@ -5,6 +5,8 @@ const TEE: GarmentToSave = {
 	type: 'top',
 	color: 'white',
 	name: null,
+	brand: null,
+	isUnbranded: false,
 	size: null,
 	hasTags: false,
 	condition: null,
@@ -21,6 +23,7 @@ it('deletes the photo that a garment lost, once the change is kept', async () =>
 	}
 	const events: string[] = [];
 	const save = saveGarment({
+		brands: { list: async () => [] },
 		together: async (work) => {
 			const result = await work({ clothes, photos });
 			events.push('kept');

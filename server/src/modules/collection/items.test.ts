@@ -135,7 +135,7 @@ describe('my items', () => {
 		],
 		[
 			'an unknown brand',
-			{ details: { reference: { ...NEW_MODEL, brand: { id: 99 } } } },
+			{ details: { reference: { ...NEW_MODEL, brand: { id: 0 } } } },
 		],
 	])('refuse %s', async (_, change) => {
 		expect((await post('/v1/items', anItem(change))).status).toBe(400);
