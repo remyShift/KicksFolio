@@ -17,6 +17,13 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 - Comment only what the code cannot say: why (a constraint, a workaround, an invariant), or a rule the reader would not guess. No comment that restates a name or a signature, no narration of what the JSX draws. Most functions need none.
 - When a lint rule blocks a change, say so in your answer and leave the call to the owner. A `biome-ignore` ends with its reason.
 
+## Design skills
+
+- `.claude/skills/` has four skills for the screens: `frontend-design` for the visual direction, `mobile-taste` for a new screen, `expo-animation` for anything that moves, `expo-design-system` for tokens and shared components. Read [.claude/skills/README.md](.claude/skills/README.md) before updating one.
+- They are written for any app. This file, ARCHITECTURE.md, the ADRs and the visual direction chosen for KicksFolio win over them, even when a skill calls something forbidden: the orange stays, and a custom navigation bar is allowed.
+- Colors and fonts stay in `src/ui/theme/tokens.ts`: no second theme, no `MOBILE-DESIGN.md`. Shared components stay in `src/ui/`.
+- For motion, `expo-animation` wins over `mobile-taste`: `scheduleOnRN` instead of `runOnJS`, `.get()` and `.set()` instead of `.value`.
+
 ## Working
 
 - Done means `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run knip` and `npm test` all pass. CI runs the same five, then bundles the app with `npx expo export`. knip needs `npm install` in `server/` too. A change in `server/` also passes `npm run typecheck`, `npm test` and `npm run build` there, whose tests run with Vitest. `npm run format` applies Prettier.
