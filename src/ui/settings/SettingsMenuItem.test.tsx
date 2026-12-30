@@ -1,6 +1,10 @@
 import { StyleSheet } from 'react-native';
 
-import { render, screen } from '@testing-library/react-native';
+import {
+	isHiddenFromAccessibility,
+	render,
+	screen,
+} from '@testing-library/react-native';
 
 import { palettes } from '../theme/tokens';
 import Toggle from '../Toggle';
@@ -14,18 +18,24 @@ const iconColors = () =>
 		.root!.queryAll(({ props }) => props.allowFontScaling === false)
 		.map(({ props }) => StyleSheet.flatten(props.style).color);
 
+type Element = NonNullable<typeof screen.root>;
+
+/** On iOS, every text is accessible unless it says otherwise. */
+const isAccessible = ({ type, props }: Element) =>
+	props.accessible ?? type === 'Text';
+
+const isInsideAnother = ({ parent }: Element): boolean =>
+	parent !== null && (isAccessible(parent) || isInsideAnother(parent));
+
 /**
- * What a screen reader stops on: an accessible element hides the ones inside it,
- * which `getByRole` does not know.
+ * What VoiceOver stops on: an accessible element hides the ones inside it, which
+ * `getByRole` does not know.
  */
 const stops = () =>
 	screen
-		.root!.parent!.queryAll(({ props }) => props.accessible === true)
-		.filter(({ parent }) => {
-			for (let above = parent; above; above = above.parent)
-				if (above.props.accessible === true) return false;
-			return true;
-		})
+		.root!.parent!.queryAll(isAccessible)
+		.filter((element) => !isInsideAnother(element))
+		.filter((element) => !isHiddenFromAccessibility(element))
 		.map(({ props }) => props.accessibilityLabel ?? props.testID);
 
 describe('SettingsMenuItem', () => {
@@ -53,7 +63,7 @@ describe('SettingsMenuItem', () => {
 		expect(iconColors()).toEqual([light['danger-ink'], light.ink]);
 	});
 
-	it('lets a screen reader reach the switch of a row', async () => {
+	it('is the switch alone for a screen reader when a row has one', async () => {
 		await render(
 			<SettingsMenuItem
 				icon="size"

@@ -29,6 +29,10 @@ export default function SettingsMenuItem({
 	const colors = useColors();
 	const iconTone = tone === 'ink' ? 'ink-muted' : tone;
 
+	// An accessible row would hide the switch inside it from a screen reader. The
+	// switch says the same name as the row, so it is the only stop.
+	const isNamedByItsRight = rightElement !== undefined;
+
 	const ending = isLoading ? (
 		<ActivityIndicator size="small" color={colors[iconTone]} />
 	) : (
@@ -41,11 +45,16 @@ export default function SettingsMenuItem({
 			onPress={onPress}
 			testID={`drawer-button-${testID}`}
 			disabled={!onPress || isLoading}
-			// An accessible row hides from a screen reader the switch inside it.
-			accessible={!rightElement}
+			accessible={!isNamedByItsRight}
 		>
 			<View className="flex-row justify-between items-center">
-				<View className="flex-row items-center gap-4">
+				<View
+					className="flex-row items-center gap-4"
+					accessibilityElementsHidden={isNamedByItsRight}
+					importantForAccessibility={
+						isNamedByItsRight ? 'no-hide-descendants' : 'auto'
+					}
+				>
 					<Icon name={icon} tone={iconTone} />
 					<AppText variant="label" tone={tone}>
 						{label}
