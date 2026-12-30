@@ -31,13 +31,13 @@ const itemSchema = z.object({
 	status: z.enum(ITEM_STATUSES),
 	pricePaid: amount,
 	estimatedValue: amount,
-	/** An app from before the notes sends none. */
+	/** Missing from an app that does not know the notes, which must not erase one. */
 	note: z
 		.string()
 		.trim()
 		.max(MAX_NOTE_LENGTH)
 		.nullish()
-		.transform((note) => note || null),
+		.transform((note) => (note === undefined ? note : note || null)),
 	/** The ids of photos already sent, in order. */
 	photos: z
 		.array(z.uuid())

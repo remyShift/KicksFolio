@@ -142,11 +142,13 @@ describe('my items', () => {
 		expect(await list()).toEqual([]);
 	});
 
-	it.each([
-		['is empty', { note: '  ' }],
-		['is not sent, by an app from before the notes', { note: undefined }],
-	])('have no note when it %s', async (_, change) => {
-		expect((await add(anItem(change))).note).toBeNull();
+	it('lose their note when it is emptied, not when an app from before the notes leaves it out', async () => {
+		const { id } = await add(anItem());
+		const noteAfter = async (change: { note?: string }) =>
+			(await (await put(id, anItem(change))).json()).note;
+
+		expect(await noteAfter({ note: undefined })).toBe('Found in Seoul');
+		expect(await noteAfter({ note: '  ' })).toBeNull();
 	});
 
 	it('cannot be changed by someone else, who creates nothing either', async () => {

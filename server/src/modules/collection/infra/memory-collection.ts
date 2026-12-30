@@ -47,14 +47,16 @@ export function createMemoryCollection({
 				throw new BusinessError('not_found', 'No such item.');
 			}
 		},
-		async save(ownerId, itemId, { details, ...piece }) {
+		async save(ownerId, itemId, { details, note, ...piece }) {
 			const { referenceId, modelName, ...sneaker } = details;
 			const reference = findReference(referenceId);
 			if (!reference) {
 				throw new BusinessError('invalid', 'Unknown reference.');
 			}
+			const previous = findMine(ownerId, itemId);
 			const saved = {
 				...piece,
+				note: note === undefined ? (previous?.note ?? null) : note,
 				details: {
 					...sneaker,
 					reference: {
@@ -63,7 +65,7 @@ export function createMemoryCollection({
 					},
 				},
 			};
-			if (findMine(ownerId, itemId)) {
+			if (previous) {
 				all = all.map((item) =>
 					item.id === itemId ? { ...item, ...saved } : item
 				);

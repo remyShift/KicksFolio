@@ -106,6 +106,18 @@ export function itBehavesLikeItems(
 		]);
 	});
 
+	it('leaves the note as it is when nobody says anything of it', async () => {
+		const { items, ada, addItem } = await start();
+		const { note, ...silent } = PIECE;
+		const id = await addItem(ada);
+		const neverNoted = await addItem(ada, silent);
+
+		await items.save(ada, id, silent);
+
+		expect((await items.find(ada, id))!.note).toBe(note);
+		expect((await items.find(ada, neverNoted))!.note).toBeNull();
+	});
+
 	it('shows the name that the owner gives to the model', async () => {
 		const { items, ada, addItem } = await start();
 		const named = (modelName?: string) => ({
