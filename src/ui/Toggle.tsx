@@ -5,21 +5,30 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AppText } from './AppText';
+import { Icon, type IconName } from './Icon';
+
+type Choice = { icon: IconName; name: string };
 
 interface ToggleProps<T extends string> {
+	/** What it changes, for a screen reader. */
+	label: string;
 	leftValue: T;
 	rightValue: T;
 	currentValue: NoInfer<T>;
 	onToggle: (newValue: NoInfer<T>) => void;
+	/** An icon shown instead of each value, and the name read for it. */
+	choices?: Record<T, Choice>;
 	testID?: string;
 	px?: number;
 }
 
 export default function Toggle<T extends string>({
+	label,
 	leftValue,
 	rightValue,
 	currentValue,
 	onToggle,
+	choices,
 	testID,
 	px = 4,
 }: ToggleProps<T>) {
@@ -48,30 +57,47 @@ export default function Toggle<T extends string>({
 	return (
 		<View className="flex-row items-center" testID={testID}>
 			<Pressable
-				className={`w-24 h-8 rounded-full bg-fill relative flex-row items-center justify-between ${px ? `px-${px}` : 'px-4'}`}
+				className={`w-24 h-8 rounded-full bg-fill relative flex-row items-center justify-between ${choices ? 'px-[3px]' : `px-${px}`}`}
 				onPress={handlePress}
 				accessibilityRole="button"
-				accessibilityValue={{ text: currentValue }}
+				accessibilityLabel={label}
+				accessibilityValue={{
+					text: choices?.[currentValue].name ?? currentValue,
+				}}
 			>
-				<AppText
-					variant="label-tiny"
-					tone={isLeftSelected ? 'on-primary' : 'ink-soft'}
-					className="z-10"
-				>
-					{leftValue.toUpperCase()}
-				</AppText>
-				<AppText
-					variant="label-tiny"
-					tone={isLeftSelected ? 'ink-soft' : 'on-primary'}
-					className="z-10"
-				>
-					{rightValue.toUpperCase()}
-				</AppText>
+				<ToggleSide
+					value={leftValue}
+					icon={choices?.[leftValue].icon}
+					isSelected={isLeftSelected}
+				/>
+				<ToggleSide
+					value={rightValue}
+					icon={choices?.[rightValue].icon}
+					isSelected={!isLeftSelected}
+				/>
 				<Animated.View
 					className="w-10 h-7 rounded-full bg-primary absolute top-0.5"
 					style={animatedStyle}
 				/>
 			</Pressable>
 		</View>
+	);
+}
+
+type ToggleSideProps = { value: string; icon?: IconName; isSelected: boolean };
+
+function ToggleSide({ value, icon, isSelected }: ToggleSideProps) {
+	const tone = isSelected ? 'on-primary' : 'ink-soft';
+	if (icon) {
+		return (
+			<View className="z-10 w-10 items-center">
+				<Icon name={icon} size={16} tone={tone} />
+			</View>
+		);
+	}
+	return (
+		<AppText variant="label-tiny" tone={tone} className="z-10">
+			{value.toUpperCase()}
+		</AppText>
 	);
 }

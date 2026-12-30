@@ -5,7 +5,8 @@ import { Text } from 'react-native';
 import { type Href, router, Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
-import { act } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
+import { colorScheme } from 'nativewind';
 import { create } from 'zustand';
 
 import { RootStack } from './RootStack';
@@ -63,7 +64,14 @@ const signIn = async () => {
 	await setStatus('signedIn');
 };
 
+const statusBarStyles = () =>
+	screen
+		.root!.queryAll(({ props }) => props.statusBarStyle !== undefined)
+		.map(({ props }) => props.statusBarStyle);
+
 describe('RootStack', () => {
+	afterEach(() => act(() => colorScheme.set('light')));
+
 	beforeEach(() =>
 		useStatus.setState({
 			isStarting: false,
@@ -71,6 +79,16 @@ describe('RootStack', () => {
 			touched: null,
 		})
 	);
+
+	it('writes the status bar in the color that shows on the theme', async () => {
+		await open('/welcome');
+		expect(statusBarStyles()).toContain('dark');
+
+		await act(() => colorScheme.set('dark'));
+
+		expect(statusBarStyles()).toContain('light');
+		expect(statusBarStyles()).not.toContain('dark');
+	});
 
 	it('goes to the app once signed in from the welcome screen', async () => {
 		const app = await open('/welcome');

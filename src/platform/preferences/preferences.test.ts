@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { colorScheme } from 'nativewind';
+
 import i18n from '@/locales/i18n';
 
 import { loadPreferences, setPreference, usePreferences } from './preferences';
@@ -7,6 +9,7 @@ import { loadPreferences, setPreference, usePreferences } from './preferences';
 describe('preferences', () => {
 	afterEach(async () => {
 		await i18n.changeLanguage('en');
+		colorScheme.set('light');
 	});
 
 	it.each([
@@ -17,6 +20,7 @@ describe('preferences', () => {
 				sizeUnit: 'EU',
 				currency: 'EUR',
 				displayMode: 'cards',
+				theme: 'light',
 			},
 		],
 		[
@@ -26,6 +30,7 @@ describe('preferences', () => {
 				sizeUnit: 'US',
 				currency: 'USD',
 				displayMode: 'cards',
+				theme: 'light',
 			},
 		],
 		[
@@ -35,6 +40,7 @@ describe('preferences', () => {
 				sizeUnit: 'US',
 				currency: 'USD',
 				displayMode: 'cards',
+				theme: 'light',
 			},
 		],
 	])(
@@ -64,6 +70,7 @@ describe('preferences', () => {
 			sizeUnit: 'US',
 			currency: 'USD',
 			displayMode: 'cards',
+			theme: 'light',
 		});
 	});
 
@@ -79,6 +86,7 @@ describe('preferences', () => {
 			sizeUnit: 'US',
 			currency: 'USD',
 			displayMode: 'cards',
+			theme: 'light',
 		});
 	});
 
@@ -100,6 +108,7 @@ describe('preferences', () => {
 			sizeUnit: 'EU',
 			currency: 'EUR',
 			displayMode: 'cards',
+			theme: 'light',
 		});
 	});
 
@@ -110,6 +119,26 @@ describe('preferences', () => {
 		await loadPreferences('fr');
 
 		expect(usePreferences.getState().displayMode).toBe('list');
+	});
+
+	it('starts in light, even on a phone in dark', async () => {
+		colorScheme.set('dark');
+
+		await loadPreferences('fr');
+
+		expect(colorScheme.get()).toBe('light');
+	});
+
+	it('shows the chosen theme at once, and again at the next start', async () => {
+		await setPreference('theme', 'dark');
+		expect(colorScheme.get()).toBe('dark');
+
+		usePreferences.setState({ theme: 'light' });
+		colorScheme.set('light');
+		await loadPreferences('fr');
+
+		expect(usePreferences.getState().theme).toBe('dark');
+		expect(colorScheme.get()).toBe('dark');
 	});
 
 	it('ignores a stored value that does not exist', async () => {
@@ -149,6 +178,7 @@ describe('preferences', () => {
 			sizeUnit: 'US',
 			currency: 'EUR',
 			displayMode: 'cards',
+			theme: 'light',
 		});
 	});
 });

@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import type { useMyAccount } from '@/modules/account';
+import { useIsDark } from '@/ui/theme/use-colors';
 
 type RootStackProps = Pick<ReturnType<typeof useMyAccount>, 'status'>;
 
@@ -8,9 +9,11 @@ type RootStackProps = Pick<ReturnType<typeof useMyAccount>, 'status'>;
 export function RootStack({ status }: RootStackProps) {
 	const isSignedIn = status === 'signedIn';
 	const isUnfinished = status === 'unfinished';
+	// On iOS, a screen without one follows the theme of the phone.
+	const statusBarStyle = useIsDark() ? 'light' : 'dark';
 
 	return (
-		<Stack screenOptions={{ headerShown: false }}>
+		<Stack screenOptions={{ headerShown: false, statusBarStyle }}>
 			{/* While the account loads after a sign in too, to stay on its screen. */}
 			<Stack.Protected guard={!isSignedIn && !isUnfinished}>
 				<Stack.Screen name="(auth)" />

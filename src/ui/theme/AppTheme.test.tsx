@@ -11,9 +11,18 @@ import { palettes } from './tokens';
 // The setup file replaces it.
 jest.unmock('expo-router');
 
+jest.mock('expo-navigation-bar', () => ({
+	NavigationBar: 'AndroidNavigationBar',
+}));
+
 afterEach(() => act(() => colorScheme.set('light')));
 
 const TextColor = () => <Text>{String(useTheme().colors.text)}</Text>;
+
+const navigationBarStyles = () =>
+	screen
+		.root!.parent!.queryAll(({ type }) => type === 'AndroidNavigationBar')
+		.map(({ props }) => props.style);
 
 describe('AppTheme', () => {
 	it.each([
@@ -37,4 +46,17 @@ describe('AppTheme', () => {
 			);
 		}
 	);
+
+	it('draws the Android navigation buttons in the color that shows on the theme', async () => {
+		await render(
+			<AppTheme>
+				<TextColor />
+			</AppTheme>
+		);
+		expect(navigationBarStyles()).toEqual(['dark']);
+
+		await act(() => colorScheme.set('dark'));
+
+		expect(navigationBarStyles()).toEqual(['light']);
+	});
 });

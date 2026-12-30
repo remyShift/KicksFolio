@@ -27,7 +27,7 @@ type AppSettingsProps = {
 
 export default function AppSettings({ username }: AppSettingsProps) {
 	const { t, i18n } = useTranslation();
-	const { language, sizeUnit, currency } = usePreferences();
+	const { language, sizeUnit, currency, theme } = usePreferences();
 	const [isReportingBug, setIsReportingBug] = useState(false);
 
 	const change =
@@ -74,6 +74,7 @@ export default function AppSettings({ username }: AppSettingsProps) {
 				label={t('settings.titles.language')}
 				rightElement={
 					<Toggle
+						label={t('settings.titles.language')}
 						leftValue="en"
 						rightValue="fr"
 						currentValue={language}
@@ -85,10 +86,37 @@ export default function AppSettings({ username }: AppSettingsProps) {
 			/>
 			<Spacer />
 			<SettingsMenuItem
+				icon="theme"
+				label={t('settings.titles.theme')}
+				rightElement={
+					<Toggle
+						label={t('settings.titles.theme')}
+						leftValue="light"
+						rightValue="dark"
+						choices={{
+							light: {
+								icon: 'light-theme',
+								name: t('settings.theme.light'),
+							},
+							dark: {
+								icon: 'dark-theme',
+								name: t('settings.theme.dark'),
+							},
+						}}
+						currentValue={theme}
+						onToggle={change('theme')}
+						testID="theme-toggle"
+					/>
+				}
+				testID="theme"
+			/>
+			<Spacer />
+			<SettingsMenuItem
 				icon="size"
 				label={t('settings.titles.sizeUnit')}
 				rightElement={
 					<Toggle
+						label={t('settings.titles.sizeUnit')}
 						leftValue="US"
 						rightValue="EU"
 						currentValue={sizeUnit}
@@ -104,6 +132,7 @@ export default function AppSettings({ username }: AppSettingsProps) {
 				label={t('settings.titles.currency')}
 				rightElement={
 					<Toggle
+						label={t('settings.titles.currency')}
 						leftValue="USD"
 						rightValue="EUR"
 						currentValue={currency}

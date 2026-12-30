@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { colorScheme } from 'nativewind';
 import { create } from 'zustand';
 
 import type { SizeUnit } from '@/kernel/shoe-size';
@@ -9,6 +10,7 @@ export type Language = 'en' | 'fr';
 export type Currency = 'USD' | 'EUR';
 
 export type DisplayMode = 'cards' | 'list';
+export type Theme = 'light' | 'dark';
 
 export type Preferences = {
 	language: Language;
@@ -16,6 +18,8 @@ export type Preferences = {
 	currency: Currency;
 	/** How my collection, my wishlist and other collections are shown. */
 	displayMode: DisplayMode;
+	/** The one of the phone is ignored. */
+	theme: Theme;
 };
 type Name = keyof Preferences;
 
@@ -24,6 +28,7 @@ const CHOICES: { [N in Name]: readonly Preferences[N][] } = {
 	sizeUnit: ['US', 'EU'],
 	currency: ['USD', 'EUR'],
 	displayMode: ['cards', 'list'],
+	theme: ['light', 'dark'],
 };
 
 const STORAGE_KEYS: Record<Name, string> = {
@@ -31,6 +36,7 @@ const STORAGE_KEYS: Record<Name, string> = {
 	sizeUnit: 'app_size_unit',
 	currency: 'app_currency',
 	displayMode: 'app_display_mode',
+	theme: 'app_theme',
 };
 
 /** How this device shows things. The backend knows nothing of it. */
@@ -39,6 +45,7 @@ export const usePreferences = create<Preferences>(() => ({
 	sizeUnit: 'US',
 	currency: 'USD',
 	displayMode: 'cards',
+	theme: 'light',
 }));
 
 /**
@@ -57,11 +64,20 @@ export async function loadPreferences(deviceLanguage: string) {
 		readOrStore('currency', isFrench ? 'EUR' : 'USD'),
 	]);
 
-	const displayMode =
-		(await read('displayMode').catch(() => null)) ?? 'cards';
+	const [displayMode, theme] = await Promise.all([
+		readOr('displayMode', 'cards'),
+		readOr('theme', 'light'),
+	]);
 
 	await i18n.changeLanguage(language);
-	usePreferences.setState({ language, sizeUnit, currency, displayMode });
+	colorScheme.set(theme);
+	usePreferences.setState({
+		language,
+		sizeUnit,
+		currency,
+		displayMode,
+		theme,
+	});
 }
 
 export async function setPreference<N extends Name>(
@@ -69,8 +85,13 @@ export async function setPreference<N extends Name>(
 	value: Preferences[N]
 ) {
 	if (name === 'language') await i18n.changeLanguage(value);
+	if (name === 'theme') colorScheme.set(value as Theme);
 	usePreferences.setState({ [name]: value });
 	await store(name, value);
+}
+
+async function readOr<N extends Name>(name: N, fallback: Preferences[N]) {
+	return (await read(name).catch(() => null)) ?? fallback;
 }
 
 /** Kept once decided, so that a new language does not change them. */
