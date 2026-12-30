@@ -20,7 +20,8 @@
       ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "UIApplicationSupportsIndirectInputEvents": true
+        "UIApplicationSupportsIndirectInputEvents": true,
+        "UIViewControllerBasedStatusBarAppearance": true
       }
     },
     "android": {

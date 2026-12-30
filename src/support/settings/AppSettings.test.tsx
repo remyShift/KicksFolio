@@ -78,15 +78,24 @@ describe('AppSettings', () => {
 			within(screen.getByTestId('theme-toggle')).getByRole('button');
 
 		await fireEvent.press(button());
-		expect(button()).toHaveAccessibilityValue({ text: 'dark' });
+		expect(button()).toHaveAccessibilityValue({ text: 'Dark' });
 		expect(colorScheme.get()).toBe('dark');
 		expect(showToast).toHaveBeenLastCalledWith(
 			expect.objectContaining({ text1: 'Theme changed.' })
 		);
 
 		await fireEvent.press(button());
-		expect(button()).toHaveAccessibilityValue({ text: 'light' });
+		expect(button()).toHaveAccessibilityValue({ text: 'Light' });
 		expect(colorScheme.get()).toBe('light');
+	});
+
+	it('names the theme switch and its value in the language of the app', async () => {
+		await i18n.changeLanguage('fr');
+		await render(<AppSettings />);
+
+		expect(
+			screen.getByRole('button', { name: 'Thème' })
+		).toHaveAccessibilityValue({ text: 'Clair' });
 	});
 
 	it('confirms a new language in that language', async () => {

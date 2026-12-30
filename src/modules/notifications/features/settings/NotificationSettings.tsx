@@ -86,6 +86,7 @@ export function NotificationSettings() {
 					label={t(label)}
 					rightElement={
 						<Toggle
+							label={t(label)}
 							leftValue="OFF"
 							rightValue="ON"
 							currentValue={

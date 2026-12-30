@@ -74,6 +74,7 @@ export default function AppSettings({ username }: AppSettingsProps) {
 				label={t('settings.titles.language')}
 				rightElement={
 					<Toggle
+						label={t('settings.titles.language')}
 						leftValue="en"
 						rightValue="fr"
 						currentValue={language}
@@ -89,9 +90,19 @@ export default function AppSettings({ username }: AppSettingsProps) {
 				label={t('settings.titles.theme')}
 				rightElement={
 					<Toggle
+						label={t('settings.titles.theme')}
 						leftValue="light"
 						rightValue="dark"
-						icons={{ light: 'light-theme', dark: 'dark-theme' }}
+						choices={{
+							light: {
+								icon: 'light-theme',
+								name: t('settings.theme.light'),
+							},
+							dark: {
+								icon: 'dark-theme',
+								name: t('settings.theme.dark'),
+							},
+						}}
 						currentValue={theme}
 						onToggle={change('theme')}
 						testID="theme-toggle"
@@ -105,6 +116,7 @@ export default function AppSettings({ username }: AppSettingsProps) {
 				label={t('settings.titles.sizeUnit')}
 				rightElement={
 					<Toggle
+						label={t('settings.titles.sizeUnit')}
 						leftValue="US"
 						rightValue="EU"
 						currentValue={sizeUnit}
@@ -120,6 +132,7 @@ export default function AppSettings({ username }: AppSettingsProps) {
 				label={t('settings.titles.currency')}
 				rightElement={
 					<Toggle
+						label={t('settings.titles.currency')}
 						leftValue="USD"
 						rightValue="EUR"
 						currentValue={currency}

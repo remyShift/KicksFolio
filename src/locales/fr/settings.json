@@ -57,6 +57,8 @@
 		"description": "La devise a été mise à jour avec succès."
 	},
 	"theme": {
+		"light": "Clair",
+		"dark": "Sombre",
 		"title": "Thème modifié.",
 		"description": "Le thème a été mis à jour avec succès."
 	},
