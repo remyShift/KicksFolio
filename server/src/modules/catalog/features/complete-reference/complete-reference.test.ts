@@ -29,6 +29,7 @@ function setUp(...known: Reference[]) {
 			barcodes: ['0123456789012'],
 		})),
 		byBarcode: vi.fn<SneakerSource['byBarcode']>(),
+		refreshPrice: vi.fn(async () => {}),
 		byName: vi.fn<SneakerSource['byName']>(async () => [BY_NAME]),
 	};
 	const maySearch = vi.fn(async (_accountId: string) => true);

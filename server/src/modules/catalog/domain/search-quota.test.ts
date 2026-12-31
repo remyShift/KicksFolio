@@ -1,23 +1,25 @@
 import { RUNNER } from '@/modules/catalog/domain/reference-search.fixtures';
 
+import type { CountWithin } from '../../../kernel/limit';
 import { createMemorySearchCount } from '../infra/memory-search-count';
 import {
 	DAILY_SEARCHES,
 	dailyQuota,
 	inBackground,
-	MONTHLY_SEARCHES,
-	oncePerDay,
-	WARNING_SEARCHES,
+	inEveryWay,
+	MONTHLY_CALLS,
 	type WarnOwner,
 	withinMonthlyQuota,
+	withoutRepeating,
 } from './search-quota';
-import { searchesUsedUp, type SneakerSource } from './sneaker-source';
+import { searchesUsedUp, type SneakerCalls } from './sneaker-source';
 
 const SOURCED = { ...RUNNER, barcodes: [] };
 
-const answering: SneakerSource = {
-	bySku: async () => SOURCED,
-	byBarcode: async () => SOURCED,
+const WANTED = [{ sku: 'TEST01-001' }];
+
+const answering: SneakerCalls = {
+	find: async (wanted) => wanted.map(() => SOURCED),
 	byName: async () => [RUNNER],
 };
 
@@ -29,39 +31,37 @@ beforeEach(() => {
 });
 
 describe('the monthly quota', () => {
-	it('counts every search, up to the limit', async () => {
+	it('counts every call up to the limit, whatever the number of sneakers', async () => {
 		const count = createMemorySearchCount([
-			{ daysAgo: 30, searches: MONTHLY_SEARCHES - 3 },
+			{ daysAgo: 30, searches: MONTHLY_CALLS - 2 },
 		]);
-		const source = withinMonthlyQuota(answering, count, warnOwner);
+		const calls = withinMonthlyQuota(answering, count, warnOwner);
 
-		expect(await source.bySku('TEST01-001')).toEqual(SOURCED);
-		expect(await source.byBarcode('0123456789012')).toEqual(SOURCED);
-		expect(await source.byName('Nike Test Runner 1')).toEqual([RUNNER]);
+		expect(
+			await calls.find([{ sku: 'TEST01-001' }, { sku: 'TEST01-002' }])
+		).toEqual([SOURCED, SOURCED]);
+		expect(await calls.byName('Nike Test Runner 1')).toEqual([RUNNER]);
 
 		const refused = { reason: 'searches_used_up' };
-		await expect(source.bySku('TEST01-001')).rejects.toMatchObject(refused);
-		await expect(source.byBarcode('0123456789012')).rejects.toMatchObject(
-			refused
-		);
-		await expect(source.byName('Nike Test Runner 1')).rejects.toMatchObject(
+		await expect(calls.find(WANTED)).rejects.toMatchObject(refused);
+		await expect(calls.byName('Nike Test Runner 1')).rejects.toMatchObject(
 			refused
 		);
 	});
 
-	it('forgets the searches of 31 days ago and more', async () => {
+	it('forgets the calls of 31 days ago and more', async () => {
 		const count = createMemorySearchCount([
-			{ daysAgo: 31, searches: MONTHLY_SEARCHES },
+			{ daysAgo: 31, searches: MONTHLY_CALLS },
 		]);
 
-		const source = withinMonthlyQuota(answering, count, warnOwner);
+		const calls = withinMonthlyQuota(answering, count, warnOwner);
 
-		expect(await source.bySku('TEST01-001')).toEqual(SOURCED);
+		expect(await calls.find(WANTED)).toEqual([SOURCED]);
 	});
 
 	it.each([
 		[
-			'not a search that the source refused, since it cost nothing',
+			'not a call that the source refused, since it cost nothing',
 			searchesUsedUp(),
 			0,
 		],
@@ -74,13 +74,13 @@ describe('the monthly quota', () => {
 		const count = createMemorySearchCount();
 		const failing = {
 			...answering,
-			bySku: async () => {
+			find: async () => {
 				throw error;
 			},
 		};
-		const source = withinMonthlyQuota(failing, count, warnOwner);
+		const calls = withinMonthlyQuota(failing, count, warnOwner);
 
-		await expect(source.bySku('TEST01-001')).rejects.toBe(error);
+		await expect(calls.find(WANTED)).rejects.toBe(error);
 
 		expect(await count.overLast(31)).toBe(expected);
 	});
@@ -94,71 +94,77 @@ describe('the owner', () => {
 			warnOwner
 		);
 
-	it('hears nothing while there are many searches left', async () => {
-		await after(WARNING_SEARCHES - 2).bySku('TEST01-001');
+	it('hears nothing before half of the calls are used', async () => {
+		await after(MONTHLY_CALLS / 2 - 2).find(WANTED);
 
 		expect(warnOwner).not.toHaveBeenCalled();
 	});
 
-	it('is warned before the end, and the search still answers', async () => {
-		expect(await after(WARNING_SEARCHES - 1).bySku('TEST01-001')).toEqual(
-			SOURCED
-		);
+	it.each([
+		[399, 50],
+		[598, 50],
+		[599, 75],
+		[639, 80],
+		[719, 90],
+		[759, 95],
+		[798, 95],
+	])(
+		'after %i calls, hears of %i percent at the next one, which still answers',
+		async (past, percent) => {
+			expect(await after(past).find(WANTED)).toEqual([SOURCED]);
 
-		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
-			level: 'running_low',
-			searches: WARNING_SEARCHES,
-		});
-	});
+			expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
+				level: 'running_low',
+				percent,
+				calls: past + 1,
+			});
+		}
+	);
 
 	it('knows when our limit stops the searches', async () => {
-		await expect(
-			after(MONTHLY_SEARCHES).bySku('TEST01-001')
-		).rejects.toThrow();
+		await expect(after(MONTHLY_CALLS).find(WANTED)).rejects.toThrow();
 
 		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
 			level: 'used_up',
-			searches: MONTHLY_SEARCHES,
+			calls: MONTHLY_CALLS,
 		});
 	});
 
 	it('knows when the source itself has no more, before our limit', async () => {
 		const source = {
 			...answering,
-			bySku: async () => {
+			find: async () => {
 				throw searchesUsedUp();
 			},
 		};
 
-		await expect(after(3, source).bySku('TEST01-001')).rejects.toThrow();
+		await expect(after(3, source).find(WANTED)).rejects.toThrow();
 
 		expect(warnOwner).toHaveBeenCalledExactlyOnceWith({
 			level: 'source_empty',
-			searches: 3,
+			calls: 3,
 		});
 	});
 
 	it('never makes a search fail', async () => {
 		warnOwner.mockRejectedValue(new Error('GitHub is down'));
 
-		expect(await after(WARNING_SEARCHES).bySku('TEST01-001')).toEqual(
-			SOURCED
-		);
+		expect(await after(MONTHLY_CALLS / 2).find(WANTED)).toEqual([SOURCED]);
 	});
 
 	it('is warned after the answer, which does not wait', async () => {
 		let end = () => {};
 		warnOwner.mockReturnValue(new Promise((resolve) => (end = resolve)));
 		const waitUntil = vi.fn<(work: Promise<unknown>) => void>();
-		const source = withinMonthlyQuota(
+		const calls = withinMonthlyQuota(
 			answering,
 			createMemorySearchCount([
-				{ daysAgo: 0, searches: WARNING_SEARCHES },
+				{ daysAgo: 0, searches: MONTHLY_CALLS / 2 },
 			]),
 			inBackground(warnOwner, waitUntil)
 		);
 
-		expect(await source.bySku('TEST01-001')).toEqual(SOURCED);
+		expect(await calls.find(WANTED)).toEqual([SOURCED]);
 
 		expect(waitUntil).toHaveBeenCalledOnce();
 		end();
@@ -172,31 +178,42 @@ describe('the owner', () => {
 		await inBackground(
 			warnOwner,
 			waitUntil
-		)({ level: 'running_low', searches: 480 });
+		)({ level: 'running_low', percent: 80, calls: 480 });
 
 		await expect(waitUntil.mock.calls[0]![0]).resolves.toBeUndefined();
 	});
 
-	it('is warned once a day of each level', async () => {
+	it('still gets the email when GitHub is down', async () => {
+		const email = vi.fn<WarnOwner>(async () => {});
+		warnOwner.mockRejectedValue(new Error('GitHub is down'));
+
+		await inEveryWay([warnOwner, email])({ level: 'used_up', calls: 800 });
+
+		expect(email).toHaveBeenCalledOnce();
+	});
+
+	it('hears of each percentage once in 31 days, and of a stop once a day', async () => {
 		const seen = new Set<string>();
-		const countWithin = vi.fn(async (key: string) => {
+		const countWithin = vi.fn<CountWithin>(async (key) => {
 			const isFirst = !seen.has(key);
 			seen.add(key);
 			return isFirst;
 		});
-		const warn = oncePerDay(warnOwner, countWithin);
+		const warn = withoutRepeating(warnOwner, countWithin);
 
-		await warn({ level: 'running_low', searches: 480 });
-		await warn({ level: 'running_low', searches: 481 });
-		await warn({ level: 'used_up', searches: 600 });
+		await warn({ level: 'running_low', percent: 50, calls: 400 });
+		await warn({ level: 'running_low', percent: 50, calls: 401 });
+		await warn({ level: 'running_low', percent: 75, calls: 600 });
+		await warn({ level: 'used_up', calls: 800 });
+		await warn({ level: 'used_up', calls: 800 });
 
-		expect(warnOwner.mock.calls.map(([{ searches }]) => searches)).toEqual([
-			480, 600,
+		expect(warnOwner.mock.calls.map(([{ calls }]) => calls)).toEqual([
+			400, 600, 800,
 		]);
-		expect(countWithin).toHaveBeenCalledWith(expect.any(String), {
-			calls: 1,
-			seconds: 86_400,
-		});
+		const days = countWithin.mock.calls.map(
+			([, { seconds }]) => seconds / 86_400
+		);
+		expect(days).toEqual([31, 31, 31, 1, 1]);
 	});
 });
 

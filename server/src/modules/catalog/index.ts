@@ -8,8 +8,9 @@ export {
 export {
 	dailyQuota,
 	inBackground,
-	oncePerDay,
+	inEveryWay,
 	withinMonthlyQuota,
+	withoutRepeating,
 } from './domain/search-quota';
 export type { SneakerSource } from './domain/sneaker-source';
 export {

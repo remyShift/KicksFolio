@@ -6,6 +6,8 @@ export function createRecordedSource(
 	sneakers: SourcedReference[]
 ): SneakerSource {
 	return {
+		// They never change.
+		refreshPrice: async () => {},
 		bySku: async (sku) =>
 			sneakers.find((sneaker) => sneaker.sku === sku) ?? null,
 		byBarcode: async (barcode) =>

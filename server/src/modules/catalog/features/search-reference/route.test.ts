@@ -18,11 +18,13 @@ import {
 import { createServer } from '@/platform/server';
 
 import { callCounts } from '../../../../database/call-counts';
+import { createCountWithin } from '../../../../database/count-within';
 import type { Database } from '../../../../database/database';
 import { createTestDatabase } from '../../../../database/test-database';
-import { startApi } from '../../../../test-api';
+import { createTestFiles, startApi } from '../../../../test-api';
 import { users } from '../../../account/infra/schema';
 import { DAILY_SEARCHES } from '../../domain/search-quota';
+import { createDrizzleReferences } from '../../infra/drizzle-references';
 import {
 	PCKT_KEY,
 	RUNNER_IN_PCKT,
@@ -31,6 +33,7 @@ import {
 } from '../../infra/fake-pckt';
 import { createPckt } from '../../infra/pckt';
 import { products } from '../../infra/schema';
+import { createSharedSource, TURN } from '../../infra/shared-source';
 
 let database: Database;
 let pckt: Awaited<ReturnType<typeof startFakePckt>>;
@@ -52,7 +55,19 @@ beforeEach(async () => {
 
 	await database.delete(users);
 	await database.delete(products);
-	const source = createPckt(PCKT_KEY, { url: pckt.url, pause: 1 });
+	const source = createSharedSource(
+		createPckt(PCKT_KEY, { url: pckt.url, pause: 1 }),
+		{
+			database,
+			references: createDrizzleReferences({
+				database,
+				files: createTestFiles(),
+			}),
+			countWithin: createCountWithin(database),
+			waitUntil: () => {},
+			secondsBetweenCalls: 0.05,
+		}
+	);
 	api = await startApi(database, { source });
 	ada = await api.signUp('ada@example.com');
 });
@@ -92,8 +107,7 @@ describe('the search', () => {
 
 		expect(first).toMatchObject({ estimatedValue: 120 });
 		expect(second).toEqual(first);
-		// One search, then the sneaker it found.
-		expect(pckt.requests).toHaveLength(2);
+		expect(pckt.requests).toHaveLength(1);
 	});
 
 	it('asks the source once for a barcode, then for no size of the model', async () => {
@@ -103,12 +117,12 @@ describe('the search', () => {
 				variants: [
 					sizeWith('123456789012'),
 					{
-						barcodes: [
-							...sizeWith('123456789029').barcodes,
+						identifiers: [
+							...sizeWith('123456789029').identifiers,
 							{ identifier_type: 'UPC' },
 						],
 					},
-					{ barcodes: null },
+					{ identifiers: null },
 				],
 			},
 		];
@@ -120,7 +134,7 @@ describe('the search', () => {
 			);
 		}
 		expect(first).not.toHaveProperty('barcodes');
-		expect(pckt.requests).toHaveLength(2);
+		expect(pckt.requests).toHaveLength(1);
 	});
 
 	it('stops one account that asks the source too often, but not the others', async () => {
@@ -136,6 +150,45 @@ describe('the search', () => {
 
 		ada = await api.signUp('bob@example.com');
 		expect((await search('sku=TEST02-002')).status).toBe(200);
+	});
+
+	it('answers ten people at once in two calls at most', async () => {
+		pckt.sneakers = Array.from({ length: 10 }, (_, index) => ({
+			...RUNNER_IN_PCKT,
+			sku: `TEST01-00${index}`,
+			variants: [sizeWith(`12345678901${index}`)],
+		}));
+		// The time for everyone to arrive, even on a slow computer.
+		await createCountWithin(database)(TURN, { calls: 1, seconds: 1 });
+
+		const responses = await Promise.all(
+			pckt.sneakers.map(({ sku }) => search(`sku=${sku}`))
+		);
+		const found = await Promise.all(
+			responses.map((response) => response.json())
+		);
+
+		expect(found.map(({ sku }) => sku)).toEqual(
+			pckt.sneakers.map(({ sku }) => sku)
+		);
+		expect(pckt.requests.length).toBeLessThanOrEqual(2);
+	});
+
+	it('gives an old price at once, and refreshes it in the call of someone else', async () => {
+		await search('sku=TEST01-001');
+		await database.update(products).set({ askPriceAgainAt: new Date() });
+		pckt.sneakers = [
+			{ ...RUNNER_IN_PCKT, avg_price: 150 },
+			{ ...RUNNER_IN_PCKT, sku: 'TEST01-002' },
+		];
+		const priceOfRunner = async () =>
+			(await (await search('sku=TEST01-001')).json()).estimatedValue;
+
+		expect(await priceOfRunner()).toBe(120);
+		await search('sku=TEST01-002');
+
+		await vi.waitFor(async () => expect(await priceOfRunner()).toBe(150));
+		expect(pckt.requests).toHaveLength(2);
 	});
 
 	it('keeps one reference, however many people look for it', async () => {
@@ -180,11 +233,10 @@ describe('the search', () => {
 	it('reads an answer with almost nothing in it', async () => {
 		pckt.sneakers = [
 			{
-				id: 'xt-6',
 				title: 'Salomon XT-6',
 				sku: 'L41086600',
 				gender: 'unisex',
-				image_url: 'javascript:alert(1)',
+				image: 'javascript:alert(1)',
 				avg_price: 'unknown',
 			},
 		];
@@ -200,15 +252,10 @@ describe('the search', () => {
 		});
 	});
 
-	it('finds nothing when the source answers 404', async () => {
-		pckt.replies = [{ status: 404, body: {} }];
-
-		expect(await (await search('sku=TEST01-001')).json()).toBeNull();
-	});
-
 	it.each([
 		['no more credits', { status: 426, body: { key: PCKT_KEY } }],
 		['another shape', { body: { products: [] } }],
+		['a route that is gone', { status: 404, body: {} }],
 	])('says when it cannot answer, on %s', async (_, reply) => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		pckt.replies = [reply];

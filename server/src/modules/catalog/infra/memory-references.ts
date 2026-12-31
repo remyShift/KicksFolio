@@ -21,6 +21,7 @@ export function createMemoryReferences(
 	/** The id of the reference of each. */
 	const byBarcode = new Map<string, string>();
 	const prices = new Map<string, Price>();
+	const wantedSince = new Map<string, Date>();
 	const bySku = (sku: string) =>
 		all.find((reference) => reference.sku === sku) ?? null;
 
@@ -62,7 +63,19 @@ export function createMemoryReferences(
 			if (!bySku(sku)) return;
 			const last = prices.get(sku)?.value ?? null;
 			prices.set(sku, { value: value ?? last, askAgainAt });
+			wantedSince.delete(sku);
 		},
+
+		async wantPrice(sku) {
+			if (bySku(sku) && !wantedSince.has(sku)) {
+				wantedSince.set(sku, new Date());
+			}
+		},
+
+		wantedPrices: async (count) =>
+			[...wantedSince]
+				.map(([sku, since]) => ({ sku, since }))
+				.slice(0, count),
 
 		claimModels: async (brandId, gender) =>
 			all

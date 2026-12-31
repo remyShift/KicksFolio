@@ -141,6 +141,13 @@
       "when": 1798649357637,
       "tag": "0019_brands_of_clothes",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798733695397,
+      "tag": "0020_grouped_searches",
+      "breakpoints": true
     }
   ]
 }

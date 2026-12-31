@@ -16,6 +16,7 @@ function setUp() {
 		),
 		byBarcode: vi.fn<SneakerSource['byBarcode']>(async () => SOURCED),
 		byName: vi.fn<SneakerSource['byName']>(),
+		refreshPrice: vi.fn<SneakerSource['refreshPrice']>(async () => {}),
 	};
 	const maySearch = vi.fn(async (_accountId: string) => true);
 	const references = createMemoryReferences();
@@ -135,36 +136,20 @@ describe('the price of a model of the catalogue', () => {
 		expect(source.byBarcode).not.toHaveBeenCalled();
 	});
 
-	it('is asked again after 30 days', async () => {
-		const { search, source } = setUp();
+	it('is given at once after 30 days, and refreshed without making anyone wait', async () => {
+		const { search, source, maySearch } = setUp();
 		await search('ada', { sku });
-		source.bySku.mockResolvedValue({ ...SOURCED, estimatedValue: 150 });
+		// It costs the account none of its searches.
+		maySearch.mockResolvedValue(false);
 
 		vi.setSystemTime(Date.now() + 29 * DAY);
-		expect(await search('ada', { sku })).toMatchObject({
-			estimatedValue: 120,
-		});
+		await search('ada', { sku });
+		expect(source.refreshPrice).not.toHaveBeenCalled();
+
 		vi.setSystemTime(Date.now() + 2 * DAY);
-		expect(await search('ada', { barcode: ANOTHER_SIZE })).toMatchObject({
-			estimatedValue: 150,
-		});
-
-		expect(source.bySku).toHaveBeenCalledTimes(2);
-	});
-
-	it.each([
-		['the source gives none', { ...SOURCED, estimatedValue: null }],
-		['the source lost the model', null],
-	])('stays the last one known when %s, asked once', async (_, answer) => {
-		const { search, source } = setUp();
-		await search('ada', { sku });
-		source.bySku.mockResolvedValue(answer);
-		vi.setSystemTime(Date.now() + 31 * DAY);
-
-		await search('ada', { sku });
-
-		expect(await search('ada', { sku })).toEqual(RUNNER);
-		expect(source.bySku).toHaveBeenCalledTimes(2);
+		expect(await search('ada', { barcode: ANOTHER_SIZE })).toEqual(RUNNER);
+		expect(source.refreshPrice).toHaveBeenCalledExactlyOnceWith(sku);
+		expect(source.bySku).toHaveBeenCalledTimes(1);
 	});
 
 	it('never stops a search: without the source, the model is still found', async () => {

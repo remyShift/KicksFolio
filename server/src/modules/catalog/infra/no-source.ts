@@ -5,6 +5,7 @@ import {
 
 /** Without a key, only the sneakers already in the catalogue are found. */
 export const noSource: SneakerSource = {
+	refreshPrice: async () => {},
 	bySku: async () => {
 		throw searchUnavailable();
 	},

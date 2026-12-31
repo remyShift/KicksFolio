@@ -223,4 +223,34 @@ export function itBehavesLikeReferences(create: () => Promise<References>) {
 		});
 		expect(await references.priceOf('NOPE-000')).toBeNull();
 	});
+
+	it('lists the prices to ask again, wanted for the longest first', async () => {
+		const references = await create();
+		for (const sku of ['B75806', 'B75807', 'B75808']) {
+			await references.add({ ...SAMBA, sku });
+		}
+
+		for (const sku of ['B75807', 'B75806', 'B75807']) {
+			await references.wantPrice(sku);
+		}
+
+		expect(await references.wantedPrices(50)).toEqual([
+			{ sku: 'B75807', since: expect.any(Date) },
+			{ sku: 'B75806', since: expect.any(Date) },
+		]);
+		expect(await references.wantedPrices(1)).toHaveLength(1);
+	});
+
+	it('wants a price no more once it is asked again, even without a value', async () => {
+		const references = await create();
+		await references.add(SAMBA);
+		await references.wantPrice('B75806');
+
+		await references.keepPrice('B75806', {
+			value: null,
+			askAgainAt: new Date('2026-07-01'),
+		});
+
+		expect(await references.wantedPrices(50)).toEqual([]);
+	});
 }
