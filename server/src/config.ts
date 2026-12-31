@@ -12,6 +12,8 @@ const variables = z
 		BETTER_AUTH_SECRET: z.string().min(32),
 		/** Without it, only the catalogue is searched. */
 		PCKT_API_KEY: z.string().optional(),
+		/** `recorded` searches a few invented sneakers instead, for a server of test. */
+		SNEAKER_SOURCE: z.enum(['recorded']).optional(),
 		/** Opens the bug reports, and the end of the searches, as issues. It must only have access to the issues of the repository. */
 		GITHUB_ISSUES_TOKEN: z.string().optional(),
 		/** Sends the emails, from an address of a domain verified at Resend. */
@@ -30,6 +32,11 @@ const variables = z
 		({ BLOB_STORE_ID, FILES_FOLDER }) =>
 			Boolean(BLOB_STORE_ID) !== Boolean(FILES_FOLDER),
 		'Set either BLOB_STORE_ID or FILES_FOLDER.'
+	)
+	// The key in a server of test would spend the searches of the real one.
+	.refine(
+		({ SNEAKER_SOURCE, PCKT_API_KEY }) => !(SNEAKER_SOURCE && PCKT_API_KEY),
+		'Remove PCKT_API_KEY, or SNEAKER_SOURCE.'
 	)
 	.refine(
 		({ RESEND_API_KEY, EMAIL_FROM }) =>
