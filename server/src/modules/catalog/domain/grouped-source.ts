@@ -18,7 +18,11 @@ type Ports = {
 	waiting: WaitingSearches;
 	references: Pick<
 		References,
-		'wantPrice' | 'wantedPrices' | 'keepPrice' | 'keepBarcodes'
+		| 'wantPrice'
+		| 'wantedPrices'
+		| 'takeWantedPrices'
+		| 'keepPrice'
+		| 'keepBarcodes'
 	>;
 	/** Goes on after the answer to the one who waits. */
 	inBackground: (work: Promise<unknown>) => void;
@@ -67,16 +71,18 @@ export function groupedSource({
 		id: string,
 		giveUpAt: number
 	): Promise<Answer> {
-		while (Date.now() < giveUpAt) {
+		for (;;) {
 			const state = await waiting.stateOf(id);
 			if (typeof state === 'object') return state;
+			if (Date.now() >= giveUpAt) {
+				return { failure: 'search_unavailable' };
+			}
 			if (state === 'waiting' && (await takeTurn())) {
 				await askForEveryone();
 			} else {
 				await pause();
 			}
 		}
-		return { failure: 'search_unavailable' };
 	}
 
 	async function askForEveryone() {
@@ -100,17 +106,19 @@ export function groupedSource({
 		searches: { id: string; wanted: Wanted }[]
 	): Promise<NewPrice[]> {
 		// They cost nothing more: a call has one price, whatever the number of sneakers.
-		const old = await references.wantedPrices(
+		const old = await references.takeWantedPrices(
 			LARGEST_CALL - searches.length
 		);
+		if (searches.length + old.length === 0) return [];
+
 		const answers = await ask([
 			...searches.map(({ wanted }) => wanted),
-			...old.map(({ sku }) => ({ sku })),
+			...old.map((sku) => ({ sku })),
 		]);
 		await waiting.answer(
 			searches.map(({ id }, index) => ({ id, answer: answers[index]! }))
 		);
-		return old.map(({ sku }, index) => ({
+		return old.map((sku, index) => ({
 			sku,
 			answer: answers[searches.length + index]!,
 		}));

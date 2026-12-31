@@ -77,6 +77,12 @@ export function createMemoryReferences(
 				.map(([sku, since]) => ({ sku, since }))
 				.slice(0, count),
 
+		async takeWantedPrices(count) {
+			const taken = [...wantedSince.keys()].slice(0, count);
+			for (const sku of taken) wantedSince.delete(sku);
+			return taken;
+		},
+
 		claimModels: async (brandId, gender) =>
 			all
 				.filter(

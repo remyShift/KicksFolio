@@ -173,6 +173,31 @@ export function createDrizzleReferences({
 			}));
 		},
 
+		takeWantedPrices: (count) =>
+			database.transaction(async (transaction) => {
+				const taken = await transaction
+					.select({ id: products.id, sku: sneakerDetails.sku })
+					.from(products)
+					.innerJoin(
+						sneakerDetails,
+						eq(sneakerDetails.productId, products.id)
+					)
+					.where(isNotNull(products.priceWantedAt))
+					.orderBy(products.priceWantedAt)
+					.limit(count)
+					.for('update', { of: products, skipLocked: true });
+				await transaction
+					.update(products)
+					.set({ priceWantedAt: null })
+					.where(
+						inArray(
+							products.id,
+							taken.map(({ id }) => id)
+						)
+					);
+				return taken.map(({ sku }) => sku!);
+			}),
+
 		async claimModels(brandId, gender) {
 			await database.execute(
 				sql`select pg_advisory_xact_lock(hashtext('new reference'), ${brandId})`

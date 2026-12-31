@@ -39,6 +39,8 @@ export type References = {
 	wantPrice(sku: string): Promise<void>;
 	/** At most `count` of those, wanted for the longest first. */
 	wantedPrices(count: number): Promise<{ sku: string; since: Date }[]>;
+	/** The SKUs of those. Nobody else gets them, unless someone wants them again. */
+	takeWantedPrices(count: number): Promise<string[]>;
 	/**
 	 * The oldest first. Until the end of the transaction, nobody else can claim them, nor
 	 * so add one.

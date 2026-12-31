@@ -253,4 +253,22 @@ export function itBehavesLikeReferences(create: () => Promise<References>) {
 
 		expect(await references.wantedPrices(50)).toEqual([]);
 	});
+
+	it('takes the wanted prices once, the oldest first, until someone wants them again', async () => {
+		const references = await create();
+		for (const sku of ['B75806', 'B75807', 'B75808']) {
+			await references.add({ ...SAMBA, sku });
+			await references.wantPrice(sku);
+		}
+
+		const taken = [
+			await references.takeWantedPrices(2),
+			await references.takeWantedPrices(2),
+			await references.takeWantedPrices(2),
+		];
+		await references.wantPrice('B75806');
+
+		expect(taken).toEqual([['B75806', 'B75807'], ['B75808'], []]);
+		expect(await references.takeWantedPrices(2)).toEqual(['B75806']);
+	});
 }

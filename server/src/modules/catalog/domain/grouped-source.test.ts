@@ -120,6 +120,18 @@ describe('searches grouped in one call', () => {
 		});
 	});
 
+	it('gives an answer that comes after 10 seconds, since it is paid', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		onTestFinished(() => void vi.useRealTimers());
+		const { source, find } = setUp();
+		find.mockImplementation(async () => {
+			vi.setSystemTime(Date.now() + 10_001);
+			return [SOURCED];
+		});
+
+		expect(await source.bySku('TEST01-001')).toEqual(SOURCED);
+	});
+
 	it('pays nothing for someone who gave up', async () => {
 		vi.useFakeTimers({ toFake: ['Date'] });
 		onTestFinished(() => void vi.useRealTimers());
@@ -288,5 +300,36 @@ describe('the old prices', () => {
 
 		expect(await references.priceOf('OLD-0')).toMatchObject({ value: 100 });
 		expect(await references.wantedPrices(50)).toEqual([]);
+	});
+
+	it('are asked once, even when someone sees one during the call', async () => {
+		const context = setUp();
+		const { source, find } = context;
+		await context.addOldPrices(50);
+		find.mockImplementation(async (wanted) => {
+			await sleep(20);
+			return wanted.map(() => SOURCED);
+		});
+
+		await source.refreshPrice('OLD-0');
+		await sleep(5);
+		await source.refreshPrice('OLD-1');
+		await context.endOfBackground();
+
+		expect(find).toHaveBeenCalledOnce();
+	});
+
+	it('make no call when someone else takes them all just before', async () => {
+		const context = setUp();
+		const { source, find, references } = context;
+		await context.addOldPrices(50);
+		const wanted = await references.wantedPrices(50);
+		await references.takeWantedPrices(50);
+		vi.spyOn(references, 'wantedPrices').mockResolvedValue(wanted);
+
+		await source.refreshPrice('NOPE-000');
+		await context.endOfBackground();
+
+		expect(find).not.toHaveBeenCalled();
 	});
 });
