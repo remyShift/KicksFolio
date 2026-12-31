@@ -31,6 +31,10 @@ async function collect(call: Call) {
 	await step('Finding a barcode', () =>
 		find(call, 'barcode=2000000000039', 'TEST-002')
 	);
+	// The two above stay in the catalogue, which then finds them without the source.
+	await step('Asking the source for an unknown sneaker', () =>
+		call('/v1/references/search?sku=TEST-999')
+	);
 	const photo = await step('Sending a photo', () => sendPhoto(call));
 	await step('Adding a pair', () =>
 		call('/v1/items', pairOf(sneaker, photo))

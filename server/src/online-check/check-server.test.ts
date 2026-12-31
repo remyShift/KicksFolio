@@ -95,6 +95,16 @@ describe('the check of a server', () => {
 		);
 	});
 
+	it('names the step that fails when only the catalogue answers', async () => {
+		await checkServer((await startServerOfTest()).url);
+		await database.delete(rateLimits);
+		const { url } = await startApi(database, { source: noSource });
+
+		await expect(checkServer(url)).rejects.toThrow(
+			/^Asking the source for an unknown sneaker: /
+		);
+	});
+
 	it('leaves no account when a step fails', async () => {
 		const { url } = await startApi(database, { source: noSource });
 
