@@ -5,11 +5,11 @@ export const PCKT_KEY = 'pckt-key';
 
 /**
  * As the source writes them: 12 digits, without the zero that a camera may add.
- * See `CatalogStockXProduct.Variants` in https://api.pckt.sh/openapi.json
+ * See https://api.pckt.sh/openapi.json
  */
 export function sizeWith(...barcodes: string[]) {
 	return {
-		barcodes: barcodes.map((identifier) => ({
+		identifiers: barcodes.map((identifier) => ({
 			identifier_type: 'UPC',
 			identifier,
 		})),
@@ -17,53 +17,61 @@ export function sizeWith(...barcodes: string[]) {
 }
 
 export const RUNNER_IN_PCKT = {
-	id: 'runner-id',
 	title: 'Nike Test Runner 1',
 	brand: 'Nike',
 	sku: 'test01-001',
 	gender: 'men',
 	description: 'Made up',
-	image_url: 'https://images.test/small.jpg',
+	image: 'https://images.test/small.jpg',
 	gallery: ['https://images.test/runner.jpg'],
 	avg_price: 120,
 	variants: [sizeWith('123456789012')],
 };
 
-type Sneaker = Record<string, unknown> & { id: string };
+/** Nothing says that the source gives every field, nor in the right shape. */
+type Sneaker = { title: string; sku: string } & {
+	[field in keyof typeof RUNNER_IN_PCKT]?: unknown;
+};
 type Reply = { status?: number; body: unknown };
-
-/** What a search leaves out. */
-const DETAILS = ['gender', 'description', 'gallery', 'avg_price', 'variants'];
 
 /** For tests. Answers in place of pckt.sh, over the network. */
 export async function startFakePckt() {
 	const fake = {
 		url: '',
 		sneakers: [] as Sneaker[],
-		/** Every request it got, such as `/search?filter=sku IN ["TEST01-001"]`. */
+		/** Every request it got, such as `/kdb/stockx/products?filters=sku IN ["TEST01-001"]`. */
 		requests: [] as string[],
 		/** Answers the next requests, one each, before the sneakers do. */
 		replies: [] as Reply[],
 		close: () => server.close(),
 	};
 
-	function answer(url: URL): Reply {
-		if (url.pathname === '/product') {
-			const id = url.searchParams.get('id');
-			const sneaker = fake.sneakers.find((one) => one.id === id);
-			return sneaker ? { body: sneaker } : { status: 404, body: {} };
+	function answer({ pathname, searchParams }: URL): Reply {
+		if (pathname === '/catalog/stockx/search') {
+			const name = searchParams.get('query')!.toLowerCase();
+			return {
+				body: fake.sneakers
+					.filter(({ title }) => title.toLowerCase().includes(name))
+					.map(({ title, brand, sku, image }) => ({
+						title,
+						brand,
+						sku,
+						image_url: image,
+					})),
+			};
 		}
-		const matches = matching(url.searchParams);
+		if (pathname !== '/kdb/stockx/products')
+			return { status: 404, body: {} };
+		const matches = searchParams
+			.get('filters')!
+			.split(' OR ')
+			.map(matching);
 		return {
-			body: fake.sneakers
-				.filter(matches)
-				.map((sneaker) =>
-					Object.fromEntries(
-						Object.entries(sneaker).filter(
-							([field]) => !DETAILS.includes(field)
-						)
-					)
+			body: {
+				data: fake.sneakers.filter((sneaker) =>
+					matches.some((match) => match(sneaker))
 				),
+			},
 		};
 	}
 
@@ -83,26 +91,20 @@ export async function startFakePckt() {
 	return fake;
 }
 
-function matching(parameters: URLSearchParams) {
-	const [, field, list] =
-		/^(sku|barcodes) IN (\[.*\])$/.exec(parameters.get('filter') ?? '') ??
-		[];
-	const query = parameters.get('query')?.toLowerCase();
+/** Such as `sku IN ["TEST01-001"]`. */
+function matching(filter: string) {
+	const [, field, list] = /^(sku|barcodes) IN (\[.*\])$/.exec(filter)!;
+	const wanted = JSON.parse(list!) as string[];
 
-	return (sneaker: Sneaker) => {
-		if (!field) {
-			return String(sneaker.title).toLowerCase().includes(query!);
-		}
-		const wanted = JSON.parse(list!) as string[];
+	return ({ sku, variants }: Sneaker) => {
 		const values =
 			field === 'sku'
-				? [String(sneaker.sku).toUpperCase()]
-				: (
-						(sneaker.variants ?? []) as ReturnType<
-							typeof sizeWith
-						>[]
-					).flatMap(({ barcodes }) =>
-						(barcodes ?? []).map(({ identifier }) => identifier)
+				? [sku.toUpperCase()]
+				: ((variants ?? []) as ReturnType<typeof sizeWith>[]).flatMap(
+						({ identifiers }) =>
+							(identifiers ?? []).map(
+								({ identifier }) => identifier
+							)
 					);
 		return values.some((value) => wanted.includes(value));
 	};

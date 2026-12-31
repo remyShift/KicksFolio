@@ -19,6 +19,7 @@ const NIKE = 1;
 const source = {
 	bySku: vi.fn<SneakerSource['bySku']>(),
 	byBarcode: vi.fn<SneakerSource['byBarcode']>(),
+	refreshPrice: vi.fn(async () => {}),
 	byName: vi.fn<SneakerSource['byName']>(),
 };
 

@@ -1,9 +1,11 @@
 import { sql } from 'drizzle-orm';
 import {
+	boolean,
 	check,
 	date,
 	index,
 	integer,
+	jsonb,
 	numeric,
 	pgTable,
 	text,
@@ -12,6 +14,8 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { users } from '../../account/infra/schema';
+import type { Wanted } from '../domain/sneaker-source';
+import type { Answer } from '../domain/waiting-searches';
 
 export const brands = pgTable('brands', {
 	id: integer().primaryKey(),
@@ -36,6 +40,8 @@ export const products = pgTable(
 		estimatedValue: numeric({ precision: 10, scale: 2, mode: 'number' }),
 		/** When this price is too old. Null when the source was never asked. */
 		askPriceAgainAt: timestamp({ withTimezone: true }),
+		/** When someone first saw that this price is too old. Null once it is asked again. */
+		priceWantedAt: timestamp({ withTimezone: true }),
 		/** When the source was asked for a picture. Null when it was not, or did not answer. */
 		pictureSearchedAt: timestamp({ withTimezone: true }),
 		/** Null once the account is deleted, or when the product was imported. */
@@ -44,6 +50,9 @@ export const products = pgTable(
 	},
 	(table) => [
 		index().on(table.brandId),
+		index()
+			.on(table.priceWantedAt)
+			.where(sql`${table.priceWantedAt} is not null`),
 		check(
 			'products_single_image',
 			sql`num_nonnulls(${table.imagePath}, ${table.imageUrl}) <= 1`
@@ -97,3 +106,16 @@ export const sourceCalls = pgTable('kicksdb_calls', {
 	day: date().primaryKey(),
 	calls: integer().notNull(),
 });
+
+/** Each lives a few seconds, until the one who waits reads its answer. */
+export const waitingSearches = pgTable(
+	'waiting_searches',
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		wanted: jsonb().$type<Wanted>().notNull(),
+		addedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+		isTaken: boolean().notNull().default(false),
+		answer: jsonb().$type<Answer>(),
+	},
+	(table) => [index().on(table.addedAt)]
+);

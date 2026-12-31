@@ -13,8 +13,9 @@ import { MAX_LENGTH } from '../domain/references';
 import {
 	searchesUsedUp,
 	searchUnavailable,
-	type SneakerSource,
+	type SneakerCalls,
 	type SourcedReference,
+	type Wanted,
 } from '../domain/sneaker-source';
 
 const text = z.string().trim().nullish().catch(null);
@@ -24,22 +25,25 @@ const picture = z
 	.catch(null);
 
 /** Nothing says that a field is always there: one with another shape counts as missing. */
-const sneakerSchema = z.object({
-	id: z.string(),
+const resultSchema = z.object({
 	title: text,
 	brand: text,
 	sku: z.string().trim().max(MAX_LENGTH.sku).nullish().catch(null),
 	image_url: picture,
-	// Only when a single sneaker is read, not in a search.
+});
+
+/** A whole sneaker, on the route that keeps the shape of KicksDB. */
+const sneakerSchema = resultSchema.omit({ image_url: true }).extend({
+	image: picture,
+	gallery: z.array(picture).nullish().catch(null),
 	gender: z.enum(['men', 'women']).nullish().catch(null),
 	description: text,
-	gallery: z.array(picture).nullish().catch(null),
 	avg_price: z.number().positive().nullish().catch(null),
 	/** One for each size. */
 	variants: z
 		.array(
 			z.object({
-				barcodes: z
+				identifiers: z
 					.array(z.object({ identifier: text }).nullish().catch(null))
 					.nullish()
 					.catch(null),
@@ -49,25 +53,28 @@ const sneakerSchema = z.object({
 		.catch(null),
 });
 
+type Result = z.output<typeof resultSchema>;
 type Sneaker = z.output<typeof sneakerSchema>;
 
 /** What the titles of StockX say of a model for women. */
 const isForWomen = (title: string) => /\(women['‘’]?s\)/i.test(title);
 
-const CACHED_STOCKX = 'https://api.pckt.sh/v1/catalog/stockx';
+const API = 'https://api.pckt.sh/v1';
 
-const NOT_FOUND = 404;
 const SEARCHES_USED_UP = 426;
 const TOO_MANY_REQUESTS = 429;
 
 /** The free plan gives one call a second, for everyone at once. */
 const ONE_SECOND = 1_100;
 
-/** https://pckt.sh/docs/catalog/stockx */
+/** The most that one answer holds. */
+const LARGEST_ANSWER = '100';
+
+/** https://api.pckt.sh/openapi.json */
 export function createPckt(
 	apiKey: string,
-	{ url = CACHED_STOCKX, pause = ONE_SECOND } = {}
-): SneakerSource {
+	{ url = API, pause = ONE_SECOND } = {}
+): SneakerCalls {
 	async function ask(
 		path: string,
 		parameters: Record<string, string>,
@@ -78,7 +85,6 @@ export function createPckt(
 				`${url}/${path}?${new URLSearchParams(parameters)}`,
 				{ headers: { authorization: `Bearer ${apiKey}` }, signal }
 			);
-			if (response.status === NOT_FOUND) return null;
 			if (response.ok) return response.json();
 			if (response.status === SEARCHES_USED_UP) throw searchesUsedUp();
 			if (response.status !== TOO_MANY_REQUESTS) {
@@ -89,53 +95,58 @@ export function createPckt(
 		}
 	}
 
-	const search = async (
-		parameters: { filter: string } | { query: string },
-		signal: AbortSignal
-	) =>
-		z
-			.array(sneakerSchema)
-			.nullable()
-			.parse(await ask('search', parameters, signal)) ?? [];
-
-	async function findFirst(
-		field: 'sku' | 'barcodes',
-		values: string[]
-	): Promise<SourcedReference | null> {
-		const signal = AbortSignal.timeout(10_000);
-		const filter = `${field} IN ${JSON.stringify(values)}`;
-		const [first] = await search({ filter }, signal);
-		if (!first) return null;
-
-		await sleep(pause, undefined, { signal });
-		const sneaker = sneakerSchema
-			.nullable()
-			.parse(await ask('product', { id: first.id }, signal));
-		if (!sneaker) return null;
-		const barcodes = (sneaker.variants ?? [])
-			.flatMap((variant) => variant.barcodes ?? [])
-			.flatMap((barcode) => barcode?.identifier ?? []);
-		return { ...toFoundReference(sneaker), barcodes };
+	async function find(
+		wanted: Wanted[]
+	): Promise<(SourcedReference | null)[]> {
+		// The only route that gives whole sneakers in a search. See ADR 0029.
+		const { data } = z.object({ data: z.array(sneakerSchema) }).parse(
+			await ask(
+				'kdb/stockx/products',
+				{
+					filters: filtersFor(wanted),
+					limit: LARGEST_ANSWER,
+					'display[variants]': 'true',
+					'display[identifiers]': 'true',
+				},
+				AbortSignal.timeout(10_000)
+			)
+		);
+		const sneakers = data.map(toSourcedReference);
+		return wanted.map(
+			(one) => sneakers.find((sneaker) => isWanted(sneaker, one)) ?? null
+		);
 	}
 
 	async function findByName(name: string): Promise<FoundReference[]> {
 		// Someone waits for their wish to be saved, not for a search.
-		const sneakers = await search(
-			{ query: name },
-			AbortSignal.timeout(4_000)
-		);
-		return sneakers.map((sneaker) => ({
-			...toFoundReference(sneaker),
-			gender: isForWomen(sneaker.title ?? '') ? 'women' : null,
-		}));
+		const signal = AbortSignal.timeout(4_000);
+		return z
+			.array(resultSchema)
+			.parse(await ask('catalog/stockx/search', { query: name }, signal))
+			.map(toFoundReference);
 	}
 
 	return {
-		bySku: (sku) => orUnavailable(findFirst('sku', [sku])),
-		byBarcode: (barcode) =>
-			orUnavailable(findFirst('barcodes', waysToWrite(barcode))),
+		find: (wanted) => orUnavailable(find(wanted)),
 		byName: (name) => orUnavailable(findByName(name)),
 	};
+}
+
+function filtersFor(wanted: Wanted[]): string {
+	const skus = wanted.flatMap((one) => ('sku' in one ? one.sku : []));
+	const barcodes = wanted.flatMap((one) =>
+		'barcode' in one ? waysToWrite(one.barcode) : []
+	);
+	return [
+		...(skus.length ? [`sku IN ${JSON.stringify(skus)}`] : []),
+		...(barcodes.length ? [`barcodes IN ${JSON.stringify(barcodes)}`] : []),
+	].join(' OR ');
+}
+
+function isWanted(sneaker: SourcedReference, wanted: Wanted): boolean {
+	if ('sku' in wanted) return sneaker.sku === normalizeSku(wanted.sku);
+	const barcode = normalizeBarcode(wanted.barcode);
+	return sneaker.barcodes.some((one) => normalizeBarcode(one) === barcode);
 }
 
 /** A camera may read a UPC of 12 digits as an EAN of 13, with a zero in front. */
@@ -145,20 +156,34 @@ function waysToWrite(barcode: string): string[] {
 	return [...new Set([barcode, ...padded])];
 }
 
-function toFoundReference(sneaker: Sneaker): FoundReference {
-	const brand = findBrand(sneaker.brand ?? '');
-
+function toSourcedReference(sneaker: Sneaker): SourcedReference {
 	return {
-		brand,
-		model: modelFromTitle(sneaker.title ?? '', brand)
-			.slice(0, MAX_LENGTH.model)
-			.trim(),
-		sku: normalizeSku(sneaker.sku ?? '') || null,
+		...toFoundReference({ ...sneaker, image_url: sneaker.image }),
 		gender: sneaker.gender ?? null,
 		description:
 			sneaker.description?.slice(0, MAX_LENGTH.description) || null,
-		imageUrl: larger(sneaker.gallery?.[0] ?? sneaker.image_url ?? null),
+		imageUrl: larger(sneaker.gallery?.[0] ?? sneaker.image ?? null),
 		estimatedValue: sneaker.avg_price ?? null,
+		barcodes: (sneaker.variants ?? [])
+			.flatMap((variant) => variant.identifiers ?? [])
+			.flatMap((one) => one?.identifier ?? []),
+	};
+}
+
+/** A search by name says neither the description nor the price. */
+function toFoundReference(result: Result): FoundReference {
+	const brand = findBrand(result.brand ?? '');
+
+	return {
+		brand,
+		model: modelFromTitle(result.title ?? '', brand)
+			.slice(0, MAX_LENGTH.model)
+			.trim(),
+		sku: normalizeSku(result.sku ?? '') || null,
+		gender: isForWomen(result.title ?? '') ? 'women' : null,
+		description: null,
+		imageUrl: larger(result.image_url ?? null),
+		estimatedValue: null,
 	};
 }
 

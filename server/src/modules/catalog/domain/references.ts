@@ -35,6 +35,12 @@ export type References = {
 	priceOf(sku: string): Promise<Price | null>;
 	/** Without a value, the last one known stays. */
 	keepPrice(sku: string, price: Price): Promise<void>;
+	/** Someone saw a price that is too old. The first time counts, until the next price. */
+	wantPrice(sku: string): Promise<void>;
+	/** At most `count` of those, wanted for the longest first. */
+	wantedPrices(count: number): Promise<{ sku: string; since: Date }[]>;
+	/** The SKUs of those. Nobody else gets them, unless someone wants them again. */
+	takeWantedPrices(count: number): Promise<string[]>;
 	/**
 	 * The oldest first. Until the end of the transaction, nobody else can claim them, nor
 	 * so add one.

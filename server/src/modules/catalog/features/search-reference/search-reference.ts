@@ -20,18 +20,20 @@ type Ports = {
  * only way a SKU or an outside picture gets in: the app then adds an item by its SKU.
  */
 export function searchReference({ references, source, maySearch }: Ports) {
-	/** The last price known, asked again when it is too old. Never stops the search. */
+	/** Only a model without any price waits for the source. Never stops the search. */
 	async function currentPrice(
 		accountId: string,
 		{ sku }: Reference
 	): Promise<number | null> {
 		if (!sku) return null;
 		const last = await references.priceOf(sku);
-		const value = last?.value ?? null;
-		if (last && last.askAgainAt > new Date()) return value;
-
-		if (!(await maySearch(accountId))) return value;
-		return (await askPrice(sku)) ?? value;
+		const isRecent = last !== null && last.askAgainAt > new Date();
+		if (last?.value != null) {
+			if (!isRecent) await source.refreshPrice(sku);
+			return last.value;
+		}
+		if (isRecent || !(await maySearch(accountId))) return null;
+		return askPrice(sku);
 	}
 
 	/** Null when the source gives none, or does not answer. */

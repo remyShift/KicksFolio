@@ -1,4 +1,13 @@
-import { and, asc, eq, inArray, isNull, type SQL, sql } from 'drizzle-orm';
+import {
+	and,
+	asc,
+	eq,
+	inArray,
+	isNotNull,
+	isNull,
+	type SQL,
+	sql,
+} from 'drizzle-orm';
 
 import {
 	type Database,
@@ -52,6 +61,15 @@ export function createDrizzleReferences({
 				.values({ productId: added!.id, sku, gender });
 			return added!.id;
 		});
+
+	const hasSku = (sku: string) =>
+		inArray(
+			products.id,
+			database
+				.select({ id: sneakerDetails.productId })
+				.from(sneakerDetails)
+				.where(eq(sneakerDetails.sku, sku))
+		);
 
 	return {
 		bySku: (sku) => find(eq(sneakerDetails.sku, sku)),
@@ -123,17 +141,62 @@ export function createDrizzleReferences({
 					// Without a value, this column stays as it is.
 					estimatedValue: value ?? undefined,
 					askPriceAgainAt: askAgainAt,
+					priceWantedAt: null,
 				})
-				.where(
-					inArray(
-						products.id,
-						database
-							.select({ id: sneakerDetails.productId })
-							.from(sneakerDetails)
-							.where(eq(sneakerDetails.sku, sku))
-					)
-				);
+				.where(hasSku(sku));
 		},
+
+		async wantPrice(sku) {
+			await database
+				.update(products)
+				.set({ priceWantedAt: sql`now()` })
+				.where(and(hasSku(sku), isNull(products.priceWantedAt)));
+		},
+
+		async wantedPrices(count) {
+			const wanted = await database
+				.select({
+					sku: sneakerDetails.sku,
+					since: products.priceWantedAt,
+				})
+				.from(products)
+				.innerJoin(
+					sneakerDetails,
+					eq(sneakerDetails.productId, products.id)
+				)
+				.where(isNotNull(products.priceWantedAt))
+				.orderBy(products.priceWantedAt)
+				.limit(count);
+			return wanted.map(({ sku, since }) => ({
+				sku: sku!,
+				since: since!,
+			}));
+		},
+
+		takeWantedPrices: (count) =>
+			database.transaction(async (transaction) => {
+				const taken = await transaction
+					.select({ id: products.id, sku: sneakerDetails.sku })
+					.from(products)
+					.innerJoin(
+						sneakerDetails,
+						eq(sneakerDetails.productId, products.id)
+					)
+					.where(isNotNull(products.priceWantedAt))
+					.orderBy(products.priceWantedAt)
+					.limit(count)
+					.for('update', { of: products, skipLocked: true });
+				await transaction
+					.update(products)
+					.set({ priceWantedAt: null })
+					.where(
+						inArray(
+							products.id,
+							taken.map(({ id }) => id)
+						)
+					);
+				return taken.map(({ sku }) => sku!);
+			}),
 
 		async claimModels(brandId, gender) {
 			await database.execute(

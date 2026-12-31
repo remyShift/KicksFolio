@@ -5,9 +5,11 @@ import { createTestDatabase } from '../../../database/test-database';
 import { createTestFiles } from '../../../test-api';
 import { createDrizzleReferences } from './drizzle-references';
 import { createDrizzleSearchCount } from './drizzle-search-count';
+import { createDrizzleWaitingSearches } from './drizzle-waiting-searches';
 import { itBehavesLikeReferences } from './references.contract';
-import { products, sourceCalls } from './schema';
+import { products, sourceCalls, waitingSearches } from './schema';
 import { itBehavesLikeASearchCount } from './search-count.contract';
+import { itBehavesLikeWaitingSearches } from './waiting-searches.contract';
 
 let database: Database;
 
@@ -50,5 +52,27 @@ describe('Drizzle search count', () => {
 			});
 		}
 		return createDrizzleSearchCount(database);
+	});
+});
+
+describe('Drizzle waiting searches', () => {
+	itBehavesLikeWaitingSearches(async () => {
+		await database.delete(waitingSearches);
+		return createDrizzleWaitingSearches(database);
+	});
+
+	it('forgets a search whose server stopped before its answer', async () => {
+		await database.delete(waitingSearches);
+		await database.insert(waitingSearches).values({
+			wanted: { sku: 'TEST01-001' },
+			addedAt: sql`now() - interval '1 minute'`,
+		});
+		const searches = createDrizzleWaitingSearches(database);
+
+		await searches.add({ sku: 'TEST01-002' });
+
+		expect(await searches.take(50)).toMatchObject([
+			{ wanted: { sku: 'TEST01-002' } },
+		]);
 	});
 });
