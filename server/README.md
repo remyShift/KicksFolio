@@ -3,17 +3,17 @@
 The Express 5 server of the app, which finds its address in `EXPO_PUBLIC_SERVER_URL`.
 
 ```bash
-npm install
+pnpm install
 docker compose up -d --wait   # Postgres, for the tests and for local development
-npm test
+pnpm test
 
 cp .env.example .env          # then fill in BETTER_AUTH_SECRET
 export KICKSFOLIO_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54331/postgres
-npm run db:migrate
-npm run dev                   # http://localhost:3000/v1/health
+pnpm run db:migrate
+pnpm run dev                  # http://localhost:3000/v1/health
 ```
 
-`npm run build && npm start` runs what is deployed.
+`pnpm run build && pnpm start` runs what is deployed.
 
 ## Adding a route
 
@@ -32,7 +32,7 @@ A refusal of the business is thrown as a `BusinessError`, which `src/http/errors
 
 ## Database
 
-The tables are in `src/modules/*/infra/schema.ts`, except those of Better Auth (`src/modules/account/infra/better-auth/schema.ts`) and the call counters (`src/database/call-counts.ts`). `src/database/schema.ts` gathers them all. After a change, `npm run db:generate` writes the migration to commit, and `npm run db:migrate` applies the migrations to `KICKSFOLIO_DATABASE_URL`. A migration already on `master` is never edited.
+The tables are in `src/modules/*/infra/schema.ts`, except those of Better Auth (`src/modules/account/infra/better-auth/schema.ts`) and the call counters (`src/database/call-counts.ts`). `src/database/schema.ts` gathers them all. After a change, `pnpm run db:generate` writes the migration to commit, and `pnpm run db:migrate` applies the migrations to `KICKSFOLIO_DATABASE_URL`. A migration already on `master` is never edited.
 
 Each test file that needs a database gets its own from `src/database/test-database.ts`. `TEST_DATABASE_URL` replaces the server of `compose.yaml`.
 
@@ -101,7 +101,7 @@ Each push on `master` deploys the server on Vercel, after applying the new migra
 
 The variables are those of `.env.example`, with `BLOB_STORE_ID` instead of `FILES_FOLDER`.
 
-Vercel compiles each file without resolving `@/` or adding the extensions Node requires, so the deployment succeeds and the server crashes when it starts. `npm run build` bundles everything into `index.js`, which Vercel picks up as the entry point.
+Vercel compiles each file without resolving `@/` or adding the extensions Node requires, so the deployment succeeds and the server crashes when it starts. `pnpm run build` bundles everything into `index.js`, which Vercel picks up as the entry point.
 
 Vercel looks for its entry point in files named `app`, `index` or `server`, at the root and in `src/`. Do not create one in `src/`: it would be deployed instead of the bundle.
 
@@ -115,4 +115,4 @@ git push --force origin HEAD:env-test
 
 Its variables are those of Preview, kept for this branch: `SNEAKER_SOURCE=recorded`, and never `PCKT_API_KEY`. Its catalogue is a copy of the real one, which does not follow it by itself. The migrations of the branch stay in the database of test. [The README of the app](../README.md#against-the-server-of-test) says how to install the app against it.
 
-Once Vercel says that it is deployed, `npm run check:online` does there what a new collector does: it creates an account, finds a SKU and a barcode, sends a photo, adds a pair, then deletes the account. It names the step that fails. It sees what the tests on a computer cannot, such as a missing variable or a store that refuses the photos. A migration that fails stops the deployment, and the previous version stays online: the check would then pass on that one.
+Once Vercel says that it is deployed, `pnpm run check:online` does there what a new collector does: it creates an account, finds a SKU and a barcode, sends a photo, adds a pair, then deletes the account. It names the step that fails. It sees what the tests on a computer cannot, such as a missing variable or a store that refuses the photos. A migration that fails stops the deployment, and the previous version stays online: the check would then pass on that one.

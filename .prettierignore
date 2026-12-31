@@ -19,6 +19,7 @@ android
 *.json
 *.md
 *.lock
+pnpm-lock.yaml
 
 # Generated files
 coverage

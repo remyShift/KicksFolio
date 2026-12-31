@@ -13,7 +13,7 @@ import path from 'node:path';
 const REPOSITORY = path.join(__dirname, '..', '..');
 const BIOME = path.join(REPOSITORY, 'node_modules', '.bin', 'biome');
 
-/** What `npm run lint` says of `code` written in `file`: the name of the rule, or the message of one of ours. */
+/** What `pnpm run lint` says of `code` written in `file`: the name of the rule, or the message of one of ours. */
 export function lintCode(code, file = 'src/ui/example.ts') {
 	const project = mkdtempSync(path.join(tmpdir(), 'lint-code-'));
 	try {

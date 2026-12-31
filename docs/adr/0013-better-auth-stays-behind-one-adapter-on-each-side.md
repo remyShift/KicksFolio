@@ -2,7 +2,7 @@
 
 Better Auth keeps the accounts, the passwords and the sessions, and answers the app directly under `/api/auth`. It had spread past its adapters: our own call limits were counted in its table, any file of the server could import it, and the app read its cookie and its errors in the client that every context uses. Changing the provider would have touched all of these.
 
-It now has one place on each side. On the server, `server/src/modules/account/infra/better-auth/` holds its configuration and its tables, and gives the rest two functions: one answers under `/api/auth`, the other says which account sends a request. `npm run lint` refuses an import of Better Auth, or of its tables, anywhere else. Our limits have their own table, `call_counts`. In the app, `src/modules/account/infra/auth-client.ts` alone knows its addresses, its cookie and its errors. It offers signing up, in and out in our own words, and `src/platform/server.ts` only carries a cookie.
+It now has one place on each side. On the server, `server/src/modules/account/infra/better-auth/` holds its configuration and its tables, and gives the rest two functions: one answers under `/api/auth`, the other says which account sends a request. `pnpm run lint` refuses an import of Better Auth, or of its tables, anywhere else. Our limits have their own table, `call_counts`. In the app, `src/modules/account/infra/auth-client.ts` alone knows its addresses, its cookie and its errors. It offers signing up, in and out in our own words, and `src/platform/server.ts` only carries a cookie.
 
 ## Considered Options
 
