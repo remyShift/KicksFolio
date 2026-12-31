@@ -17,6 +17,7 @@ github-pages-share/
 .claude/*
 !.claude/settings.json
 !.claude/hooks/
+!.claude/skills/
 
 db/
 
