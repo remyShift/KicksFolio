@@ -114,3 +114,5 @@ git push --force origin HEAD:env-test
 ```
 
 Its variables are those of Preview, kept for this branch: `SNEAKER_SOURCE=recorded`, and never `PCKT_API_KEY`. Its catalogue is a copy of the real one, which does not follow it by itself. The migrations of the branch stay in the database of test. [The README of the app](../README.md#against-the-server-of-test) says how to install the app against it.
+
+Once it is deployed, `npm run check:online` does there what a new collector does: it creates an account, finds a SKU and a barcode, sends a photo, adds a pair, then deletes the account. It names the step that fails. It sees what the tests on a computer cannot: a missing variable, a migration that did not run, a store that refuses the photos.

@@ -11,6 +11,7 @@
     "start": "node --env-file-if-exists=.env index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check:online": "tsx src/online-check/run.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
