@@ -44,7 +44,7 @@ function checkEverythingIsLocal() {
 		}
 	}
 	if (!existsSync(join(root, app))) {
-		throw new Error('The app is not built. Run "npm run e2e:build".');
+		throw new Error('The app is not built. Run "pnpm run e2e:build".');
 	}
 	// The address is compiled in the app.
 	const code = readFileSync(join(root, app, 'main.jsbundle'), 'latin1');
@@ -76,7 +76,7 @@ async function createDatabase() {
 		`drop database if exists ${database} with (force)`,
 		`create database ${database}`,
 	]);
-	execFileSync('npx', ['drizzle-kit', 'migrate'], {
+	execFileSync('pnpm', ['run', 'db:migrate'], {
 		cwd: join(root, 'server'),
 		env: { ...process.env, KICKSFOLIO_DATABASE_URL: url },
 		stdio: ['ignore', 'ignore', 'inherit'],

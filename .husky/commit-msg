@@ -8,4 +8,4 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
 node lint/commit-attribution.js message "$1"
-npx --no -- commitlint --edit "$1"
+node_modules/.bin/commitlint --edit "$1"

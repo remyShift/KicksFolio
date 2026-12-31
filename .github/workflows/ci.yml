@@ -43,34 +43,36 @@ jobs:
                       # The squash of a pull request, which GitHub writes.
                       node lint/commit-attribution.js commits -1 HEAD
                   fi
+            # The version of pnpm is in package.json.
+            - uses: pnpm/action-setup@v6
             - uses: actions/setup-node@v4
               with:
                   node-version: 22
-                  cache: npm
+                  cache: pnpm
                   cache-dependency-path: |
-                      package-lock.json
-                      server/package-lock.json
-            - run: npm ci
+                      pnpm-lock.yaml
+                      server/pnpm-lock.yaml
+            - run: pnpm install --frozen-lockfile
             # Before knip, which reads the packages of the server too.
-            - run: npm ci
+            - run: pnpm install --frozen-lockfile
               working-directory: server
-            - run: npm run format:check
-            - run: npm run typecheck
-            - run: npm run lint
-            - run: npm run knip
-            - run: npm test
+            - run: pnpm run format:check
+            - run: pnpm run typecheck
+            - run: pnpm run lint
+            - run: pnpm run knip
+            - run: pnpm test
             # Metro resolves every import of the app, which neither tsc nor the tests do. No native build here.
-            - run: npx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"
-            - run: npm run typecheck
+            - run: pnpm exec expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"
+            - run: pnpm run typecheck
               working-directory: server
             - name: Check that the migrations match the schema
               working-directory: server
               run: |
-                  npm run db:generate
+                  pnpm run db:generate
                   test -z "$(git status --porcelain migrations)"
-            - run: npm test
+            - run: pnpm test
               working-directory: server
-            - run: npm run build
+            - run: pnpm run build
               working-directory: server
             # An import the bundle cannot resolve only fails when Node loads it.
             - name: Start the server bundle
@@ -82,5 +84,5 @@ jobs:
                   FILES_FOLDER: .files
                   BETTER_AUTH_SECRET: only-for-this-check-51e8d24b06a17f3a9c
               run: |
-                  npm start &
+                  pnpm start &
                   curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/v1/health

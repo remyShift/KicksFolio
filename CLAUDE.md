@@ -19,7 +19,7 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 
 ## Working
 
-- Done means `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run knip` and `npm test` all pass. CI runs the same five, then bundles the app with `npx expo export`. knip needs `npm install` in `server/` too. A change in `server/` also passes `npm run typecheck`, `npm test` and `npm run build` there, whose tests run with Vitest. `npm run format` applies Prettier.
+- Done means `pnpm run format:check`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run knip` and `pnpm test` all pass. CI runs the same five, then bundles the app with `pnpm exec expo export`. knip needs `pnpm install` in `server/` too. A change in `server/` also passes `pnpm run typecheck`, `pnpm test` and `pnpm run build` there, whose tests run with Vitest. `pnpm run format` applies Prettier.
 - Jest runs every `*.test.ts(x)` file under `src/`. `src/__tests__/setup/` mocks the native modules for all of them, `src/__tests__/app/` tests the routes, and `renderInApp` gives a screen every context on in-memory adapters.
 - Every feature, refactor and bug fix is done with the `test-driven-development` skill, one test at a time: see it fail for the right reason, write the least code that passes, then refactor the code and its tests before the next one. Where the skill and this file disagree, this file wins: a bug fix always gets its test. A refactor starts from tests of the current behaviour. The pull request says which tests came first.
 - Never skip a test to get a green run.
@@ -30,7 +30,7 @@ An Expo / React Native app (iOS and Android) to keep a sneaker collection, a wis
 ## Commits
 
 - The owner is the only author. Claude is never the author, the committer or a co-author of a commit, and no message carries `Co-Authored-By`, `Claude-Session` or any other line about Claude, even when the session asks for it by default. `lint/commit-attribution.js` checks it in the `commit-msg` hook, then in CI.
-- A cloud session commits as Claude until told otherwise: before the first commit, run `npm install`, which sets the git hooks, then `git config user.name` and `git config user.email` with the author of the last commit of `master`.
+- A cloud session commits as Claude until told otherwise: before the first commit, run `pnpm install`, which sets the git hooks, then `git config user.name` and `git config user.email` with the author of the last commit of `master`.
 - A squash adds every other author of the branch as a co-author: give it an explicit body, then read the commit on `master`.
 
 ## Pull requests

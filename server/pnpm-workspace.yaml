@@ -1,0 +1,5 @@
+# The server is a project of its own, not a package of the app: Vercel installs it alone.
+
+# Its install script only checks and speeds up the binary, which comes in its own package.
+allowBuilds:
+    esbuild: false

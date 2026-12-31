@@ -6,11 +6,11 @@
   },
   "permissions": {
     "allow": [
-      "Bash(npx tsc:*)",
-      "Bash(npm run typecheck:*)",
+      "Bash(pnpm exec tsc:*)",
+      "Bash(pnpm run typecheck:*)",
       "Bash(grep:*)",
-      "Bash(npm run test:*)",
-      "Bash(npx expo install:*)"
+      "Bash(pnpm run test:*)",
+      "Bash(pnpm exec expo install:*)"
     ]
   },
   "hooks": {

@@ -9,11 +9,11 @@ products=ios/build/e2e/Build/Products/Release-iphonesimulator
 app=$products/KicksFolio.app
 
 if [ ! -d ios ]; then
-	echo 'No ios/ folder. Run "npx expo prebuild --platform ios" first.' >&2
+	echo 'No ios/ folder. Run "pnpm exec expo prebuild --platform ios" first.' >&2
 	exit 1
 fi
 
-# Prepares sources that each "npm install" removes.
+# Prepares sources that each "pnpm install" removes.
 (cd ios && pod install)
 
 # Signed on this Mac only: no Apple certificate is needed.

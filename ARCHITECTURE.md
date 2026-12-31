@@ -35,7 +35,7 @@ A folder is created with the first file that needs it.
 
 ## Import rules
 
-`npm run lint` checks them (`lint/module-boundaries.js`, run by Biome).
+`pnpm run lint` checks them (`lint/module-boundaries.js`, run by Biome).
 
 - `domain/` and `kernel/` import no package. A domain imports only itself, the kernel and the domain of `catalog`.
 - `domain/` and `infra/` import the domain of `catalog`, not its `index.ts`: the server reads them too, without React.
@@ -48,7 +48,7 @@ A folder is created with the first file that needs it.
 
 ## Craft rules
 
-`npm run lint` also refuses the anti-patterns below, in the app and in `server/`. The rules of Biome are in `biome.json`, ours in `lint/rules/`, and `lint/craft.test.js` shows what each one refuses and accepts.
+`pnpm run lint` also refuses the anti-patterns below, in the app and in `server/`. The rules of Biome are in `biome.json`, ours in `lint/rules/`, and `lint/craft.test.js` shows what each one refuses and accepts.
 
 - **Long function:** 15 statements, a cognitive complexity of 15 and two levels of nested blocks at most. A file has 300 lines at most.
 - **Long parameter list:** three at most, then an object with named fields.
@@ -67,7 +67,7 @@ A test is free of the limits on length, parameters, flags and numbers. An except
 
 ## Colors
 
-- A color is named by its role in `src/ui/theme/tokens.ts`, in light and in dark, and used as a class: `bg-surface`, `text-ink-muted`. `npm run lint` refuses a value written elsewhere (`lint/raw-colors.js`).
+- A color is named by its role in `src/ui/theme/tokens.ts`, in light and in dark, and used as a class: `bg-surface`, `text-ink-muted`. `pnpm run lint` refuses a value written elsewhere (`lint/raw-colors.js`).
 - The theme is chosen in the settings of the app, light at first ([ADR 0022](docs/adr/0022-the-theme-is-chosen-in-the-app-light-at-first.md)). A class changes by itself; `useColors()` gives the same colors to what takes no class, and `AppTheme` to the navigators and the bars of the system.
 - Texts and fields always set their color: left out, the phone chooses it.
 

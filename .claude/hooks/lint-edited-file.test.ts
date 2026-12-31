@@ -72,7 +72,7 @@ describe('the edited file lint hook', () => {
 	);
 
 	it.each([
-		['a file npm run lint does not read', join(repository, 'README.md')],
+		['a file pnpm run lint does not read', join(repository, 'README.md')],
 		['a script outside src/', join(repository, 'metro.config.cjs')],
 		['a file outside the project', join(tmpdir(), 'elsewhere.ts')],
 	])('leaves %s alone', (_, file) => {
@@ -90,7 +90,7 @@ describe('the edited file lint hook', () => {
 		);
 
 		expect(status).toBe(GIVES_FEEDBACK);
-		expect(stderr).toContain('npm install');
+		expect(stderr).toContain('pnpm install');
 		rmSync(project, { recursive: true, force: true });
 	});
 });

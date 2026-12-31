@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "express",
   "regions": ["fra1"],
-  "buildCommand": "npm run build && npm run db:migrate",
+  "buildCommand": "pnpm run build && pnpm run db:migrate",
   "git": { "deploymentEnabled": { "**": false, "master": true, "env-test": true } }
 }

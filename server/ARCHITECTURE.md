@@ -22,7 +22,7 @@ A folder is created with the first file that needs it.
 
 ## Import rules
 
-`npm run lint`, at the root, checks them (`lint/server-boundaries.js`), with the [craft rules](../ARCHITECTURE.md#craft-rules).
+`pnpm run lint`, at the root, checks them (`lint/server-boundaries.js`), with the [craft rules](../ARCHITECTURE.md#craft-rules).
 
 - `domain/` and `kernel/` import no package. A domain imports only itself, the kernel, and the `domain/` and `kernel/` of the app.
 - A use case imports no package, no adapter and nothing from `http/`: it receives ports. `route.ts` reads the request, calls it and answers, with the HTML of `page.ts` when it is for a browser.

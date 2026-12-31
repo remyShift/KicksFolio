@@ -34,7 +34,7 @@ None, no UI change.
 
 ## 🧪 How to Test
 
-Run \`npm test\`, then open /settings.
+Run \`pnpm test\`, then open /settings.
 `;
 
 const BODY_WITHOUT_VISUALS = FILLED_BODY.replace('## 📸 Visuals', 'Visuals:');
@@ -91,7 +91,7 @@ describe('the PR body guard', () => {
 		],
 		[
 			'a command chain',
-			'npm run typecheck && gh pr edit 46 --body-file filled.md',
+			'pnpm run typecheck && gh pr edit 46 --body-file filled.md',
 		],
 		[
 			'an absolute path after a cd',
@@ -138,7 +138,7 @@ describe('the PR body guard', () => {
 		['gh pr edit', 'gh pr edit 46 -F partial.md'],
 		[
 			'a command chain',
-			'npm run typecheck && gh pr create --title t --body-file partial.md',
+			'pnpm run typecheck && gh pr create --title t --body-file partial.md',
 		],
 		[
 			'a -R flag after pr',
@@ -275,7 +275,7 @@ describe('the PR body guard', () => {
 		'git commit -m "docs: \\`gh pr create\\` needs a body file"',
 		'echo "\\$(gh pr create)"',
 		`git commit -F - <<'EOF'\nfeat(hooks): guard PR bodies\n\ngh pr create --body 'x' is refused now.\nEOF`,
-		'npm test',
+		'pnpm test',
 	])(
 		'ignores everything but a pull request created or given a new body: %s',
 		(command) => {

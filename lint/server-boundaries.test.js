@@ -245,7 +245,7 @@ describe('server boundaries', () => {
 	});
 });
 
-it('checks the imports of the server in npm run lint', () => {
+it('checks the imports of the server in pnpm run lint', () => {
 	const code = "import express from 'express';\nexpress();";
 
 	expect(lintCode(code, `server/src/${useCase}`)).toContain(

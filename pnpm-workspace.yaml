@@ -1,0 +1,6 @@
+# Metro, Jest and Babel load packages that the app does not declare: see docs/adr/0028.
+nodeLinker: hoisted
+
+# Its install script only builds from source on demand: the binary comes in its own package.
+allowBuilds:
+    '@parcel/watcher': false

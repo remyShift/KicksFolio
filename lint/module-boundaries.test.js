@@ -177,7 +177,7 @@ describe('module boundaries', () => {
 	});
 });
 
-describe('npm run lint', () => {
+describe('pnpm run lint', () => {
 	it.each([
 		['an import', "import { edit } from '../edit-item/edit';\nedit();"],
 		['an export', "export { edit } from '../edit-item/edit';"],

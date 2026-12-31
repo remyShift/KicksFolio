@@ -15,11 +15,11 @@ Expo and React Native, Expo Router, NativeWind, TanStack Query, React Hook Form 
 
 ## Run it
 
-It needs Node 22 or later, and Xcode or Android Studio. Expo Go is not enough: the app has native modules.
+It needs Node 22 or later, pnpm (`npm install -g pnpm`), and Xcode or Android Studio. Expo Go is not enough: the app has native modules.
 
 ```bash
-npm install
-npm run ios       # or npm run android
+pnpm install
+pnpm run ios   # or pnpm run android
 ```
 
 With a `.env` file at the root:
@@ -31,24 +31,24 @@ With a `.env` file at the root:
 
 Everything named `EXPO_PUBLIC_` ends up in the app, where anyone can read it.
 
-Once the app is installed on a simulator, `npm start` is enough to work on it.
+Once the app is installed on a simulator, `pnpm start` is enough to work on it.
 
 ### On an iPhone, without a paid Apple account
 
 ```bash
-npm run ios:free-account
+pnpm run ios:free-account
 ```
 
 It installs a separate app, `app.kicksfolio.test`, that runs without the Mac. The iPhone is plugged in, with its developer mode on. Xcode holds the Apple account (Settings > Accounts) and an Apple Development certificate (Manage Certificates).
 
 - It gets no push, its Apple button fails, and a share link opens the web page: Apple only signs these for a paid account.
 - It stops after 7 days. Running the command again keeps its data.
-- It generates `ios/` again. `npx expo prebuild --clean --platform ios` brings back the one of the app.
+- It generates `ios/` again. `pnpm exec expo prebuild --clean --platform ios` brings back the one of the app.
 
 ### Against the server of test
 
 ```bash
-EXPO_PUBLIC_SERVER_URL=https://kicksfolio-api-git-env-test-remyshifts-projects.vercel.app npm run ios:free-account
+EXPO_PUBLIC_SERVER_URL=https://kicksfolio-api-git-env-test-remyshifts-projects.vercel.app pnpm run ios:free-account
 ```
 
 The variable of the command wins over the one of `.env`. This server has its own accounts, and no real one. It finds the sneakers of its catalogue, a copy of the real one, and those of [`recorded-sneakers.ts`](server/src/modules/catalog/infra/recorded-sneakers.ts). The app replaces the one installed with the same command: sign up again, and run it without the variable to come back.
@@ -57,14 +57,14 @@ The variable of the command wins over the one of `.env`. This server has its own
 
 [ARCHITECTURE.md](ARCHITECTURE.md) says where code goes: one folder per business context, one per user intent inside it. [docs/adr/](docs/adr/) says why, one decision per file. [CLAUDE.md](CLAUDE.md) holds the rules of the repository, for people too.
 
-| Command                 | Does                                               |
-| ----------------------- | -------------------------------------------------- |
-| `npm test`              | Runs the tests, `npm test -- <path>` some of them  |
-| `npm run typecheck`     | Checks the types                                   |
-| `npm run lint`          | Checks the code, the imports and the craft rules   |
-| `npm run knip`          | Finds unused files and dependencies                |
-| `npm run format`        | Formats the code                                   |
-| `npm run build:ios:dev` | Builds with EAS, see `package.json` for the others |
+| Command                  | Does                                               |
+| ------------------------ | -------------------------------------------------- |
+| `pnpm test`              | Runs the tests, `pnpm test <path>` some of them    |
+| `pnpm run typecheck`     | Checks the types                                   |
+| `pnpm run lint`          | Checks the code, the imports and the craft rules   |
+| `pnpm run knip`          | Finds unused files and dependencies                |
+| `pnpm run format`        | Formats the code                                   |
+| `pnpm run build:ios:dev` | Builds with EAS, see `package.json` for the others |
 
 CI runs the first four and the format check on every pull request.
 
