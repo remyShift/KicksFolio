@@ -51,7 +51,7 @@ It installs a separate app, `app.kicksfolio.test`, that runs without the Mac. Th
 EXPO_PUBLIC_SERVER_URL=https://kicksfolio-api-git-env-test-remyshifts-projects.vercel.app npm run ios:free-account
 ```
 
-The variable of the command wins over the one of `.env`. This server has its own accounts and no real data, and only finds the sneakers of [`recorded-sneakers.ts`](server/src/modules/catalog/infra/recorded-sneakers.ts). The app replaces the one installed with the same command: sign up again, and run it without the variable to come back.
+The variable of the command wins over the one of `.env`. This server has its own accounts, and no real one. It finds the sneakers of its catalogue, a copy of the real one, and those of [`recorded-sneakers.ts`](server/src/modules/catalog/infra/recorded-sneakers.ts). The app replaces the one installed with the same command: sign up again, and run it without the variable to come back.
 
 ## Work on it
 

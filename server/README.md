@@ -113,4 +113,4 @@ The Preview environment of the same Vercel project is the server of test, with i
 git push --force origin HEAD:env-test
 ```
 
-Its variables are those of Preview, kept for this branch: `SNEAKER_SOURCE=recorded`, and never `PCKT_API_KEY`. The migrations of the branch stay in the database of test. [The README of the app](../README.md#against-the-server-of-test) says how to install the app against it.
+Its variables are those of Preview, kept for this branch: `SNEAKER_SOURCE=recorded`, and never `PCKT_API_KEY`. Its catalogue is a copy of the real one, which does not follow it by itself. The migrations of the branch stay in the database of test. [The README of the app](../README.md#against-the-server-of-test) says how to install the app against it.
