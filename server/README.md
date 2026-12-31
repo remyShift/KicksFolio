@@ -44,6 +44,8 @@ The HTTP adapters of the app (`src/modules/*/infra/http-*.ts`) are tested here, 
 
 A reference described by hand has no picture. When someone wishes one, `completeReference` asks the source for it by its SKU, or else by its name, once for each reference. A name only counts when a single result has the same brand, model and gender: everyone sees the picture.
 
+With `SNEAKER_SOURCE=recorded`, the search asks nobody: it finds the invented sneakers of `infra/recorded-sneakers.ts`, by their SKU (`TEST-001`), a barcode or their name, and spends nothing.
+
 ## Clothes
 
 `/v1/clothes` lists, adds and changes the clothes of the account, and `DELETE /v1/items/:itemId` removes one, like a sneaker. A photo, a type and a colour are enough. In the app, nobody else sees them, not even their number ([ADR 0024](../docs/adr/0024-a-garment-is-an-item-without-a-reference-that-only-its-owner-sees.md)).
@@ -95,10 +97,20 @@ The `notify` slice alone decides when to notify, after an item is added and afte
 
 ## Deployment
 
-Each push on `master` deploys the server on Vercel, after applying the new migrations to `KICKSFOLIO_DATABASE_URL`. If one fails, the previous version stays online. For a moment, the previous version runs on the new tables: remove or rename a column in two deployments. Pull requests are not deployed.
+Each push on `master` deploys the server on Vercel, after applying the new migrations to `KICKSFOLIO_DATABASE_URL`. If one fails, the previous version stays online. For a moment, the previous version runs on the new tables: remove or rename a column in two deployments. Of the other branches, only `env-test` is deployed, [to the server of test](#the-server-of-test).
 
 The variables are those of `.env.example`, with `BLOB_STORE_ID` instead of `FILES_FOLDER`.
 
 Vercel compiles each file without resolving `@/` or adding the extensions Node requires, so the deployment succeeds and the server crashes when it starts. `npm run build` bundles everything into `index.js`, which Vercel picks up as the entry point.
 
 Vercel looks for its entry point in files named `app`, `index` or `server`, at the root and in `src/`. Do not create one in `src/`: it would be deployed instead of the bundle.
+
+### The server of test
+
+The Preview environment of the same Vercel project is the server of test, with its own database at Neon and its own pictures ([ADR 0027](../docs/adr/0027-a-server-of-test-searches-recorded-sneakers.md)). It deploys the branch `env-test` alone, always at the same address: `https://kicksfolio-api-git-env-test-remyshifts-projects.vercel.app`. To try a branch before it is merged, put it there:
+
+```bash
+git push --force origin HEAD:env-test
+```
+
+Its variables are those of Preview, kept for this branch: `SNEAKER_SOURCE=recorded`, and never `PCKT_API_KEY`. The migrations of the branch stay in the database of test. [The README of the app](../README.md#against-the-server-of-test) says how to install the app against it.

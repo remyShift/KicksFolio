@@ -3,5 +3,5 @@
   "framework": "express",
   "regions": ["fra1"],
   "buildCommand": "npm run build && npm run db:migrate",
-  "git": { "deploymentEnabled": { "**": false, "master": true } }
+  "git": { "deploymentEnabled": { "**": false, "master": true, "env-test": true } }
 }

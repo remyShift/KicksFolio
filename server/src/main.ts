@@ -19,6 +19,8 @@ import {
 import { createDrizzleSearchCount } from './modules/catalog/infra/drizzle-search-count';
 import { noSource } from './modules/catalog/infra/no-source';
 import { createPckt } from './modules/catalog/infra/pckt';
+import { RECORDED_SNEAKERS } from './modules/catalog/infra/recorded-sneakers';
+import { createRecordedSource } from './modules/catalog/infra/recorded-source';
 import { openSearchLimitIssue } from './modules/catalog/infra/search-limit-issue';
 import { createExpoPush } from './modules/notifications/infra/expo-push';
 import {
@@ -37,13 +39,17 @@ const issues =
 	config.GITHUB_ISSUES_TOKEN && githubIssues(config.GITHUB_ISSUES_TOKEN);
 const warnOwner =
 	issues && oncePerDay(openSearchLimitIssue(issues), countWithin);
-const source = config.PCKT_API_KEY
+const onlineSource = config.PCKT_API_KEY
 	? withinMonthlyQuota(
 			createPckt(config.PCKT_API_KEY),
 			createDrizzleSearchCount(database),
 			warnOwner ? inBackground(warnOwner, waitUntil) : async () => {}
 		)
 	: noSource;
+const source =
+	config.SNEAKER_SOURCE === 'recorded'
+		? createRecordedSource(RECORDED_SNEAKERS)
+		: onlineSource;
 const openIssue = issues ? openIssuesWith(issues) : openNoIssue;
 const { RESEND_API_KEY, EMAIL_FROM, BETTER_AUTH_URL } = config;
 const isLocal = new URL(BETTER_AUTH_URL).hostname === 'localhost';
