@@ -21,7 +21,8 @@ Its catalogue is a copy of the real one, made by hand when the real one has chan
 - The copy falls behind until it is made again. Its prices stay those of that day: the recorded source knows none of them, and the last one known is kept.
 - The pictures of the catalogue that we store stay in the store of the real server, and the copy points to them there.
 - The recorded sneakers are invented, one for each case that a screen must show, with barcodes that no box has: the repository is public, and the pictures of a shop are not ours.
-- Google, the emails and the issues are off there, until someone needs them.
+- Google works there, with a client of its own: losing its secret would not touch the real server.
+- The emails and the issues are off there, until someone needs them. No email confirms an address, so someone who signed up with a password cannot join that account with Google.
 - The branch is `env-test`, not `test`: Git cannot keep a branch `test` beside branches such as `test/share-links`.
 - One branch is tried at a time, and its migrations stay in the database of test. When they get in the way, that database is emptied.
 - Vercel asks for an account to open a preview: the address of this branch is an exception, for the app to reach it.
