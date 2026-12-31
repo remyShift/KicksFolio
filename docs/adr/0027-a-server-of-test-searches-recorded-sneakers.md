@@ -18,7 +18,7 @@ Its catalogue is a copy of the real one, made by hand when the real one has chan
 ## Consequences
 
 - Scanning a real box finds its sneaker on the server of test when the copy has its barcode, and nothing otherwise. A sneaker that is new to the catalogue is tried on the real server.
-- The copy falls behind until it is made again. Its prices are never asked again: there is nobody to ask, and the answer would erase them.
+- The copy falls behind until it is made again. Its prices stay those of that day: the recorded source knows none of them, and the last one known is kept.
 - The pictures of the catalogue that we store stay in the store of the real server, and the copy points to them there.
 - The recorded sneakers are invented, one for each case that a screen must show, with barcodes that no box has: the repository is public, and the pictures of a shop are not ours.
 - Google, the emails and the issues are off there, until someone needs them.
