@@ -40,8 +40,12 @@ type NewPrice = { sku: string; answer: Answer };
  */
 const LARGEST_CALL = 50;
 
-/** Someone waits in front of their phone. */
-const LONGEST_WAIT_MS = 10_000;
+const LONGEST_WAIT_MS = {
+	/** Someone waits in front of their phone. */
+	waiting: 10_000,
+	/** The answer is paid: it is worth a whole call more, unless its server stopped. */
+	asked: 22_000,
+};
 /** Someone waits for their wish to be saved, not for a search. */
 const LONGEST_WAIT_FOR_A_NAME_MS = 4_000;
 
@@ -58,23 +62,20 @@ export function groupedSource({
 	pause,
 }: Ports): SneakerSource {
 	async function search(wanted: Wanted): Promise<SourcedReference | null> {
-		const giveUpAt = Date.now() + LONGEST_WAIT_MS;
+		const start = Date.now();
 		const id = await waiting.add(wanted);
 		try {
-			return read(await waitForAnswer(id, giveUpAt));
+			return read(await waitForAnswer(id, start));
 		} finally {
 			await waiting.remove(id);
 		}
 	}
 
-	async function waitForAnswer(
-		id: string,
-		giveUpAt: number
-	): Promise<Answer> {
+	async function waitForAnswer(id: string, start: number): Promise<Answer> {
 		for (;;) {
 			const state = await waiting.stateOf(id);
 			if (typeof state === 'object') return state;
-			if (Date.now() >= giveUpAt) {
+			if (Date.now() - start >= LONGEST_WAIT_MS[state]) {
 				return { failure: 'search_unavailable' };
 			}
 			if (state === 'waiting' && (await takeTurn())) {

@@ -120,16 +120,38 @@ describe('searches grouped in one call', () => {
 		});
 	});
 
-	it('gives an answer that comes after 10 seconds, since it is paid', async () => {
+	it('gives everyone in the call an answer that comes after 10 seconds, since it is paid', async () => {
 		vi.useFakeTimers({ toFake: ['Date'] });
 		onTestFinished(() => void vi.useRealTimers());
-		const { source, find } = setUp();
-		find.mockImplementation(async () => {
+		const { source, find } = setUp([false, false]);
+		find.mockImplementation(async (wanted) => {
 			vi.setSystemTime(Date.now() + 10_001);
-			return [SOURCED];
+			await sleep(20);
+			return wanted.map(() => SOURCED);
 		});
 
-		expect(await source.bySku('TEST01-001')).toEqual(SOURCED);
+		expect(
+			await Promise.all([
+				source.bySku('TEST01-001'),
+				source.bySku('TEST01-002'),
+			])
+		).toEqual([SOURCED, SOURCED]);
+	});
+
+	it('gives up on a call whose server stopped', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		onTestFinished(() => void vi.useRealTimers());
+		const { source, find } = setUp([false, true]);
+		find.mockImplementation(() => new Promise(() => {}));
+
+		const search = source.bySku('TEST01-001');
+		void source.bySku('TEST01-002');
+		await vi.waitFor(() => expect(find).toHaveBeenCalled());
+		vi.setSystemTime(Date.now() + 22_001);
+
+		await expect(search).rejects.toMatchObject({
+			reason: 'search_unavailable',
+		});
 	});
 
 	it('pays nothing for someone who gave up', async () => {

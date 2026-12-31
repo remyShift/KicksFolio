@@ -18,7 +18,7 @@ This uses the older route of pckt.sh, which ADR 0010 had rejected: it is the onl
 ## Consequences
 
 - The older route is deprecated, without a date. When it goes, new sneakers are no longer found, the app offers to add them by hand, and the logs say `pckt.sh answered 404`. Only `infra/pckt.ts` would change.
-- A search waits 10 seconds for its turn at most, and a name 4, since someone is saving their wish. Then it says that the search does not answer.
+- A search waits 10 seconds for its turn at most, and a name 4, since someone is saving their wish. Then it says that the search does not answer. Once a call has asked for it, a search waits for the end of this call, since it is paid.
 - An answer holds 100 sneakers and a SKU can have several, hence 50 searches a call. If an answer was ever full, a sneaker left out of it would look unknown.
 - When the source fails, everyone in the call gets the same failure, and the old prices are asked again an hour later.
 - Prices alone make a call only when 50 of them wait, or when one has waited for more than a day, and only when someone sees an old price. Without visitors, nothing runs.
